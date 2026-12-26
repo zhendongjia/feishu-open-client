@@ -1,0 +1,53 @@
+# Multi-day trial checklist
+
+Goal: use the client ourselves for several days, log issues, and only then call it stable
+enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots of private chats.
+
+## Before each trial day
+
+- [ ] `git status` clean; record commit (`git rev-parse --short HEAD`) below
+- [ ] `node demo/smoke-test.cjs` → 14 passed / 0 failed (needs local session)
+- [ ] confirm `*.local.json` / `auth.json` are not tracked
+- [ ] no leftover QR state / VSS shadows
+
+## Core checks (once a day, at minimum)
+
+- [ ] Launch server + page; QR login (or loaded session) works
+- [ ] Chat list: 164-ish chats, titles/member counts/unread are sane
+- [ ] Open self chat and one group: full history matches count/lastPosition, no gaps
+- [ ] Local search + server search both return expected hits
+- [ ] Receive a new message via SSE push (send to self from phone if possible)
+- [ ] Send text/reply/@/recall in self chat
+- [ ] Read a chat with an unread badge: unread changes correctly
+- [ ] Image inline preview/original; FILE download
+- [ ] Re-send an existing image and file; verify count increments
+- [ ] Reaction toggle: THUMBSUP 1 → 0
+- [ ] Calendars / calendar events / profile / reactions load
+- [ ] Emacs thin client loads chat list/history/search (optional but desired)
+
+## Trial log
+
+| Day | Date | Commit | Smoke | QR login | Chat list | History | Search | Push | Send | Media | Read | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 |  |  |  |  |  |  |  |  |  |  |  |  |
+| 2 |  |  |  |  |  |  |  |  |  |  |  |  |
+| 3 |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## Issue template
+
+```
+- Date / commit:
+- What I did:
+- Expected:
+- Actual:
+- Severity: blocker / major / minor
+- Evidence (no secrets):
+```
+
+## Exit criteria before plugins
+
+- [ ] 3 consecutive daily trial logs with no blocker/major unresolved issue
+- [ ] smoke + SSE + SSE reconnect tests pass on the trial build
+- [ ] known gaps documented in README (server search pagination, upload, avatars etc.)
+- [ ] no credentials / chat text in tracked files (`git grep` sanity check)
+- [ ] user explicitly confirms the trial looks good

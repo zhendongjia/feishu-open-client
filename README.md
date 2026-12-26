@@ -60,7 +60,7 @@ session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`
 | `prototype/` | protobuf codec, Multipipe client, content decoder, media, Frontier WS |
 | `descriptors/` | protobuf FileDescriptorSets extracted from the app |
 | `emacs/` | Emacs thin client (`feishu-demo.el`) |
-| `docs/` | detailed research report, roadmap, send flow, Emacs notes |
+| `docs/` | research report, roadmap, send flow, Emacs notes, [TRIAL.md](docs/TRIAL.md) multi-day checklist |
 | `evidence/` | verification summaries (no cookies / no chat text) |
 
 Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md` documents every HTTP endpoint.
