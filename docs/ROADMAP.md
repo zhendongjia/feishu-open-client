@@ -177,3 +177,5 @@
 - 第57轮: 日历事件详情（attendees/status/organizer/meeting_url）；#calevdlg；evidence calendar-event-detail-success.json。
 
 - 第58轮: calendar vchats→17/17 meeting_url/meeting_no；视频会议🟡；evidence vchat-meeting-enrich-success.json。
+
+- 第59轮: 发布 v0.1.0-alpha.6 prerelease（9 commits，CI 51990391628 success）；evidence release-alpha6-success.json。

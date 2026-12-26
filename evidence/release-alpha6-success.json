@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.6",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.6",
+  "is_prerelease": true,
+  "target_commit": "a74fecfee2830892599bfe8b9ee06885a43b9075",
+  "commits_since_alpha5": 9,
+  "headline": "mute, bot filter, reaction details, calendar detail, meeting links, smoke + secret scan",
+  "ci": {"run": "51990391628", "status": "completed", "conclusion": "success", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/51990391628", "headSha": "a74fecfee2830892599bfe8b9ee06885a43b9075"},
+  "readme_latest_link_updated": true,
+  "notes_file_kept_outside_repo": ".tools/feishu-recon/release-alpha6-notes.md",
+  "trial_status": "Day 1-2 logged plus alpha.5 same-day regression; Day 3 and user confirmation still pending; no trial completion claimed",
+  "highlights": ["per-chat mute toggle", "bot chat filter", "reaction details (who reacted)", "alpha.5 parity smoke 25/25", "credential hygiene scan PASS", "calendar event detail attendees/organizer", "vchat meeting URLs all 17 events"]
+}

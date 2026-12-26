@@ -722,3 +722,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第58轮：视频会议链接 enrich。发现 ListCalendarEventsResponse.vchats（14条unique）有 meetingNo9位/meetingUrl32字https/isExpired/vchatType；按 event.vchatUniqueId→vchat.uniqueId 映射后 17/17事件都有URL+会议号（此前 videoConfig.meetingUrl 仅1/17）。meetings14按meetingId匹配3。server /api/calendar_events 加 meeting_no/vchat_expired/vchat_type/meeting_chat_id，meeting_url 现在优先vchat；UI详情显示会议号+加入会议链接。实测17/17 meeting_url/meeting_no、expired0、type VIDEO_CONFERENCE。14测试+语法OK；evidence vchat-meeting-enrich-success.json；parity 视频会议⬜→🟡。
 
+
+第59轮：发布 v0.1.0-alpha.6 prerelease。alpha.5后9提交（mute、bot filter、reaction details、alpha.5 smoke 25、secret-scan、calendar detail、vchat meeting link等）。tag/release target a74fecf，CI 51990391628 success，README latest link alpha.6。notes在 .tools/feishu-recon/release-alpha6-notes.md；evidence release-alpha6-success.json。Trial仍 Day1-2 + same-day alpha.5 regression，Day3/用户确认未完成。
+
