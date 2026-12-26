@@ -728,3 +728,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第60轮：UI 补强（无新协议）：① chatTabs「复制选中」按钮→copySelectedMessages 将多选消息 text 换行连接用 clipboard（含 textarea fallback），成功后清空选择并更新 meta；updateForwardSelectedButton 同步 disabled/计数。② 成员弹窗 #memfilter 可按 name/id 大小写不敏感过滤；openMembers 存 currentMemberList→renderMemberList，成员资料卡点击仍有效。14测试+UI语法OK；evidence multiselect-copy-member-filter.json；无新session/VSS。
 
+
+第61轮：独立「视频会议」视图。header 会议按钮→#meetdlg；遍历3个日历调用 /api/calendar_events（limit50），筛 has_video&&(meeting_url||meeting_no)，按 unique_key|original_time|start 去重并按 start 排序。实测3日历18事件→18 meet→去重17场，17场均有https meeting_url，0日历加载错误。行显示时间/摘要/会议号/日历/过期；点击看日程详情；加入会议链接 stopPropagation。复用上轮vchat enrich，无新协议；14测试+语法OK；evidence meeting-view-success.json；parity视频会议描述更新。
+

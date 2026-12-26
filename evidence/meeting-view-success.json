@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "feature": "dedicated 视频会议 view built from calendar first-screen events + vchat meeting data",
+  "ui": "header 会议 button -> #meetdlg; walks all 3 calendars via /api/calendar_events?calendar_id&limit=50; filters has_video && (meeting_url||meeting_no); dedupes by unique_key|original_time|start; sorts by start; row shows time/title/meetingNo/calendar (expired marker), click opens event detail, 加入会议 link stops propagation",
+  "verified": {
+    "calendars": 3,
+    "all_events": 18,
+    "with_video_meeting": 18,
+    "unique_meetings": 17,
+    "with_https_meeting_url": 17,
+    "calendar_load_errors": 0
+  },
+  "protocol": "no new protocol; uses calendar events enriched from 8.12 vchats/meetings in prior round",
+  "tests": "14 offline tests passed; UI syntax OK",
+  "read_only": true
+}

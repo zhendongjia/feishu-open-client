@@ -44,6 +44,7 @@
   <button id="snapshot">当前消息快照</button>
   <button id="favbtn" title="桌面收藏模块">收藏</button>
   <button id="calbtn" title="桌面日历模块">日历</button>
+  <button id="meetbtn" title="桌面视频会议模块（来自日历）">会议</button>
   <button id="taskbtn" title="桌面任务模块">任务</button>
   <button id="docbtn" title="桌面云文档模块">云文档</button>
 </header>
@@ -90,6 +91,12 @@
   <pre id="calevinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <div id="caljoin" style="margin-top:6px"></div>
   <button onclick="document.getElementById('calevdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="meetdlg" style="max-width:760px;padding:12px">
+  <div style="margin-bottom:8px">视频会议（来自日历）</div>
+  <div id="meetmeta" style="color:#666;margin-bottom:6px"></div>
+  <div id="meetlist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
+  <button onclick="document.getElementById('meetdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="tododlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">任务</div>
@@ -459,6 +466,7 @@ $('#favoriteselected').onclick = favoriteSelected;
 $('#copyselected').onclick = copySelectedMessages;
 $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
+$('#meetbtn').onclick = openMeetings;
 $('#taskbtn').onclick = openTodos;
 $('#docbtn').onclick = openDocsHistory;
 $('#membersbtn').onclick = openMembers;
@@ -770,6 +778,41 @@ async function fillCalendarEvents(calendarId) {
       div.appendChild(t); div.appendChild(title); div.appendChild(meta); box.appendChild(div);
     }
   } catch (e) { box.textContent = '日历加载失败：' + e.message; }
+}
+async function openMeetings() {
+  const box = $('#meetlist'); box.textContent = '加载中…'; $('#meetmeta').textContent = '';
+  const d = $('#meetdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  try {
+    const cs = await api('/api/calendars'); const cals = cs.calendars || [];
+    let all = []; let errors = 0;
+    for (const c of cals) {
+      try {
+        const j = await api('/api/calendar_events?calendar_id=' + encodeURIComponent(c.id) + '&limit=50');
+        for (const ev of j.events || []) if (ev.has_video && (ev.meeting_url || ev.meeting_no)) all.push({ ...ev, _cal_name: c.summary || c.id });
+      } catch { errors++; }
+    }
+    const seen = new Set();
+    const meet = all.filter(e => { const k = (e.unique_key || '') + '|' + (e.original_time || '') + '|' + e.start;
+      if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => Number(a.start) - Number(b.start));
+    $('#meetmeta').textContent = '共 ' + meet.length + ' 个视频会议' + (errors ? ' · ' + errors + ' 个日历加载失败' : '');
+    box.innerHTML = '';
+    if (!meet.length) { box.textContent = '暂无视频会议'; return; }
+    for (const ev of meet) {
+      const div = document.createElement('div');
+      div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap;cursor:pointer'; div.title = '点击查看日程详情';
+      div.onclick = () => showCalendarEventDetail(ev);
+      const t = document.createElement('div'); t.style.cssText = 'color:#666;font-size:12px'; t.textContent = calendarEventTime(ev);
+      const title = document.createElement('div'); title.style.cssText = 'font-weight:600'; title.textContent = ev.summary || '(无标题)';
+      const meta = document.createElement('div'); meta.style.cssText = 'color:#888;font-size:12px';
+      meta.textContent = '会议号 ' + (ev.meeting_no || '-') + ' · ' + (ev._cal_name || '') + (ev.vchat_expired ? ' · 已过期' : '');
+      div.appendChild(t); div.appendChild(title); div.appendChild(meta);
+      if (ev.meeting_url) {
+        const a = document.createElement('a'); a.href = ev.meeting_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = '加入会议'; a.style.cssText = 'font-size:12px'; a.onclick = (e) => e.stopPropagation(); div.appendChild(a);
+      }
+      box.appendChild(div);
+    }
+  } catch (e) { box.textContent = '会议加载失败：' + e.message; }
 }
 function showCalendarEventDetail(ev) {
   const lines = [];

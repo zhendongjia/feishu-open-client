@@ -14,7 +14,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 消息 | ✅ | chat list, full history, search, send, upload, media, reactions, threads |
 | 邮箱 | ⬜ | separate mail module; not started |
 | 日历 | 🟡 | API/CLI + full sync 2414; UI 日历 dialog + clickable event detail (attendees/status/organizer; 17/17 meeting_url via vchats, 9-char meetingNo); month view/create pending |
-| 视频会议 | 🟡 | calendar response vchats → all 17 first-screen events get https meeting_url + 9-digit meetingNo, event detail 加入会议 link; dedicated meeting module/create/instant meeting pending |
+| 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
 | 云文档 | 🟡 | recent docs history PULL_DOCS_HISTORY(14009): 20 docs (WIKI17/SHEET2/DOCX1), UI 云文档 dialog + links, CLI docs-history; drive tree/editing pending |
 | 通讯录 | 🟡 | chats/profile + member list dialog (/api/chatters: 55/1) + contact profile cards (资料 button / member click); address book UI still missing |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
