@@ -28,6 +28,15 @@ function readWireFields(buffer) {
 function wireField(fields, n) { return fields.find(x => x.field === n); }
 function wireText(fields, n) { const f = wireField(fields, n); return f && f.bytes ? f.bytes.toString('utf8') : ''; }
 
+function calendarEventKey(ev) {
+  const b = (ev && ev.basicEvent) || {};
+  const orig = String((ev && ev.originalTime) || '0');
+  if (ev && ev.uniqueKey) return String(ev.uniqueKey) + '|' + orig;
+  const st = b.start && (b.start.timestamp || b.start.date || b.startTime) || '';
+  const en = b.end && (b.end.timestamp || b.end.date || b.endTime) || '';
+  return [b.eventId || '', orig, st, en].join('|');
+}
+
 class MultipipeClient {
   /**
    * @param {object} o
@@ -199,6 +208,49 @@ class MultipipeClient {
       calendarParams: [{ calId: String(calendarId), filterType: 'FIRST_SCREEN', triggerSource: 'ClientCalled' }],
       eventsCountLimit: Number(limit) || 50,
     });
+  }
+
+  /**
+   * 1010048 full event sync. FIRST_SCREEN only gives the first screen and returns
+   * requireMore=true + serverEventMaxVersion; CALENDAR_VERSION with clientEventMaxVersion=0
+   * yields 100-event pages, then advance clientEventMaxVersion to the previous
+   * serverEventMaxVersion until requireMore=false. Dedupe by uniqueKey|originalTime
+   * (recurrence instances share uniqueKey). Verified 25 pages → 2414 raw rows, complete.
+   */
+  async listAllCalendarEvents(calendarId, { pageSize = 100, maxPages = 50 } = {}) {
+    const cap = Math.max(1, Math.min(100, Number(pageSize) || 100));
+    const max = Math.max(1, Math.min(200, Number(maxPages) || 50));
+    const first = await this.listCalendarEvents(calendarId, { limit: 50 });
+    const top = (first.calendarInfos && first.calendarInfos[0] && first.calendarInfos[0].serverEventMaxVersion) || '0';
+    const events = []; const seen = new Set();
+    const push = (ev) => {
+      const k = calendarEventKey(ev);
+      if (!k || seen.has(k)) return;
+      seen.add(k); events.push(ev);
+    };
+    for (const ev of first.calendarEvents || []) push(ev);
+    let cursor = '0'; let pages = 0; let raw = 0; let requireMore = true; let lastInfo = null; let stalled = false;
+    while (pages < max && requireMore) {
+      const out = await this.call(1010048, 'calendarevents.ListCalendarEventsRequest', {
+        calendarParams: [{ calId: String(calendarId), filterType: 'CALENDAR_VERSION', triggerSource: 'ClientCalled',
+          clientEventMaxVersion: cursor, serverEventMaxVersion: top }],
+        eventsCountLimit: cap,
+      });
+      pages++;
+      raw += (out.calendarEvents || []).length;
+      for (const ev of out.calendarEvents || []) push(ev);
+      lastInfo = (out.calendarInfos && out.calendarInfos[0]) || null;
+      requireMore = !!(lastInfo && lastInfo.requireMore);
+      const next = (lastInfo && lastInfo.serverEventMaxVersion) || '';
+      if (!requireMore) break;
+      if (!next || next === cursor) { stalled = true; break; }
+      cursor = next;
+    }
+    return {
+      calendarEvents: events, calendarInfos: lastInfo ? [lastInfo] : [],
+      top_server_event_max_version: top, pages, raw_count: raw, unique_count: events.length,
+      complete: !requireMore && !stalled, max_pages_reached: requireMore && !stalled,
+    };
   }
 
   /** 5017 PULL_USER_PROFILE — self or another user id. */

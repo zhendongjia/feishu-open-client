@@ -85,7 +85,7 @@ node demo/cli.cjs help
 node demo/cli.cjs status
 node demo/cli.cjs chats
 node demo/cli.cjs calendars
-node demo/cli.cjs calendar-events [calendarId] [--limit N]
+node demo/cli.cjs calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
 node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
@@ -209,7 +209,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   calendars (id/summary/type/role/timezone/colors). Verified 3 calendars.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`
   with `filterType=FIRST_SCREEN`; returns id/summary/start/end/is_all_day/status/type. Verified
-  17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.
+ 17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.
+  Add `all=1` to use `filterType=CALENDAR_VERSION` + `clientEventMaxVersion` cursor (100/page until
+  `requireMore=false`; dedupe by `uniqueKey|originalTime`): verified 25 pages, 2414 raw=unique,
+  `complete=true`, ~24.9s. Response includes `pages/raw_count/unique_count/complete`.
 - `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.

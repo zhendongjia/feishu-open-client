@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "command": "1010048 LIST_CALENDAR_EVENTS",
+  "finding": "FIRST_SCREEN returns 17 events + requireMore=true/nextStep=true/serverEventMaxVersion. CALENDAR_VERSION with clientEventMaxVersion=0 returns 100-event pages; advance clientEventMaxVersion to previous serverEventMaxVersion until requireMore=false.",
+  "calendar_id": "7160306197869969412",
+  "top_server_event_max_version": "1798216477117056",
+  "verification": {
+    "endpoint": "GET /api/calendar_events?all=1",
+    "pages": 25,
+    "count": 2414,
+    "raw_count": 2414,
+    "unique_count": 2414,
+    "complete": true,
+    "require_more": false,
+    "elapsed_ms": 24913,
+    "cli": "node demo/cli.cjs calendar-events --all  -> same counts"
+  },
+  "dedupe": "key = uniqueKey + '|' + originalTime; uniqueKey alone collapses recurring instances (page1 100 rows had 78 unique keys). With originalTime all 2414 are unique.",
+  "implementation": ["prototype/multipipe.cjs listAllCalendarEvents", "GET /api/calendar_events?all=1&limit=100&max_pages=50", "CLI calendar-events --all [--max-pages N]"]
+}

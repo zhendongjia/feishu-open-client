@@ -28,7 +28,8 @@ The IM core loop works end-to-end against the authorized test account:
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
-- Calendar list/events, personal profile, reactions read + multi-emoji picker (31 types;
+- Calendar list/events + full sync (`?all=1`: 25 pages, 2414 unique events), personal profile,
+  reactions read + multi-emoji picker (31 types;
   THUMBSUP and HEART add→remove verified)
 - Chat avatars via `/api/avatar?key=...` (uses `avatar.key` on the reachable s1-imfile CDN;
   the pstatp URL is not needed)
@@ -92,7 +93,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - File original: `internal-api-lark-file.feishu.cn/uni_api/download/file?data=...`
 - Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key → `PUSH_MESSAGES(6)`;
   ack via `improto.Packet{cmd:1,sid,payloadType:1}` in a `frame.Frame`
-- Extras: `LIST_CALENDAR_LIST(1000050)`, `LIST_CALENDAR_EVENTS(1010048)` (FIRST_SCREEN),
+- Extras: `LIST_CALENDAR_LIST(1000050)`, `LIST_CALENDAR_EVENTS(1010048)` (FIRST_SCREEN, or
+  `all=1` CALENDAR_VERSION cursor → complete 2414 events),
   `PULL_USER_PROFILE(5017)`, `PULL_REACTIONS(24)`
 
 ## Verification
@@ -129,7 +131,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
 - Some complex message types (CARD / thread / edited) are rendered approximately; POST HTML is
   now converted to readable text and MEDIA shows a video summary.
-- Calendar events are FIRST_SCREEN only; reaction picker covers 31 common types (custom/rare
+- `/api/calendar_events` defaults to FIRST_SCREEN; use `all=1` for full CALENDAR_VERSION sync
+  (verified 2414 unique events / 25 pages). Reaction picker covers 31 common types (custom/rare
   emoji still pending).
 - Emacs client has no media rendering.
 - Full client packaging, a longer multi-day trial, and plugins are next.

@@ -44,7 +44,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   status
   chats
   calendars
-  calendar-events [calendarId] [--limit N]
+  calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   profile [userId]
   reactions <messageId...> | --chat <chatId>
   messages <chatId> [--tail N] [--json]
@@ -84,12 +84,17 @@ session's auth.allowSend=true. image/file write only when an output path is give
     return;
   }
   if (cmd === 'calendar-events') {
-    const limit = takeFlag('--limit', '50');
+    const allIdx = rest.indexOf('--all'); let all = false;
+    if (allIdx >= 0) { all = true; rest.splice(allIdx, 1); }
+    const limit = takeFlag('--limit', all ? '100' : '50');
+    const maxPages = takeFlag('--max-pages', null);
     const cid = rest[0] || '';
-    const qs = '?limit=' + encodeURIComponent(limit) + (cid ? '&calendar_id=' + encodeURIComponent(cid) : '');
+    let qs = '?limit=' + encodeURIComponent(limit) + (cid ? '&calendar_id=' + encodeURIComponent(cid) : '');
+    if (all) qs += '&all=1';
+    if (maxPages) qs += '&max_pages=' + encodeURIComponent(maxPages);
     const j = await api('GET', '/api/calendar_events' + qs);
     if (JSON_MODE) return out(j);
-    console.log(`calendar ${j.calendar_id}: ${j.count} events (require_more=${j.require_more})`);
+    console.log(`calendar ${j.calendar_id}: ${j.count} events (require_more=${j.require_more}${all ? ', complete=' + j.complete + ', pages=' + j.pages + ', raw=' + j.raw_count : ''})`);
     for (const e of j.events) console.log(`${e.start}  ${e.end}  ${e.is_all_day ? 'all-day' : 'timed'}  ${e.summary}  (${e.event_id})`);
     return;
   }

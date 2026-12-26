@@ -327,18 +327,26 @@ const server = http.createServer(async (req, res) => {
         if (!primary) return json(res, 404, { error: 'no calendar' });
         calendarId = primary.id;
       }
-      const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit') || 50)));
-      const out = await client.listCalendarEvents(calendarId, { limit });
+      const all = u.searchParams.get('all') === '1' || u.searchParams.get('all') === 'true';
+      const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit') || (all ? 100 : 50))));
+      const maxPages = Math.max(1, Math.min(200, Number(u.searchParams.get('max_pages') || 50)));
+      const out = all
+        ? await client.listAllCalendarEvents(calendarId, { pageSize: limit, maxPages })
+        : await client.listCalendarEvents(calendarId, { limit });
       const events = (out.calendarEvents || []).map(ev => {
         const b = ev.basicEvent || {};
         return {
           calendar_id: ev.calendarId || calendarId, event_id: b.eventId || ev.uniqueKey || '',
           unique_key: ev.uniqueKey || '', summary: b.summary || '', start: b.start || '', end: b.end || '',
           is_all_day: !!b.isAllDay, status: b.status || '', type: ev.type || '',
+          original_time: String(ev.originalTime || ''),
         };
       });
-      return json(res, 200, { calendar_id: calendarId, count: events.length,
-        require_more: !!(out.calendarInfos && out.calendarInfos[0] && out.calendarInfos[0].requireMore), events });
+      const body = { calendar_id: calendarId, count: events.length,
+        require_more: all ? !out.complete : !!(out.calendarInfos && out.calendarInfos[0] && out.calendarInfos[0].requireMore), events };
+      if (all) Object.assign(body, { complete: out.complete, pages: out.pages, raw_count: out.raw_count,
+        unique_count: out.unique_count, max_pages_reached: out.max_pages_reached });
+      return json(res, 200, body);
     }
     if (u.pathname === '/api/profile') {
       if (!client) return json(res, 401, { error: 'no session' });

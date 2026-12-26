@@ -34,7 +34,9 @@ Known gaps to close before calling the client complete:
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; multi-emoji picker adds
       31 common types (THUMBSUP verified earlier; HEART add→count1→remove→0 verified 2026-12-27).
       Custom/rare emoji and exact glyph parity still pending.
-- [ ] Calendar event continuation beyond FIRST_SCREEN
+- [x] Calendar event continuation beyond FIRST_SCREEN: CALENDAR_VERSION cursor from
+      `serverEventMaxVersion` → 25 pages, 2414 unique events, complete; /api/calendar_events?all=1,
+      CLI calendar-events --all; evidence calendar-full-sync-success.json.
 - [x] Frontier push ACK via `improto.Packet{cmd:1,sid,payloadType:1}`: duplicate `PUSH_MESSAGES`
       retransmission went 4 → 1 after ACK (verified direct and via FrontierClient).
 - [x] Push auto-reconnect: Frontier close → frontier_closed → 3s reconnect → frontier_connected
