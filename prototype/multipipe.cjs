@@ -246,6 +246,10 @@ class MultipipeClient {
   async pullMessagesByIds(messageIds) {
     return await this.call(8, 'messages.PullMessagesByIdsRequest', { messageIds: (messageIds || []).map(String) });
   }
+  async pullMessageReadState(chatId, messageIds, { needUsers = true } = {}) {
+    const pairs = (Array.isArray(messageIds) ? messageIds : [messageIds]).map(id => ({ chatId: String(chatId), messageId: String(id) }));
+    return await this.call(12, 'messages.PullMessageReadStateRequest', { pairs, needUsers: !!needUsers });
+  }
 
   async pullThreadsByIds(threadIds, { lastMessageCount = 0 } = {}) {
     const req = { threadIds: (threadIds || []).map(String) };

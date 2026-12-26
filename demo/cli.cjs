@@ -69,6 +69,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   recall <messageId>
   edit <messageId> <newText...>
   read <chatId>
+  read-state <chatId> <messageId>
   image <chatId> <messageId> <outFile>
   file <chatId> <messageId> <outFile>
 
@@ -295,6 +296,17 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'read') {
     const id = rest[0]; if (!id) throw new Error('chatId required');
     out(await api('POST', '/api/read', { chat_id: id })); return;
+  }
+  if (cmd === 'read-state') {
+    const chatId = rest[0], messageId = rest[1];
+    if (!chatId || !messageId) throw new Error('chatId and messageId required');
+    const j = await api('GET', '/api/read_state?chat_id=' + encodeURIComponent(chatId) + '&message_id=' + encodeURIComponent(messageId));
+    if (JSON_MODE) return out(j);
+    const st = (j.read_states || {})[messageId];
+    if (!st) { console.log('no read state'); return; }
+    console.log(`read ${st.read_count} · unread ${st.unread_count}`);
+    console.log('read users: ' + (st.read_user_ids || []).join(', '));
+    return;
   }
   if (cmd === 'image' || cmd === 'file') {
     const [chatId, msgId, outFile] = rest;

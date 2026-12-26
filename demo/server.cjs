@@ -260,6 +260,24 @@ const server = http.createServer(async (req, res) => {
       await client.deleteFavorites(ids);
       return json(res, 200, { ok: true, favorite_ids: ids });
     }
+    if (u.pathname === '/api/read_state') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      let ids = [];
+      if (u.searchParams.get('message_id')) ids.push(String(u.searchParams.get('message_id')));
+      if (u.searchParams.get('message_ids')) ids.push(...String(u.searchParams.get('message_ids')).split(',').filter(Boolean));
+      ids = [...new Set(ids)];
+      if (!chatId || !ids.length) return json(res, 400, { error: 'chat_id and message_id(s) required' });
+      const out = await client.pullMessageReadState(chatId, ids.slice(0, 50), { needUsers: true });
+      const states = out.readStates || {};
+      const read_states = {};
+      for (const id of ids) {
+        const st = states[String(id)];
+        if (st) read_states[String(id)] = { read_count: Number(st.readCount || 0), unread_count: Number(st.unreadCount || 0),
+          read_user_ids: (st.readUserIds || []).map(String), unread_user_ids: (st.unreadUserIds || []).map(String) };
+      }
+      return json(res, 200, { chat_id: chatId, message_ids: ids, read_states });
+    }
     if (u.pathname === '/api/unread_at') {
       if (!client) return json(res, 401, { error: 'no session' });
       const ua = await client.pullUnreadAtMessageIds();

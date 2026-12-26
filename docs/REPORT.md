@@ -680,3 +680,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第44轮：真正的话题内回复 + thread 读协议升级。关键发现：isReplyInThread=true 发出的回复不在主历史；必须用 thread.PullThreadsByIDsRequest(8111) + thread.PullThreadMessagesByPositionsRequest(8109) 按 positions 0..replyCount-1 拉取；8111 若显式传 lastMessageCount=0 会 HTTP400，须省略。改造 /api/thread_messages 合并 8111/8109 + 旧历史 fallback，新增 thread_protocol/thread_message_count/thread_reply_count。实测 root7723582205515009298: before count6 thread_protocol=true thread_reply_count3; /api/send root_id+is_reply_in_thread → id7723674558682631471 thread API可见(NORMAL,rootId/threadId=root)；recall后DELETED。UI currentThreadRootId，thread视图输入话题回复自动带root_id+is_reply_in_thread并留在话题；上传同样；CLI send --in-thread（顺手修flag先解析再拼text）。14测试+语法OK；evidence thread-reply-success.json。
 
+
+第45轮：消息已读回执。协议 PULL_MESSAGE_READ_STATE(12) messages.PullMessageReadStateRequest{pairs:[{chatId,messageId}],needUsers:true} → readStates map{readUserIds,unreadUserIds,readCount,unreadCount,lastUserReadInfo}。测试：群自己消息7717936052467469506 read36/unread17（36 read users/17 unread）；self消息7723656154324143326 read1/unread0；别人发的群消息readStates空。PULL_MESSAGE_READ_USERS(79) self total0、群400（不可用）。新增 Multipipe pullMessageReadState、GET /api/read_state、UI 自己的NORMAL消息「已读回执」按钮（面板显示人数+chatterNames，chatterNames由loadChatters缓存）、CLI read-state。14测试+语法OK；evidence read-receipt-success.json。
+

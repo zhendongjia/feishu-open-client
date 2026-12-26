@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop message read receipt (已读回执)",
+  "command": 12,
+  "request": "messages.PullMessageReadStateRequest {pairs:[{chatId,messageId}], needUsers:true}",
+  "response": "readStates map keyed by messageId -> {readUserIds[], unreadUserIds[], readCount, unreadCount, lastUserReadInfo}",
+  "verification": {
+    "group_own_message": {"chat_id": "7712011888304884996", "message_id": "7717936052467469506", "read_count": 36, "unread_count": 17, "read_user_ids": 36, "unread_user_ids": 17},
+    "self_message": {"chat_id": "7219294446960836612", "message_id": "7723656154324143326", "read_count": 1, "unread_count": 0},
+    "other_people_group_message": "readStates empty for a message sent by another user",
+    "cmd79_note": "PULL_MESSAGE_READ_USERS(79) returned totalCount 0 in self chat and HTTP 400 for group messages here; command 12 is the working path"
+  },
+  "api": "GET /api/read_state?chat_id=&message_id=|message_ids= -> normalized read_states {read_count,unread_count,read_user_ids,unread_user_ids}",
+  "ui": "own NORMAL messages get 已读回执 button -> panel below message showing 已读 N · 未读 M plus chatter names (chatterNames cache from /api/chatters)",
+  "cli": "read-state <chatId> <messageId> (verified: read 36 · unread 17)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK",
+  "read_only": true
+}

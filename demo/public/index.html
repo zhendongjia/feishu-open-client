@@ -102,6 +102,7 @@ let selectedMessageIds = new Set();
 let forwardMessageIds = [];
 let translationsByMessage = {};
 let favoriteByMessage = {};
+let chatterNames = {};
 let allChatRows = [];
 let chatFilter = 'all';
 let currentMessages = [];
@@ -241,6 +242,8 @@ function renderMessages(list) {
     favb.textContent = favoriteByMessage[m.id] ? '取消收藏' : '收藏';
     favb.title = '加入/移出收藏'; favb.onclick = () => toggleFavorite(m); h.appendChild(favb);
     if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
+      const rrb = document.createElement('button'); rrb.textContent = '已读回执'; rrb.style.marginLeft = '4px';
+      rrb.title = '查看这条消息的已读/未读人数'; rrb.onclick = () => showReadReceipt(m); h.appendChild(rrb);
       const db = document.createElement('button'); db.textContent = '撤回'; db.style.marginLeft = '4px';
       db.onclick = async () => {
         if (!confirm('撤回这条消息？')) return;
@@ -699,6 +702,25 @@ async function toggleReaction(messageId, type) {
     await loadMessages(currentChat);
   } catch (e) { alert('反应操作失败：' + e.message); }
 }
+async function showReadReceipt(m) {
+  try {
+    const j = await api('/api/read_state?chat_id=' + encodeURIComponent(currentChat) + '&message_id=' + encodeURIComponent(m.id));
+    const st = (j.read_states || {})[String(m.id)];
+    let el = null;
+    for (const q of document.querySelectorAll('.msg')) if (q.dataset.id === String(m.id)) { el = q; break; }
+    if (!el) return;
+    el.querySelectorAll('.readreceipt').forEach(e => e.remove());
+    const d = document.createElement('div'); d.className = 'readreceipt';
+    d.style.cssText = 'margin-top:6px;padding:6px 8px;border-left:3px solid #2ea043;background:#f0fff4;white-space:pre-wrap';
+    if (!st) d.textContent = '暂无已读回执数据';
+    else {
+      const names = (st.read_user_ids || []).map(id => chatterNames[id] || id);
+      d.textContent = '已读 ' + st.read_count + ' · 未读 ' + st.unread_count + (names.length ? ' · ' + names.slice(0, 30).join('、') + (names.length > 30 ? ' …' : '') : '');
+      d.title = '已读用户: ' + (st.read_user_ids || []).join(', ') + '\n未读用户: ' + (st.unread_user_ids || []).join(', ');
+    }
+    el.appendChild(d);
+  } catch (e) { alert('已读回执加载失败：' + e.message); }
+}
 async function loadChatters(chatId) {
   const sel = $('#mention');
   try {
@@ -706,6 +728,7 @@ async function loadChatters(chatId) {
     sel.innerHTML = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '@提及…'; sel.appendChild(o0);
     for (const c of j.chatters || []) {
+      chatterNames[String(c.id)] = c.name || c.id;
       const o = document.createElement('option'); o.value = c.id; o.textContent = c.name || c.id; sel.appendChild(o);
     }
   } catch (e) { sel.innerHTML = '<option value="">@提及不可用</option>'; }

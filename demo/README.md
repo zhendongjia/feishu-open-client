@@ -106,6 +106,7 @@ node demo/cli.cjs upload-image <localFile> [--name N] [--mime M]
 node demo/cli.cjs upload-file <localFile> [--name N] [--mime M]
 node demo/cli.cjs recall <messageId>
 node demo/cli.cjs read <chatId>
+node demo/cli.cjs read-state <chatId> <messageId>
 node demo/cli.cjs image <chatId> <messageId> <outFile>
 node demo/cli.cjs file <chatId> <messageId> <outFile>
 ```
@@ -188,6 +189,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `POST /api/recall` `{message_id}`: recall/delete via gateway `DELETE_MESSAGE(9)`; response `{message:"ok"}`;
   message remains in position history with `status=DELETED` and empty content.
 - `POST /api/read` `{chat_id}`: mark chat read via `PUT_READ_MESSAGES(40)` up to metadata `lastMessagePosition`.
+- `GET /api/read_state?chat_id=&message_id=|message_ids=`: `messages.PullMessageReadStateRequest(12)`
+  `{pairs:[{chatId,messageId}],needUsers:true}` → readStates map {readUserIds,unreadUserIds,readCount,
+  unreadCount,lastUserReadInfo}. Verified own group message read=36/unread=17, self read=1/unread=0;
+  other-user group message has empty readStates. UI 已读回执 button on own NORMAL messages; CLI read-state.
   Verified on a real unread chat: unread 1 → 0, readPosition 230 → 231 = lastMessagePosition.
 - The web UI shows the chat list and messages; message `content` is rendered as text (never as HTML).
 - UI "搜索" calls local `/api/search`; the adjacent "服务端搜索" button calls global
