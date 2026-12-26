@@ -695,3 +695,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第49轮：桌面云文档（最近）只读模块。PULL_DOCS_HISTORY(14009) docs.PullDocsHistoryRequest{beginTime:0,count:20} → 20 docs,total20,hasMore false；类型 WIKI17/SHEET2/DOCX1；url全部https；openTime/updateTime 10位秒。新增 Multipipe pullDocsHistory、GET /api/docs_history、header「云文档」按钮→#docsdlg（标题/类型/打开+更新时间/docId/打开文档链接 target_blank rel noopener）、CLI docs-history。14测试+语法OK；evidence docs-history-success.json。只读，无写操作。
 
+
+第50轮：会话信息 + 群公告。164 chats: hasAnn120（含仅docUrl；内容非空18），desc非空7；样本 7644491529104542668: 80成员,公告1172字,updateTime1781158184,https docUrl,opendoc true；仅docUrl样本 4109成员 annLen0。新增 /api/chats description/has_announcement（列表📢标记），GET /api/chat_info?chat_id=（description/说明/公告content+update_time+last_editor_id+doc_url/enable_opendoc/read_position/last_message_position/owner_id/chat_mode/member_count），header chatTabs 会话信息按钮→#chatdlg（正文/更新时间/打开公告文档链接 noopener），CLI chat-info。14测试+语法OK；evidence chat-info-announcement-success.json；只读。
+

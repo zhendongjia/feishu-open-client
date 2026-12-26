@@ -210,9 +210,24 @@ const server = http.createServer(async (req, res) => {
           is_muted: !!((d.userSetting && d.userSetting.isRemind === false) || d.isRemind === false),
           is_meeting: !!d.isMeeting,
           is_customer_service: !!d.isCustomerService,
+          description: d.description || '',
+          has_announcement: !!(d.announcement && ((d.announcement.content || '').trim() || d.announcement.docUrl)),
         };
       });
       return json(res, 200, { chats });
+    }
+    if (u.pathname === '/api/chat_info') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const d = Object.values(await client.pullChatsByIds([String(chatId)]))[0] || null;
+      if (!d) return json(res, 404, { error: 'chat not found' });
+      return json(res, 200, { chat_id: String(d.id || chatId), title: d.name || '', type: d.type || '',
+        member_count: d.memberCount || 0, description: d.description || '', read_position: d.readPosition || 0,
+        last_message_position: d.lastMessagePosition || 0, owner_id: String(d.ownerId || ''), chat_mode: d.chatMode || '',
+        announcement: d.announcement ? { content: d.announcement.content || '', update_time: d.announcement.updateTime || '',
+          last_editor_id: String(d.announcement.lastEditorId || ''), doc_url: d.announcement.docUrl || '',
+          enable_opendoc: !!d.announcement.enableOpendoc } : null });
     }
     if (u.pathname === '/api/docs_history') {
       if (!client) return json(res, 401, { error: 'no session' });

@@ -95,6 +95,8 @@ node demo/cli.cjs translate <messageId...> [--to en]
 node demo/cli.cjs favorites [--count N]
 node demo/cli.cjs favorite <chatId> <messageId...> [--merge] | unfavorite <favoriteId...>
 node demo/cli.cjs todos [--count N]
+node demo/cli.cjs docs-history [--count N]
+node demo/cli.cjs chat-info <chatId>
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs edit <messageId> <newText...>
 node demo/cli.cjs search <chatId> <query>
@@ -144,6 +146,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `{docs, total, hasMore, nextTime}`; DocHistory fields url/docType/strDocType/title/docId/updateTime/
   openTime/... Verified 20 docs (total20, hasMore=false; WIKI17/SHEET2/DOCX1), all https; UI 云文档
   dialog renders links; CLI docs-history.
+- `GET /api/chat_info?chat_id=`: Chat.description + announcement {content,updateTime,lastEditorId,
+  docUrl,enableOpendoc}, readPosition,lastMessagePosition,ownerId,memberCount,chatMode. `/api/chats`
+  adds description/has_announcement. Verified 164 chats: 120 has_announcement (18 non-empty text,
+  7 descriptions); sample text announcement len 1172. chatTabs 会话信息 -> #chatdlg; CLI chat-info.
 - `GET /api/favorites?count=50&last_id=0`: `PULL_FAVORITES(503)` → FavObject {id,createTime,type,
   content}. content decodes as full `entities.Message` (via entities.Message decoder + messageForApi).
   Verified 2 favorites (FILE + TEXT summaries); header 收藏 button opens #favdlg; CLI favorites.

@@ -57,7 +57,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="membersbtn" title="查看当前会话成员">成员</button></div>
+    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -107,6 +107,12 @@
   <div id="docsmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="docslist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('docsdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="chatdlg" style="max-width:700px;padding:12px">
+  <div style="margin-bottom:8px">会话信息</div>
+  <pre id="chatinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <div id="chatlink" style="margin-top:6px"></div>
+  <button onclick="document.getElementById('chatdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="fwddlg" style="max-width:560px;padding:12px">
   <div style="margin-bottom:8px">转发到…</div>
@@ -191,7 +197,8 @@ async function loadChats() {
       return { chat_id: c.chat_id, title: c.title || ('chat ' + c.chat_id), unread_count: c.unread_count || 0, total: Number(c.last_message_position || 0) + 1, count: ms.length, last: ms[ms.length - 1],
         avatar_url: c.avatar && c.avatar.key ? '/api/avatar?key=' + encodeURIComponent(c.avatar.key) : '',
         type: c.type || '', chat_mode: c.chat_mode || '', is_muted: !!c.is_muted,
-        is_meeting: !!c.is_meeting, is_customer_service: !!c.is_customer_service };
+        is_meeting: !!c.is_meeting, is_customer_service: !!c.is_customer_service,
+        has_announcement: !!c.has_announcement, description: c.description || '' };
     });
     rows.sort((a,b) => (Number(b.last && b.last.create_time) || 0) - (Number(a.last && a.last.create_time) || 0));
     allChatRows = rows;
@@ -228,7 +235,7 @@ function renderChatList() {
   if (!rows.length) { list.innerHTML = '<div>该分类没有会话</div>'; return; }
   for (const c of rows) {
     const d = document.createElement('div');
-    d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
+    d.textContent = c.title + (c.has_announcement ? ' · 📢' : '') + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
     if (c.avatar_url) {
       const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
       img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';
@@ -436,6 +443,7 @@ $('#calbtn').onclick = openCalendar;
 $('#taskbtn').onclick = openTodos;
 $('#docbtn').onclick = openDocsHistory;
 $('#membersbtn').onclick = openMembers;
+$('#chatinfobtn').onclick = openChatInfo;
 $('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
@@ -800,6 +808,32 @@ async function copyMessageText(m) {
     }
     $('#meta').textContent = '已复制消息 ' + m.id + ' 的文本';
   } catch (e) { alert('复制失败：' + e.message); }
+}
+async function openChatInfo() {
+  if (!currentChat) { alert('请先选择会话'); return; }
+  const pre = $('#chatinfo'); pre.textContent = '加载中…'; $('#chatlink').innerHTML = '';
+  const d = $('#chatdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  try {
+    const j = await api('/api/chat_info?chat_id=' + encodeURIComponent(currentChat));
+    const lines = [
+      '名称: ' + (j.title || ''),
+      '会话 ID: ' + j.chat_id,
+      '类型: ' + (j.type || '') + ' · 模式: ' + (j.chat_mode || ''),
+      '成员数: ' + j.member_count,
+      '群主/拥有者: ' + (j.owner_id || ''),
+      '已读位置: ' + j.read_position + ' · 最新位置: ' + j.last_message_position,
+      '描述: ' + (j.description || '（无）'),
+    ];
+    if (j.announcement) {
+      lines.push('', '群公告' + (j.announcement.update_time ? '（更新 ' + todoDate(j.announcement.update_time) + '）' : '') + ':');
+      lines.push(j.announcement.content || '（无公告正文）');
+    } else lines.push('', '群公告: （无）');
+    pre.textContent = lines.join('\n');
+    if (j.announcement && j.announcement.doc_url) {
+      const a = document.createElement('a'); a.href = j.announcement.doc_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = '打开公告文档'; $('#chatlink').appendChild(a);
+    }
+  } catch (e) { pre.textContent = '会话信息加载失败：' + e.message; }
 }
 async function openDocsHistory() {
   const box = $('#docslist'); box.textContent = '加载中…'; $('#docsmeta').textContent = '';

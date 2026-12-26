@@ -49,6 +49,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   favorites [--count N]
   todos [--count N]
   docs-history [--count N]
+  chat-info <chatId>
   favorite <chatId> <messageId...> [--merge]
   unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
@@ -141,6 +142,17 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'unfavorite') {
     if (!rest.length) throw new Error('favoriteId required');
     out(await api('POST', '/api/unfavorite', { favorite_ids: rest }));
+    return;
+  }
+  if (cmd === 'chat-info') {
+    const chatId = rest[0]; if (!chatId) throw new Error('chatId required');
+    const j = await api('GET', '/api/chat_info?chat_id=' + encodeURIComponent(chatId));
+    if (JSON_MODE) return out(j);
+    console.log(`${j.title}  (${j.type})  members=${j.member_count}  id=${j.chat_id}`);
+    console.log('description: ' + (j.description || '-'));
+    const ann = j.announcement ? (j.announcement.content || '') : '';
+    console.log('announcement: ' + (ann ? ann.slice(0, 1000) : '-'));
+    if (j.announcement && j.announcement.doc_url) console.log('doc: ' + j.announcement.doc_url);
     return;
   }
   if (cmd === 'docs-history') {

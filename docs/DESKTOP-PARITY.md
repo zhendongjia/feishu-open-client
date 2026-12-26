@@ -74,7 +74,8 @@ and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回
 
 - Global search categories (messages done; contacts/docs/apps pending)
 - Mentions/unread badges & notification center
-- Pinned/announcement/group management (rename, members, invite, leave, DND, do-not-disturb)
+- Chat info + group announcement dialog done (18 text announcements, 120 incl. doc links; 会话信息); still
+  missing group rename/invite/leave/DND management and announcement editing
 - Favorites, schedules, video meeting join/create, docs, tasks, bitable, bots, service desk
 - Settings, theme, shortcuts, notifications, download center
 - Right-click context menus and multi-window/detachable chat

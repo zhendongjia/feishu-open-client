@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop chat info + group announcement dialog / API / CLI",
+  "data": {
+    "chats": 164,
+    "has_announcement": 120,
+    "announcement_content_nonempty": 18,
+    "description_nonempty": 7,
+    "note": "has_announcement includes announcements with only docUrl; 102 of 120 have no text content but a doc_url"
+  },
+  "samples": [
+    {"chat_id": "7644491529104542668", "member_count": 80, "announcement_length": 1172, "doc_url_https": true, "enable_opendoc": true, "update_time": "1781158184"},
+    {"chat_id": "selected via has_announcement", "member_count": 4109, "announcement_length": 0, "doc_url_nonempty": true, "enable_opendoc": true, "update_time": "1572239635"}
+  ],
+  "api": [
+    "GET /api/chats now adds description + has_announcement",
+    "GET /api/chat_info?chat_id= -> {chat_id,title,type,member_count,description,read_position,last_message_position,owner_id,chat_mode,announcement:{content,update_time,last_editor_id,doc_url,enable_opendoc}}"
+  ],
+  "ui": "chat list shows 📢 when has_announcement; chatTabs 会话信息 button -> #chatdlg with name/id/type/mode/member_count/owner/read positions/description, announcement content+update time+打开公告文档 link (target=_blank rel=noopener noreferrer)",
+  "cli": "chat-info <chatId> (prints title/type/members/description/announcement up to 1000 chars/doc link)",
+  "caveat": "docUrl may exist without text; UI shows （无公告正文） + link in that case",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK",
+  "read_only": true
+}
