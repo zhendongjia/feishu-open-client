@@ -4,7 +4,7 @@ Independent protocol engine and local web client for Feishu/Lark desktop **8.12*
 black-box protocol research. **Unofficial / pre-alpha** — for personal experimentation and interoperability
 study only.
 
-> This repository is being prepared for GitHub. The name and repository owner may change.
+> GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
 
 ## Current status
 

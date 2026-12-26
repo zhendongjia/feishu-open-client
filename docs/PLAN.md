@@ -53,10 +53,10 @@ Known gaps to close before calling the client complete:
 ## Gate 2 — GitHub release
 
 - [x] Clean repository skeleton + local initial commit (`d8dbdbb`)
-- [ ] Confirm GitHub owner/repo + public visibility + license with user
-- [ ] Authenticate GitHub CLI and push; add topics/description
-- [ ] Confirm no credentials / chat text in tracked files
-- [ ] Publish first pre-release
+- [x] Public GitHub repo: https://github.com/zhendongjia/feishu-open-client (owner zhendongjia, MIT, main)
+- [x] GitHub CLI authenticated by user via device flow; repo created and pushed
+- [x] Confirm no credentials / chat text in tracked files
+- [ ] Add topics, publish first pre-release
 
 ## Gate 3 — Multi-day trial
 
