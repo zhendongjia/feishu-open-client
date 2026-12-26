@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { MultipipeClient } = require('../prototype/multipipe.cjs');
 const { decodeMessageContent } = require('../prototype/content.cjs');
+const { decode, serverRoot } = require('../prototype/codec.cjs');
 const { downloadImageMessage, downloadFileMessage } = require('../prototype/media.cjs');
 const { FrontierClient } = require('../prototype/frontier.cjs');
 const { uploadImage, uploadFile } = require('../prototype/upload.cjs');
@@ -212,6 +213,20 @@ const server = http.createServer(async (req, res) => {
         };
       });
       return json(res, 200, { chats });
+    }
+    if (u.pathname === '/api/favorites') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 30)));
+      const lastId = Number(u.searchParams.get('last_id') || 0) || 0;
+      const out = await client.pullAllFavorites({ lastId, count });
+      const favorites = [];
+      for (const f of out.favs || []) {
+        let message = null;
+        try { message = messageForApi(decode('entities.Message', Buffer.from(f.content || '', 'base64'), serverRoot)); } catch {}
+        favorites.push({ id: String(f.id), type: f.type || '', create_time: Number(f.createTime || 0), message });
+      }
+      return json(res, 200, { count: favorites.length, has_more: !!out.hasMore,
+        last_id: favorites.length ? favorites[favorites.length - 1].id : 0, favorites });
     }
     if (u.pathname === '/api/unread_at') {
       if (!client) return json(res, 401, { error: 'no session' });

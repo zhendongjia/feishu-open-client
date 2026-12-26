@@ -665,3 +665,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第39轮：桌面会话 @我 未读筛选。PULL_UNREAD_AT_MESSAGE_IDS(96) 无参请求返回 100 条 messageIds + messageThreadIds map；PULL_MESSAGES_BY_IDS(8) 映射 messages→chatId，得到 4 个会话：7220305290494001155(51)、7220293690949500930(44)、7215505948375203842(4)、7242135347600703516(1)。消息类型 94 TEXT+6 POST。新增 MultipipeClient.pullUnreadAtMessageIds/pullMessagesByIds、GET /api/unread_at、UI 筛选栏 @我 4 与每行 @我 N。14 离线测试与 UI 语法通过；evidence unread-at-filter.json。注意：返回恰好 100 条，疑似服务端 cap，未验证；messageThreadIds 不含 chat 映射。
 
+
+第40轮：桌面收藏模块（只读）。PULL_FAVORITES(503) favorite.PullAllFavoritesRequest {lastId,count} → 2 条 FavObject (MESSAGE)，hasMore false；content=完整 entities.Message protobuf，decode+messageForApi 得 FILE(textLen57,media) 与 TEXT(textLen160) 摘要。501 用 PullFavoriteByIDRequest 会 HTTP400；503 才是列表。新增 MultipipeClient.pullAllFavorites、GET /api/favorites、UI header 收藏按钮+#favdlg 列表、CLI favorites；只读，无写操作；CLI验证 favorites:2。14测试+语法OK；evidence favorites-list-success.json。
+

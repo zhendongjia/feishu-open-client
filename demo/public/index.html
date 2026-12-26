@@ -42,6 +42,7 @@
   <button id="autorefresh">自动刷新：关</button>
   <button id="refresh">刷新会话</button>
   <button id="snapshot">当前消息快照</button>
+  <button id="favbtn" title="桌面收藏模块">收藏</button>
 </header>
 <div id="login">
   <h3>登录飞书</h3>
@@ -62,6 +63,12 @@
   <div style="margin-bottom:8px">选择表情回应</div>
   <div id="rxgrid" style="display:flex;flex-wrap:wrap;gap:4px;max-height:60vh;overflow:auto"></div>
   <button id="rxclose" onclick="document.getElementById('rxdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="favdlg" style="max-width:640px;padding:12px">
+  <div style="margin-bottom:8px">我的收藏</div>
+  <div id="favmeta" style="color:#666;margin-bottom:6px"></div>
+  <div id="favlist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
+  <button onclick="document.getElementById('favdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="fwddlg" style="max-width:560px;padding:12px">
   <div style="margin-bottom:8px">转发到…</div>
@@ -365,6 +372,7 @@ $('#tab_messages').onclick = () => switchChatTab('messages');
 $('#tab_files').onclick = () => switchChatTab('files');
 $('#tab_docs').onclick = () => switchChatTab('docs');
 $('#forwardselected').onclick = () => openForwardDialog([...selectedMessageIds]);
+$('#favbtn').onclick = openFavorites;
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
@@ -542,6 +550,29 @@ async function translateMessage(m) {
       td.textContent = '译文 (' + tr.language + '): ' + tr.text; el.appendChild(td);
     }
   } catch (e) { alert('翻译失败：' + e.message); }
+}
+async function openFavorites() {
+  const box = $('#favlist'); box.textContent = '加载中…'; $('#favmeta').textContent = '';
+  const d = $('#favdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  try {
+    const j = await api('/api/favorites?count=50');
+    $('#favmeta').textContent = '共 ' + j.count + ' 条' + (j.has_more ? ' · 还有更多' : '');
+    box.innerHTML = '';
+    if (!j.count) { box.textContent = '暂无收藏'; return; }
+    for (const f of j.favorites || []) {
+      const div = document.createElement('div');
+      div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap';
+      const head = document.createElement('div'); head.style.cssText = 'color:#666;font-size:12px';
+      head.textContent = (f.type || '?') + ' · ' + (f.create_time ? new Date(f.create_time * 1000).toLocaleString() : '') + ' · ' + f.id;
+      const body = document.createElement('div');
+      const m = f.message;
+      body.textContent = m ? (m.text || ('[' + (m.type || '?') + ' 消息]')) : '收藏内容无法解码';
+      if (m) { const src = document.createElement('div'); src.style.cssText = 'color:#888;font-size:12px';
+        src.textContent = '消息 ' + m.id + ' · ' + m.type + ' · 会话 ' + (m.chat_id || '?'); div.appendChild(head); div.appendChild(src); }
+      else div.appendChild(head);
+      div.appendChild(body); box.appendChild(div);
+    }
+  } catch (e) { box.textContent = '收藏加载失败：' + e.message; }
 }
 async function toggleReaction(messageId, type) {
   if (!currentChat) return;

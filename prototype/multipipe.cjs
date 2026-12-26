@@ -280,6 +280,11 @@ class MultipipeClient {
     });
   }
 
+  /** Favorites list (desktop 收藏), new protocol PULL_FAVORITES=503. */
+  async pullAllFavorites({ lastId = 0, count = 30 } = {}) {
+    return await this.call(503, 'favorite.PullAllFavoritesRequest', { lastId: String(lastId || 0), count: Number(count) || 30 });
+  }
+
   /** 1000050 LIST_CALENDAR_LIST — first non-IM module extension. */
   async listCalendars() {
     return await this.call(1000050, 'calendars.ListCalendarListRequest', { lastUpdateTime: 0 });

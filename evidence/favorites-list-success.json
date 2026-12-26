@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop 收藏 module — read-only favorites list with decoded message summaries",
+  "protocol": {
+    "PULL_FAVORITES": 503,
+    "request": "favorite.PullAllFavoritesRequest {lastId:0, count:30}",
+    "response": "favorite.PullAllFavoritesResponse {favs: FavObject[], hasMore}",
+    "FavObject": "id, createTime, type (MESSAGE/MERGEMESSAGE), content bytes = full entities.Message protobuf",
+    "decode": "decode('entities.Message', Buffer.from(content,'base64')) then messageForApi -> text/media summary",
+    "note": "cmd 501 with PullFavoriteByIDRequest returned gateway HTTP 400; use 503 for list"
+  },
+  "result": {
+    "count": 2,
+    "has_more": false,
+    "favorites": [
+      {"id": "7262242821296635932", "type": "MESSAGE", "create_time": 1690872670, "message_type": "FILE", "text_length": 57, "has_media": true},
+      {"id": "7262242804586332161", "type": "MESSAGE", "create_time": 1690872666, "message_type": "TEXT", "text_length": 160, "has_media": false}
+    ]
+  },
+  "api": "GET /api/favorites?count=50&last_id=0 -> {count, has_more, last_id, favorites:[{id,type,create_time,message}]}",
+  "ui": "header 收藏 button opens #favdlg; summary list rendered from decoded message (type/time/text), scrollable dialog",
+  "cli": "favorites [--count N] (verified: favorites: 2, 3 output lines)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK",
+  "write_scope": "read-only; no favorite created or removed"
+}

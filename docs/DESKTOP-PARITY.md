@@ -17,7 +17,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 视频会议 | ⬜ | not started |
 | 云文档 | ⬜ | docs/drive not started |
 | 通讯录 | 🟡 | chatters/profile/chats only; no address book UI |
-| 收藏 | ⬜ | not started |
+| 收藏 | 🟡 | read-only list via PULL_FAVORITES(503) + decoded message summaries; UI 收藏 dialog / CLI; create/remove not yet |
 | 工作台 | ⬜ | not started |
 | 任务 | ⬜ | not started |
 | 多维表格 | ⬜ | not started |

@@ -46,6 +46,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendars
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   profile [userId]
+  favorites [--count N]
   reactions <messageId...> | --chat <chatId>
   pins <chatId> [--limit N]
   pin <chatId> <messageId>
@@ -111,6 +112,17 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('GET', '/api/profile' + (uid ? '?user_id=' + encodeURIComponent(uid) : ''));
     if (JSON_MODE) return out(j);
     console.log(`${j.name}  (${j.en_name || ''})  ${j.email || ''}\n${j.department_name || ''} / ${j.tenant_name || ''}  id=${j.user_id}`);
+    return;
+  }
+  if (cmd === 'favorites') {
+    const count = takeFlag('--count', '30');
+    const j = await api('GET', '/api/favorites?count=' + encodeURIComponent(count));
+    if (JSON_MODE) return out(j);
+    console.log(`favorites: ${j.count}${j.has_more ? ' (has_more)' : ''}`);
+    for (const f of j.favorites || []) {
+      const m = f.message || {};
+      console.log(`${f.id}  ${f.type}  ${new Date(Number(f.create_time) * 1000).toLocaleString()}  ${m.type || '?'}  ${String(m.text || '').replace(/\s+/g, ' ').slice(0, 120)}`);
+    }
     return;
   }
   if (cmd === 'reactions') {
