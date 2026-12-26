@@ -731,3 +731,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第61轮：独立「视频会议」视图。header 会议按钮→#meetdlg；遍历3个日历调用 /api/calendar_events（limit50），筛 has_video&&(meeting_url||meeting_no)，按 unique_key|original_time|start 去重并按 start 排序。实测3日历18事件→18 meet→去重17场，17场均有https meeting_url，0日历加载错误。行显示时间/摘要/会议号/日历/过期；点击看日程详情；加入会议链接 stopPropagation。复用上轮vchat enrich，无新协议；14测试+语法OK；evidence meeting-view-success.json；parity视频会议描述更新。
 
+
+第62轮：UI 真浏览器回归。新增 tools/ui-smoke.cjs（npm run ui-smoke）：start server + headless Chrome 159 CDP（throwaway profile）。初次等待条件误判占位 → 修正等待 filters9/164rows 后重跑 10/10 PASS：9 filters 文案含 全部164/未读85/@我4/单聊44/群组120/话题群1/会议1/免打扰3/机器人4、164 rows、first chat messages load、tabs9、mute btn、7 dialogs (fav/cal/meet/todo/docs/members/chat info) open、member filter no-match、0 page exceptions、0 console errors。Chrome killed、profile删、server停。补 npm script、README、TRIAL，evidence ui-smoke-success.json。此前dump-dom空输出问题已由CDP解决。
+

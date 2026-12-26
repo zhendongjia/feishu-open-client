@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// Headless-Chrome CDP smoke for the local UI. Needs a valid local session.
+// Starts its own server + a throwaway Chrome profile; does not write credentials or screenshots.
+// Run: node tools/ui-smoke.cjs
+'use strict';
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const WebSocket = require('ws');
+
+const ROOT = path.resolve(__dirname, '..');
+const PORT = Number(process.env.UI_SMOKE_PORT || 38220);
+const CDP_PORT = Number(process.env.UI_SMOKE_CDP_PORT || 9223);
+const BASE = `http://127.0.0.1:${PORT}`;
+const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(ROOT, 'demo', 'session.local.json');
+const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+if (!fs.existsSync(sessionFile)) { console.error('missing session:', sessionFile); process.exit(1); }
+if (!fs.existsSync(CHROME)) { console.error('missing chrome:', CHROME); process.exit(1); }
+
+let pass = 0, fail = 0, server, chrome, ws;
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'feishu-ui-smoke-'));
+const pending = new Map();
+let nextId = 0;
+const exceptions = [];
+const consoleErrors = [];
+let send;
+
+function ok(name, cond, detail = '') {
+  if (cond) { pass++; console.log('PASS', name, detail); }
+  else { fail++; console.log('FAIL', name, detail); }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitHttp(url, timeout = 20000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    try { const r = await fetch(url); if (r.ok) return r; } catch {}
+    await sleep(200);
+  }
+  throw new Error('timeout waiting ' + url);
+}
+async function evalVal(expr) {
+  const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.text || 'evaluate exception');
+  return r.result ? r.result.value : undefined;
+}
+async function waitFor(expr, timeout = 20000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    try { const v = await evalVal(expr); if (v) return v; } catch {}
+    await sleep(200);
+  }
+  throw new Error('timeout waiting for: ' + expr);
+}
+async function click(sel) { await evalVal(`(()=>{ const e=document.querySelector(${JSON.stringify(sel)}); if(!e) throw new Error('not found '+${JSON.stringify(sel)}); e.click(); return true; })()`); }
+async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySelector(${JSON.stringify(sel)}); if(d && d.open) d.close(); return true; })()`); }
+
+(async () => {
+  server = spawn(process.execPath, [path.join(ROOT, 'demo', 'server.cjs')], {
+    stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, PORT: String(PORT) },
+  });
+  await waitHttp(BASE + '/api/status');
+
+  chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
+    '--remote-allow-origins=*', '--remote-debugging-port=' + CDP_PORT, '--user-data-dir=' + profile, 'about:blank'],
+    { stdio: 'ignore' });
+  await waitHttp('http://127.0.0.1:' + CDP_PORT + '/json/version');
+  const targets = await (await fetch('http://127.0.0.1:' + CDP_PORT + '/json/list')).json();
+  const target = targets.find(t => t.type === 'page');
+  if (!target) throw new Error('no CDP page target');
+  ws = new WebSocket(target.webSocketDebuggerUrl, { perMessageDeflate: false });
+  await new Promise((resolve, reject) => { ws.once('open', resolve); ws.once('error', reject); });
+  send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++nextId; const timer = setTimeout(() => { pending.delete(id); reject(new Error('CDP timeout ' + method)); }, 15000);
+    pending.set(id, { resolve, reject, timer });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  ws.on('message', raw => {
+    let m; try { m = JSON.parse(String(raw)); } catch { return; }
+    if (m.id && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id); clearTimeout(p.timer);
+      if (m.error) p.reject(new Error(m.error.message)); else p.resolve(m.result);
+    } else if (m.method === 'Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.text || 'exception');
+    else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') consoleErrors.push(m.params.args.map(a => a.value || a.description || '').join(' '));
+  });
+  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+  await send('Page.navigate', { url: BASE + '/' });
+  await waitFor("document.readyState === 'complete'", 20000);
+  await waitFor("document.querySelector('#status').textContent.includes('session loaded')", 20000);
+  await waitFor("document.querySelectorAll('#chatfilters button').length === 9", 30000);
+  await waitFor("document.querySelectorAll('#chatlist > div').length === 164", 30000);
+
+  const filters = await evalVal("[...document.querySelectorAll('#chatfilters button')].map(b=>b.textContent.trim())");
+  ok('filter count=9', filters.length === 9, filters.join(' | '));
+  ok('filter 全部 164', filters[0] === '全部 164', filters[0]);
+  ok('filter 机器人 4', filters.includes('机器人 4'), filters.filter(x => x.includes('机器人')).join(','));
+  ok('filter @我 4', filters.includes('@我 4'), filters.filter(x => x.includes('@我')).join(','));
+  ok('chat rows 164', (await evalVal("document.querySelectorAll('#chatlist > div').length")) === 164);
+
+  await click('#chatlist > div');
+  await waitFor("document.querySelectorAll('#messages .msg').length > 0", 20000);
+  await waitFor("document.querySelector('#membersbtn').textContent.startsWith('成员 ') && document.querySelector('#membersbtn').textContent.length > 5", 20000);
+  const tabs = await evalVal("[...document.querySelectorAll('#chatTabs button')].map(b=>b.textContent.trim())");
+  ok('tabs include 消息/文件/云文档', tabs.some(x => x.startsWith('消息')) && tabs.some(x => x.startsWith('文件 ')) && tabs.some(x => x.startsWith('云文档 ')), tabs.filter(Boolean).length + ' tabs');
+  ok('mute button present', (await evalVal("document.querySelector('#mutebtn').textContent")).includes('免打扰'));
+
+  await click('#favbtn'); await waitFor("document.querySelector('#favdlg').open && document.querySelectorAll('#favlist > div').length > 0"); await closeDialog('#favdlg');
+  await click('#calbtn'); await waitFor("document.querySelector('#caldlg').open && document.querySelectorAll('#callist > div').length > 0", 20000); await closeDialog('#caldlg');
+  await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000); await closeDialog('#meetdlg');
+  await click('#taskbtn'); await waitFor("document.querySelector('#tododlg').open && document.querySelectorAll('#todolist > div').length > 0", 20000); await closeDialog('#tododlg');
+  await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000); await closeDialog('#docsdlg');
+  await click('#membersbtn'); await waitFor("document.querySelector('#memdlg').open && document.querySelectorAll('#memlist > div').length > 0", 20000);
+  await evalVal("document.querySelector('#memfilter').value='__no_such_member__'; document.querySelector('#memfilter').dispatchEvent(new Event('input')); true");
+  ok('member filter empty result', (await evalVal("document.querySelector('#memlist').textContent")).includes('无匹配成员'));
+  await closeDialog('#memdlg');
+  await click('#chatinfobtn'); await waitFor("document.querySelector('#chatdlg').open && document.querySelector('#chatinfo').textContent.length > 20", 20000); await closeDialog('#chatdlg');
+
+  ok('no uncaught exceptions', exceptions.length === 0, exceptions.slice(0, 3).join(' | '));
+  ok('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
+  console.log(`\n${pass} passed, ${fail} failed`);
+  if (fail) process.exitCode = 1;
+})().catch(e => {
+  console.error('ui-smoke error:', e.stack || e.message);
+  if (exceptions.length) console.error('page exceptions:', exceptions.slice(0, 5).join(' | '));
+  if (consoleErrors.length) console.error('console errors:', consoleErrors.slice(0, 5).join(' | '));
+  process.exitCode = 1;
+}).finally(() => {
+  try { if (ws) ws.close(); } catch {}
+  try { if (chrome && chrome.pid) spawnSync('taskkill', ['/pid', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {}
+  try { if (server && server.pid) server.kill(); } catch {}
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+});

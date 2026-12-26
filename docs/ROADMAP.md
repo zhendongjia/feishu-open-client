@@ -183,3 +183,5 @@
 - 第60轮: UI 多选复制选中 + 成员筛选；evidence multiselect-copy-member-filter.json。
 
 - 第61轮: 视频会议视图（3日历→18事件→17会议，全部https链接）；evidence meeting-view-success.json。
+
+- 第62轮: tools/ui-smoke.cjs headless Chrome CDP UI regression 10/10；npm run ui-smoke；evidence ui-smoke-success.json。

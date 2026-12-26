@@ -14,6 +14,7 @@
     "cli": "node demo/cli.cjs",
     "smoke": "node demo/smoke-test.cjs",
     "smoke:alpha5": "node demo/smoke-alpha5.cjs",
+    "ui-smoke": "node tools/ui-smoke.cjs",
     "secret-scan": "node tools/secret-scan.cjs",
     "test": "node tests/offline.test.cjs",
     "qrlogin": "node demo/qrlogin.cjs"

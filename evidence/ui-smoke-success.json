@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "feature": "headless Chrome CDP UI runtime smoke",
+  "tool": "tools/ui-smoke.cjs",
+  "command": "npm run ui-smoke",
+  "environment": "local server + headless Chrome 159 (new headless), throwaway user-data-dir, CDP WebSocket",
+  "result": {"passed": 10, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "checks": [
+    "status loaded session",
+    "filters = 9: 全部 164 | 未读 85 | @我 4 | 单聊 44 | 群组 120 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
+    "chat rows = 164",
+    "first chat messages load",
+    "chatTabs 9 buttons incl 消息/文件/云文档",
+    "mute button present",
+    "favorites dialog opens with items", "calendar dialog opens with events", "meeting dialog opens with events",
+    "task dialog opens with items", "cloud docs dialog opens with docs", "member dialog opens with members",
+    "member filter no-match shows 无匹配成员", "chat info dialog opens"
+  ],
+  "cleanup": "Chrome killed via taskkill /T, server stopped, throwaway profile removed; session files then cleaned; ports 38220/9223 closed",
+  "read_only": true,
+  "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified"
+}

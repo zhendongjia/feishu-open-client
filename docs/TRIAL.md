@@ -42,6 +42,9 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   - members 55 / announcement docUrl / reaction detail userIds / thread protocol
   - `/api/chat_mute` and `/api/favorite` returned **403** with read-only session (write guard OK)
 - Evidence: `evidence/alpha5-regression-success.json`. Session/cookies cleaned; VSS=0.
+- **UI runtime smoke** (same day): `npm run ui-smoke` → **10 passed, 0 failed** with headless Chrome
+  via CDP: 9 filters / 164 rows / 9 tabs / 7 dialogs opened / member filter empty result / 0 page
+  exceptions / 0 console errors. Evidence: `evidence/ui-smoke-success.json`.
 - Day 3, SSE/reconnect re-check, and user confirmation remain pending before plugins.
 
 ## Issue template
