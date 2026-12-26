@@ -562,11 +562,22 @@ const server = http.createServer(async (req, res) => {
         : await client.listCalendarEvents(calendarId, { limit });
       const events = (out.calendarEvents || []).map(ev => {
         const b = ev.basicEvent || {};
+        const att = ev.attendees || [];
+        const stCounts = {};
+        for (const a of att) { const k = String(a.status || 'UNKNOWN'); stCounts[k] = (stCounts[k] || 0) + 1; }
+        const org = att.find(a => a.isOrganizer) || null;
         return {
           calendar_id: ev.calendarId || calendarId, event_id: b.eventId || ev.uniqueKey || '',
           unique_key: ev.uniqueKey || '', summary: b.summary || '', start: b.start || '', end: b.end || '',
           is_all_day: !!b.isAllDay, status: b.status || '', type: ev.type || '',
           original_time: String(ev.originalTime || ''),
+          attendee_count: att.length, attendee_status_counts: stCounts,
+          organizer_name: org ? (org.displayName || '') : '', organizer_email: org ? String(org.email || '') : '',
+          meeting_id: ev.meetingId || '', vchat_unique_id: ev.vchatUniqueId || '', has_video: !!ev.videoConfig,
+          meeting_url: (ev.videoConfig && ev.videoConfig.meetingUrl) || '',
+          location_names: (ev.locations || []).map(l => l.name || '').filter(Boolean),
+          attendee_preview: att.slice(0, 10).map(a => ({ name: a.displayName || '', status: String(a.status || ''),
+            is_organizer: !!a.isOrganizer, is_optional: !!a.isOptional, email: String(a.email || '') })),
         };
       });
       const body = { calendar_id: calendarId, count: events.length,

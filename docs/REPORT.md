@@ -716,3 +716,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第56轮：凭证卫生审计（trial exit criterion）。新增 tools/secret-scan.cjs：扫描 tracked 文本中的 cookie 值/JSON cookie 字段/Bearer/FEISHU_DOWNLOAD_COOKIE，检查 tracked 敏感文件名（*.local.json, auth.json, cookie-key.b64, cookies-shadow.sqlite, decrypted-cookie-values.json）与 git 历史敏感路径、gitignore 关键模式。结果 PASS：scanned120, binarySkipped2, trackedSensitive0, historySensitive0, findings0; gitignore checks 5/5 true; 仅字段名/placeholder示例出现。加 npm scripts smoke:alpha5/secret-scan；TRIAL exit criterion 勾选该条；evidence credential-hygiene-audit.json。
 
+
+第57轮：日历议程事件详情。EventInfo有attendees/meetingId/vchatUniqueId/videoConfig.meetingUrl，无description、locations全0。17事件：attendee_count 1..91全有、status_counts（NEEDS_ACTION/ACCEPT/DECLINE/TENTATIVE）和一致、organizer_name16、videoConfig17、meeting_url 1个https(45字)、meetingId有'0'/19位。enrich /api/calendar_events 加 attendee_count/status_counts/organizer/meeting_url/vchat/has_video/location_names/preview10；UI 议程事件点击→#calevdlg 展示，并给meeting_url「加入会议」链接；无URL时不显示'0' meetingId。14测试+语法OK；evidence calendar-event-detail-success.json。
+

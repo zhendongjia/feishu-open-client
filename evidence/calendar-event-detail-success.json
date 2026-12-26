@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar event detail from agenda: attendees, organizer, meeting URL",
+  "source": "calendarevents.EventInfo .basicEvent/.attendees/.locations/.meetingId/.vchatUniqueId/.videoConfig.meetingUrl",
+  "observed": {
+    "events": 17,
+    "with_attendees": 17,
+    "attendee_range": "1..91",
+    "with_organizer_name": 16,
+    "with_meeting_url_https": 1,
+    "with_video_config": 17,
+    "with_locations": 0,
+    "status_values": ["NEEDS_ACTION", "ACCEPT", "DECLINE", "TENTATIVE"],
+    "sample_attendee_status_counts": {"NEEDS_ACTION": 23, "ACCEPT": 20, "DECLINE": 1, "TENTATIVE": 1},
+    "meeting_url_sample": {"length": 45, "https": true, "vchat_unique_id_length": 19, "attendee_count": 1},
+    "meeting_id_note": "meetingId lengths include 1 (value '0') or 19; not a URL; UI hides '0'"
+  },
+  "api": "GET /api/calendar_events now adds attendee_count, attendee_status_counts, organizer_name, organizer_email, meeting_id, meeting_url, vchat_unique_id, has_video, location_names, attendee_preview[10]",
+  "ui": "agenda event rows clickable -> #calevdlg; shows summary/time/type/ids/organizer/attendee counts+statuses/locations/meeting URL link (target=_blank rel=noopener)/first10 attendees (name/status/optional/organizer/email)",
+  "limitations": "EventInfo list shape has no description field; locations empty for all 17; only 1/17 has meeting_url (others vchat/videoConfig present but URL empty)",
+  "tests": "14 offline tests passed; UI/server syntax OK",
+  "read_only": true
+}

@@ -33,7 +33,8 @@ The IM core loop works end-to-end against the authorized test account:
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
 - Calendar list/events + full sync (`?all=1`: 25 pages, 2414 unique events) + **UI 日历 agenda
-  dialog** (3 calendars picker; first-screen 17 events; require_more hint), personal profile,
+  dialog** (3 calendars picker; first-screen 17 events; require_more hint; click an event for
+  attendees/status counts/organizer/meeting link), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
   THUMBSUP and HEART add→remove verified)
 - Chat avatars via `/api/avatar?key=...` (uses `avatar.key` on the reachable s1-imfile CDN;

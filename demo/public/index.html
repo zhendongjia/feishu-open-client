@@ -85,6 +85,12 @@
   <div id="callist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('caldlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="calevdlg" style="max-width:680px;padding:12px">
+  <div style="margin-bottom:8px">日程详情</div>
+  <pre id="calevinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <div id="caljoin" style="margin-top:6px"></div>
+  <button onclick="document.getElementById('calevdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="tododlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">任务</div>
   <div id="todometa" style="color:#666;margin-bottom:6px"></div>
@@ -670,7 +676,8 @@ async function openFavorites() {
     if (!j.count) { box.textContent = '暂无收藏'; return; }
     for (const f of j.favorites || []) {
       const div = document.createElement('div');
-      div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap';
+      div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap;cursor:pointer'; div.title = '点击查看日程详情';
+      div.onclick = () => showCalendarEventDetail(ev);
       const head = document.createElement('div'); head.style.cssText = 'color:#666;font-size:12px';
       head.textContent = (f.type || '?') + ' · ' + (f.create_time ? new Date(f.create_time * 1000).toLocaleString() : '') + ' · ' + f.id;
       const body = document.createElement('div');
@@ -753,10 +760,36 @@ async function fillCalendarEvents(calendarId) {
       const t = document.createElement('div'); t.style.cssText = 'color:#666;font-size:12px'; t.textContent = calendarEventTime(ev);
       const title = document.createElement('div'); title.style.cssText = 'font-weight:600'; title.textContent = ev.summary || '(无标题)';
       const meta = document.createElement('div'); meta.style.cssText = 'color:#888;font-size:12px';
-      meta.textContent = (ev.type || '') + (ev.status ? ' · ' + ev.status : '') + ' · ' + ev.event_id;
+      meta.textContent = (ev.type || '') + (ev.status ? ' · ' + ev.status : '') + (ev.attendee_count ? ' · ' + ev.attendee_count + ' 人' : '') + ' · ' + ev.event_id;
       div.appendChild(t); div.appendChild(title); div.appendChild(meta); box.appendChild(div);
     }
   } catch (e) { box.textContent = '日历加载失败：' + e.message; }
+}
+function showCalendarEventDetail(ev) {
+  const lines = [];
+  lines.push('摘要: ' + (ev.summary || '(无标题)'));
+  lines.push('时间: ' + calendarEventTime(ev));
+  lines.push('类型/状态: ' + (ev.type || '?') + ' · ' + (ev.status || '?'));
+  lines.push('事件 ID: ' + (ev.event_id || '') + ' · unique_key: ' + (ev.unique_key || ''));
+  if (ev.organizer_name) lines.push('组织者: ' + ev.organizer_name + (ev.organizer_email ? ' <' + ev.organizer_email + '>' : ''));
+  if (ev.attendee_count) {
+    lines.push('参与者: ' + ev.attendee_count + ' 人 · ' + Object.entries(ev.attendee_status_counts || {}).map(([k, v]) => k + '=' + v).join(', '));
+  }
+  if (ev.location_names && ev.location_names.length) lines.push('地点: ' + ev.location_names.join(' / '));
+  if (ev.meeting_url) lines.push('会议链接: ' + ev.meeting_url);
+  else if (ev.meeting_id && ev.meeting_id !== '0') lines.push('会议 ID: ' + ev.meeting_id);
+  if (ev.has_video) lines.push('视频会议: 有' + (ev.vchat_unique_id ? ' · vchat: ' + ev.vchat_unique_id : ''));
+  if (ev.attendee_preview && ev.attendee_preview.length) {
+    lines.push(''); lines.push('参与者（前 ' + ev.attendee_preview.length + ' 位）:');
+    for (const a of ev.attendee_preview) lines.push(' - ' + (a.is_organizer ? '[组织者] ' : '') + (a.name || '(无名)') + (a.is_optional ? '（可选）' : '') + ' · ' + a.status + (a.email ? ' · ' + a.email : ''));
+  }
+  $('#calevinfo').textContent = lines.join('\n');
+  const join = $('#caljoin'); join.innerHTML = '';
+  if (ev.meeting_url) {
+    const a = document.createElement('a'); a.href = ev.meeting_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = '加入会议'; join.appendChild(a);
+  }
+  const d = $('#calevdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
 async function openCalendar() {
   $('#callist').textContent = '加载中…'; $('#calmeta').textContent = '';

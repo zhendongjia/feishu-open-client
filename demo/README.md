@@ -276,6 +276,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   calendars (id/summary/type/role/timezone/colors). Verified 3 calendars.
   UI header `日历` button opens `#caldlg`: `#calpick` lists 3 calendars, selecting one reloads
   `/api/calendar_events`, events are sorted by start and show time/summary/type/status/id.
+  Event rows are clickable → `#calevdlg`: `/api/calendar_events` now adds attendee_count,
+  attendee_status_counts, organizer_name/email, meeting_id, meeting_url, vchat_unique_id,
+  has_video, location_names, attendee_preview[10]. Verified 17 events all with attendees (1–91),
+  16 organizer names, 1 https meeting_url (45 chars), locations 0.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`
   with `filterType=FIRST_SCREEN`; returns id/summary/start/end/is_all_day/status/type. Verified
  17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.
