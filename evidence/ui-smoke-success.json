@@ -16,7 +16,8 @@
     "task dialog opens with items", "cloud docs dialog opens with docs", "member dialog opens with members",
     "member filter no-match shows 无匹配成员", "chat info dialog opens"
   ],
-  "cleanup": "Chrome killed via taskkill /T, server stopped, throwaway profile removed; session files then cleaned; ports 38220/9223 closed",
+  "cleanup": "taskkill by launcher pid missed browser children; fixed by profile-based PowerShell kill + profile rm retry; final rerun verified chromeLeft=0 tempProfiles=0, server stopped, ports 38220/9223 closed",
+  "flakiness_fix": "member-load wait now expects text starting 成员 (works for <10 member chats); rerun 10/10",
   "read_only": true,
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified"
 }

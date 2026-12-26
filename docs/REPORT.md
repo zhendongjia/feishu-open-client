@@ -734,3 +734,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第62轮：UI 真浏览器回归。新增 tools/ui-smoke.cjs（npm run ui-smoke）：start server + headless Chrome 159 CDP（throwaway profile）。初次等待条件误判占位 → 修正等待 filters9/164rows 后重跑 10/10 PASS：9 filters 文案含 全部164/未读85/@我4/单聊44/群组120/话题群1/会议1/免打扰3/机器人4、164 rows、first chat messages load、tabs9、mute btn、7 dialogs (fav/cal/meet/todo/docs/members/chat info) open、member filter no-match、0 page exceptions、0 console errors。Chrome killed、profile删、server停。补 npm script、README、TRIAL，evidence ui-smoke-success.json。此前dump-dom空输出问题已由CDP解决。
 
+
+补记：首次 UI smoke 的 Chrome launcher taskkill 遗漏了子进程（残留16、temp profile）；已改为按 profile 路径通过 PowerShell 清理 + 删除重试，并修了成员数<10时等待条件。重跑10/10 PASS，chromeLeft=0、tempProfiles=0、port38220 关闭；随后清理 session/cookie，VSS=0。
+

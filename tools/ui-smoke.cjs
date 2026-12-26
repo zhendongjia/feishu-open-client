@@ -99,7 +99,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
 
   await click('#chatlist > div');
   await waitFor("document.querySelectorAll('#messages .msg').length > 0", 20000);
-  await waitFor("document.querySelector('#membersbtn').textContent.startsWith('成员 ') && document.querySelector('#membersbtn').textContent.length > 5", 20000);
+  await waitFor("document.querySelector('#membersbtn').textContent.startsWith('成员 ')", 20000);
   const tabs = await evalVal("[...document.querySelectorAll('#chatTabs button')].map(b=>b.textContent.trim())");
   ok('tabs include 消息/文件/云文档', tabs.some(x => x.startsWith('消息')) && tabs.some(x => x.startsWith('文件 ')) && tabs.some(x => x.startsWith('云文档 ')), tabs.filter(Boolean).length + ' tabs');
   ok('mute button present', (await evalVal("document.querySelector('#mutebtn').textContent")).includes('免打扰'));
@@ -127,6 +127,14 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
 }).finally(() => {
   try { if (ws) ws.close(); } catch {}
   try { if (chrome && chrome.pid) spawnSync('taskkill', ['/pid', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {}
+  try {
+    const ps = "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like ('*' + $env:UI_SMOKE_PROFILE + '*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
+    spawnSync('powershell.exe', ['-NoProfile', '-Command', ps], { stdio: 'ignore', timeout: 15000, env: { ...process.env, UI_SMOKE_PROFILE: profile } });
+  } catch {}
   try { if (server && server.pid) server.kill(); } catch {}
   try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+  for (let i = 0; i < 20 && fs.existsSync(profile); i++) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+  }
 });
