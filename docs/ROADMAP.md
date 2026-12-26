@@ -119,3 +119,4 @@
 `n- 第22轮: Day-2 补测 SSE push pos293、reconnect后push pos294、server search SSE 8/8；TRIAL Day2补全。
 `n- 第23轮: 多emoji反应picker（31类型；HEART add1/remove0实测）；evidence reaction-multi-emoji.json。
 `n- 第24轮: CALENDAR_VERSION全量同步25页/2414事件/complete；/api/calendar_events?all=1 + CLI --all；evidence calendar-full-sync-success.json。
+`n- 第25轮: SYSTEM/CARD/MERGE_FORWARD/FOLDER复杂消息可读摘要；906条样本placeholder=0；evidence complex-message-decode.json。

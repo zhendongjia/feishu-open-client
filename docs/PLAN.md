@@ -29,8 +29,9 @@ Known gaps to close before calling the client complete:
 - [x] Avatar fetch/render: `/api/avatar?key=<avatar.key>` proxies s1-imfile CDN (s3 fallback);
       pstatp url unnecessary. 120/164 chats have avatar keys; both key/chat_id endpoints returned
       200 image/png; UI chat rows show avatars.
-- [ ] Message coverage: CARD, thread fields, edited states etc. (POST HTML→readable text and
-      MEDIA video text now handled; self sample types: IMAGE121/TEXT135/FILE26/MEDIA1/POST5/DIAGNOSE1)
+- [ ] Message coverage: SYSTEM/CARD/MERGE_FORWARD/FOLDER now decoded to readable text; POST HTML,
+      MEDIA, DIAGNOSE handled. Thread fields, edited-state markers and rare types still pending.
+      Verified on 906-msg group: SYSTEM 63/63, CARD 1, MERGE_FORWARD 2, FOLDER 2, 0 placeholders.
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; multi-emoji picker adds
       31 common types (THUMBSUP verified earlier; HEART add→count1→remove→0 verified 2026-12-27).
       Custom/rare emoji and exact glyph parity still pending.

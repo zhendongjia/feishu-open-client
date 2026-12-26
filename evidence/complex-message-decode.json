@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "sample": "group 7712011888304884996 full history, 906 messages (SYSTEM 63, POST 103, TEXT 708, FILE 4, IMAGE 20, MERGE_FORWARD 2, VIDEO_CHAT 3, FOLDER 2, CARD 1)",
+  "changes": {
+    "SYSTEM": "messageTemplate + contents interpolation -> [系统] ... ; 63/63 non-empty, 0 placeholder",
+    "CARD": "cardHeader.title + recursive jsonCard content/title/text extraction -> [卡片] ...; 1/1 readable",
+    "MERGE_FORWARD": "message count + first 3 nested message previews via decodeMessageContent -> [合并转发] 8 条消息; 2/2 readable",
+    "FOLDER": "decode content as entities.FileContent -> [文件夹] name (size bytes); 2/2 readable",
+    "SHARE_CALENDAR_EVENT": "summary from calendarEvent.summary (schema-level; no live sample in this group)",
+    "DIAGNOSE": "special-case before empty-content check -> [诊断信息]"
+  },
+  "verification": {"placeholder_like_remaining": 0, "empty_text_from_new_types": 0, "offline_tests": "8 passed"},
+  "notes": "TEXT 24 and POST 7 are empty in this sample (deleted/empty content existing behavior); placeholder-like means /^\[[A-Z_]+\]$/ text."
+}

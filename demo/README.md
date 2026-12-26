@@ -241,4 +241,6 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - Reaction UI has a common-emoji picker (31 types; THUMBSUP/HEART verified; custom/rare emoji
   and exact emoji glyph parity still pending).
 - POST HTML is converted to readable text (images → `[图片]`); MEDIA shows a video summary.
+  SYSTEM uses `messageTemplate` + `contents`; CARD extracts cardHeader + jsonCard strings;
+  MERGE_FORWARD shows count + nested previews; FOLDER decodes as FileContent name/size.
 - QR web-session FILE download got HTTP 403/321001; desktop-cookie session downloads fine.

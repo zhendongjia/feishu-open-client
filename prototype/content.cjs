@@ -9,7 +9,8 @@ const CONTENT_TYPES = {
   VIDEO_CHAT: 'entities.VideoChatContent', STICKER: 'entities.StickerContent',
   MERGE_FORWARD: 'entities.MergeForwardContent', CALENDAR: 'entities.CalendarContent',
   SHARE_CALENDAR_EVENT: 'entities.ShareCalendarEventContent', LOCATION: 'entities.LocationContent',
-  CARD: 'entities.CardContent', HONGBAO: 'entities.HongbaoContent'
+  CARD: 'entities.CardContent', HONGBAO: 'entities.HongbaoContent',
+  SYSTEM: 'entities.SystemContent', FOLDER: 'entities.FileContent'
 };
 
 function textFromRichText(rt) {
@@ -46,8 +47,56 @@ function htmlToText(html) {
     .replace(/\n{3,}/g, '\n\n').replace(/^[ \t]+/gm, '').trim();
 }
 
+function collectCardStrings(v, out, depth = 0) {
+  if (!v || typeof v !== 'object' || depth > 14) return;
+  if (Array.isArray(v)) { for (const x of v) collectCardStrings(x, out, depth + 1); return; }
+  for (const k of ['content', 'title', 'text']) {
+    if (typeof v[k] === 'string' && v[k].trim() && !out.includes(v[k].trim())) out.push(v[k].trim());
+  }
+  for (const x of Object.values(v)) if (x && typeof x === 'object') collectCardStrings(x, out, depth + 1);
+}
+
+function cardText(decoded) {
+  const out = [];
+  try { if (decoded.jsonCard) collectCardStrings(JSON.parse(decoded.jsonCard), out); } catch {}
+  const headerTitle = decoded.cardHeader && decoded.cardHeader.title;
+  if (headerTitle && !out.includes(headerTitle)) out.unshift(headerTitle);
+  if (!out.length && decoded.richtext) { const rt = textFromRichText(decoded.richtext); if (rt) out.push(rt); }
+  if (!out.length && decoded.cardDesc) out.push(decoded.cardDesc);
+  const s = out.join('\n').trim();
+  return '[卡片] ' + (s ? (s.length > 1200 ? s.slice(0, 1200) + '…' : s) : '');
+}
+
+function systemText(decoded) {
+  const vals = decoded.contents || {};
+  const tpl = decoded.messageTemplate || '';
+  let s = tpl.replace(/\{([^{}]+)\}/g, (m, k) => {
+    const v = vals[k];
+    if (v == null) return m;
+    return typeof v === 'string' ? v : JSON.stringify(v);
+  });
+  if (!s) s = decoded.type || '系统消息';
+  return '[系统] ' + s;
+}
+
+function mergeForwardText(decoded) {
+  const msgs = decoded.messages || [];
+  const preview = [];
+  for (const mm of msgs.slice(0, 3)) {
+    try {
+      let c = mm.content;
+      if (Buffer.isBuffer(c)) c = c.toString('base64');
+      else if (c && typeof c !== 'string') c = Buffer.from(c).toString('base64');
+      const t = String(decodeMessageContent({ type: mm.type, content: c || '' }).text || '').replace(/\s+/g, ' ').trim();
+      if (t) preview.push(t.slice(0, 80));
+    } catch {}
+  }
+  return '[合并转发] ' + msgs.length + ' 条消息' + (preview.length ? '\n' + preview.join('\n') : '');
+}
+
 function decodeMessageContent(m) {
   const type = m && m.type ? String(m.type) : 'UNKNOWN';
+  if (type === 'DIAGNOSE') return { type, decoded: null, text: '[诊断信息]' };
   if (!m || !m.content) return { type, decoded: null, text: '' };
   const typeName = CONTENT_TYPES[type];
   if (!typeName) return { type, decoded: null, text: '[' + type + ']' };
@@ -78,6 +127,19 @@ function decodeMessageContent(m) {
   }
   else if (type === 'DIAGNOSE') text = '[诊断信息]';
   else if (type === 'VIDEO_CHAT') text = '[视频会议] ' + (decoded.meetingCard && decoded.meetingCard.topic || '');
+  else if (type === 'SYSTEM') text = systemText(decoded);
+  else if (type === 'CARD') text = cardText(decoded);
+  else if (type === 'MERGE_FORWARD') text = mergeForwardText(decoded);
+  else if (type === 'SHARE_CALENDAR_EVENT') {
+    const ev = decoded.calendarEvent || {};
+    text = '[共享日程] ' + (ev.summary || '');
+  }
+  else if (type === 'FOLDER') {
+    const name = decoded.name || '';
+    const size = Number(decoded.size || 0);
+    media = { kind: 'folder', key: decoded.key || '', name, size, mime: decoded.mime || '' };
+    text = '[文件夹] ' + name + (size ? ' (' + size + ' bytes)' : '');
+  }
   else text = '[' + type + ']';
   return { type, decoded, text, media };
 }
