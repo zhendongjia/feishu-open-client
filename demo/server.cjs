@@ -438,6 +438,22 @@ const server = http.createServer(async (req, res) => {
       const out = await client.recallMessage(body.message_id);
       return json(res, 200, { ok: true, message_id: body.message_id, result: out.message || '' });
     }
+    if (u.pathname === '/api/edit') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.message_id || typeof body.text !== 'string' || !body.text.trim()) return json(res, 400, { error: 'message_id and non-empty text required' });
+      try {
+        const out = await client.editTextMessage(body.message_id, body.text);
+        const m = out.message || {};
+        return json(res, 200, { ok: true, message_id: m.id || body.message_id,
+          type: m.type || 'TEXT', edit_version: Number(m.editVersion || 0), edit_time_ms: Number(m.editTimeMs || 0) });
+      } catch (e) {
+        return json(res, 502, { error: 'edit failed: ' + e.message, gateway_status: e.status || null,
+          hint: 'gateway may reject edits (for example tenant admin disables message editing)' });
+      }
+    }
     if (u.pathname === '/api/send_image') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

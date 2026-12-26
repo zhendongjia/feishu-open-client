@@ -125,3 +125,4 @@
 `n- 第28轮: offline tests 8→13（SYSTEM/CARD/MERGE_FORWARD/FOLDER/SHARE/DIAGNOSE合成fixture）。
 `n- 第30轮: 全182官方reaction emoji共享dialog；182/182 HEAD200；evidence reaction-all-emoji-picker.json。
 `n- 第31轮: thread drilldown API/UI/CLI（21 replies→22 members）；evidence thread-drilldown-success.json。
+`n- 第32轮: EditMessageRequest cmd900010 wired (/api/edit/UI/CLI)；管理员禁止编辑(400)；无edit history协议；14 tests。evidence edit-message-admin-blocked.json。

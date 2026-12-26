@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { encode, decode, serverRoot, clientRoot } = require('../prototype/codec.cjs');
 const { decodeMessageContent, htmlToText } = require('../prototype/content.cjs');
 const { FILE_TYPE, guessMime } = require('../prototype/upload.cjs');
+const { buildPlainRichText } = require('../prototype/multipipe.cjs');
 
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok - ' + name); }
@@ -111,6 +112,16 @@ test('upload helpers use the verified fileType enum and mime guesses', () => {
   assert.equal(FILE_TYPE.IMAGE, 2);
   assert.equal(guessMime('a.png'), 'image/png');
   assert.equal(guessMime('a.txt'), 'text/plain');
+});
+
+test('edit plain richText builds a decodable TEXT element', () => {
+  const rt = buildPlainRichText('edited text');
+  assert.equal(rt.innerText, 'edited text');
+  assert.deepEqual(rt.elementIds, ['1']);
+  const el = rt.elements.dictionary['1'];
+  assert.equal(el.tag, 'TEXT');
+  const prop = decode('entities.RichTextElement.TextProperty', Buffer.from(el.property), serverRoot);
+  assert.equal(prop.content, 'edited text');
 });
 
 console.log(`\n${passed} offline tests passed`);

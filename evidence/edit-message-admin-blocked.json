@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "finding": "Feishu 8.12 message edit uses messages.EditMessageRequest at command 900010 (confirmed by public larkx research; verified gateway accepts command). The test tenant returns admin denial: 管理员已设置不允许编辑消息.",
+  "request": "cmd=900010 messages.EditMessageRequest {msgId, cid:uuid, type:TEXT(4), content.richText:plain {innerText, elementIds:['1'], elements.dictionary['1']={tag:TEXT, property:TextProperty}} }",
+  "verification": {
+    "target_message": "7723656154324143326",
+    "gateway_http": 400,
+    "gateway_payload_utf8": "管理员已设置不允许编辑消息",
+    "api": "POST /api/edit -> HTTP 502 {error:'edit failed: gateway HTTP 400 cmd=900010 ...', gateway_status:400, hint:...}",
+    "target_after": {"changed": false, "is_edited": false, "text_length": 61},
+    "offline_test": "buildPlainRichText decode test; npm test 14 passed",
+    "note": "An earlier PUT_MESSAGE+msgId experiment created a new message (pos295) instead of editing; it was recalled (status DELETED)."
+  },
+  "implementation": ["MultipipeClient.editTextMessage (cmd 900010)", "POST /api/edit (requires allowSend)", "UI 编辑 button on own TEXT messages", "CLI edit <messageId> <text...>"],
+  "limitations": ["Live edit cannot be verified because tenant admin disables edits.", "No edit-history/version-list protocol was found; only editVersion/editTimeMs/is_edited metadata is exposed."]
+}

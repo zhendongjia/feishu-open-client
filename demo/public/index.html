@@ -160,6 +160,19 @@ function renderMessages(list) {
         } catch (e) { alert('撤回失败：' + e.message); }
       };
       h.appendChild(db);
+      if (m.type === 'TEXT') {
+        const eb = document.createElement('button'); eb.textContent = '编辑'; eb.style.marginLeft = '4px';
+        eb.onclick = async () => {
+          const nt = prompt('编辑消息内容', m.text || ''); if (nt == null || !nt.trim()) return;
+          try {
+            const r = await fetch('/api/edit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message_id: m.id, text: nt.trim() }) });
+            const j = await r.json().catch(()=>({}));
+            if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+            await loadMessages(currentChat);
+          } catch (e) { alert('编辑失败：' + e.message); }
+        };
+        h.appendChild(eb);
+      }
     }
     const qb = document.createElement('button'); qb.textContent = '👍'; qb.title = '切换 THUMBSUP 反应'; qb.style.marginLeft = '4px';
     qb.onclick = () => toggleReaction(m.id, 'THUMBSUP');

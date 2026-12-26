@@ -37,6 +37,15 @@ function calendarEventKey(ev) {
   return [b.eventId || '', orig, st, en].join('|');
 }
 
+function buildPlainRichText(text) {
+  const prop = encode('entities.RichTextElement.TextProperty', { content: String(text) }, serverRoot);
+  return {
+    innerText: String(text), elementIds: ['1'],
+    elements: { dictionary: { '1': { tag: 'TEXT', property: prop } } },
+    version: 1,
+  };
+}
+
 class MultipipeClient {
   /**
    * @param {object} o
@@ -184,6 +193,22 @@ class MultipipeClient {
   /** User-authorized write: DELETE_MESSAGE(9) a message in a test chat. */
   async recallMessage(messageId) {
     return await this.call(9, 'messages.DeleteMessageRequest', { id: String(messageId) });
+  }
+
+  /**
+   * Edit an own TEXT message via messages.EditMessageRequest (cmd 900010; protocol
+   * confirmed from public larkx research/duomu implementation). In the test tenant the
+   * gateway rejects with "管理员已设置不允许编辑消息", so live success is admin-gated.
+   */
+  async editTextMessage(messageId, text, { cid = null } = {}) {
+    if (!messageId) throw new Error('messageId is required');
+    if (typeof text !== 'string' || !text.trim()) throw new Error('text is required');
+    const type = serverRoot.lookupEnum('entities.Message.Type').values.TEXT;
+    const requestCid = cid || ((globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()));
+    return await this.call(900010, 'messages.EditMessageRequest', {
+      msgId: String(messageId), cid: requestCid, type,
+      content: { richText: buildPlainRichText(text) },
+    });
   }
 
   /** Mark a chat read via PUT_READ_MESSAGES(40) up to maxPosition / metadata lastMessagePosition. */
@@ -481,4 +506,4 @@ class MultipipeClient {
   }
 }
 
-module.exports = { MultipipeClient };
+module.exports = { MultipipeClient, buildPlainRichText };

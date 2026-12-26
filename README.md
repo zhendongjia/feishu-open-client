@@ -1,10 +1,10 @@
-# Feishu Open Client
+﻿# Feishu Open Client
 
 Independent protocol engine and local web client for Feishu/Lark desktop **8.12** (Windows), built from
-black-box protocol research. **Unofficial / pre-alpha** — for personal experimentation and interoperability
+black-box protocol research. **Unofficial / pre-alpha** â€” for personal experimentation and interoperability
 study only.
 
-> GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
+> GitHub: <https://github.com/zhendongjia/feishu-open-client> â€” public, MIT, pre-alpha.
 > Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.3>
 
 ## Current status
@@ -15,33 +15,36 @@ The IM core loop works end-to-end against the authorized test account:
 - Chat list, group/P2P names, unread counts
 - **Full history** via `PULL_MESSAGES_BY_POSITIONS(43)` (chunked at 300 positions)
 - Text send, quote reply, @ mentions, recall
-- Unread→read state (verified 1→0 on an unread chat)
+- Unreadâ†’read state (verified 1â†’0 on an unread chat)
 - Inline image previews, image send via existing image_key, original image download + AES-GCM
   decrypt, original FILE download, file send via existing file_key
-- **Local image/file upload** via cookie `POST .../uni_api/upload/file` → new image_key/file_key;
-  UI file picker (`上传并发送`) and CLI `upload-image` / `upload-file`; verified upload→send
+- **Local image/file upload** via cookie `POST .../uni_api/upload/file` â†’ new image_key/file_key;
+  UI file picker (`ä¸Šä¼ å¹¶å‘é€`) and CLI `upload-image` / `upload-file`; verified uploadâ†’send
   IMAGE (pos 291) and FILE (pos 292)
 - Optional `download_cookie` fallback when a QR web session hits tenant file-download policy 403
   (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
 - Local full-history search + server-side message search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`, message entity type 5; global or chat-scoped)
-- **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
-  (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
+- **Real-time push** via msg-frontier WebSocket â†’ SSE `/api/events` â†’ UI EventSource
+  (cmd=1 ACK prevents retransmission: 4 duplicates before ACK â†’ 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
 - Calendar list/events + full sync (`?all=1`: 25 pages, 2414 unique events), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
-  THUMBSUP and HEART add→remove verified)
+  THUMBSUP and HEART addâ†’remove verified)
 - Chat avatars via `/api/avatar?key=...` (uses `avatar.key` on the reachable s1-imfile CDN;
   the pstatp URL is not needed)
 - Complex content summaries: SYSTEM (messageTemplate + contents), CARD (cardHeader + jsonCard
   text), MERGE_FORWARD (count + nested previews), FOLDER (name/size); full 906-msg group sample
   had 0 placeholder-like content types after this change
 - Reply/thread/edit metadata surfaced in `/api/messages` (`reply_count`, `thread_id`,
-  `thread_position`, `is_edited`, `edit_version`, `edit_time_ms`) + UI "回复 N / 已编辑" badges;
+  `thread_position`, `is_edited`, `edit_version`, `edit_time_ms`) + UI "å›žå¤ N / å·²ç¼–è¾‘" badges;
   906-msg group: 145 messages with reply_count>0 (max 21), 616 distinct threadIds.
 - **Thread drill-down**: `/api/thread_messages?chat_id=&thread_id=` (or `message_id=`), CLI
-  `thread-messages`, and UI topic view; verified root replyCount=21 → 22 members (root + 21),
+  `thread-messages`, and UI topic view; verified root replyCount=21 â†’ 22 members (root + 21),
   all same threadId, root present.
+- Message editing wired via `messages.EditMessageRequest` (cmd **900010**), `POST /api/edit`,
+  UI ç¼–è¾‘ button (own TEXT) and CLI `edit`; the gateway accepts the command but the test tenant
+  rejects: `ç®¡ç†å‘˜å·²è®¾ç½®ä¸å…è®¸ç¼–è¾‘æ¶ˆæ¯`, so live edit success is not verified.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start
@@ -51,19 +54,19 @@ Requires Node.js >= 22.5 (developed on Node 24).
 ```powershell
 npm install
 
-# Option A — QR login (recommended for new machines)
+# Option A â€” QR login (recommended for new machines)
 node demo/qrlogin.cjs init                 # writes .local/qrlogin.local.json + png
 # scan the printed PNG with mobile Feishu and confirm
 node demo/qrlogin.cjs wait 300             # polls until next_step=enter_app
 node demo/qrlogin.cjs session --auth auth.json
 # auth.json = {"auth":{"userId":"...","deviceId":"...","installId":"...","deviceType":"...","appId":"1161","appVersion":"8.12.7"}}
 node demo/qrlogin.cjs clean                # remove QR tokens/png
-# Option B — copy an existing session format from demo/session.example.json to demo/session.local.json
+# Option B â€” copy an existing session format from demo/session.example.json to demo/session.local.json
 
 node demo/server.cjs                       # http://127.0.0.1:3377
-# If no session is loaded, the page shows a 扫码登录 panel (QR login from the UI).
+# If no session is loaded, the page shows a æ‰«ç ç™»å½• panel (QR login from the UI).
 node demo/cli.cjs help
-node tests/offline.test.cjs                 # 13 credential-free tests (or: npm test)
+node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 ```
 
@@ -93,29 +96,29 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 
 - Gateway: `https://internal-api-lark-api.feishu.cn/im/gateway/` with `improto.Packet`
 - Chat list: `PULL_CHATS_BY_IDS(64)`; P2P names: `PULL_CHAT_CHATTERS(44)`
-- History: `PULL_MESSAGES_BY_POSITIONS(43)` over `0..lastMessagePosition` in ≤300 chunks
+- History: `PULL_MESSAGES_BY_POSITIONS(43)` over `0..lastMessagePosition` in â‰¤300 chunks
 - Send: `PUT_MESSAGE(5)`; delete/recall: `DELETE_MESSAGE(9)`; read: `PUT_READ_MESSAGES(40)`
 - Image: CDN download + AES-256-GCM (last 16 bytes = tag); send `PUT_MESSAGE(5)` type IMAGE with
   `Content.imageKey` (field 2) + field 10 = imageKey (the descriptor calls it `cryptoToken`;
   reference plugin calls it `thumbnailKey`)
 - File: send `PUT_MESSAGE(5)` type FILE with existing `Content.fileKey` + `fileName` (verified)
 - File original: `internal-api-lark-file.feishu.cn/uni_api/download/file?data=...`
-- Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key → `PUSH_MESSAGES(6)`;
+- Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key â†’ `PUSH_MESSAGES(6)`;
   ack via `improto.Packet{cmd:1,sid,payloadType:1}` in a `frame.Frame`
 - Extras: `LIST_CALENDAR_LIST(1000050)`, `LIST_CALENDAR_EVENTS(1010048)` (FIRST_SCREEN, or
-  `all=1` CALENDAR_VERSION cursor → complete 2414 events),
+  `all=1` CALENDAR_VERSION cursor â†’ complete 2414 events),
   `PULL_USER_PROFILE(5017)`, `PULL_REACTIONS(24)`
 
 ## Verification
 
 `evidence/` stores small JSON summaries from live runs; key ones:
 
-- `full-history-success.json` — 274/274 and 906/906, no gaps
-- `read-transition-success.json` — unread 1→0, readPosition 230→231
-- `qr-login-success.json` — QR scan → enter_app → gateway works
-- `frontier-push-success.json` — WS + SSE `push_messages` contained the sent message id
-- `frontier-push-ack-success.json` — ACK reduces repeated pushes (4 → 1)
-- `smoke-test-success.json` — 14 passed / 0 failed (before SSE addition; SSE has its own live test)
+- `full-history-success.json` â€” 274/274 and 906/906, no gaps
+- `read-transition-success.json` â€” unread 1â†’0, readPosition 230â†’231
+- `qr-login-success.json` â€” QR scan â†’ enter_app â†’ gateway works
+- `frontier-push-success.json` â€” WS + SSE `push_messages` contained the sent message id
+- `frontier-push-ack-success.json` â€” ACK reduces repeated pushes (4 â†’ 1)
+- `smoke-test-success.json` â€” 14 passed / 0 failed (before SSE addition; SSE has its own live test)
 
 ## Security / responsible use
 
@@ -129,21 +132,22 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 
 - Server-side search uses a time-range cursor for pagination (`commonFilter.timeRange.endTime` =
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
-  (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
-  (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
-- QR **web** login succeeded end-to-end (UI/ADB scan → enter_app → 164 chats → Frontier connected),
+  (SSE 7/7); common queries keep going past the capped `total=100` â€” `fetchAll` stops at maxPages
+  (default 12 â†’ 169 unique results for çš„), so very common queries need `max_pages` tuning.
+- QR **web** login succeeded end-to-end (UI/ADB scan â†’ enter_app â†’ 164 chats â†’ Frontier connected),
   but original FILE download returns HTTP 403 / 321001 `NO_AUTHORITY_FROM_POLICY` while the
   desktop-cookie session works. Tested full/minimal cookie variants, `/accounts/csrf`, adding
-  `sl_session`, and messenger redirect URI — all still 403; likely tenant admin policy.
+  `sl_session`, and messenger redirect URI â€” all still 403; likely tenant admin policy.
   **Workaround implemented:** add optional top-level `download_cookie` (desktop cookie) to
   `session.local.json` (or `FEISHU_DOWNLOAD_COOKIE`); `/api/file` retries with it on 403.
   Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
 - Complex content is partially decoded (above); reply counts/thread ids/edit metadata and thread
-  drill-down are available, but edit-history view is not implemented (no edit history protocol
-  found; only edit metadata). Rare message types are still approximate. POST HTML is readable
-  text and MEDIA shows a video summary.
+  drill-down are available. Message editing is implemented but this tenant's admin disables it;
+  no edit-history/version-list protocol was found (only edit metadata). Rare message types are
+  still approximate. POST HTML is readable text and MEDIA shows a video summary.
 - `/api/calendar_events` defaults to FIRST_SCREEN; use `all=1` for full CALENDAR_VERSION sync
   (verified 2414 unique events / 25 pages). Reaction picker dialog covers all 182 official emoji
   types with official images (all 182 CDN URLs HTTP 200); chips show official images too.
 - Emacs client has no media rendering.
 - Full client packaging, a longer multi-day trial, and plugins are next.
+

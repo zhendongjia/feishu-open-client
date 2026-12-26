@@ -33,7 +33,9 @@ Known gaps to close before calling the client complete:
       MEDIA, DIAGNOSE handled. `/api/messages` now exposes reply_count/thread_position/is_edited/
       edit_version/edit_time_ms + UI reply/edit badges (906-msg group: 145 reply_count>0, 616
       threadIds, 0 edited). Thread drill-down implemented (`/api/thread_messages` + UI topic view:
-      root replyCount=21 → 22 members). Edit-history view and rare types still pending.
+      root replyCount=21 → 22 members). Edit via messages.EditMessageRequest cmd 900010 is wired
+      (/api/edit + UI 编辑 + CLI), but admin denies edits: 管理员已设置不允许编辑消息. No
+      edit-history protocol found; only edit metadata. Rare types still pending.
       Verified on 906-msg group: SYSTEM 63/63, CARD 1, MERGE_FORWARD 2, FOLDER 2, 0 placeholders.
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; shared dialog picker
       covers all 182 official emoji types with official images (182/182 HEAD 200). THUMBSUP/HEART
