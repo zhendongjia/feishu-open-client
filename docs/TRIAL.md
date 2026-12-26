@@ -29,7 +29,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 
 | Day | Date | Commit | Smoke | QR login | Chat list | History | Search | Push | Send | Media | Read | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 |  |  |  |  |  |  |  |  |  |  |  |  |
+| 1 | 2026-12-26 | f45195b | 14/14 desktop; QR 13/14 | ✅ real scan | ✅ 164 | ✅ | ✅ time-range | ✅ SSE/ACK/reconnect | ✅ self text/reply/@/recall | ✅ image/file re-send | ✅ read 1→0 | baseline automated checks; QR web FILE download got 403; multi-day real use still pending |
 | 2 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 3 |  |  |  |  |  |  |  |  |  |  |  |  |
 
