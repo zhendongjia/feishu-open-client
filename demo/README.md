@@ -135,7 +135,11 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   -> real group chat names, type, member_count, unread_count and avatar metadata.
   P2P chats get their peer name from `PULL_CHAT_CHATTERS(44)` (self chat shows 我（自己）).
   Also exposes `chat_mode`, `is_muted` (userSetting.isRemind=false), `is_meeting`, `is_customer_service`.
-  UI has desktop-style filters 全部/未读/@我/单聊/群组/话题群/会议/免打扰 (164/85/4/44/120/1/1/3).
+  UI has desktop-style filters 全部/未读/@我/单聊/群组/话题群/会议/免打扰/机器人 (164/85/4/44/120/1/1/3/4).
+- `GET /api/bot_chats`: scans Chatter.type (BOT/AI/DOUBAO) for 44 P2P chats via
+  `PULL_CHAT_CHATTERS(44)`; returns `{checked_p2p,count,chat_ids,chats:[{chat_id,types}]}`.
+  Verified 4 BOT chats (Chat flags isP2pAi/isP2pOfficialBotAi were 0, so chatter type is needed).
+  Server caches 10min (first 2133ms, cached 5ms); UI 机器人 filter + 🤖 marker in chat list.
 - `GET /api/unread_at`: `PULL_UNREAD_AT_MESSAGE_IDS(96)` (empty request returns 100 ids) +
   `PULL_MESSAGES_BY_IDS(8)` to map each unread @me message to its chat. Verified 100 message IDs
   → 4 chats (51/44/4/1), types 94 TEXT + 6 POST; UI filter `@我` and per-row `@我 N`.

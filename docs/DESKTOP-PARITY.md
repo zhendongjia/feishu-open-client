@@ -31,12 +31,13 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 ## Chat list filters (desktop left column)
 
 Implemented UI filter bar: 全部 (164) / 未读 (85) / @我 (4 chats; 100 unread mentions) /
-单聊 (44) / 群组 (120) / 话题群 (1) / 会议 (1) / 免打扰 (3). Metadata: `/api/chats` →
+单聊 (44) / 群组 (120) / 话题群 (1) / 会议 (1) / 免打扰 (3) / 机器人 (4). Metadata: `/api/chats` →
 `type`, `chat_mode`, `unread_count`, `is_muted`, `is_meeting`, `is_customer_service`;
 `GET /api/unread_at` → `PULL_UNREAD_AT_MESSAGE_IDS(96)` + `PULL_MESSAGES_BY_IDS(8)`.
+`GET /api/bot_chats` → Chatter.type (BOT/AI/DOUBAO) scan of 44 P2P chats = 4 bots (2.1s first, cached 5ms).
 
 Still missing desktop filters: 标签, 已完成, 免打扰 sub-types, 日程会议/即时会议 distinction,
-机器人, 服务台, 分组. `userSetting.isRemind===false` was used as muted (3 chats).
+服务台, 分组. `userSetting.isRemind===false` was used as muted (3 chats).
 
 ## Chat header tabs
 

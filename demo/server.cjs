@@ -25,6 +25,7 @@ if (fs.existsSync(sessionFile)) {
 }
 
 let frontier = null;
+let botChatCache = { at: 0, data: null };
 let frontierConnecting = null;
 let frontierReconnectTimer = null;
 let loginFlow = null;
@@ -215,6 +216,32 @@ const server = http.createServer(async (req, res) => {
         };
       });
       return json(res, 200, { chats });
+    }
+    if (u.pathname === '/api/bot_chats') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (botChatCache.data && Date.now() - botChatCache.at < 600000) return json(res, 200, { ...botChatCache.data, cached: true });
+      const lists = await client.pullChatChangeList(0);
+      const ids = [];
+      for (const l of lists) for (const sub of l.subChangeListLastCursor || []) {
+        const id = sub.subChangeListIdentity;
+        if (id && id.changeListType === 'MESSAGE' && id.belongId != null && !ids.includes(String(id.belongId))) ids.push(String(id.belongId));
+      }
+      const chats = Object.values(await client.pullChatsByIds(ids));
+      const p2p = chats.filter(c => c.type === 'P2P');
+      const found = []; let idx = 0;
+      await Promise.all(Array.from({ length: 8 }, async () => {
+        while (idx < p2p.length) {
+          const ch = p2p[idx++];
+          try {
+            const cs = Object.values(await client.pullChatChatters(ch.id) || {});
+            const types = cs.map(x => x.type).filter(Boolean);
+            if (types.some(t => t === 'BOT' || t === 'AI' || t === 'DOUBAO')) found.push({ chat_id: String(ch.id), types });
+          } catch {}
+        }
+      }));
+      const data = { checked_p2p: p2p.length, count: found.length, chat_ids: found.map(x => x.chat_id), chats: found };
+      botChatCache = { at: Date.now(), data };
+      return json(res, 200, data);
     }
     if (u.pathname === '/api/chat_mute') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

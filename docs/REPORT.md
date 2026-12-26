@@ -704,3 +704,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第52轮：每会话免打扰开关。PATCH_CHAT_SETTING(60) chats.PatchChatSettingRequest{chatId,chatSetting:{isRemind},updateChatSettingField:['IS_REMIND']}（Field IS_REMIND=1）。实测 self chat isRemind true→false→true，is_muted count 3→4→3 并恢复原状态。新增 Multipipe patchChatSetting/setChatRemind、POST /api/chat_mute {chat_id,muted}(allowSend)、UI chatTabs 免打扰/取消免打扰（状态读 allChatRows.is_muted，更新后重渲 filters/list）、CLI chat-mute <chatId> on|off。14测试+语法OK；evidence chat-mute-toggle-success.json。
 
+
+第53轮：机器人筛选。Chatter.Type={USER1,BOT2,AI3,DOUBAO4}; 对44个P2P逐一会话 pullChatChatters 发现4个含BOT类型（botConfig true）：7211114682411663361,7223602017879719937,7219106572331646977,7163561154151809028；Chat flags isP2pAi/isP2pOfficialBotAi/isCustomerService均0，不能靠chat字段。新增 GET /api/bot_chats（并发8，10min缓存；首次2133ms，缓存5ms），UI CHAT_FILTERS 加 机器人4 + 🤖行标记，loadChats并行取。14测试+语法OK；evidence bot-filter-success.json。只读。
+

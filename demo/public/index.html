@@ -145,9 +145,10 @@ let currentMessages = [];
 let chatTab = 'messages';
 let mentionChatIds = new Set();
 let mentionCounts = {};
+let botChatIds = new Set();
 const CHAT_FILTERS = [
   ['all', '全部'], ['unread', '未读'], ['mention', '@我'], ['p2p', '单聊'], ['group', '群组'],
-  ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'],
+  ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'], ['bot', '机器人'],
 ];
 const REACTION_EMOJI = {
   THUMBSUP: '👍', OK: '👌', HEART: '❤️', APPLAUSE: '👏', CLAP: '👏', MUSCLE: '💪',
@@ -186,11 +187,12 @@ async function loadStatus() {
 async function loadChats() {
   $('#chatlist').innerHTML = '<div>加载中…</div>';
   try {
-    const [j, ss, ua] = await Promise.all([api('/api/chats'), api('/api/snapshot'), api('/api/unread_at').catch(() => ({ chats: [] }))]);
+    const [j, ss, ua, bc] = await Promise.all([api('/api/chats'), api('/api/snapshot'), api('/api/unread_at').catch(() => ({ chats: [] })), api('/api/bot_chats').catch(() => ({ chat_ids: [] }))]);
     snapshotByChat = ss.chats || {};
     mentionCounts = {};
     for (const x of (ua.chats || [])) mentionCounts[String(x.chat_id)] = Number(x.count) || 0;
     mentionChatIds = new Set(Object.keys(mentionCounts));
+    botChatIds = new Set((bc.chat_ids || []).map(String));
     const rows = j.chats.map(c => {
       const ms = (snapshotByChat[c.chat_id] || []).slice().sort((a,b) => String(a.position).localeCompare(String(b.position), undefined, {numeric:true}));
       snapshotByChat[c.chat_id] = ms;
@@ -217,6 +219,7 @@ function chatMatchesFilter(c, f) {
   if (f === 'topic') return c.chat_mode === 'THREAD' || c.chat_mode === 'THREAD_V2' || c.type === 'TOPIC_GROUP';
   if (f === 'meeting') return c.is_meeting;
   if (f === 'muted') return c.is_muted;
+  if (f === 'bot') return botChatIds.has(String(c.chat_id));
   return true;
 }
 function renderChatFilters() {
@@ -236,7 +239,7 @@ function renderChatList() {
   if (!rows.length) { list.innerHTML = '<div>该分类没有会话</div>'; return; }
   for (const c of rows) {
     const d = document.createElement('div');
-    d.textContent = c.title + (c.has_announcement ? ' · 📢' : '') + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
+    d.textContent = c.title + (c.has_announcement ? ' · 📢' : '') + (botChatIds.has(String(c.chat_id)) ? ' · 🤖' : '') + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
     if (c.avatar_url) {
       const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
       img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop chatbot (机器人) chat filter via Chatter.type",
+  "classification": "PullChatChatters for P2P chats; any chatter type in BOT/AI/DOUBAO => bot chat. entities.Chatter.Type = USER1/BOT2/AI3/DOUBAO4.",
+  "checked_p2p": 44,
+  "bot_chats": 4,
+  "chat_ids": ["7211114682411663361", "7223602017879719937", "7219106572331646977", "7163561154151809028"],
+  "types": [["USER", "BOT"], ["BOT", "USER"], ["BOT", "USER"], ["USER", "BOT"]],
+  "chat_flags_crosscheck": {"isP2pAi": 0, "isP2pOfficialBotAi": 0, "isCustomerService": 0, "note": "Chat flags cannot classify these bots; only Chatter.type/botConfig works"},
+  "api": "GET /api/bot_chats -> {checked_p2p, count, chat_ids, chats:[{chat_id,types}], cached?}; server caches 10 minutes; first call 2133ms, cached call 5ms",
+  "ui": "chat filter 机器人 (4); matching rows show 🤖; loadChats fetches /api/bot_chats alongside chats/snapshot/unread_at",
+  "tests": "14 offline tests passed; UI/server syntax OK",
+  "read_only": true
+}

@@ -165,3 +165,5 @@
 - 第51轮: 发布 v0.1.0-alpha.5 prerelease（17 commits，CI 51988440270 success）；evidence release-alpha5-success.json。
 
 - 第52轮: 每会话免打扰 PATCH_CHAT_SETTING(60) 免打扰 toggle；3→4→3实测恢复；UI/CLI；evidence chat-mute-toggle-success.json。
+
+- 第53轮: 机器人筛选 via Chatter.type BOT→4 chats；/api/bot_chats；UI 机器人4+🤖；evidence bot-filter-success.json。
