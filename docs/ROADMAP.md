@@ -116,3 +116,4 @@
 `n- 第19轮: 无线ADB(Tailscale)+Lark相册自动扫码；手机蜂窝+Tailscale adb实测OK；QR redirect改messenger；QR session FILE 403仍为管理员策略（cookie/csrf/sl_session排查完毕，desktop cookie workaround）；evidence adb-qr-login-and-cookie-probe.json。
 `n- 第20轮: QR session 403 → download_cookie 回退；/api/file 200 zip 27,631,588B，fallback header验证；证据 file-download-fallback-success.json。
 `n- 第21轮: Day-2 smoke（QR+download_cookie fallback）14/14；TRIAL Day2记录。
+`n- 第22轮: Day-2 补测 SSE push pos293、reconnect后push pos294、server search SSE 8/8；TRIAL Day2补全。
