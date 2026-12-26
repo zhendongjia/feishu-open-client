@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-26",
+  "status_before": {"loggedIn": false, "push_connected": false},
+  "init": {"http": 200, "next_step": "qr_login_polling", "status": 0, "qr_data_prefix": "data:image/png;base64,", "qr_data_chars": 4138, "has_auth_template": false},
+  "poll": {"http": 200, "code": 0, "status": 1, "next_step": "qr_login_polling"},
+  "cancel": {"ok": true, "next_poll_http": 400},
+  "new_files": ["demo/qrlogin-core.cjs", "demo/server.cjs /api/login/qr/*", "demo/public/index.html login panel"],
+  "success_path": "enter_app -> reuse session auth or demo/auth.json -> new MultipipeClient(cookie, auth) -> write session.local.json -> close/restart Frontier -> logged_in event",
+  "verification_scope": "No fresh QR scan this round; the underlying QR polling and enter_app->session flow was verified end-to-end in the earlier CLI round. Init/poll/cancel HTTP flow and UI syntax were verified now."
+}

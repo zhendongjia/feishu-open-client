@@ -42,11 +42,15 @@ node demo/qrlogin.cjs clean                # remove QR tokens/png
 # Option B — copy an existing session format from demo/session.example.json to demo/session.local.json
 
 node demo/server.cjs                       # http://127.0.0.1:3377
+# If no session is loaded, the page shows a 扫码登录 panel (QR login from the UI).
 node demo/cli.cjs help
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 ```
 
 Login state, cookies and QR state are local-only and git-ignored. Never commit `*.local.json`.
+The UI QR flow needs an auth template: it reuses an existing session's auth, or `demo/auth.json`
+(copy `auth` from `demo/session.example.json`, git-ignored). Successful QR login writes the temp
+session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`.
 
 ## Repository layout
 

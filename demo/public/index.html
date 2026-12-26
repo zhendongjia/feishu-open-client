@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Feishu read-only demo</title>
+<title>Feishu Open Client</title>
 <style>
   body { margin: 0; font: 14px system-ui, "Segoe UI", sans-serif; background: #f6f7f9; color: #222; }
   header { padding: 12px 18px; background: #1f2d44; color: #fff; display: flex; gap: 16px; align-items: center; }
@@ -21,9 +21,12 @@
   .msg { max-width: 78%; margin: 8px 0; padding: 8px 12px; background: #fff; border: 1px solid #e0e5ec; border-radius: 8px; white-space: pre-wrap; word-break: break-word; }
   .msg .h { color: #666; font-size: 12px; margin-bottom: 4px; }
   #status { color: #ffd; }
+  #login { display: none; max-width: 520px; margin: 48px auto; padding: 24px; background: #fff; border: 1px solid #d8dde6; border-radius: 12px; text-align: center; }
+  #login img { width: 240px; height: 240px; display: block; margin: 14px auto; }
+  #loginmsg { white-space: pre-wrap; color: #1f2d44; }
 </style>
 <header>
-  <strong>Feishu read-only demo</strong>
+  <strong>Feishu Open Client</strong>
   <span id="status">checking…</span>
   <input id="q" placeholder="搜索当前会话">
   <button id="search">搜索</button>
@@ -33,6 +36,12 @@
   <button id="refresh">刷新会话</button>
   <button id="snapshot">当前消息快照</button>
 </header>
+<div id="login">
+  <h3>登录飞书</h3>
+  <p id="loginmsg">当前没有可用登录态。</p>
+  <button id="loginbtn">扫码登录</button>
+  <div id="qrarea"></div>
+</div>
 <main>
   <section id="chats"><div>加载中…</div></section>
   <section id="right">
@@ -64,10 +73,17 @@ async function api(path) {
   if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
   return j;
 }
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
 async function loadStatus() {
   const s = await api('/api/status');
   currentUserId = s.user_id || null;
   $('#status').textContent = s.loggedIn ? 'session loaded' : 'no session (demo/session.local.json missing)';
+  return s;
 }
 async function loadChats() {
   $('#chats').innerHTML = '<div>加载中…</div>';
@@ -357,6 +373,62 @@ function connectEvents() {
   };
   eventSource.onerror = () => { $('#status').textContent = 'session loaded · push reconnecting…'; };
 }
-loadStatus().then(loadChats).then(connectEvents);
+let qrPollTimer = null;
+function stopQrPolling() { if (qrPollTimer) { clearInterval(qrPollTimer); qrPollTimer = null; } }
+function showLogin() {
+  $('#login').style.display = 'block';
+  $('main').style.display = 'none';
+  $('#loginbtn').disabled = false;
+  $('#loginbtn').onclick = startQrLogin;
+  $('#loginmsg').textContent = '当前没有可用登录态。点击下方按钮生成二维码，然后用手机飞书扫码并确认。';
+}
+async function startQrLogin() {
+  stopQrPolling();
+  $('#qrarea').innerHTML = '';
+  $('#loginbtn').disabled = true;
+  $('#loginmsg').textContent = '正在生成二维码…';
+  try {
+    const j = await post('/api/login/qr/init', {});
+    const img = document.createElement('img'); img.src = j.qr_data_url; img.alt = '飞书登录二维码';
+    $('#qrarea').appendChild(img);
+    $('#loginmsg').textContent = '请用手机飞书扫码并确认。' + (j.has_auth_template ? '' : '\n注意：缺少 auth 模板，扫码后仍需配置 demo/auth.json 或使用 CLI --auth。');
+    $('#loginbtn').disabled = false;
+    qrPollTimer = setInterval(async () => {
+      try {
+        const p = await post('/api/login/qr/poll', {});
+        if (p.logged_in) {
+          stopQrPolling();
+          $('#loginmsg').textContent = '登录成功，正在加载…';
+          await finishLogin();
+        } else if (p.need_auth) {
+          stopQrPolling();
+          $('#loginmsg').textContent = p.error || '缺少 auth 模板';
+          $('#qrarea').innerHTML = '';
+        } else if (p.expired || p.status === 5 || p.next_step === 'qr_login_expired') {
+          stopQrPolling();
+          $('#loginmsg').textContent = '二维码已过期，请重新点击“扫码登录”。';
+          $('#qrarea').innerHTML = '';
+        } else if (p.status === 2) $('#loginmsg').textContent = '已扫码，请在手机上确认。';
+        else if (p.status === 1) $('#loginmsg').textContent = '等待扫码…';
+        else if (p.error) $('#loginmsg').textContent = p.error;
+      } catch (e) { stopQrPolling(); $('#loginmsg').textContent = '登录轮询失败：' + e.message; }
+    }, 1500);
+  } catch (e) {
+    $('#loginbtn').disabled = false;
+    $('#loginmsg').textContent = '生成二维码失败：' + e.message;
+  }
+}
+async function finishLogin() {
+  $('#login').style.display = 'none';
+  $('main').style.display = 'grid';
+  try {
+    const s = await loadStatus();
+    if (s.loggedIn) { await loadChats(); connectEvents(); }
+  } catch (e) { $('#meta').textContent = '加载失败：' + e.message; }
+}
+loadStatus().then(s => {
+  if (s.loggedIn) { loadChats(); connectEvents(); }
+  else showLogin();
+}).catch(e => { $('#status').textContent = 'status error: ' + e.message; showLogin(); });
 </script>
 </html>

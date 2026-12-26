@@ -36,7 +36,8 @@ Known gaps to close before calling the client complete:
 
 ## Gate 1 — Complete open-source client
 
-- [ ] Stable login screen + session persistence (never commit credentials)
+- [ ] Stabilize login UX: web QR login panel + /api/login/qr/* now present, temp session persisted;
+      expiry/logout/multiple accounts still pending
 - [ ] Chat list / unread / search / filters
 - [ ] Message timeline with full type rendering, images, files, links
 - [ ] Compose: text, @ picker, reply, mention, recall, reactions, attachments

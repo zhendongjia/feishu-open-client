@@ -6,6 +6,7 @@ node_modules/
 *.local.json
 *.local.png
 session.local.json
+auth.json
 qrlogin.local.json
 qrlogin.local.png
 cookie-key.b64

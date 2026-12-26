@@ -107,3 +107,4 @@
 `n- 第5轮: searchMessages 解析 offset/size；分页/上传路由试验均未通（证据 search-pagination-and-upload-probe.json）。
 `n- 第6轮: PUSH_MESSAGES ACK 接入 frontier.cjs，重发 4→1；证据 frontier-push-ack-success.json。
 `n- 第7轮: Frontier close 自动重连3s+广播reconnect，hook验证后发消息仍收push；status push_connected；证据 frontier-reconnect-success.json。
+`n- 第8轮: Web UI 扫码登录面板 + /api/login/qr/*；无session init/poll/cancel 实测；证据 ui-qr-login-api.json。

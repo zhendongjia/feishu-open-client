@@ -52,6 +52,21 @@ with `front_user_id`; the returned `session` + `session_list` cookies authorized
 (`PullChangeLists(70007)` → 164 chats) and `/api/status → loggedIn:true`.
 The temporary QR state/png/cookies are cleaned after login; never commit them.
 
+### QR login from the web UI
+
+When `/api/status` says `loggedIn:false`, the page shows a 扫码登录 panel. Endpoints:
+
+- `POST /api/login/qr/init` → `{status,next_step,qr_data_url,has_auth_template}` (QR PNG as data URL;
+  flow keys/cookies stay in server memory and are never returned)
+- `POST /api/login/qr/poll` → status 1/2/5 or `{logged_in:true,user_id}` after `enter_app`
+- `POST /api/login/qr/cancel` → discard the in-memory flow
+
+On success the server writes the temp `session.local.json`, switches the in-process client to the
+new cookie, clears `allowSend`, and restarts Frontier. It needs an auth template from the existing
+session or `demo/auth.json` (copy `auth` from `session.example.json`; git-ignored).
+Verified without a session: init → data:image/png URL (4138 chars), poll status 1, cancel, next poll 400.
+The UI success path relies on the QR flow already verified end-to-end via the CLI.
+
 ## CLI (generic tool adapter)
 
 `demo/cli.cjs` is a zero-dependency CLI over the same HTTP API (set `FEISHU_DEMO_URL` if not on 3377):

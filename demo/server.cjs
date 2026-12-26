@@ -10,6 +10,7 @@ const { MultipipeClient } = require('../prototype/multipipe.cjs');
 const { decodeMessageContent } = require('../prototype/content.cjs');
 const { downloadImageMessage, downloadFileMessage } = require('../prototype/media.cjs');
 const { FrontierClient } = require('../prototype/frontier.cjs');
+const QRLOGIN = require('./qrlogin-core.cjs');
 
 const PORT = Number(process.env.PORT || 3377);
 const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
@@ -22,11 +23,19 @@ if (fs.existsSync(sessionFile)) {
 let frontier = null;
 let frontierConnecting = null;
 let frontierReconnectTimer = null;
+let loginFlow = null;
 const sseClients = new Set();
 function sseSend(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch {} }
 function sseBroadcast(obj) { for (const r of sseClients) sseSend(r, obj); }
 function publicPushMessages(map) {
   return Object.values(map || {}).map(m => ({ id: m.id, chat_id: m.chatId, position: m.position, type: m.type, from_id: m.fromId }));
+}
+function authForQrLogin() {
+  if (client && client.auth) return client.auth;
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'auth.json'), 'utf8'));
+    return j.auth || j;
+  } catch { return null; }
 }
 function scheduleFrontierReconnect(delay = 3000) {
   if (frontierReconnectTimer) return;
@@ -95,6 +104,37 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (u.pathname === '/' || u.pathname === '/index.html') return sendFile(res, path.join(publicDir, 'index.html'));
     if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected) });
+    if (u.pathname === '/api/login/qr/init' && req.method === 'POST') {
+      loginFlow = await QRLOGIN.initQrLogin();
+      const qr_data_url = await QRLOGIN.qrDataUrl(loginFlow.token);
+      return json(res, 200, { status: loginFlow.status || 0, next_step: loginFlow.next_step || 'qr_login_polling',
+        qr_data_url, has_auth_template: !!authForQrLogin() });
+    }
+    if (u.pathname === '/api/login/qr/poll' && req.method === 'POST') {
+      if (!loginFlow) return json(res, 400, { error: 'no QR login in progress' });
+      const r = await QRLOGIN.pollQrLogin(loginFlow);
+      const d = r.data || {}; const s = d.step_info || {};
+      const out = { http_status: r.httpStatus, code: r.body && r.body.code, message: r.body && r.body.message,
+        next_step: d.next_step || '', status: s.status };
+      if (d.next_step === 'enter_app') {
+        const template = authForQrLogin();
+        if (!template) { out.need_auth = true; out.error = 'QR login succeeded but no auth template; use qrlogin CLI --auth or demo/auth.json'; return json(res, 200, out); }
+        const auth = { ...template, userId: String(s.front_user_id || template.userId || '') };
+        delete auth.allowSend;
+        const cookie = QRLOGIN.cookieHeader(loginFlow.cookies);
+        client = new MultipipeClient({ cookie, auth });
+        try { fs.writeFileSync(sessionFile, JSON.stringify({ cookie, auth })); } catch {}
+        loginFlow = null;
+        if (frontier) { try { frontier.close(); } catch {} }
+        sseBroadcast({ type: 'logged_in', at: Date.now(), user_id: auth.userId });
+        out.logged_in = true; out.user_id = auth.userId;
+      } else if (s.status === 5) { out.expired = true; }
+      return json(res, 200, out);
+    }
+    if (u.pathname === '/api/login/qr/cancel' && req.method === 'POST') {
+      loginFlow = null;
+      return json(res, 200, { ok: true });
+    }
     if (process.env.FEISHU_TEST_HOOKS === '1' && u.pathname === '/api/_test/frontier/close' && req.method === 'POST') {
       if (!frontier || !frontier.ws) return json(res, 200, { closed: false });
       try { frontier.ws.close(); } catch {}
