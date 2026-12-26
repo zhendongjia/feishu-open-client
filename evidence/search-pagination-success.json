@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "finding": "11021 message search paginates by setting commonFilter.timeRange.endTime to the response GeoStrategyInfos...im_search_message.last_returned_message_timestamp. The boundary message repeats, so dedupe by message_id.",
+  "method": {
+    "page1": "commonFilter {includeOuterTenant:true}",
+    "next": "commonFilter plus timeRange {endTime: last_returned_message_timestamp}",
+    "dedupe": "message_id",
+    "fetchAll": "loop until has_more=false / no new results / maxPages (default 12), 120ms pause"
+  },
+  "tests": {
+    "global_query_的": {"pages": 12, "results": 169, "unique": 169, "unique_chats": 21, "total_field": 100, "has_more": true, "note": "total field capped at 100, actual >169; stops at maxPages, not exhausted"},
+    "global_query_SSE": {"pages": 1, "results": 7, "total": 7, "has_more": false, "unique_chats": 6},
+    "global_query_ACK_验证": {"pages": 1, "results": 3, "total": 3, "has_more": false},
+    "chat_scoped_query_的": {"pages": 1, "results": 8, "total": 8, "has_more": false, "unique_chats": 1}
+  },
+  "api": "GET /api/search_server?q=...&all=1&max_pages=N&end_time=T; default all=0 returns one time-cursor page and next_end_time",
+  "cli": "node demo/cli.cjs search-server <query...> [--chat id] [--all] [--max-pages N] [--end-time T]",
+  "note": "Earlier pagination token/seq/timestamp guesses failed; this time-range cursor approach works."
+}

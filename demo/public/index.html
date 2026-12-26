@@ -275,8 +275,8 @@ $('#searchserver').onclick = async () => {
   if (!q) { $('#meta').textContent = '请输入搜索词'; return; }
   $('#messages').textContent = '正在服务端搜索…';
   try {
-    const j = await api('/api/search_server?q=' + encodeURIComponent(q));
-    $('#meta').textContent = '服务端搜索「' + q + '」：' + j.results.length + ' 条' + (j.total ? '（total ' + j.total + '，has_more=' + j.has_more + '）' : '');
+    const j = await api('/api/search_server?q=' + encodeURIComponent(q) + '&all=1');
+    $('#meta').textContent = '服务端搜索「' + q + '」：' + j.results.length + ' 条' + (j.total ? '（total ' + j.total + '，has_more=' + j.has_more + '，pages=' + (j.pages || 1) + '）' : '');
     $('#messages').innerHTML = '';
     if (!j.results.length) { $('#messages').textContent = '没有结果'; return; }
     for (const r of j.results) {

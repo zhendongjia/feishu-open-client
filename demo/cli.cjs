@@ -48,7 +48,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   reactions <messageId...> | --chat <chatId>
   messages <chatId> [--tail N] [--json]
   search <chatId> <query...>
-  search-server <query...> [--chat <chatId>] [--limit N]
+  search-server <query...> [--chat <chatId>] [--limit N] [--all] [--max-pages N] [--end-time N]
   position <chatId>
   send <chatId> <text...> [--root <messageId>] [--at <userId>]
   send-image <chatId> <imageKey> [--root <messageId>] [--thumbnail <imageKey>]
@@ -127,14 +127,21 @@ session's auth.allowSend=true. image/file write only when an output path is give
     return;
   }
   if (cmd === 'search-server' || cmd === 'search_server') {
-    const q = rest.join(' ').trim();
-    if (!q) throw new Error('query required');
+    const allIdx = rest.indexOf('--all'); let all = false;
+    if (allIdx >= 0) { all = true; rest.splice(allIdx, 1); }
     const chatId = takeFlag('--chat', null);
     const limit = takeFlag('--limit', '20');
-    const qs = '?q=' + encodeURIComponent(q) + '&limit=' + encodeURIComponent(limit) + (chatId ? '&chat_id=' + encodeURIComponent(chatId) : '');
+    const maxPages = takeFlag('--max-pages', null);
+    const endTime = takeFlag('--end-time', null);
+    const q = rest.join(' ').trim();
+    if (!q) throw new Error('query required');
+    let qs = '?q=' + encodeURIComponent(q) + '&limit=' + encodeURIComponent(limit) + (chatId ? '&chat_id=' + encodeURIComponent(chatId) : '');
+    if (all) qs += '&all=1';
+    if (maxPages) qs += '&max_pages=' + encodeURIComponent(maxPages);
+    if (endTime) qs += '&end_time=' + encodeURIComponent(endTime);
     const j = await api('GET', '/api/search_server' + qs);
     if (JSON_MODE) return out(j);
-    console.log(`server search "${q}": ${j.results.length} results (total=${j.total}, has_more=${j.has_more})`);
+    console.log(`server search "${q}": ${j.results.length} results (total=${j.total}, has_more=${j.has_more}, pages=${j.pages || 1}${j.next_end_time ? ', next_end_time=' + j.next_end_time : ''})`);
     for (const r of j.results) console.log(`${r.chat_id || '?'}  ${r.message_id}  ${String(r.summary || '').replace(/<[^>]+>/g, '')}`);
     return;
   }

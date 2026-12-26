@@ -102,8 +102,10 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 
 ## Known gaps (open work)
 
-- Server-side search first page returns 15 items; global total=100/has_more=true and pagination
-  token is not decoded yet. Chat-scoped search is exhaustive for the observed query (7/7).
+- Server-side search uses a time-range cursor for pagination (`commonFilter.timeRange.endTime` =
+  last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
+  (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
+  (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
 - Local-file upload to obtain a new image_key/file_key is not implemented; IMAGE/FILE send by
   reusing existing image_key/file_key works (verified self chat).
 - Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.

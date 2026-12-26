@@ -219,7 +219,10 @@ const server = http.createServer(async (req, res) => {
       if (!q) return json(res, 400, { error: 'q required' });
       const chatId = u.searchParams.get('chat_id') || null;
       const limit = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));
-      const out = await client.searchMessages(q, { chatId, pageSize: limit });
+      const all = ['1', 'true', 'yes'].includes(String(u.searchParams.get('all') || '').toLowerCase());
+      const maxPages = Math.max(1, Math.min(30, Number(u.searchParams.get('max_pages') || 12)));
+      const endTime = u.searchParams.get('end_time') ? Number(u.searchParams.get('end_time')) : null;
+      const out = await client.searchMessages(q, { chatId, pageSize: limit, fetchAll: all, maxPages, endTime });
       return json(res, 200, { query: q, chat_id: chatId, ...out });
     }
     if (u.pathname === '/api/chatters') {

@@ -218,50 +218,77 @@ class MultipipeClient {
   /**
    * 11021 UNIVERSAL_SEARCH — server-side message search, verified 2026-12-26.
    * tagName SEARCH_IN_CHAT_SCENE with entity type 5 returns MESSAGE results.
-   * If chatId is supplied, commonFilter.chatId scopes it to that chat; without
-   * it the search is cross-chat. Default result page was 15 items with
-   * header total=100/hasMore=1; pagination token not exposed in the observed
-   * header yet (pagination is not implemented here).
+   * chatId scopes to commonFilter.chatId; without it the search is cross-chat.
+   *
+   * Pagination (verified 2026-12-26): the response header JSON exposes
+   * GeoStrategyInfos...im_search_message.last_returned_message_timestamp. Set
+   * commonFilter.timeRange.endTime to that value to get older messages; the
+   * boundary message repeats, so de-dupe by message_id. fetchAll loops until
+   * has_more=false / no new results / maxPages. next_end_time lets callers
+   * fetch the next manually.
    */
-  async searchMessages(query, { chatId = null, pageSize = 20 } = {}) {
+  async searchMessages(query, { chatId = null, pageSize = 20, fetchAll = false, maxPages = 12, endTime = null } = {}) {
     if (!query || !String(query).trim()) throw new Error('query is required');
-    const rid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
-    const commonFilter = { includeOuterTenant: true };
-    if (chatId) commonFilter.chatId = String(chatId);
-    const req = { header: {
-      searchSession: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()),
-      sessionSeqId: 1, query: String(query), pageSize: Number(pageSize) || 20,
-      searchContext: { tagName: 'SEARCH_IN_CHAT_SCENE', sourceKey: 'messenger', commonFilter, entityItems: [{ type: 5 }] },
-    } };
-    const payload = encode('search.v2.UniversalSearchRequest', req, clientRoot);
-    const packet = encode('improto.Packet', { cmd: 11021, payloadType: 1, payload, cid: rid }, serverRoot);
-    const res = await this.fetchImpl(this.origin, { method: 'POST', headers: this._headers(11021, rid), body: packet, redirect: 'manual' });
-    const raw = Buffer.from(await res.arrayBuffer());
-    if (res.status !== 200) { const e = new Error('search HTTP ' + res.status + ' logid=' + (res.headers.get('x-tt-logid') || '')); e.status = res.status; e.raw = raw; throw e; }
-    const wrapper = decode('improto.Packet', raw, serverRoot);
-    if (!wrapper.payload) throw new Error('search packet has no payload');
-    const body = Buffer.from(wrapper.payload, 'base64');
-    const top = readWireFields(body);
-    const header = readWireFields((wireField(top, 1) || {}).bytes || Buffer.alloc(0));
-    const results = [];
-    for (const r of top.filter(x => x.field === 2)) {
-      const rf = readWireFields(r.bytes); const id = wireText(rf, 1);
-      const metaWrap = wireField(rf, 7); let chat = '', sender = '';
-      if (metaWrap && metaWrap.bytes) {
-        const m5 = wireField(readWireFields(metaWrap.bytes), 5);
-        if (m5 && m5.bytes) { const mf = readWireFields(m5.bytes); chat = wireText(mf, 6); sender = wireText(mf, 8); }
+    const seen = new Set(); const results = [];
+    let pages = 0, total = 0, hasMore = false, offset = 0, size = 0, rawBytes = 0;
+    let nextEndTime = endTime;
+    while (pages < (fetchAll ? Math.max(1, Number(maxPages) || 12) : 1)) {
+      const rid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+      const commonFilter = { includeOuterTenant: true };
+      if (chatId) commonFilter.chatId = String(chatId);
+      if (nextEndTime) commonFilter.timeRange = { endTime: Number(nextEndTime) };
+      const req = { header: {
+        searchSession: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()),
+        sessionSeqId: 1, query: String(query), pageSize: Number(pageSize) || 20,
+        searchContext: { tagName: 'SEARCH_IN_CHAT_SCENE', sourceKey: 'messenger', commonFilter, entityItems: [{ type: 5 }] },
+      } };
+      const payload = encode('search.v2.UniversalSearchRequest', req, clientRoot);
+      const packet = encode('improto.Packet', { cmd: 11021, payloadType: 1, payload, cid: rid }, serverRoot);
+      const res = await this.fetchImpl(this.origin, { method: 'POST', headers: this._headers(11021, rid), body: packet, redirect: 'manual' });
+      const raw = Buffer.from(await res.arrayBuffer());
+      if (res.status !== 200) { const e = new Error('search HTTP ' + res.status + ' logid=' + (res.headers.get('x-tt-logid') || '')); e.status = res.status; e.raw = raw; throw e; }
+      const wrapper = decode('improto.Packet', raw, serverRoot);
+      if (!wrapper.payload) throw new Error('search packet has no payload');
+      const body = Buffer.from(wrapper.payload, 'base64');
+      rawBytes += body.length;
+      const top = readWireFields(body);
+      const header = readWireFields((wireField(top, 1) || {}).bytes || Buffer.alloc(0));
+      const page = [];
+      for (const r of top.filter(x => x.field === 2)) {
+        const rf = readWireFields(r.bytes); const id = wireText(rf, 1);
+        const metaWrap = wireField(rf, 7); let chat = '', sender = '';
+        if (metaWrap && metaWrap.bytes) {
+          const m5 = wireField(readWireFields(metaWrap.bytes), 5);
+          if (m5 && m5.bytes) { const mf = readWireFields(m5.bytes); chat = wireText(mf, 6); sender = wireText(mf, 8); }
+        }
+        page.push({ message_id: id, type: wireField(rf, 2) ? Number(wireField(rf, 2).value) : null,
+          title: wireText(rf, 3), summary: wireText(rf, 4), chat_id: chat, sender_id: sender });
       }
-      results.push({ message_id: id, type: wireField(rf, 2) ? Number(wireField(rf, 2).value) : null,
-        title: wireText(rf, 3), summary: wireText(rf, 4), chat_id: chat, sender_id: sender });
+      let extras = {};
+      try { extras = JSON.parse(wireText(header, 5) || '{}'); } catch {}
+      pages++;
+      total = extras.total !== undefined ? Number(extras.total) : (wireField(header, 3) ? Number(wireField(header, 3).value) : page.length);
+      hasMore = extras.HasMore !== undefined ? !!extras.HasMore : !!(wireField(header, 4) && wireField(header, 4).value);
+      offset = extras.offset !== undefined ? Number(extras.offset) : 0;
+      size = extras.size !== undefined ? Number(extras.size) : page.length;
+      let added = 0;
+      for (const r of page) if (r.message_id && !seen.has(r.message_id)) { seen.add(r.message_id); results.push(r); added++; }
+      // Find the last returned message timestamp from the geo strategy anchor.
+      let anchor = 0;
+      for (const g of Object.values(extras.GeoStrategyInfos || {})) {
+        for (const si of (g.strategies_infos || [])) {
+          const st = si.strategies && si.strategies.im_search_message;
+          if (st && Number(st.last_returned_message_timestamp) > anchor) anchor = Number(st.last_returned_message_timestamp);
+        }
+      }
+      const prevEnd = nextEndTime;
+      nextEndTime = anchor || null;
+      if (!fetchAll) break;
+      if (!hasMore || !anchor || anchor === prevEnd || added === 0) break;
+      await new Promise(r => setTimeout(r, 120));
     }
-    let extras = {};
-    try { extras = JSON.parse(wireText(header, 5) || '{}'); } catch {}
-    const total = extras.total !== undefined ? Number(extras.total) : (wireField(header, 3) ? Number(wireField(header, 3).value) : results.length);
-    const hasMore = extras.HasMore !== undefined ? !!extras.HasMore : !!(wireField(header, 4) && wireField(header, 4).value);
-    return { results, total, has_more: hasMore,
-      offset: extras.offset !== undefined ? Number(extras.offset) : 0,
-      size: extras.size !== undefined ? Number(extras.size) : results.length,
-      raw_size: body.length };
+    return { results, total, has_more: hasMore, offset, size, pages,
+      next_end_time: fetchAll ? null : nextEndTime, fetched: results.length, raw_size: rawBytes };
   }
 
   /** 25 PUT_REACTION; returns { count }. */

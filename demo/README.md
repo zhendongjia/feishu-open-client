@@ -85,7 +85,7 @@ node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
 node demo/cli.cjs search <chatId> <query>
-node demo/cli.cjs search-server <query> [--chat <chatId>] [--limit N]
+node demo/cli.cjs search-server <query> [--chat <chatId>] [--limit N] [--all] [--max-pages N] [--end-time N]
 node demo/cli.cjs position <chatId>
 node demo/cli.cjs send <chatId> <text> [--root <messageId>] [--at <userId>]
 node demo/cli.cjs recall <messageId>
@@ -119,13 +119,18 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/snapshot`: `readAllCurrentMessages()` across all chats; combines hasMore pages.
 - `GET /api/search?chat_id=...&q=...`: local substring search over that chat's **full history**
   (fetched via position scan).
-- `GET /api/search_server?q=...&chat_id=<optional>&limit=N`: **server-side** message search via
+- `GET /api/search_server?q=...&chat_id=<optional>&limit=N&all=1&max_pages=12&end_time=T`:
+  **server-side** message search via
   gateway `UNIVERSAL_SEARCH(11021)` + `search.v2.UniversalSearchRequest`. Payload:
   `searchContext.tagName='SEARCH_IN_CHAT_SCENE'`, `entityItems:[{type:5}]`; optional
   `commonFilter.chatId` scopes to a chat. Returned `results` are parsed from the 8.12 wire
   (field1=messageId, 3=title, 4=highlight summary, 7→5 meta: 6=chatId, 8=senderId).
-  Verified: global 的→15 results across 8 chats (total=100, has_more=true);
-  chat-scoped 的→7/7 with has_more=false. Global pagination token is not decoded yet.
+  Pagination: set `commonFilter.timeRange.endTime` to the response
+  `GeoStrategyInfos…im_search_message.last_returned_message_timestamp`; the boundary message
+  repeats so results are deduped by id. `all=1` loops (default max_pages=12, 120ms pause) until
+  has_more=false / no new / maxPages. Verified: SSE 7/7 has_more=false; 的 chat-scoped 8/8;
+  的 global 12 pages →169 unique results (total field caps at 100, still has_more=true).
+  Without `all=1` one page is returned with `next_end_time` for manual continuation.
 - `POST /api/send` `{chat_id, text}`: one TEXT message via gateway `PUT_MESSAGE(5)`.
   **Disabled by default**; requires `auth.allowSend: true` in the local session (or a session JSON
   explicitly written for a test chat). Returns `message_id`, `position`, `chat_id`.

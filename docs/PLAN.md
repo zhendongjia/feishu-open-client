@@ -12,8 +12,9 @@ Known gaps to close before calling the client complete:
       `commonFilter.chatId`. Manual 8.12 wire parse (clientRoot SearchResult schema is older than
       the response). Verified global 的=15 results/8 chats total=100 has_more=true; chat-scoped
       的=7/7 has_more=false. Endpoints: /api/search_server, CLI search-server, UI 服务端搜索.
-      offset/size from header extras parsed (offset=15). Global pagination token not decoded yet:
-      seq increment, token=15/16/base64, last message id, last timestamp all returned page 1 again.
+      offset/size from header extras parsed (offset=15). **Pagination solved later via**
+      `commonFilter.timeRange.endTime = last_returned_message_timestamp`, dedupe by message id:
+      SSE 7/7 has_more=false; 的 chat 8/8; 的 global 12 pages→169 unique (total caps at100).
 - [x] IMAGE send reusing an existing ImageV2 image_key: `Content.imageKey` + wire field 10 set to
       imageKey (descriptor: `cryptoToken`; reference plugin: `thumbnailKey`). Verified self
       positions 282 and 283, type IMAGE, readback crypto/imageKeys; /api/send_image + UI button.
