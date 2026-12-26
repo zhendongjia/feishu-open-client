@@ -141,3 +141,5 @@
 - 第39轮: @我 未读筛选 PULL_UNREAD_AT_MESSAGE_IDS(96)+PULL_MESSAGES_BY_IDS(8)；100条→4 chats；evidence unread-at-filter.json。
 
 - 第40轮: 收藏只读模块 PULL_FAVORITES(503) + 解码消息摘要；UI/CLI；evidence favorites-list-success.json。
+
+- 第41轮: 收藏写闭环 PUT_FAVORITE(500)/REMOVE_FAVORITE(502)，API/UI/CLI；2→3→2实测；evidence favorite-write-success.json。

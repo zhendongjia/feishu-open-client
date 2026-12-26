@@ -668,3 +668,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第40轮：桌面收藏模块（只读）。PULL_FAVORITES(503) favorite.PullAllFavoritesRequest {lastId,count} → 2 条 FavObject (MESSAGE)，hasMore false；content=完整 entities.Message protobuf，decode+messageForApi 得 FILE(textLen57,media) 与 TEXT(textLen160) 摘要。501 用 PullFavoriteByIDRequest 会 HTTP400；503 才是列表。新增 MultipipeClient.pullAllFavorites、GET /api/favorites、UI header 收藏按钮+#favdlg 列表、CLI favorites；只读，无写操作；CLI验证 favorites:2。14测试+语法OK；evidence favorites-list-success.json。
 
+
+第41轮：收藏写闭环。PUT_FAVORITE(500) favorite.PutFavoriteRequest{favs:[{id,type:MESSAGE,chatId}]}→ids；REMOVE_FAVORITE(502) {ids}。实测 2→3→2，收藏 id 7723672445105769733，message 7723656154324143326。新增 Multipipe putFavorite/deleteFavorites、POST /api/favorite|unfavorite(allowSend)、UI 每条消息 收藏/取消收藏 按钮与收藏弹窗 取消收藏、CLI favorite/unfavorite。14测试/语法OK；evidence favorite-write-success.json。收藏合并(PUT_MERGE_MESSAGE_FAVORITE 504)尚未实现。
+

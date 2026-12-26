@@ -47,6 +47,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   profile [userId]
   favorites [--count N]
+  favorite <chatId> <messageId>
+  unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
   pins <chatId> [--limit N]
   pin <chatId> <messageId>
@@ -123,6 +125,17 @@ session's auth.allowSend=true. image/file write only when an output path is give
       const m = f.message || {};
       console.log(`${f.id}  ${f.type}  ${new Date(Number(f.create_time) * 1000).toLocaleString()}  ${m.type || '?'}  ${String(m.text || '').replace(/\s+/g, ' ').slice(0, 120)}`);
     }
+    return;
+  }
+  if (cmd === 'favorite') {
+    const chatId = rest[0], messageId = rest[1];
+    if (!chatId || !messageId) throw new Error('chatId and messageId required');
+    out(await api('POST', '/api/favorite', { chat_id: chatId, message_id: messageId }));
+    return;
+  }
+  if (cmd === 'unfavorite') {
+    if (!rest.length) throw new Error('favoriteId required');
+    out(await api('POST', '/api/unfavorite', { favorite_ids: rest }));
     return;
   }
   if (cmd === 'reactions') {

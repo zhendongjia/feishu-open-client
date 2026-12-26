@@ -228,6 +228,27 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { count: favorites.length, has_more: !!out.hasMore,
         last_id: favorites.length ? favorites[favorites.length - 1].id : 0, favorites });
     }
+    if (u.pathname === '/api/favorite') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.message_id || !body.chat_id) return json(res, 400, { error: 'message_id and chat_id required' });
+      const out = await client.putFavorite(body.message_id, body.chat_id);
+      const ids = (out.ids || []).map(String);
+      return json(res, 200, { ok: true, favorite_ids: ids, favorite_id: ids[0] || '' });
+    }
+    if (u.pathname === '/api/unfavorite') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      let ids = Array.isArray(body.favorite_ids) ? body.favorite_ids.map(String) : [];
+      if (body.favorite_id) ids = [...new Set([...ids, String(body.favorite_id)])];
+      if (!ids.length) return json(res, 400, { error: 'favorite_id or favorite_ids required' });
+      await client.deleteFavorites(ids);
+      return json(res, 200, { ok: true, favorite_ids: ids });
+    }
     if (u.pathname === '/api/unread_at') {
       if (!client) return json(res, 401, { error: 'no session' });
       const ua = await client.pullUnreadAtMessageIds();

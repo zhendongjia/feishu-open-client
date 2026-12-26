@@ -93,6 +93,7 @@ node demo/cli.cjs pins <chatId> | pin <chatId> <messageId> | unpin <chatId> <mes
 node demo/cli.cjs forward <messageId...> --to <chatId> [--merge]
 node demo/cli.cjs translate <messageId...> [--to en]
 node demo/cli.cjs favorites [--count N]
+node demo/cli.cjs favorite <chatId> <messageId> | unfavorite <favoriteId...>
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs edit <messageId> <newText...>
 node demo/cli.cjs search <chatId> <query>
@@ -136,6 +137,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/favorites?count=50&last_id=0`: `PULL_FAVORITES(503)` → FavObject {id,createTime,type,
   content}. content decodes as full `entities.Message` (via entities.Message decoder + messageForApi).
   Verified 2 favorites (FILE + TEXT summaries); header 收藏 button opens #favdlg; CLI favorites.
+  `POST /api/favorite {chat_id,message_id}` → `PUT_FAVORITE(500)`; `POST /api/unfavorite
+  {favorite_id|favorite_ids[]}` → `REMOVE_FAVORITE(502)` (allowSend). Verified count 2→3→2;
+  message header 收藏/取消收藏 button; favorites dialog 取消收藏.
 - `GET /api/avatar?key=<avatar.key>` (or `?chat_id=`): proxies the avatar image from
   `s1-imfile.feishucdn.com/static-resource/image/<avatar.key>` (s3 fallback) because the
   metadata `avatar.urls` pstatp host is not DNS-resolvable here. Verified 120/164 chats have

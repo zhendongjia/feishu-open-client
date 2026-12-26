@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop 收藏 write loop: add message to favorites, remove favorite",
+  "commands": {
+    "put_favorite": 500,
+    "remove_favorite": 502,
+    "put_request": "favorite.PutFavoriteRequest {favs:[{id:messageId,type:'MESSAGE',chatId}]}",
+    "remove_request": "favorite.DeleteFavoriteRequest {ids:[favoriteId]}"
+  },
+  "flow": {
+    "chat_id": "7219294446960836612",
+    "message_id": "7723656154324143326",
+    "before_count": 2,
+    "put": {"http": 200, "favorite_id": "7723672445105769733"},
+    "after_count": 3,
+    "after_has_new": true,
+    "remove": {"http": 200, "favorite_ids": ["7723672445105769733"]},
+    "final_count": 2,
+    "final_has_new": false
+  },
+  "api": ["POST /api/favorite {chat_id,message_id} (allowSend)", "POST /api/unfavorite {favorite_id|favorite_ids[]} (allowSend)"],
+  "ui": "message header 收藏/取消收藏 button (state loaded via /api/favorites), favorites dialog 取消收藏 button",
+  "cli": "favorite <chatId> <messageId> | unfavorite <favoriteId...>",
+  "notes": "manual favorites via PULL_FAVORITES(503); merge favorite (PUT_MERGE_MESSAGE_FAVORITE 504) not implemented. Test favorite cleaned up (count restored 2).",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

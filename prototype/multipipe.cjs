@@ -284,6 +284,12 @@ class MultipipeClient {
   async pullAllFavorites({ lastId = 0, count = 30 } = {}) {
     return await this.call(503, 'favorite.PullAllFavoritesRequest', { lastId: String(lastId || 0), count: Number(count) || 30 });
   }
+  async putFavorite(messageId, chatId) {
+    return await this.call(500, 'favorite.PutFavoriteRequest', { favs: [{ id: String(messageId), type: 'MESSAGE', chatId: String(chatId) }] });
+  }
+  async deleteFavorites(favoriteIds) {
+    return await this.call(502, 'favorite.DeleteFavoriteRequest', { ids: (favoriteIds || []).map(String) });
+  }
 
   /** 1000050 LIST_CALENDAR_LIST — first non-IM module extension. */
   async listCalendars() {

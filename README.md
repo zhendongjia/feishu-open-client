@@ -57,8 +57,10 @@ The IM core loop works end-to-end against the authorized test account:
 - **Message translation**: `TRANSLATE_MESSAGES_V2(126)` with `messageContexts` map keyed by
   message id (`targetLanguage=en`; en-US returns errCode 1); `/api/translate`, UI 翻译 (译文面板),
   CLI `translate`; verified 1 translation, error_code 0, decoded text 91 chars.
-- **收藏 module (read-only)**: `PULL_FAVORITES(503)` → 2 favorites; FavObject.content decodes as
-  full `entities.Message` (FILE + TEXT summaries); `/api/favorites`, header 收藏 dialog, CLI `favorites`.
+- **收藏 module**: `PULL_FAVORITES(503)` → 2 favorites; FavObject.content decodes as full
+  `entities.Message`; add `PUT_FAVORITE(500)` / remove `REMOVE_FAVORITE(502)` verified count
+  2→3→2; `/api/favorites|favorite|unfavorite`, UI 收藏 dialog + per-message toggle, CLI
+  `favorites|favorite|unfavorite`; merge favorite not yet done.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start
