@@ -77,9 +77,8 @@ The UI QR flow needs an auth template: it reuses an existing session's auth, or 
 (copy `auth` from `demo/session.example.json`, git-ignored). Successful QR login writes the temp
 session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`.
 
-`npm test` runs the offline test suite. A GitHub Actions workflow example is in
-`docs/ci-example.yml`; to enable it, copy it to `.github/workflows/ci.yml` (pushing that path requires
-GitHub CLI `workflow` scope: `gh auth refresh -s workflow`).
+`npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`
+(Ubuntu + Node 24: `npm ci` then `npm test`); `docs/ci-example.yml` remains a reference copy.
 
 ## Repository layout
 
