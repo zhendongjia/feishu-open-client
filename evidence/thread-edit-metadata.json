@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-27",
+  "chat": "7712011888304884996 (906 messages)",
+  "fields_added_to_/api/messages": ["reply_count", "thread_reply_count", "thread_position", "edit_version", "edit_time_ms", "update_time", "is_edited"],
+  "observed": {
+    "messages": 906,
+    "reply_count_gt_0": 145,
+    "max_reply_count": 21,
+    "distinct_thread_ids": 616,
+    "thread_id_length": 19,
+    "thread_id_equals_root_id_sample": false,
+    "edit_version_gt_0": 0,
+    "edit_time_ms_gt_0": 0
+  },
+  "ui": "message header shows ' · 回复 N (话题)' when reply_count>0 and ' · 已编辑' when is_edited; syntax checked",
+  "notes": "No edited messages in the two sampled histories, so edited badge is schema-prepared but not live-sampled. threadId exists on all messages (616 distinct), replyCount is the useful thread indicator."
+}

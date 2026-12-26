@@ -30,7 +30,9 @@ Known gaps to close before calling the client complete:
       pstatp url unnecessary. 120/164 chats have avatar keys; both key/chat_id endpoints returned
       200 image/png; UI chat rows show avatars.
 - [ ] Message coverage: SYSTEM/CARD/MERGE_FORWARD/FOLDER now decoded to readable text; POST HTML,
-      MEDIA, DIAGNOSE handled. Thread fields, edited-state markers and rare types still pending.
+      MEDIA, DIAGNOSE handled. `/api/messages` now exposes reply_count/thread_position/is_edited/
+      edit_version/edit_time_ms + UI reply/edit badges (906-msg group: 145 reply_count>0, 616
+      threadIds, 0 edited). Thread drill-down/edit history and rare types still pending.
       Verified on 906-msg group: SYSTEM 63/63, CARD 1, MERGE_FORWARD 2, FOLDER 2, 0 placeholders.
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; multi-emoji picker adds
       31 common types (THUMBSUP verified earlier; HEART add→count1→remove→0 verified 2026-12-27).

@@ -36,6 +36,9 @@ The IM core loop works end-to-end against the authorized test account:
 - Complex content summaries: SYSTEM (messageTemplate + contents), CARD (cardHeader + jsonCard
   text), MERGE_FORWARD (count + nested previews), FOLDER (name/size); full 906-msg group sample
   had 0 placeholder-like content types after this change
+- Reply/thread/edit metadata surfaced in `/api/messages` (`reply_count`, `thread_id`,
+  `thread_position`, `is_edited`, `edit_version`, `edit_time_ms`) + UI "回复 N / 已编辑" badges;
+  906-msg group: 145 messages with reply_count>0 (max 21), 616 distinct threadIds.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start
@@ -132,9 +135,9 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   **Workaround implemented:** add optional top-level `download_cookie` (desktop cookie) to
   `session.local.json` (or `FEISHU_DOWNLOAD_COOKIE`); `/api/file` retries with it on 403.
   Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
-- Complex content is partially decoded (above); thread fields, edited-state markers and rare
-  message types are still approximate. POST HTML is converted to readable text and MEDIA shows a
-  video summary.
+- Complex content is partially decoded (above); reply counts/thread ids/edit metadata are
+  surfaced, but full thread drill-down and edit-history views are not implemented yet. Rare
+  message types are still approximate. POST HTML is readable text and MEDIA shows a video summary.
 - `/api/calendar_events` defaults to FIRST_SCREEN; use `all=1` for full CALENDAR_VERSION sync
   (verified 2414 unique events / 25 pages). Reaction picker covers 31 common types (custom/rare
   emoji still pending).

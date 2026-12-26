@@ -129,6 +129,11 @@ function renderMessages(list) {
     div.dataset.id = m.id || '';
     const h = document.createElement('div'); h.className = 'h';
     h.textContent = (m.create_time ? new Date(Number(m.create_time)*1000).toLocaleString() : '') + ' · ' + (m.type || '?') + (m.status && m.status !== 'NORMAL' ? ' · ' + m.status : '') + ' · ' + (m.id || '');
+    if (Number(m.reply_count) > 0) {
+      const rc = document.createElement('span'); rc.textContent = ' · 回复 ' + m.reply_count + (m.thread_id ? ' (话题)' : ''); rc.title = m.thread_id || '';
+      h.appendChild(rc);
+    }
+    if (m.is_edited) { const ed = document.createElement('span'); ed.textContent = ' · 已编辑'; ed.title = m.edit_time_ms ? new Date(m.edit_time_ms).toLocaleString() : ''; h.appendChild(ed); }
     const rb = document.createElement('button'); rb.textContent = '回复'; rb.style.marginLeft = '8px';
     rb.onclick = () => { replyTarget = m.id; $('#draft').placeholder = '回复 ' + m.id + ' — 输入内容后发送'; $('#meta').textContent = '回复消息 ' + m.id + '（点其它会话或重新打开可取消）'; $('#draft').focus(); };
     h.appendChild(rb);

@@ -90,6 +90,10 @@ function messageForApi(m) {
   const out = {
     id: m.id, type: m.type, status: m.status, from_id: m.fromId, create_time: m.createTime,
     position: m.position, thread_id: m.threadId, root_id: m.rootId, parent_id: m.parentId,
+    reply_count: Number(m.replyCount || 0), thread_reply_count: Number(m.threadReplyCount || 0),
+    thread_position: Number(m.threadPosition || 0), edit_version: Number(m.editVersion || 0),
+    edit_time_ms: Number(m.editTimeMs || 0), update_time: m.updateTime || 0,
+    is_edited: !!(Number(m.editVersion || 0) > 0 || Number(m.editTimeMs || 0) > 0),
     content: m.content, text: dec.text,
   };
   if (dec.media) out.media = dec.media;
