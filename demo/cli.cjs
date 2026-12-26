@@ -47,6 +47,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   profile [userId]
   reactions <messageId...> | --chat <chatId>
+  pins <chatId> [--limit N]
+  pin <chatId> <messageId>
+  unpin <chatId> <messageId>
   messages <chatId> [--tail N] [--json]
   thread-messages <chatId> <threadId> [--json]
   thread-messages <chatId> --message <messageId>
@@ -116,6 +119,21 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log('message reactions: ' + (j.message_reactions || []).length);
     for (const mr of j.message_reactions || []) console.log(mr.messageId || '', (mr.reactions || []).map(r => (r.type || r.reactionType || '?') + '×' + (r.count || 0)).join(' '));
+    return;
+  }
+  if (cmd === 'pins') {
+    const chatId = rest[0]; if (!chatId) throw new Error('chatId required');
+    const limit = takeFlag('--limit', '50');
+    const j = await api('GET', '/api/pins?chat_id=' + encodeURIComponent(chatId) + '&limit=' + encodeURIComponent(limit));
+    if (JSON_MODE) return out(j);
+    console.log(`pins in ${chatId}: count=${j.pin_count}, onPage=${j.pins.length}, has_more=${j.has_more}`);
+    for (const p of j.pins) console.log(`${p.id}  message=${p.message_id}  chatter=${p.chatter_id}  ${p.create_time}`);
+    return;
+  }
+  if (cmd === 'pin' || cmd === 'unpin') {
+    const chatId = rest[0], messageId = rest[1];
+    if (!chatId || !messageId) throw new Error('chatId and messageId required');
+    out(await api('POST', cmd === 'pin' ? '/api/pin' : '/api/unpin', { chat_id: chatId, message_id: messageId }));
     return;
   }
   if (cmd === 'messages') {

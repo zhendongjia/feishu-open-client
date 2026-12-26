@@ -417,6 +417,51 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, action: remove ? 'remove' : 'add', message_id: body.message_id,
         reaction_type: body.reaction_type, count: r && r.count !== undefined ? r.count : null });
     }
+    if (u.pathname === '/api/pins') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit') || 50)));
+      const cursor = Number(u.searchParams.get('cursor') || 0) || 0;
+      const [out, countOut] = await Promise.all([
+        client.pullChatPins(chatId, { cursor, count: limit, withMessages: false }),
+        client.pullChatPinCount(chatId),
+      ]);
+      const pins = (out.pins || []).map(p => ({
+        id: String(p.id), chat_id: String(p.chatId), message_id: String(p.messageId),
+        chatter_id: String(p.chatterId || ''), create_time: p.createTime || 0,
+      }));
+      return json(res, 200, { chat_id: chatId, pins, pin_count: Number(countOut.count || 0),
+        has_more: !!out.hasMore, cursor: out.nextCursor || 0 });
+    }
+    if (u.pathname === '/api/pin') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.chat_id || !body.message_id) return json(res, 400, { error: 'chat_id and message_id required' });
+      const out = await client.putPin(body.chat_id, body.message_id);
+      const p = out.pin || {};
+      return json(res, 200, { ok: true, pin_id: String(p.id || ''), chat_id: String(p.chatId || body.chat_id),
+        message_id: String(p.messageId || body.message_id), create_time: p.createTime || 0 });
+    }
+    if (u.pathname === '/api/unpin') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.chat_id || (!body.pin_id && !body.message_id)) return json(res, 400, { error: 'chat_id and pin_id or message_id required' });
+      let pinId = body.pin_id ? String(body.pin_id) : '';
+      if (!pinId) {
+        const out = await client.pullChatPins(body.chat_id, { count: 100 });
+        const found = (out.pins || []).find(p => String(p.messageId) === String(body.message_id));
+        if (!found) return json(res, 404, { error: 'pin not found for this message' });
+        pinId = String(found.id);
+      }
+      await client.deletePin(pinId, body.chat_id);
+      return json(res, 200, { ok: true, pin_id: pinId, chat_id: String(body.chat_id),
+        message_id: body.message_id ? String(body.message_id) : null });
+    }
     if (u.pathname === '/api/send') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

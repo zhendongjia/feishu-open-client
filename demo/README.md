@@ -89,6 +89,7 @@ node demo/cli.cjs calendar-events [calendarId] [--limit N] [--all] [--max-pages 
 node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
+node demo/cli.cjs pins <chatId> | pin <chatId> <messageId> | unpin <chatId> <messageId>
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs edit <messageId> <newText...>
 node demo/cli.cjs search <chatId> <query>
@@ -229,6 +230,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.
+- `GET /api/pins?chat_id=...`: new 8.12 `pin.PullChatPinsRequest(5102)` with
+  `isPullUserAllPin:false` (true returns user-wide pins across chats!) + `PULL_CHAT_PIN_COUNT(5112)`.
+  `POST /api/pin {chat_id,message_id}` → `PUT_PIN(5100)`; `POST /api/unpin {chat_id,pin_id|message_id}`
+  → `DELETE_PINS(5103)`; writes need allowSend. Verified count 0→1→0, target listed/removed.
 - `GET /api/reactions[?message_id=...|?chat_id=...]`: gateway `PULL_REACTIONS(24)`; returns
  message_reactions + self_reaction_status. Verified THUMBSUP×1 and HEART 1→0 on known messages.
 - `POST /api/reaction` `{message_id, reaction_type, action:'add'|'remove'}`: gateway

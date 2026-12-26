@@ -75,6 +75,7 @@ let lastSeenPosition = 0;
 let pollBusy = false;
 let snapshotByChat = {};
 let reactionsByMessage = {};
+let pinnedByMessage = {};
 let allChatRows = [];
 let chatFilter = 'all';
 let currentMessages = [];
@@ -222,6 +223,10 @@ function renderMessages(list) {
     const qb = document.createElement('button'); qb.textContent = '👍'; qb.title = '切换 THUMBSUP 反应'; qb.style.marginLeft = '4px';
     qb.onclick = () => toggleReaction(m.id, 'THUMBSUP');
     h.appendChild(qb);
+    const pinb = document.createElement('button'); pinb.className = 'pin-btn'; pinb.textContent = '置顶';
+    pinb.title = '置顶/取消置顶这条消息'; pinb.style.marginLeft = '4px';
+    pinb.onclick = () => togglePin(m.id);
+    h.appendChild(pinb);
     const body = document.createElement('div');
     // content is rendered as text, never as HTML.
     let bodyText = m.text != null ? m.text : m.content;
@@ -291,6 +296,7 @@ async function loadMessages(chatId) {
     applyChatTab();
     loadChatters(chatId).catch(() => {});
     loadReactions(chatId).catch(() => {});
+    loadPins(chatId).catch(() => {});
   } catch (e) { $('#messages').textContent = e.message; }
 }
 function filesInMessages(list) {
@@ -317,6 +323,7 @@ function applyChatTab() {
   }
   renderMessages(list);
   applyReactions();
+  applyPins();
 }
 function switchChatTab(tab) {
   if (!currentChat) return;
@@ -344,6 +351,7 @@ async function openThread(threadId, messageId) {
     applyChatTab();
     loadChatters(currentChat).catch(() => {});
     loadReactions(currentChat).catch(() => {});
+    loadPins(currentChat).catch(() => {});
   } catch (e) { $('#meta').textContent = '话题加载失败：' + e.message; }
 }
 function reactionMine(r) {
@@ -412,6 +420,38 @@ async function loadReactions(chatId) {
     reactionsByMessage = map;
     applyReactions();
   } catch (e) { reactionsByMessage = {}; }
+}
+async function loadPins(chatId) {
+  try {
+    const j = await api('/api/pins?chat_id=' + encodeURIComponent(chatId));
+    const map = {};
+    for (const p of j.pins || []) map[String(p.message_id)] = p;
+    pinnedByMessage = map;
+    applyPins();
+  } catch (e) { pinnedByMessage = {}; applyPins(); }
+}
+function applyPins() {
+  for (const el of document.querySelectorAll('.msg')) {
+    const h = el.querySelector('.h'); if (!h) continue;
+    h.querySelectorAll('.pin-mark').forEach(e => e.remove());
+    const p = pinnedByMessage[el.dataset.id];
+    if (p) {
+      const s = document.createElement('span'); s.className = 'pin-mark'; s.textContent = ' · 📌 已置顶';
+      s.title = 'pin ' + p.id; h.appendChild(s);
+    }
+    const pb = h.querySelector('.pin-btn'); if (pb) pb.textContent = p ? '取消置顶' : '置顶';
+  }
+}
+async function togglePin(messageId) {
+  if (!currentChat) return;
+  const existing = pinnedByMessage[messageId];
+  try {
+    const r = await fetch(existing ? '/api/unpin' : '/api/pin', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(existing ? { chat_id: currentChat, pin_id: existing.id, message_id: messageId } : { chat_id: currentChat, message_id: messageId }) });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await loadPins(currentChat);
+  } catch (e) { alert('置顶操作失败：' + e.message); }
 }
 async function toggleReaction(messageId, type) {
   if (!currentChat) return;

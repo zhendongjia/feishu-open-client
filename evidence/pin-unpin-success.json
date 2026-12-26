@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop message pin/unpin and chat pin list (new 8.12 pin protocol)",
+  "commands": {"put_pin": 5100, "pull_pins_by_message_ids": 5101, "pull_chat_pins": 5102, "delete_pins": 5103, "pull_chat_pin_count": 5112},
+  "important_parameter": "pin.PullChatPinsRequest.isPullUserAllPin=false is required for the current chat; true returns user-wide pins across chats (100+ with hasMore; chatId differs).",
+  "flow": {
+    "chat_id": "7219294446960836612",
+    "message_id": "7723656154324143326",
+    "before": {"count": 0, "pins": 0},
+    "pin": {"http": 200, "pin_id": "7723668863564401970", "create_time": "1798306792892"},
+    "after": {"count": 1, "pins": 1, "target_present": true},
+    "unpin": {"http": 200, "pin_id": "7723668863564401970"},
+    "final": {"count": 0, "pins": 0, "target_present": false}
+  },
+  "api": ["GET /api/pins?chat_id= (list + count)", "POST /api/pin {chat_id,message_id} (allowSend)", "POST /api/unpin {chat_id,pin_id|message_id} (allowSend)"],
+  "ui": "per-message 置顶/取消置顶 button + 📌 已置顶 marker via loadPins/applyPins",
+  "cli": "pins <chatId> | pin <chatId> <messageId> | unpin <chatId> <messageId>",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK; state restored (count 0)"
+}

@@ -48,9 +48,10 @@ Desktop shows 消息 / 文件 / 云文档 / “+”.
 ## Message actions
 
 Implemented: reply, @ mention, quote reply, recall, read/unread, THUMBSUP + full 182-emoji picker,
-local/server search, copy-on-selection (browser native), thread view, edited marker.
+local/server search, copy-on-selection (browser native), thread view, edited marker, pin/unpin
+(new 8.12 pin protocol 5100/5102/5103/5112; `/api/pins|pin|unpin`; UI 置顶 + 📌 marker).
 - Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
-- Missing: forward, multi-select, pin, translate, reply-in-thread targeting, merge-forward send,
+- Missing: forward, multi-select, translate, reply-in-thread targeting, merge-forward send,
   copy as text/image, save to docs, mark unread, delete, message info.
 
 ## Media / files

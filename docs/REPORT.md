@@ -655,3 +655,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第34轮：GitHub workflow scope+CI。用户完成 gh auth refresh -s workflow device flow（F4F5-0821）；gh auth status scopes=gist,read:org,repo,workflow。新增 .github/workflows/ci.yml（ubuntu,node24,npm ci,npm test），commit dac1eea，run 51982438187 completed success 15s（offline-tests 7s）。发布 v0.1.0-alpha.4 release notes；README latest link更新。
 
 第35轮：桌面parity盘点+会话筛选/顶栏tabs。用户要求对齐官方桌面版而非web。读桌面主窗截图(左侧16模块/筛选): 新增 docs/DESKTOP-PARITY.md 矩阵。Chat字段补充 chat_mode/is_muted/is_meeting/is_customer_service；UI筛选栏 全部164/未读85/单聊44/群组120/话题群1/会议1/免打扰3；chat tabs 消息/文件/云文档 (self 296 msgs files28 docs2)。API计数已验；UI语法OK；headless Chrome --dump-dom在当前host输出空所以未做截图级验证。evidence desktop-chat-filters.json。
+
+第36轮：桌面消息置顶pin/unpin。新8.12 pin协议命令：PUT_PIN5100/PULL_PINS_BY_MESSAGE_IDS5101/PULL_CHAT_PINS5102/DELETE_PINS5103/PULL_CHAT_PIN_COUNT5112。关键:isPullUserAllPin=false才是当前chat pins(true返跨会话用户pins)。实测:before count0→PUT pin id7723668863564401970→PULL_CHAT_PINS count1/target listed→unpin→count0/target gone。新增MultipipeClient方法、/api/pins|pin|unpin、UI置顶按钮+📌已置顶、CLI pins/pin/unpin；14 tests及语法OK；evidence pin-unpin-success.json。

@@ -47,6 +47,9 @@ The IM core loop works end-to-end against the authorized test account:
 - Message editing wired via `messages.EditMessageRequest` (cmd **900010**), `POST /api/edit`,
   UI 编辑 button (own TEXT) and CLI `edit`; the gateway accepts the command but the test tenant
   rejects: `管理员已设置不允许编辑消息`, so live edit success is not verified.
+- **Pin/unpin messages**: new 8.12 pin protocol (`PUT_PIN 5100`, `PULL_CHAT_PINS 5102`,
+  `DELETE_PINS 5103`, `PULL_CHAT_PIN_COUNT 5112`), `/api/pins|/api/pin|/api/unpin`, UI
+  置顶/取消置顶 + 📌 已置顶, CLI `pins/pin/unpin`; verified pin_count 0→1→0 and message restored.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start

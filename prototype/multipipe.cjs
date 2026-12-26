@@ -222,6 +222,23 @@ class MultipipeClient {
     return { maxPosition: Number(pos), result: out };
   }
 
+  /** Pin / unpin a message in a chat (new 8.12 pin protocol, commands 5100-5112). */
+  async pullChatPins(chatId, { cursor = 0, count = 50, withMessages = false } = {}) {
+    return await this.call(5102, 'pin.PullChatPinsRequest', {
+      chatId: String(chatId), cursor: Number(cursor) || 0, count: Number(count) || 50,
+      isPullUserAllPin: false, withMessages: !!withMessages,
+    });
+  }
+  async putPin(chatId, messageId) {
+    return await this.call(5100, 'pin.PutPinRequest', { chatId: String(chatId), messageId: String(messageId) });
+  }
+  async deletePin(pinId, chatId) {
+    return await this.call(5103, 'pin.DeletePinRequest', { id: String(pinId), chatId: String(chatId) });
+  }
+  async pullChatPinCount(chatId) {
+    return await this.call(5112, 'pin.PullChatPinCountRequest', { chatId: String(chatId) });
+  }
+
   /** 1000050 LIST_CALENDAR_LIST — first non-IM module extension. */
   async listCalendars() {
     return await this.call(1000050, 'calendars.ListCalendarListRequest', { lastUpdateTime: 0 });
