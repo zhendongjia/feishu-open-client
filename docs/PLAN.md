@@ -56,7 +56,7 @@ Known gaps to close before calling the client complete:
 - [x] Public GitHub repo: https://github.com/zhendongjia/feishu-open-client (owner zhendongjia, MIT, main)
 - [x] GitHub CLI authenticated by user via device flow; repo created and pushed
 - [x] Confirm no credentials / chat text in tracked files
-- [ ] Add topics, publish first pre-release
+- [x] Topics + first pre-release: https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.1
 
 ## Gate 3 — Multi-day trial
 
