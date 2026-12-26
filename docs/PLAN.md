@@ -34,9 +34,9 @@ Known gaps to close before calling the client complete:
       edit_version/edit_time_ms + UI reply/edit badges (906-msg group: 145 reply_count>0, 616
       threadIds, 0 edited). Thread drill-down/edit history and rare types still pending.
       Verified on 906-msg group: SYSTEM 63/63, CARD 1, MERGE_FORWARD 2, FOLDER 2, 0 placeholders.
-- [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; multi-emoji picker adds
-      31 common types (THUMBSUP verified earlier; HEART add→count1→remove→0 verified 2026-12-27).
-      Chips use official emoji images; other emoji types and unicode-accurate select labels pending.
+- [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; shared dialog picker
+      covers all 182 official emoji types with official images (182/182 HEAD 200). THUMBSUP/HEART
+      add/remove verified 2026-12-27.
 - [x] Calendar event continuation beyond FIRST_SCREEN: CALENDAR_VERSION cursor from
       `serverEventMaxVersion` → 25 pages, 2414 unique events, complete; /api/calendar_events?all=1,
       CLI calendar-events --all; evidence calendar-full-sync-success.json.

@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-27",
+  "change": "Reaction picker expanded from 31 to all 182 official emoji types; per-message select replaced by shared dialog with official images.",
+  "source": "https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/reference/im-v1/message-reaction/emojis-introduce.md",
+  "files": ["demo/public/reaction-emoji.js (window.REACTION_IMAGE, 182 entries)", "demo/public/index.html (#rxdlg/#rxgrid shared dialog, ＋回应 button)", "demo/server.cjs serves /reaction-emoji.js"],
+  "verification": {"entries": 182, "head_200": 182, "head_bad": 0, "ui_syntax": "OK", "reaction_emoji_js_syntax": "OK"},
+  "notes": "Official count in doc text is 185; image table yields 182 type/image pairs. The 3 non-image/unnamed rows remain unavailable. Chips keep 31-type unicode fallback alt, dialog uses all 182 official images."
+}

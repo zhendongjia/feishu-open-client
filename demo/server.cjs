@@ -110,6 +110,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (u.pathname === '/' || u.pathname === '/index.html') return sendFile(res, path.join(publicDir, 'index.html'));
+    if (u.pathname === '/reaction-emoji.js') return sendFile(res, path.join(publicDir, 'reaction-emoji.js'));
     if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected), download_fallback_configured: !!downloadCookie });
     if (u.pathname === '/api/login/qr/init' && req.method === 'POST') {
       loginFlow = await QRLOGIN.initQrLogin();

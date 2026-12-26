@@ -238,9 +238,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `sendTextMessage(..., {rootId})` now defaults `parentId` to `rootId`.
 - Authentication can bootstrap from the desktop cookie OR via standalone QR login
   (`demo/qrlogin.cjs`: accounts.feishu.cn init/poll → enter_app → session cookies; verified end-to-end).
-- Reaction UI has a common-emoji picker (31 types; THUMBSUP/HEART verified). Chips use official
-  reaction images from the emoji table (all 31 URLs HTTP 200); select labels use unicode
-  approximations, other emoji types still pending.
+- Reaction UI opens a shared dialog with **all 182 official emoji types** from the Feishu emoji
+  table; all 182 image URLs returned HTTP 200. Chips also show official images. THUMBSUP/HEART
+  add/remove verified; the shared picker avoids per-message selects/options.
 - POST HTML is converted to readable text (images → `[图片]`); MEDIA shows a video summary.
   SYSTEM uses `messageTemplate` + `contents`; CARD extracts cardHeader + jsonCard strings;
   MERGE_FORWARD shows count + nested previews; FOLDER decodes as FileContent name/size.
