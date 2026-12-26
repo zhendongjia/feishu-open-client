@@ -10,11 +10,18 @@
   header input { padding: 4px 6px; width: 180px; margin-left: auto; }
   header #search { margin-left: 0; }
   main { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 50px); }
-  #chats { border-right: 1px solid #d8dde6; overflow: auto; background: #fff; }
-  #chats div { padding: 10px 14px; border-bottom: 1px solid #edf0f4; cursor: pointer; }
-  #chats div:hover, #chats div.sel { background: #e9f2ff; }
+  #chats { border-right: 1px solid #d8dde6; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  #chatfilters { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid #d8dde6; }
+  #chatfilters button { padding: 3px 8px; font-size: 12px; border: 1px solid #c9d2e0; border-radius: 10px; background: #fff; cursor: pointer; }
+  #chatfilters button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+  #chatlist { overflow: auto; flex: 1; }
+  #chatlist > div { padding: 10px 14px; border-bottom: 1px solid #edf0f4; cursor: pointer; white-space: pre-line; }
+  #chatlist > div:hover, #chatlist > div.sel { background: #e9f2ff; }
   #right { display: flex; flex-direction: column; min-width: 0; }
   #meta { padding: 10px 16px; border-bottom: 1px solid #d8dde6; background: #fff; }
+  #chatTabs { display: flex; gap: 4px; padding: 0 12px; background: #fff; border-bottom: 1px solid #d8dde6; }
+  #chatTabs button { border: 0; background: transparent; padding: 5px 10px; cursor: pointer; border-bottom: 2px solid transparent; }
+  #chatTabs button.on { border-bottom-color: #1f6feb; color: #1f6feb; font-weight: 600; }
   #messages { overflow: auto; padding: 16px; flex: 1; }
   #compose { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid #d8dde6; background: #fff; }
   #compose textarea { flex: 1; min-height: 44px; font: inherit; }
@@ -43,9 +50,10 @@
   <div id="qrarea"></div>
 </div>
 <main>
-  <section id="chats"><div>加载中…</div></section>
+  <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
+    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -67,6 +75,14 @@ let lastSeenPosition = 0;
 let pollBusy = false;
 let snapshotByChat = {};
 let reactionsByMessage = {};
+let allChatRows = [];
+let chatFilter = 'all';
+let currentMessages = [];
+let chatTab = 'messages';
+const CHAT_FILTERS = [
+  ['all', '全部'], ['unread', '未读'], ['p2p', '单聊'], ['group', '群组'],
+  ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'],
+];
 const REACTION_EMOJI = {
   THUMBSUP: '👍', OK: '👌', HEART: '❤️', APPLAUSE: '👏', CLAP: '👏', MUSCLE: '💪',
   FISTBUMP: '👊', HIGHFIVE: '🙌', THANKS: '🙏', HUG: '🤗', SMILE: '😄', LAUGH: '😂',
@@ -102,7 +118,7 @@ async function loadStatus() {
   return s;
 }
 async function loadChats() {
-  $('#chats').innerHTML = '<div>加载中…</div>';
+  $('#chatlist').innerHTML = '<div>加载中…</div>';
   try {
     const [j, ss] = await Promise.all([api('/api/chats'), api('/api/snapshot')]);
     snapshotByChat = ss.chats || {};
@@ -110,26 +126,55 @@ async function loadChats() {
       const ms = (snapshotByChat[c.chat_id] || []).slice().sort((a,b) => String(a.position).localeCompare(String(b.position), undefined, {numeric:true}));
       snapshotByChat[c.chat_id] = ms;
       return { chat_id: c.chat_id, title: c.title || ('chat ' + c.chat_id), unread_count: c.unread_count || 0, total: Number(c.last_message_position || 0) + 1, count: ms.length, last: ms[ms.length - 1],
-        avatar_url: c.avatar && c.avatar.key ? '/api/avatar?key=' + encodeURIComponent(c.avatar.key) : '' };
+        avatar_url: c.avatar && c.avatar.key ? '/api/avatar?key=' + encodeURIComponent(c.avatar.key) : '',
+        type: c.type || '', chat_mode: c.chat_mode || '', is_muted: !!c.is_muted,
+        is_meeting: !!c.is_meeting, is_customer_service: !!c.is_customer_service };
     });
     rows.sort((a,b) => (Number(b.last && b.last.create_time) || 0) - (Number(a.last && a.last.create_time) || 0));
-    $('#chats').innerHTML = '';
-    if (!j.chats.length) { $('#chats').innerHTML = '<div>没有可显示的会话</div>'; return; }
-    for (const c of rows) {
-      const d = document.createElement('div');
-      d.style.whiteSpace = 'pre-line';
-      d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (c.last ? '\n' + previewText(c.last) : '');
-      if (c.avatar_url) {
-        const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
-        img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';
-        img.onerror = () => img.remove();
-        d.prepend(img);
-      }
-      d.dataset.id = c.chat_id;
-      d.onclick = () => { document.querySelectorAll('#chats .sel').forEach(e=>e.classList.remove('sel')); d.classList.add('sel'); currentChat = c.chat_id; loadMessages(c.chat_id); };
-      $('#chats').appendChild(d);
+    allChatRows = rows;
+    if (!rows.length) { $('#chatfilters').innerHTML = ''; $('#chatlist').innerHTML = '<div>没有可显示的会话</div>'; return; }
+    renderChatFilters();
+    renderChatList();
+  } catch (e) { $('#chatlist').innerHTML = '<div>' + e.message + '</div>'; }
+}
+function chatMatchesFilter(c, f) {
+  if (f === 'unread') return c.unread_count > 0;
+  if (f === 'p2p') return c.type === 'P2P';
+  if (f === 'group') return c.type === 'GROUP' || c.type === 'TOPIC_GROUP';
+  if (f === 'topic') return c.chat_mode === 'THREAD' || c.chat_mode === 'THREAD_V2' || c.type === 'TOPIC_GROUP';
+  if (f === 'meeting') return c.is_meeting;
+  if (f === 'muted') return c.is_muted;
+  return true;
+}
+function renderChatFilters() {
+  const bar = $('#chatfilters'); bar.innerHTML = '';
+  for (const [id, label] of CHAT_FILTERS) {
+    const b = document.createElement('button');
+    const n = allChatRows.filter(c => chatMatchesFilter(c, id)).length;
+    b.textContent = label + (id === 'all' ? ' ' + allChatRows.length : (n ? ' ' + n : ''));
+    b.className = chatFilter === id ? 'on' : '';
+    b.onclick = () => { chatFilter = id; renderChatFilters(); renderChatList(); };
+    bar.appendChild(b);
+  }
+}
+function renderChatList() {
+  const list = $('#chatlist'); list.innerHTML = '';
+  const rows = allChatRows.filter(c => chatMatchesFilter(c, chatFilter));
+  if (!rows.length) { list.innerHTML = '<div>该分类没有会话</div>'; return; }
+  for (const c of rows) {
+    const d = document.createElement('div');
+    d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
+    if (c.avatar_url) {
+      const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
+      img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';
+      img.onerror = () => img.remove();
+      d.prepend(img);
     }
-  } catch (e) { $('#chats').innerHTML = '<div>' + e.message + '</div>'; }
+    d.dataset.id = c.chat_id;
+    if (currentChat === c.chat_id) d.classList.add('sel');
+    d.onclick = () => { document.querySelectorAll('#chatlist .sel').forEach(e=>e.classList.remove('sel')); d.classList.add('sel'); currentChat = c.chat_id; loadMessages(c.chat_id); };
+    list.appendChild(d);
+  }
 }
 function renderMessages(list) {
   $('#messages').innerHTML = '';
@@ -240,11 +285,46 @@ async function loadMessages(chatId) {
     const j = await api('/api/messages?chat_id=' + encodeURIComponent(chatId));
     $('#meta').textContent = chatId + ' — ' + j.count + ' messages' + (j.full_history ? ' · 完整历史 (position 0..' + j.last_message_position + ')' : '');
     lastSeenPosition = Number(j.last_message_position || 0);
-    renderMessages(j.messages);
+    currentMessages = j.messages;
+    chatTab = 'messages';
+    syncChatTabs();
+    applyChatTab();
     loadChatters(chatId).catch(() => {});
     loadReactions(chatId).catch(() => {});
   } catch (e) { $('#messages').textContent = e.message; }
 }
+function filesInMessages(list) {
+  return list.filter(m => m.type === 'FILE' || m.type === 'FOLDER' || (m.media && (m.media.kind === 'file' || m.media.kind === 'folder')));
+}
+function docsInMessages(list) {
+  return list.filter(m => /(?:https?:\/\/)?(?:[\w-]+\.)?(?:feishu\.cn|larksuite\.com)\/(?:docx|docs|wiki|sheets|base|file|drive)\b/i.test(m.text || ''));
+}
+function syncChatTabs() {
+  const f = filesInMessages(currentMessages).length;
+  const d = docsInMessages(currentMessages).length;
+  $('#tab_messages').textContent = '消息 ' + currentMessages.length;
+  $('#tab_files').textContent = '文件 ' + f;
+  $('#tab_docs').textContent = '云文档 ' + d;
+  for (const k of ['messages', 'files', 'docs']) $('#tab_' + k).classList.toggle('on', chatTab === k);
+}
+function applyChatTab() {
+  let list = currentMessages;
+  if (chatTab === 'files') list = filesInMessages(currentMessages);
+  else if (chatTab === 'docs') list = docsInMessages(currentMessages);
+  if (!list.length) {
+    $('#messages').innerHTML = '<div style="color:#888">' + (chatTab === 'files' ? '当前会话没有文件消息' : chatTab === 'docs' ? '当前会话没有云文档链接' : '') + '</div>';
+    return;
+  }
+  renderMessages(list);
+  applyReactions();
+}
+function switchChatTab(tab) {
+  if (!currentChat) return;
+  chatTab = tab; syncChatTabs(); applyChatTab();
+}
+$('#tab_messages').onclick = () => switchChatTab('messages');
+$('#tab_files').onclick = () => switchChatTab('files');
+$('#tab_docs').onclick = () => switchChatTab('docs');
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
   try {
@@ -258,7 +338,10 @@ async function openThread(threadId, messageId) {
     const back = document.createElement('button'); back.textContent = '返回会话'; back.style.marginLeft = '8px';
     back.onclick = () => loadMessages(currentChat);
     $('#meta').appendChild(back);
-    renderMessages(j.messages);
+    currentMessages = j.messages;
+    chatTab = 'messages';
+    syncChatTabs();
+    applyChatTab();
     loadChatters(currentChat).catch(() => {});
     loadReactions(currentChat).catch(() => {});
   } catch (e) { $('#meta').textContent = '话题加载失败：' + e.message; }

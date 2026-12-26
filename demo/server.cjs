@@ -195,6 +195,10 @@ const server = http.createServer(async (req, res) => {
           update_time: d.updateTime || '',
           last_message_position: d.lastMessagePosition || 0,
           avatar: d.avatar || null,
+          chat_mode: d.chatMode || '',
+          is_muted: !!((d.userSetting && d.userSetting.isRemind === false) || d.isRemind === false),
+          is_meeting: !!d.isMeeting,
+          is_customer_service: !!d.isCustomerService,
         };
       });
       return json(res, 200, { chats });

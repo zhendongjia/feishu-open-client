@@ -14,7 +14,7 @@ const BASE = 'https://accounts.feishu.cn';
 const REDIRECT_URI = 'https://www.feishu.cn/messenger/';
 const HEADERS = {
   'content-type': 'application/json', 'x-device-info': 'platform=websdk',
-  'x-terminal-type': '2', 'x-app-id': '7', 'x-api-version': '1.0.0',
+  'x-terminal-type': '2', 'x-app-id': '1', 'x-api-version': '1.0.0',
   accept: 'application/json, text/plain, */*',
   origin: 'https://accounts.feishu.cn', referer: 'https://accounts.feishu.cn/',
 };

@@ -124,6 +124,8 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/chats`: MESSAGE change-list sub identities + gateway `PULL_CHATS_BY_IDS(64)`
   -> real group chat names, type, member_count, unread_count and avatar metadata.
   P2P chats get their peer name from `PULL_CHAT_CHATTERS(44)` (self chat shows 我（自己）).
+  Also exposes `chat_mode`, `is_muted` (userSetting.isRemind=false), `is_meeting`, `is_customer_service`.
+  UI has desktop-style filters 全部/未读/单聊/群组/话题群/会议/免打扰 (counts 164/85/44/120/1/1/3).
 - `GET /api/avatar?key=<avatar.key>` (or `?chat_id=`): proxies the avatar image from
   `s1-imfile.feishucdn.com/static-resource/image/<avatar.key>` (s3 fallback) because the
   metadata `avatar.urls` pstatp host is not DNS-resolvable here. Verified 120/164 chats have
@@ -131,6 +133,7 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/messages?chat_id=...`: **full history** via `PULL_MESSAGES_BY_POSITIONS(43)`:
   chat metadata 64 gives `lastMessagePosition`; positions 0..last are fetched in <=300 chunks.
   Verified 274/274 for the self chat and 906/906 (no gaps) for a 55-member group.
+  UI chat tabs: 消息 / 文件 (FILE/FOLDER; self sample 28) / 云文档 (Feishu doc links in text; sample 2).
 - `GET /api/thread_messages?chat_id=&thread_id=|message_id=`: returns all messages with the same
   `threadId` from full history (root + replies) with root_id/reply_count. Verified root
   replyCount=21 → 22 members (root + 21), all same threadId. UI 回复 N / 话题 opens a topic view

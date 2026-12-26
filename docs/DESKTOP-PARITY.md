@@ -1,0 +1,78 @@
+# Desktop parity matrix — Feishu desktop 8.12
+
+Observed from the signed-in official Feishu desktop window on 2026-12-27 (main window only;
+no chat content copied here). This is the working backlog for "understand and implement the
+official desktop client features". **Desktop cookie session is the reference credential.**
+The optional QR web login is not a parity criterion (its web-only 403 is documented separately).
+
+Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only · ⬜ not started
+
+## Shell modules (left rail)
+
+| Module | State | Notes |
+|---|---|---|
+| 消息 | ✅ | chat list, full history, search, send, upload, media, reactions, threads |
+| 邮箱 | ⬜ | separate mail module; not started |
+| 日历 | 🟡 | calendar list + events API/CLI/full sync (2414 events); no calendar UI yet |
+| 视频会议 | ⬜ | not started |
+| 云文档 | ⬜ | docs/drive not started |
+| 通讯录 | 🟡 | chatters/profile/chats only; no address book UI |
+| 收藏 | ⬜ | not started |
+| 工作台 | ⬜ | not started |
+| 任务 | ⬜ | not started |
+| 多维表格 | ⬜ | not started |
+| 日程会议 | 🟡 | API events; no agenda UI |
+| 即时会议 | ⬜ | not started |
+| 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |
+| 机器人 | ⬜ | no bot filter/inventory |
+| 服务台 | ⬜ | `isCustomerService` field exposed; no module |
+| 豆包工作 | ⬜ | AI assistant module, not started |
+
+## Chat list filters (desktop left column)
+
+Implemented UI filter bar: 全部 (164) / 未读 (85) / 单聊 (44) / 群组 (120) / 话题群 (1) /
+会议 (1) / 免打扰 (3). Metadata: `/api/chats` → `type`, `chat_mode`, `unread_count`,
+`is_muted`, `is_meeting`, `is_customer_service`.
+
+Still missing desktop filters: @我, 标签, 已完成, 免打扰 sub-types, 日程会议/即时会议 distinction,
+机器人, 服务台, 分组. `userSetting.isRemind===false` was used as muted (3 chats).
+
+## Chat header tabs
+
+Desktop shows 消息 / 文件 / 云文档 / “+”.
+- 消息 ✅
+- 文件 ✅ tab filters FILE/FOLDER messages (self sample: 28 files; inline file cards + download too)
+- 云文档 🟡 tab extracts Feishu doc links from message text (self sample: 2); full doc-card model pending
+- “+” more panel ⬜
+
+## Message actions
+
+Implemented: reply, @ mention, quote reply, recall, read/unread, THUMBSUP + full 182-emoji picker,
+local/server search, copy-on-selection (browser native), thread view, edited marker.
+- Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
+- Missing: forward, multi-select, pin, translate, reply-in-thread targeting, merge-forward send,
+  copy as text/image, save to docs, mark unread, delete, message info.
+
+## Media / files
+
+- Upload local image/file via cookie endpoint; send new key; download original with desktop session;
+  image AES-GCM preview; file downloads verified (27,631,588-byte ZIP).
+- Pending: file upload progress/cancel resume, chunked upload, image compression, voice/video
+  playback, avatars in chat message lists (chat list avatars done), preview cards.
+- QR web session FILE download 403/321001 is web-only; desktop session is the reference and works.
+
+## Other desktop features to map next
+
+- Global search categories (messages done; contacts/docs/apps pending)
+- Mentions/unread badges & notification center
+- Pinned/announcement/group management (rename, members, invite, leave, DND, do-not-disturb)
+- Favorites, schedules, video meeting join/create, docs, tasks, bitable, bots, service desk
+- Settings, theme, shortcuts, notifications, download center
+- Right-click context menus and multi-window/detachable chat
+
+## Notes
+
+- Our current UI is a local web frontend fed by the reverse-engineered desktop gateway; "desktop
+  parity" refers to matching the official desktop app's capabilities, not its web build.
+- Each new module should get: protocol/API surface, read-only verification, integration, tests,
+  and a parity-table status update.

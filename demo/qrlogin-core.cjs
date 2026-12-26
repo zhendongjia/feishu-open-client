@@ -4,13 +4,12 @@
 'use strict';
 const QRCode = require('qrcode');
 const BASE = 'https://accounts.feishu.cn';
-// Normal web messenger login (not the open-platform developer console): the
-// open-platform session got admin-policy 403 on FILE download; this redirect
-// yields the regular Feishu web login session.
+// Normal web messenger login. The official login page is /accounts/page/login?app_id=1
+// and its JS sends X-App-Id "1" (our earlier x-app-id:7 was a different app context).
 const REDIRECT_URI = 'https://www.feishu.cn/messenger/';
 const HEADERS = {
   'content-type': 'application/json', 'x-device-info': 'platform=websdk',
-  'x-terminal-type': '2', 'x-app-id': '7', 'x-api-version': '1.0.0',
+  'x-terminal-type': '2', 'x-app-id': '1', 'x-api-version': '1.0.0',
   accept: 'application/json, text/plain, */*',
   origin: 'https://accounts.feishu.cn', referer: 'https://accounts.feishu.cn/',
 };

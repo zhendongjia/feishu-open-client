@@ -129,3 +129,5 @@
 `n- 第33轮: desktop shell (npm run desktop/desktop.cmd, app窗口生命周期实测)；README编码修复；evidence desktop-shell-success.json。
 
 - 第34轮: GitHub Actions CI enabled & passing（run 51982438187）；v0.1.0-alpha.4 released.
+
+- 第35轮: desktop parity matrix + chat filters(7类)+ tabs(消息/文件/云文档)；evidence desktop-chat-filters.json。

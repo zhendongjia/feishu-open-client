@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop-style chat filters and chat header tabs",
+  "chat_filter_counts": {"all": 164, "unread": 85, "p2p": 44, "group": 120, "topic_group": 1, "meeting": 1, "muted": 3},
+  "chat_filter_sources": {"unread": "unread_count>0 (newMessageCount)", "p2p": "type=P2P", "group": "type=GROUP/TOPIC_GROUP", "topic_group": "chat_mode=THREAD_V2 (or THREAD)", "meeting": "is_meeting", "muted": "userSetting.isRemind===false or isRemind===false"},
+  "chat_tabs": {"message_count": "currentMessages", "files": "type FILE/FOLDER or media.kind file/folder", "docs": "Feishu/Lark doc/wiki/sheets/base/file/drive URLs in text"},
+  "self_chat_check": {"messages": 296, "files": 28, "doc_links": 2},
+  "verification": "GET /api/chats new fields + counts confirmed; UI script syntax OK. Headless Chrome --dump-dom produced empty output on this host so interactive DOM was not screenshot-verified.",
+  "ui": "filter bar 全部/未读/单聊/群组/话题群/会议/免打扰 + tabs 消息/文件/云文档 with counts",
+  "note": "desktop cookie session remains reference; counts were read during the same account's QR session after app_id experiment."
+}
