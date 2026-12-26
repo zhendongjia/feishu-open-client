@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop message forwarding: single (PUT_TRANSMIT_MESSAGE=51) and merged (PUT_MERGE_FORWARD_MESSAGE=1201), plus multi-select UI",
+  "protocol": {"single": "messages.PutTransmitMessageRequest {chatIds:[toChatId], messageId, cids:{chatId:uuid}} via cmd 51", "merge": "messages.PutMergeForwardMessageRequest {messageIds[], toChatIds:[toChatId], cids:{chatId:uuid}, type:MESSAGE, locale:zh-CN} via cmd 1201"},
+  "verification": {
+    "single": {"http": 200, "message_id": "7723669697563987173", "position": 298, "type": "TEXT", "text_length": 61},
+    "merge": {"http": 200, "message_id": "7723669699187182884", "position": 299, "type": "MERGE_FORWARD", "text_length": 113},
+    "recalled_all_test_messages": {"7723669697563987173": "DELETED", "7723669699187182884": "DELETED", "7723669700432923857": "DELETED"},
+    "note": "a third test single2 was also forwarded (pos300, id 7723669700432923857) then recalled; all test side effects cleaned"
+  },
+  "api": "POST /api/forward {chat_id,message_id|message_ids[],merge?} (allowSend); returns results/message_ids, failed[]",
+  "ui": "per-message checkbox 多选 + 转发 button + #fwddlg target list + 合并为一条转发 checkbox + 转发选中 N button",
+  "cli": "forward <messageId...> --to <chatId> [--merge]",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

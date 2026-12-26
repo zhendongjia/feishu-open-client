@@ -99,6 +99,16 @@ function messageForApi(m) {
   if (dec.media) out.media = dec.media;
   return out;
 }
+function forwardResultMessages(out, target) {
+  const arr = [];
+  const map = (out && out.messages) || {};
+  const m = map[String(target)] || Object.values(map)[0] || null;
+  if (m && m.id) { arr.push({ message_id: m.id, chat_id: String(m.chatId || target), position: m.position || 0, type: m.type || '' }); return arr; }
+  for (const v of Object.values((out && out.threadMessages) || {})) {
+    if (v && !v.failed && v.message && v.message.id) arr.push({ message_id: v.message.id, chat_id: String(v.chatId || target), position: v.message.position || 0, type: v.message.type || '' });
+  }
+  return arr;
+}
 function sendFile(res, file) {
   if (!fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
   const type = file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8';
@@ -461,6 +471,31 @@ const server = http.createServer(async (req, res) => {
       await client.deletePin(pinId, body.chat_id);
       return json(res, 200, { ok: true, pin_id: pinId, chat_id: String(body.chat_id),
         message_id: body.message_id ? String(body.message_id) : null });
+    }
+    if (u.pathname === '/api/forward') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const target = String(body.chat_id || body.to_chat_id || '');
+      let ids = Array.isArray(body.message_ids) ? body.message_ids.map(String) : [];
+      if (body.message_id) ids = [...new Set([...ids, String(body.message_id)])];
+      if (!target || !ids.length) return json(res, 400, { error: 'chat_id and message_id/message_ids required' });
+      if (ids.length > 50) return json(res, 400, { error: 'at most 50 messages per forward' });
+      const merge = body.merge === true;
+      const results = []; const failed = [];
+      if (merge) {
+        try { results.push(...forwardResultMessages(await client.mergeForwardMessages(ids, target), target)); }
+        catch (e) { failed.push({ message_ids: ids, error: e.message }); }
+      } else {
+        for (const id of ids) {
+          try { results.push(...forwardResultMessages(await client.forwardMessage(id, target), target)); }
+          catch (e) { failed.push({ message_id: id, error: e.message }); }
+        }
+      }
+      if (!results.length) return json(res, 502, { ok: false, error: failed[0] ? failed[0].error : 'forward did not return a message', failed });
+      return json(res, 200, { ok: failed.length === 0, mode: merge ? 'merge' : 'single', chat_id: target,
+        results, failed, message_ids: results.map(r => r.message_id) });
     }
     if (u.pathname === '/api/send') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

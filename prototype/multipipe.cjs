@@ -239,6 +239,22 @@ class MultipipeClient {
     return await this.call(5112, 'pin.PullChatPinCountRequest', { chatId: String(chatId) });
   }
 
+  async forwardMessage(messageId, toChatId, { cid = null } = {}) {
+    const c = cid || ((globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()));
+    return await this.call(51, 'messages.PutTransmitMessageRequest', {
+      chatIds: [String(toChatId)], messageId: String(messageId), cids: { [String(toChatId)]: c },
+    });
+  }
+
+  /** Merge-forward one or more messages into one MERGE_FORWARD message. */
+  async mergeForwardMessages(messageIds, toChatId, { cid = null, locale = 'zh-CN' } = {}) {
+    const c = cid || ((globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()));
+    return await this.call(1201, 'messages.PutMergeForwardMessageRequest', {
+      messageIds: (messageIds || []).map(String), toChatIds: [String(toChatId)],
+      cids: { [String(toChatId)]: c }, type: 'MESSAGE', locale,
+    });
+  }
+
   /** 1000050 LIST_CALENDAR_LIST — first non-IM module extension. */
   async listCalendars() {
     return await this.call(1000050, 'calendars.ListCalendarListRequest', { lastUpdateTime: 0 });

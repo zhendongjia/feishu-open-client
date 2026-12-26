@@ -53,7 +53,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button></div>
+    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -62,6 +62,12 @@
   <div style="margin-bottom:8px">选择表情回应</div>
   <div id="rxgrid" style="display:flex;flex-wrap:wrap;gap:4px;max-height:60vh;overflow:auto"></div>
   <button id="rxclose" onclick="document.getElementById('rxdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="fwddlg" style="max-width:560px;padding:12px">
+  <div style="margin-bottom:8px">转发到…</div>
+  <label style="display:block;margin-bottom:8px"><input type="checkbox" id="fwdmerge"> 合并为一条转发（2 条以上自动合并）</label>
+  <div id="fwdlist" style="display:flex;flex-direction:column;gap:4px;max-height:55vh;overflow:auto"></div>
+  <button onclick="document.getElementById('fwddlg').close()" style="margin-top:8px">取消</button>
 </dialog>
 <script src="/reaction-emoji.js"></script>
 <script>
@@ -76,6 +82,8 @@ let pollBusy = false;
 let snapshotByChat = {};
 let reactionsByMessage = {};
 let pinnedByMessage = {};
+let selectedMessageIds = new Set();
+let forwardMessageIds = [];
 let allChatRows = [];
 let chatFilter = 'all';
 let currentMessages = [];
@@ -184,6 +192,10 @@ function renderMessages(list) {
     div.dataset.id = m.id || '';
     const h = document.createElement('div'); h.className = 'h';
     h.textContent = (m.create_time ? new Date(Number(m.create_time)*1000).toLocaleString() : '') + ' · ' + (m.type || '?') + (m.status && m.status !== 'NORMAL' ? ' · ' + m.status : '') + ' · ' + (m.id || '');
+    const selcb = document.createElement('input'); selcb.type = 'checkbox'; selcb.className = 'msgsel'; selcb.title = '选择以转发';
+    selcb.style.marginLeft = '4px'; selcb.checked = selectedMessageIds.has(String(m.id));
+    selcb.onchange = () => { if (selcb.checked) selectedMessageIds.add(String(m.id)); else selectedMessageIds.delete(String(m.id)); updateForwardSelectedButton(); };
+    h.appendChild(selcb);
     if (Number(m.reply_count) > 0) {
       const rc = document.createElement('button'); rc.textContent = '回复 ' + m.reply_count + (m.thread_id ? ' / 话题' : '');
       rc.title = m.thread_id ? '查看话题 ' + m.thread_id : '查看回复'; rc.style.marginLeft = '4px';
@@ -194,6 +206,8 @@ function renderMessages(list) {
     const rb = document.createElement('button'); rb.textContent = '回复'; rb.style.marginLeft = '8px';
     rb.onclick = () => { replyTarget = m.id; $('#draft').placeholder = '回复 ' + m.id + ' — 输入内容后发送'; $('#meta').textContent = '回复消息 ' + m.id + '（点其它会话或重新打开可取消）'; $('#draft').focus(); };
     h.appendChild(rb);
+    const fwb = document.createElement('button'); fwb.textContent = '转发'; fwb.style.marginLeft = '4px'; fwb.title = '转发这条消息';
+    fwb.onclick = () => openForwardDialog([m.id]); h.appendChild(fwb);
     if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
       const db = document.createElement('button'); db.textContent = '撤回'; db.style.marginLeft = '4px';
       db.onclick = async () => {
@@ -282,6 +296,8 @@ function renderMessages(list) {
 }
 async function loadMessages(chatId) {
   currentThreadId = null;
+  selectedMessageIds.clear();
+  updateForwardSelectedButton();
   replyTarget = null;
   $('#draft').placeholder = '输入消息（需 auth.allowSend=true）';
   $('#meta').textContent = chatId;
@@ -332,6 +348,8 @@ function switchChatTab(tab) {
 $('#tab_messages').onclick = () => switchChatTab('messages');
 $('#tab_files').onclick = () => switchChatTab('files');
 $('#tab_docs').onclick = () => switchChatTab('docs');
+$('#forwardselected').onclick = () => openForwardDialog([...selectedMessageIds]);
+updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
   try {
@@ -452,6 +470,41 @@ async function togglePin(messageId) {
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     await loadPins(currentChat);
   } catch (e) { alert('置顶操作失败：' + e.message); }
+}
+function updateForwardSelectedButton() {
+  const b = $('#forwardselected'); if (!b) return;
+  const n = selectedMessageIds.size;
+  b.textContent = n ? '转发选中 ' + n : '转发选中';
+  b.disabled = !n;
+  b.title = n ? '转发 ' + n + ' 条选中消息' : '先勾选要转发的消息';
+}
+function openForwardDialog(ids) {
+  const uniq = [...new Set((ids || []).map(String))];
+  if (!uniq.length) { alert('请先勾选要转发的消息'); return; }
+  forwardMessageIds = uniq;
+  $('#fwdmerge').checked = uniq.length > 1;
+  const box = $('#fwdlist'); box.innerHTML = '';
+  const rows = allChatRows.slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+  for (const c of rows) {
+    const b = document.createElement('button');
+    b.textContent = (c.title || c.chat_id) + ' · ' + c.chat_id;
+    b.style.cssText = 'text-align:left;padding:6px 8px;cursor:pointer';
+    b.onclick = () => doForwardTo(c.chat_id);
+    box.appendChild(b);
+  }
+  const d = $('#fwddlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+async function doForwardTo(targetId) {
+  try {
+    const r = await fetch('/api/forward', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: targetId, message_ids: forwardMessageIds, merge: $('#fwdmerge').checked }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('#fwddlg').close();
+    selectedMessageIds.clear(); updateForwardSelectedButton();
+    if (String(targetId) === String(currentChat)) await loadMessages(currentChat);
+    $('#meta').textContent += ' · 已转发 ' + j.results.length + ' 条 → ' + targetId;
+  } catch (e) { alert('转发失败：' + e.message); }
 }
 async function toggleReaction(messageId, type) {
   if (!currentChat) return;

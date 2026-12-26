@@ -50,6 +50,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **Pin/unpin messages**: new 8.12 pin protocol (`PUT_PIN 5100`, `PULL_CHAT_PINS 5102`,
   `DELETE_PINS 5103`, `PULL_CHAT_PIN_COUNT 5112`), `/api/pins|/api/pin|/api/unpin`, UI
   置顶/取消置顶 + 📌 已置顶, CLI `pins/pin/unpin`; verified pin_count 0→1→0 and message restored.
+- **Forwarding + multi-select**: single `PUT_TRANSMIT_MESSAGE(51)` → TEXT (pos298), merged
+  `PUT_MERGE_FORWARD_MESSAGE(1201)` → MERGE_FORWARD (pos299); UI checkboxes + 转发 target dialog
+  + 合并选项, CLI `forward`; test messages recalled (DELETED).
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start

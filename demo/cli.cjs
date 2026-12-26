@@ -59,6 +59,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   send <chatId> <text...> [--root <messageId>] [--at <userId>]
   send-image <chatId> <imageKey> [--root <messageId>] [--thumbnail <imageKey>]
   send-file <chatId> <fileKey> <fileName...> [--root <messageId>]
+  forward <messageId...> --to <chatId> [--merge]
   upload-image <localFile> [--name N] [--mime M]
   upload-file <localFile> [--name N] [--mime M]
   recall <messageId>
@@ -231,6 +232,14 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`uploaded ${j.name} (${j.size} bytes, ${j.mime})`);
     console.log(`key: ${j.key}`);
+    return;
+  }
+  if (cmd === 'forward') {
+    const to = takeFlag('--to', null);
+    const mi = rest.indexOf('--merge'); let merge = false;
+    if (mi >= 0) { merge = true; rest.splice(mi, 1); }
+    if (!to || !rest.length) throw new Error('messageIds and --to chatId required');
+    out(await api('POST', '/api/forward', { chat_id: to, message_ids: rest, merge }));
     return;
   }
   if (cmd === 'recall') {
