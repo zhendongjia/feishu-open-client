@@ -725,3 +725,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第59轮：发布 v0.1.0-alpha.6 prerelease。alpha.5后9提交（mute、bot filter、reaction details、alpha.5 smoke 25、secret-scan、calendar detail、vchat meeting link等）。tag/release target a74fecf，CI 51990391628 success，README latest link alpha.6。notes在 .tools/feishu-recon/release-alpha6-notes.md；evidence release-alpha6-success.json。Trial仍 Day1-2 + same-day alpha.5 regression，Day3/用户确认未完成。
 
+
+第60轮：UI 补强（无新协议）：① chatTabs「复制选中」按钮→copySelectedMessages 将多选消息 text 换行连接用 clipboard（含 textarea fallback），成功后清空选择并更新 meta；updateForwardSelectedButton 同步 disabled/计数。② 成员弹窗 #memfilter 可按 name/id 大小写不敏感过滤；openMembers 存 currentMemberList→renderMemberList，成员资料卡点击仍有效。14测试+UI语法OK；evidence multiselect-copy-member-filter.json；无新session/VSS。
+

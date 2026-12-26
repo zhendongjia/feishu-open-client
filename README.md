@@ -61,6 +61,7 @@ The IM core loop works end-to-end against the authorized test account:
   reply/edit metadata + own read count), 复制 text button (clipboard+fallback), chatTabs 成员 N
   dialog from `/api/chatters` (verified group 55 members, self 1), and 资料 profile cards
   (`/api/profile?user_id=` from messages or member rows: email/department/tenant/city/description).
+  Multi-select 复制选中 copies selected message text; member dialog has a name/id filter.
 - Message editing wired via `messages.EditMessageRequest` (cmd **900010**), `POST /api/edit`,
   UI 编辑 button (own TEXT) and CLI `edit`; the gateway accepts the command but the test tenant
   rejects: `管理员已设置不允许编辑消息`, so live edit success is not verified.

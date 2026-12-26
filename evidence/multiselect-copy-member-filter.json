@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-27",
+  "feature": "multi-select copy text + chat member list filter (UI-only)",
+  "copy_selected": {
+    "button": "chatTabs 复制选中 N (disabled when no selection; updated by updateForwardSelectedButton)",
+    "behavior": "joins m.text for selected IDs from currentMessages with newline; Clipboard API + textarea/execCommand fallback; clears selection on success; meta shows count",
+    "functions": ["copySelectedMessages", "updateForwardSelectedButton"]
+  },
+  "member_filter": {
+    "input": "#memfilter '筛选成员姓名/ID…'",
+    "behavior": "openMembers stores currentMemberList and calls renderMemberList; input filters case-insensitively by name or id; member rows still open profile cards",
+    "functions": ["renderMemberList"]
+  },
+  "tests": "14 offline tests passed; UI script syntax OK; element/function references checked",
+  "headless_note": "no browser-level interaction test was run for these purely UI additions",
+  "read_only": true
+}

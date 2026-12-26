@@ -57,7 +57,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button><button id="mutebtn" title="切换当前会话消息免打扰">免打扰</button></div>
+<div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="copyselected" title="复制选中消息的文本">复制选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button><button id="mutebtn" title="切换当前会话消息免打扰">免打扰</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -99,6 +99,7 @@
 </dialog>
 <dialog id="memdlg" style="max-width:600px;padding:12px">
   <div style="margin-bottom:8px">会话成员</div>
+  <input id="memfilter" placeholder="筛选成员姓名/ID…" style="width:100%;padding:4px 6px;margin-bottom:6px;box-sizing:border-box">
   <div id="memmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="memlist" style="display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('memdlg').close()" style="margin-top:8px">关闭</button>
@@ -157,6 +158,7 @@ let chatTab = 'messages';
 let mentionChatIds = new Set();
 let mentionCounts = {};
 let botChatIds = new Set();
+let currentMemberList = [];
 const CHAT_FILTERS = [
   ['all', '全部'], ['unread', '未读'], ['mention', '@我'], ['p2p', '单聊'], ['group', '群组'],
   ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'], ['bot', '机器人'],
@@ -454,11 +456,13 @@ $('#tab_files').onclick = () => switchChatTab('files');
 $('#tab_docs').onclick = () => switchChatTab('docs');
 $('#forwardselected').onclick = () => openForwardDialog([...selectedMessageIds]);
 $('#favoriteselected').onclick = favoriteSelected;
+$('#copyselected').onclick = copySelectedMessages;
 $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
 $('#taskbtn').onclick = openTodos;
 $('#docbtn').onclick = openDocsHistory;
 $('#membersbtn').onclick = openMembers;
+$('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
 $('#mutebtn').onclick = toggleChatMute;
 $('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
@@ -616,6 +620,8 @@ function updateForwardSelectedButton() {
   b.title = n ? '转发 ' + n + ' 条选中消息' : '先勾选要转发的消息';
   const fb = $('#favoriteselected');
   if (fb) { fb.textContent = n ? '收藏选中 ' + n : '收藏选中'; fb.disabled = !n; fb.title = n ? '将 ' + n + ' 条消息合并收藏' : '先勾选要收藏的消息'; }
+  const cb = $('#copyselected');
+  if (cb) { cb.textContent = n ? '复制选中 ' + n : '复制选中'; cb.disabled = !n; cb.title = n ? '复制 ' + n + ' 条选中消息的文本' : '先勾选要复制的消息'; }
 }
 function openForwardDialog(ids) {
   const uniq = [...new Set((ids || []).map(String))];
@@ -852,17 +858,40 @@ async function openMembers() {
   try {
     const j = await api('/api/chatters?chat_id=' + encodeURIComponent(currentChat));
     const cs = (j.chatters || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN'));
+    currentMemberList = cs;
     $('#memmeta').textContent = '共 ' + cs.length + ' 位成员 · chat ' + currentChat;
-    box.innerHTML = '';
+    $('#memfilter').value = '';
     if (!cs.length) { box.textContent = '没有成员数据'; return; }
-    for (const c of cs) {
-      const div = document.createElement('div');
-      div.style.cssText = 'padding:4px 6px;border-bottom:1px solid #eef1f5;cursor:pointer'; div.title = '点击查看资料';
-      div.textContent = (c.name || c.id) + (String(c.id) === String(currentUserId) ? '（我）' : '') + ' · ' + c.id + (c.type ? ' · ' + c.type : '');
-      div.onclick = () => showUserProfile(c.id);
-      box.appendChild(div);
-    }
+    renderMemberList();
   } catch (e) { box.textContent = '成员加载失败：' + e.message; }
+}
+function renderMemberList() {
+  const box = $('#memlist'); const q = String($('#memfilter').value || '').trim().toLowerCase();
+  const list = currentMemberList.filter(c => !q || String(c.name || '').toLowerCase().includes(q) || String(c.id).toLowerCase().includes(q));
+  box.innerHTML = '';
+  if (!list.length) { box.textContent = '无匹配成员'; return; }
+  for (const c of list) {
+    const div = document.createElement('div');
+    div.style.cssText = 'padding:4px 6px;border-bottom:1px solid #eef1f5;cursor:pointer'; div.title = '点击查看资料';
+    div.textContent = (c.name || c.id) + (String(c.id) === String(currentUserId) ? '（我）' : '') + ' · ' + c.id + (c.type ? ' · ' + c.type : '');
+    div.onclick = () => showUserProfile(c.id);
+    box.appendChild(div);
+  }
+}
+async function copySelectedMessages() {
+  const ids = [...selectedMessageIds]; if (!ids.length) return;
+  const msgs = currentMessages.filter(m => ids.includes(String(m.id)));
+  const text = msgs.map(m => String(m.text == null ? (m.content || '') : m.text)).filter(Boolean).join('\n');
+  if (!text) { alert('所选消息没有可复制的文本'); return; }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    $('#meta').textContent = '已复制 ' + msgs.length + ' 条选中消息的文本';
+    selectedMessageIds.clear(); updateForwardSelectedButton();
+  } catch (e) { alert('复制选中失败：' + e.message); }
 }
 async function copyMessageText(m) {
   const text = String(m.text == null ? (m.content || '') : m.text);
