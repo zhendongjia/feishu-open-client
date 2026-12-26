@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "node demo/server.cjs",
+    "desktop": "node demo/desktop.cjs",
     "cli": "node demo/cli.cjs",
     "smoke": "node demo/smoke-test.cjs",
     "test": "node tests/offline.test.cjs",

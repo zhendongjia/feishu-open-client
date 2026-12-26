@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-27",
+  "feature": "zero-dependency desktop shell (demo/desktop.cjs) + npm run desktop + desktop.cmd",
+  "behavior": "starts the local server if not running, launches Chrome/Edge in --app=http://127.0.0.1:3377/ with a dedicated profile .local/desktop-profile, monitors the app-window process, and stops the server when the window closes.",
+  "verification": {
+    "server_listening": true,
+    "chrome_app_processes": 1,
+    "http_root": 200,
+    "after_window_close": {"launcher_log": "Desktop window closed.", "job_exit": 0, "port_3377_listening": false, "remaining_profile_chrome": 0}
+  },
+  "notes": "Chrome's initial launcher process exits immediately after handoff, so lifecycle uses PowerShell CIM polling for chrome/msedge/brave processes whose CommandLine contains desktop-profile and --app=BASE. This is an app-window shell, not a signed installer; Windows desktop.cmd wraps npm install + npm run desktop."
+}

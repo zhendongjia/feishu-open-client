@@ -63,7 +63,9 @@ Known gaps to close before calling the client complete:
 - [ ] Compose: text, @ picker, reply, mention, recall, reactions, attachments
 - [ ] Read/unread UX, notifications, error/retry states
 - [ ] Contacts/profile, calendar, settings
-- [ ] Desktop shell/packaging (after the Node + local web UI is stable)
+- [x] Zero-dependency desktop shell: `npm run desktop` / `desktop.cmd` (Chrome/Edge `--app`
+      window + dedicated profile, auto start/stop local server; lifecycle verified). Signed installer
+      still pending.
 - [ ] Tests, docs, CI, release notes, license/security check
 
 ## Gate 2 — GitHub release
