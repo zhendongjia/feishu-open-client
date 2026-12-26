@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-26",
+  "script": "demo/test-sse-reconnect.cjs",
+  "test_hook": "POST /api/_test/frontier/close only enabled when FEISHU_TEST_HOOKS=1",
+  "flow": ["SSE hello", "frontier_connected", "test hook closes WS", "frontier_closed", "frontier_connected with reconnect:true after ~3s", "POST /api/send -> 7723607841268829476 pos 288", "push_messages received after reconnect"],
+  "result": "PUSH AFTER RECONNECT CONFIRMED",
+  "status_field": "GET /api/status now includes push_connected"
+}

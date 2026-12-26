@@ -147,12 +147,15 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `ext` must be `{}`; UI has a 下载文件 link (verified a 27,631,588-byte ZIP).
 - `GET /api/position?chat_id=...`: lightweight poll (64) returning `lastMessagePosition` and
   `newMessageCount`. UI 自动刷新 polls every 5s and reloads the current chat full history when the
-  position increases. This is receive-by-polling, not websocket push.
+  position increases. This is the polling fallback; real push is `/api/events` below.
 - `GET /api/events`: SSE push bridge. On first subscribe the server connects to
   `wss://msg-frontier.feishu.cn/ws/v2` (ticket + access_key + 8.12 query params) and streams
   `push_messages` events; the UI uses EventSource and reloads the open chat when its id arrives.
   FrontierClient ACKs every packet with a sid (`cmd=1` in frame.Frame); without this the same
   push was retransmitted 4 times, with ACK only once.
+  On close the server schedules a 3s reconnect and broadcasts
+  `frontier_closed` → `frontier_connected` (`reconnect:true`); verified by
+  `demo/test-sse-reconnect.cjs` using the `FEISHU_TEST_HOOKS=1` test route.
 - `GET /api/calendars`: first non-IM extension; gateway `LIST_CALENDAR_LIST(1000050)` returns
   calendars (id/summary/type/role/timezone/colors). Verified 3 calendars.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`

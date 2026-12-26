@@ -21,6 +21,7 @@ The IM core loop works end-to-end against the authorized test account:
   (`SEARCH_IN_CHAT_SCENE`, message entity type 5; global or chat-scoped)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
+  and auto-reconnect after close (3s backoff; verified push after reconnect)
 - Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
 - CLI and a thin Emacs client over the same local HTTP API
 

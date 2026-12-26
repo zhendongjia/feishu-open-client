@@ -29,7 +29,9 @@ Known gaps to close before calling the client complete:
 - [ ] Calendar event continuation beyond FIRST_SCREEN
 - [x] Frontier push ACK via `improto.Packet{cmd:1,sid,payloadType:1}`: duplicate `PUSH_MESSAGES`
       retransmission went 4 → 1 after ACK (verified direct and via FrontierClient).
-- [ ] Push reconnect/resume and coverage of other push commands besides PUSH_MESSAGES
+- [x] Push auto-reconnect: Frontier close → frontier_closed → 3s reconnect → frontier_connected
+      (reconnect:true) → push still works (verified via FEISHU_TEST_HOOKS test route).
+- [ ] Push resume cursors and coverage of other push commands besides PUSH_MESSAGES
 - [ ] Login: expiry handling, logout, refresh, multiple accounts
 
 ## Gate 1 — Complete open-source client

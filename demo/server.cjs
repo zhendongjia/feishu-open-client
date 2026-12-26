@@ -21,11 +21,26 @@ if (fs.existsSync(sessionFile)) {
 
 let frontier = null;
 let frontierConnecting = null;
+let frontierReconnectTimer = null;
 const sseClients = new Set();
 function sseSend(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch {} }
 function sseBroadcast(obj) { for (const r of sseClients) sseSend(r, obj); }
 function publicPushMessages(map) {
   return Object.values(map || {}).map(m => ({ id: m.id, chat_id: m.chatId, position: m.position, type: m.type, from_id: m.fromId }));
+}
+function scheduleFrontierReconnect(delay = 3000) {
+  if (frontierReconnectTimer) return;
+  frontierReconnectTimer = setTimeout(async () => {
+    frontierReconnectTimer = null;
+    if (!client) return;
+    try {
+      await ensureFrontier();
+      sseBroadcast({ type: 'frontier_connected', at: Date.now(), reconnect: true });
+    } catch (e) {
+      sseBroadcast({ type: 'frontier_error', error: e.message });
+      scheduleFrontierReconnect(5000);
+    }
+  }, delay);
 }
 async function ensureFrontier() {
   if (frontier && frontier.connected) return frontier;
@@ -33,7 +48,11 @@ async function ensureFrontier() {
   frontierConnecting = (async () => {
     const f = new FrontierClient({ cookie: client.cookie, deviceId: (client.auth && client.auth.deviceId) || '' });
     f.on('pushMessages', map => sseBroadcast({ type: 'push_messages', at: Date.now(), messages: publicPushMessages(map) }));
-    f.on('close', code => { frontier = null; sseBroadcast({ type: 'frontier_closed', code: String(code || '') }); });
+    f.on('close', code => {
+      if (frontier === f) frontier = null;
+      sseBroadcast({ type: 'frontier_closed', code: String(code || '') });
+      scheduleFrontierReconnect();
+    });
     f.on('error', () => {});
     f.on('decodeError', () => {});
     await f.connect();
@@ -75,7 +94,12 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (u.pathname === '/' || u.pathname === '/index.html') return sendFile(res, path.join(publicDir, 'index.html'));
-    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null });
+    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected) });
+    if (process.env.FEISHU_TEST_HOOKS === '1' && u.pathname === '/api/_test/frontier/close' && req.method === 'POST') {
+      if (!frontier || !frontier.ws) return json(res, 200, { closed: false });
+      try { frontier.ws.close(); } catch {}
+      return json(res, 200, { closed: true });
+    }
     if (u.pathname === '/api/events') {
       if (!client) return json(res, 401, { error: 'no session' });
       res.writeHead(200, {
