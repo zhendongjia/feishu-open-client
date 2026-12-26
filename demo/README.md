@@ -214,7 +214,7 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.
 - `GET /api/reactions[?message_id=...|?chat_id=...]`: gateway `PULL_REACTIONS(24)`; returns
-  message_reactions + self_reaction_status. Verified one THUMBSUP×1 on a known message.
+ message_reactions + self_reaction_status. Verified THUMBSUP×1 and HEART 1→0 on known messages.
 - `POST /api/reaction` `{message_id, reaction_type, action:'add'|'remove'}`: gateway
   `PUT_REACTION(25)` / `DELETE_REACTION(26)`; requires `auth.allowSend`. DELETE returns HTTP 200
   with empty payload (the client now treats that as `{}`). UI shows reaction counts and a 👍
@@ -235,6 +235,7 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `sendTextMessage(..., {rootId})` now defaults `parentId` to `rootId`.
 - Authentication can bootstrap from the desktop cookie OR via standalone QR login
   (`demo/qrlogin.cjs`: accounts.feishu.cn init/poll → enter_app → session cookies; verified end-to-end).
-- Reaction UI only supports the THUMBSUP quick toggle; there is no emoji picker yet.
+- Reaction UI has a common-emoji picker (31 types; THUMBSUP/HEART verified; custom/rare emoji
+  and exact emoji glyph parity still pending).
 - POST HTML is converted to readable text (images → `[图片]`); MEDIA shows a video summary.
 - QR web-session FILE download got HTTP 403/321001; desktop-cookie session downloads fine.

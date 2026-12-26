@@ -117,3 +117,4 @@
 `n- 第20轮: QR session 403 → download_cookie 回退；/api/file 200 zip 27,631,588B，fallback header验证；证据 file-download-fallback-success.json。
 `n- 第21轮: Day-2 smoke（QR+download_cookie fallback）14/14；TRIAL Day2记录。
 `n- 第22轮: Day-2 补测 SSE push pos293、reconnect后push pos294、server search SSE 8/8；TRIAL Day2补全。
+`n- 第23轮: 多emoji反应picker（31类型；HEART add1/remove0实测）；evidence reaction-multi-emoji.json。

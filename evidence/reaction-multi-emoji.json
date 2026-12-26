@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "multi-emoji reaction picker in UI (31 common reaction type names from app enum)",
+  "types_shipped": ["THUMBSUP", "OK", "HEART", "APPLAUSE", "CLAP", "MUSCLE", "FISTBUMP", "HIGHFIVE", "THANKS", "HUG", "SMILE", "LAUGH", "LOL", "LOVE", "WINK", "CRY", "SOB", "SHOCKED", "THINKING", "PARTY", "ROSE", "BEER", "POOP", "GIFT", "CAKE", "BOMB", "SKULL", "HEARTBROKEN", "SALUTE", "FIREWORKS", "REDPACKET"],
+  "protocol_test": {
+    "message_id": "7723601303435218138",
+    "reaction_type": "HEART",
+    "before": 0,
+    "add": {"ok": true, "count": 1},
+    "readback": {"type": "HEART", "count": 1, "present": true},
+    "remove": {"ok": true},
+    "after": 0
+  },
+  "notes": "chips now toggle their own reaction type (previously hard-coded THUMBSUP); UI syntax-checked; emoji glyphs are approximate. No side effects left (count back to 0)."
+}

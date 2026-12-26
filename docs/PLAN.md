@@ -31,8 +31,9 @@ Known gaps to close before calling the client complete:
       200 image/png; UI chat rows show avatars.
 - [ ] Message coverage: CARD, thread fields, edited states etc. (POST HTML→readable text and
       MEDIA video text now handled; self sample types: IMAGE121/TEXT135/FILE26/MEDIA1/POST5/DIAGNOSE1)
-- [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display (THUMBSUP toggle;
-      arbitrary emoji picker pending)
+- [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; multi-emoji picker adds
+      31 common types (THUMBSUP verified earlier; HEART add→count1→remove→0 verified 2026-12-27).
+      Custom/rare emoji and exact glyph parity still pending.
 - [ ] Calendar event continuation beyond FIRST_SCREEN
 - [x] Frontier push ACK via `improto.Packet{cmd:1,sid,payloadType:1}`: duplicate `PUSH_MESSAGES`
       retransmission went 4 → 1 after ACK (verified direct and via FrontierClient).

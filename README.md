@@ -28,7 +28,8 @@ The IM core loop works end-to-end against the authorized test account:
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
-- Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
+- Calendar list/events, personal profile, reactions read + multi-emoji picker (31 types;
+  THUMBSUP and HEART add→remove verified)
 - Chat avatars via `/api/avatar?key=...` (uses `avatar.key` on the reachable s1-imfile CDN;
   the pstatp URL is not needed)
 - CLI and a thin Emacs client over the same local HTTP API
@@ -128,6 +129,7 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
 - Some complex message types (CARD / thread / edited) are rendered approximately; POST HTML is
   now converted to readable text and MEDIA shows a video summary.
-- Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.
+- Calendar events are FIRST_SCREEN only; reaction picker covers 31 common types (custom/rare
+  emoji still pending).
 - Emacs client has no media rendering.
 - Full client packaging, a longer multi-day trial, and plugins are next.

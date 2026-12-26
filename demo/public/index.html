@@ -60,6 +60,13 @@ let lastSeenPosition = 0;
 let pollBusy = false;
 let snapshotByChat = {};
 let reactionsByMessage = {};
+const REACTION_EMOJI = {
+  THUMBSUP: '👍', OK: '👌', HEART: '❤️', APPLAUSE: '👏', CLAP: '👏', MUSCLE: '💪',
+  FISTBUMP: '👊', HIGHFIVE: '🙌', THANKS: '🙏', HUG: '🤗', SMILE: '😄', LAUGH: '😂',
+  LOL: '😂', LOVE: '😍', WINK: '😉', CRY: '😭', SOB: '😢', SHOCKED: '😱', THINKING: '🤔',
+  PARTY: '🎉', ROSE: '🌹', BEER: '🍺', POOP: '💩', GIFT: '🎁', CAKE: '🎂', BOMB: '💣',
+  SKULL: '💀', HEARTBROKEN: '💔', SALUTE: '🫡', FIREWORKS: '🎆', REDPACKET: '🧧',
+};
 
 function previewText(m) {
   let b = m && (m.text != null ? m.text : m.content);
@@ -212,21 +219,29 @@ function reactionMine(r) {
   const upd = r.udpateTimes || r.updateTimes || {};
   return !!(currentUserId && Object.prototype.hasOwnProperty.call(upd, String(currentUserId)));
 }
+function reactionEmoji(type) { return REACTION_EMOJI[type] || '🙂'; }
 function applyReactions() {
   for (const el of document.querySelectorAll('.msg')) {
     const h = el.querySelector('.h'); if (!h) continue;
     h.querySelectorAll('.rx').forEach(e => e.remove());
     const rs = reactionsByMessage[el.dataset.id] || [];
-    if (!rs.length) continue;
     const row = document.createElement('span'); row.className = 'rx';
     for (const r of rs) {
       const b = document.createElement('button');
-      b.textContent = (r.type === 'THUMBSUP' ? '👍' : r.type) + ' ' + r.count;
-      b.title = reactionMine(r) ? '点击移除你的反应' : '点击添加 THUMBSUP';
+      b.textContent = reactionEmoji(r.type) + ' ' + r.count;
+      b.title = (reactionMine(r) ? '点击移除你的反应' : '点击添加反应') + ' (' + r.type + ')';
       b.style.marginLeft = '4px';
-      b.onclick = () => toggleReaction(el.dataset.id, 'THUMBSUP');
+      b.onclick = () => toggleReaction(el.dataset.id, r.type);
       row.appendChild(b);
     }
+    const sel = document.createElement('select'); sel.className = 'rx-pick'; sel.title = '添加/切换 emoji 回应';
+    sel.style.cssText = 'margin-left:4px;font-size:12px;max-width:96px';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '＋回应'; sel.appendChild(o0);
+    for (const [t, e] of Object.entries(REACTION_EMOJI)) {
+      const o = document.createElement('option'); o.value = t; o.textContent = e + ' ' + t; sel.appendChild(o);
+    }
+    sel.onchange = () => { const t = sel.value; sel.value = ''; if (t) toggleReaction(el.dataset.id, t); };
+    row.appendChild(sel);
     h.appendChild(row);
   }
 }
