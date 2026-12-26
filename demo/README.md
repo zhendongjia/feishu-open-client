@@ -88,6 +88,10 @@ node demo/cli.cjs search <chatId> <query>
 node demo/cli.cjs search-server <query> [--chat <chatId>] [--limit N] [--all] [--max-pages N] [--end-time N]
 node demo/cli.cjs position <chatId>
 node demo/cli.cjs send <chatId> <text> [--root <messageId>] [--at <userId>]
+node demo/cli.cjs send-image <chatId> <imageKey> [--root <messageId>]
+node demo/cli.cjs send-file <chatId> <fileKey> <fileName...> [--root <messageId>]
+node demo/cli.cjs upload-image <localFile> [--name N] [--mime M]
+node demo/cli.cjs upload-file <localFile> [--name N] [--mime M]
 node demo/cli.cjs recall <messageId>
 node demo/cli.cjs read <chatId>
 node demo/cli.cjs image <chatId> <messageId> <outFile>
@@ -165,10 +169,17 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   set to imageKey (our descriptor names field 10 `cryptoToken`; reference feishu-user-plugin calls
   it thumbnailKey). Verified 2026-12-26: self message position 282 then API message position 283,
   type IMAGE, readback has imageKey + crypto; the history count grew 283→284. UI image messages have
-  a 再次发送图片 button. Local-file upload for a brand-new image_key is not implemented.
+  a 再次发送图片 button. For a brand-new image_key use `/api/upload_image` (below).
 - `POST /api/send_file` `{chat_id, file_key, file_name, file_size?, file_mime?, root_id?}`: FILE send
   via `PUT_MESSAGE(5)` using an **existing** file_key. Verified self positions 284 and 285, type
   FILE, readback fileName/size; count grew 285→286. UI file messages have a 再次发送文件 button.
+- `POST /api/upload_image` / `POST /api/upload_file` `{data_base64, name, mime?}` (base64 JSON, body
+  limit 50MB; requires auth.allowSend): cookie upload via
+  `https://internal-api-lark-file.feishu.cn/uni_api/upload/file`, multipart `data` JSON
+  `{mime,name,size,file_type,mount_point:"im_file"}` (FILE=1, IMAGE=2, MEDIA=5) + `file` part.
+  Response `file.file_key` is a new image_key/file_key usable by send endpoints. Verified
+  upload→send IMAGE pos 291 and FILE pos 292. UI has a file picker + `上传并发送`; CLI
+  `upload-image <file>` / `upload-file <file>`.
 - `GET /api/file?chat_id=...&message_id=...`: original FILE bytes via
   `internal-api-lark-file.feishu.cn/uni_api/download/file?data=<JSON>` where
   `data = {src:{scene_type:1,im_ext:{chat_id:"0"},entity_id:<messageId>},ext:{},file_key:<key>}`.
@@ -214,8 +225,6 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `sendTextMessage(..., {rootId})` now defaults `parentId` to `rootId`.
 - Authentication can bootstrap from the desktop cookie OR via standalone QR login
   (`demo/qrlogin.cjs`: accounts.feishu.cn init/poll → enter_app → session cookies; verified end-to-end).
-- Some message types (POST/card/rich text) are shown as raw JSON text.
 - Reaction UI only supports the THUMBSUP quick toggle; there is no emoji picker yet.
-- Image send after upload is not implemented: PUT_MESSAGE with an existing ImageV2 key is rejected
-  (`ValidateKey found invalid image key`); UPLOAD_IMAGE 1070014 and PUT_IMAGE 31 return
-  `command not found` via gateway.
+- POST HTML is converted to readable text (images → `[图片]`); MEDIA shows a video summary.
+- QR web-session FILE download got HTTP 403/321001; desktop-cookie session downloads fine.

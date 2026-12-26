@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const { encode, decode, serverRoot, clientRoot } = require('../prototype/codec.cjs');
 const { decodeMessageContent, htmlToText } = require('../prototype/content.cjs');
+const { FILE_TYPE, guessMime } = require('../prototype/upload.cjs');
 
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok - ' + name); }
@@ -54,6 +55,13 @@ test('unknown content type gets a placeholder rather than throwing', () => {
 test('missing content returns empty text', () => {
   const d = decodeMessageContent({ type: 'TEXT', content: '' });
   assert.equal(d.text, '');
+});
+
+test('upload helpers use the verified fileType enum and mime guesses', () => {
+  assert.equal(FILE_TYPE.FILE, 1);
+  assert.equal(FILE_TYPE.IMAGE, 2);
+  assert.equal(guessMime('a.png'), 'image/png');
+  assert.equal(guessMime('a.txt'), 'text/plain');
 });
 
 console.log(`\n${passed} offline tests passed`);

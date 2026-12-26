@@ -3,6 +3,7 @@
 // Usage: node demo/cli.cjs <command> ...
 'use strict';
 const fs = require('node:fs');
+const path = require('node:path');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 
@@ -53,6 +54,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   send <chatId> <text...> [--root <messageId>] [--at <userId>]
   send-image <chatId> <imageKey> [--root <messageId>] [--thumbnail <imageKey>]
   send-file <chatId> <fileKey> <fileName...> [--root <messageId>]
+  upload-image <localFile> [--name N] [--mime M]
+  upload-file <localFile> [--name N] [--mime M]
   recall <messageId>
   read <chatId>
   image <chatId> <messageId> <outFile>
@@ -175,6 +178,21 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const body = { chat_id: chatId, file_key: fileKey, file_name: fileName };
     if (root) body.root_id = root;
     out(await api('POST', '/api/send_file', body)); return;
+  }
+  if (['upload-image', 'upload_image', 'upload-file', 'upload_file'].includes(cmd)) {
+    const file = rest.shift();
+    if (!file) throw new Error('local file required');
+    const name = takeFlag('--name', path.basename(file));
+    const mime = takeFlag('--mime', null);
+    const data = fs.readFileSync(file).toString('base64');
+    const isImage = cmd.includes('image');
+    const body = { data_base64: data, name };
+    if (mime) body.mime = mime;
+    const j = await api('POST', isImage ? '/api/upload_image' : '/api/upload_file', body);
+    if (JSON_MODE) return out(j);
+    console.log(`uploaded ${j.name} (${j.size} bytes, ${j.mime})`);
+    console.log(`key: ${j.key}`);
+    return;
   }
   if (cmd === 'recall') {
     const id = rest[0]; if (!id) throw new Error('messageId required');

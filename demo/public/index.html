@@ -47,7 +47,7 @@
   <section id="right">
     <div id="meta">选择左侧会话</div>
     <div id="messages"></div>
-    <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button></div>
+    <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
 </main>
 <script>
@@ -323,6 +323,40 @@ $('#send').onclick = async () => {
     $('#meta').textContent += ' · 已发送 ' + j.message_id;
   } catch (e) { $('#meta').textContent = '发送失败：' + e.message; }
   finally { $('#send').disabled = false; }
+};
+function fileToBase64(f) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+    r.onerror = () => reject(r.error || new Error('file read failed'));
+    r.readAsDataURL(f);
+  });
+}
+$('#uploadsend').onclick = async () => {
+  const inp = $('#filepick'); const f = inp.files && inp.files[0];
+  if (!currentChat) { $('#meta').textContent = '请先选择会话'; return; }
+  if (!f) { $('#meta').textContent = '请先选择文件'; return; }
+  if (!confirm('上传并发送 ' + f.name + ' 到当前会话？')) return;
+  $('#uploadsend').disabled = true;
+  try {
+    const isImage = /^image\//.test(f.type) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name);
+    const body = { data_base64: await fileToBase64(f), name: f.name };
+    if (f.type) body.mime = f.type;
+    const ur = await fetch(isImage ? '/api/upload_image' : '/api/upload_file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const uj = await ur.json().catch(()=>({}));
+    if (!ur.ok) throw new Error(uj.error || ('upload HTTP ' + ur.status));
+    const sendBody = isImage
+      ? { chat_id: currentChat, image_key: uj.image_key }
+      : { chat_id: currentChat, file_key: uj.file_key, file_name: f.name, file_size: uj.size, file_mime: uj.mime };
+    if (replyTarget) sendBody.root_id = replyTarget;
+    const sr = await fetch(isImage ? '/api/send_image' : '/api/send_file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sendBody) });
+    const sj = await sr.json().catch(()=>({}));
+    if (!sr.ok) throw new Error(sj.error || ('send HTTP ' + sr.status));
+    inp.value = '';
+    await loadMessages(currentChat);
+    $('#meta').textContent += ' · 已上传并发送 ' + (isImage ? '图片' : '文件') + ' ' + sj.message_id;
+  } catch (e) { alert('上传发送失败：' + e.message); }
+  finally { $('#uploadsend').disabled = false; }
 };
 $('#markread').onclick = async () => {
   if (!currentChat) { $('#meta').textContent = '请先选择会话'; return; }

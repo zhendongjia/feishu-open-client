@@ -112,3 +112,4 @@
 `n- 第11轮: 11021搜索时间游标分页解决：timeRange.endTime=last_returned_message_timestamp+去重；fetchAll；SSE7/7、的global12页169唯一；/api/search_server all=1、CLI --all、UI。证据 search-pagination-success.json。
 `n- 第12轮: sl_session假设排除（去sl_session仍下载200；csrf不发sl_session）；POST HTML→文本、MEDIA视频摘要、DIAGNOSE占位；证据 message-render-coverage/sl-session-file-403-probe。
 `n- 第17轮: 头像通过 avatar.key 走 s1-imfile CDN代理 /api/avatar 显示；120/164; evidence avatar-success.json。
+`n- 第18轮: 本地图像/文件上传打通（uni_api/upload/file cookie multipart）；upload→send IMAGE pos289/291, FILE pos290/292；api+CLI+UI+离线测试8；evidence file-upload-success.json。

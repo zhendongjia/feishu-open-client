@@ -10,6 +10,7 @@ const { MultipipeClient } = require('../prototype/multipipe.cjs');
 const { decodeMessageContent } = require('../prototype/content.cjs');
 const { downloadImageMessage, downloadFileMessage } = require('../prototype/media.cjs');
 const { FrontierClient } = require('../prototype/frontier.cjs');
+const { uploadImage, uploadFile } = require('../prototype/upload.cjs');
 const QRLOGIN = require('./qrlogin-core.cjs');
 
 const PORT = Number(process.env.PORT || 3377);
@@ -76,9 +77,9 @@ function json(res, status, obj) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
-async function readJson(req) {
+async function readJson(req, limit = 100000) {
   let s = '';
-  for await (const c of req) { s += c; if (s.length > 100000) throw new Error('request body too large'); }
+  for await (const c of req) { s += c; if (s.length > limit) throw new Error('request body too large'); }
   if (!s) return {};
   try { return JSON.parse(s); } catch { throw new Error('invalid json'); }
 }
@@ -413,6 +414,23 @@ const server = http.createServer(async (req, res) => {
       });
       const m = out.message || {};
       return json(res, 200, { ok: true, message_id: m.id, chat_id: m.chatId, position: m.position, type: m.type });
+    }
+    if (u.pathname === '/api/upload_image' || u.pathname === '/api/upload_file') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req, 50 * 1024 * 1024);
+      if (!body.data_base64 || typeof body.data_base64 !== 'string') return json(res, 400, { error: 'data_base64 required' });
+      const buf = Buffer.from(body.data_base64, 'base64');
+      if (!buf.length) return json(res, 400, { error: 'empty file' });
+      const isImage = u.pathname === '/api/upload_image';
+      if (isImage && body.mime && !String(body.mime).startsWith('image/')) return json(res, 400, { error: 'image upload needs image/* mime (use upload_file for other types)' });
+      const out = isImage
+        ? await uploadImage(client.cookie, buf, { name: body.name || 'image.png', mime: body.mime || null })
+        : await uploadFile(client.cookie, buf, { name: body.name || 'file', mime: body.mime || null });
+      const result = { ok: true, key: out.key, name: out.name, size: out.size, mime: out.mime };
+      if (isImage) result.image_key = out.key; else result.file_key = out.key;
+      return json(res, 200, result);
     }
     if (u.pathname === '/api/read') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

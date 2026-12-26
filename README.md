@@ -17,6 +17,9 @@ The IM core loop works end-to-end against the authorized test account:
 - Unread→read state (verified 1→0 on an unread chat)
 - Inline image previews, image send via existing image_key, original image download + AES-GCM
   decrypt, original FILE download, file send via existing file_key
+- **Local image/file upload** via cookie `POST .../uni_api/upload/file` → new image_key/file_key;
+  UI file picker (`上传并发送`) and CLI `upload-image` / `upload-file`; verified upload→send
+  IMAGE (pos 291) and FILE (pos 292)
 - Local full-history search + server-side message search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`, message entity type 5; global or chat-scoped)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
@@ -113,10 +116,6 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
   (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
   (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
-- Local-file upload to obtain a new image_key/file_key is not implemented; IMAGE/FILE send by
-  reusing existing image_key/file_key works (verified self chat).
-- (Resolved) Avatar CDN host was not resolvable; `/api/avatar` now fetches `avatar.key` from
-  s1-imfile.feishucdn.com → 200 image/png.
 - QR **web** login succeeded end-to-end (UI scan → enter_app → 164 chats → Frontier connected),
   but original FILE download then returned HTTP 403 admin policy while the desktop-cookie session
   had passed; session-type download permissions need a diff.

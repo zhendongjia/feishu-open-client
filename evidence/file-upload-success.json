@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-26",
+  "finding": "Cookie-authenticated upload works via https://internal-api-lark-file.feishu.cn/uni_api/upload/file with multipart: data={mime,name,size,file_type,mount_point:'im_file'}, file=bytes. Response file.file_key is usable by PUT_MESSAGE.",
+  "recipe_source": "https://github.com/TensorFu/larkdesk internal/send/image.go + app bundle fileType enum FILE=1, IMAGE=2, MEDIA=5",
+  "direct_tests": {
+    "image_upload_then_send": {"message_id": "7723619426607566098", "position": 289, "type": "IMAGE", "uploaded_key_len": 49, "readback_imageKey_len": 49, "crypto": true},
+    "file_upload_then_send": {"message_id": "7723619567234272553", "position": 290, "type": "FILE", "uploaded_key_len": 50, "name": "upload-test.txt", "size": 56, "readback_size": 56}
+  },
+  "api_tests": {
+    "upload_image": {"ok": true, "size": 68, "mime": "image/png", "key_len": 49},
+    "send_image": {"message_id": "7723619790195002665", "position": 291, "type": "IMAGE"},
+    "upload_file": {"ok": true, "size": 33, "mime": "text/plain", "key_len": 50},
+    "send_file": {"message_id": "7723619792304737541", "position": 292, "type": "FILE"}
+  },
+  "implementation": ["prototype/upload.cjs uploadImage/uploadFile/uploadImFile", "POST /api/upload_image, /api/upload_file (requires auth.allowSend)", "UI file picker + 上传并发送", "CLI upload-image / upload-file"],
+  "test_artifacts": "tiny 1x1 PNG and a 33-byte text file, self chat only"
+}

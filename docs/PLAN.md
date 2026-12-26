@@ -18,11 +18,14 @@ Known gaps to close before calling the client complete:
 - [x] IMAGE send reusing an existing ImageV2 image_key: `Content.imageKey` + wire field 10 set to
       imageKey (descriptor: `cryptoToken`; reference plugin: `thumbnailKey`). Verified self
       positions 282 and 283, type IMAGE, readback crypto/imageKeys; /api/send_image + UI button.
-- [ ] Image upload from a local file / obtaining a brand-new image_key (gateway upload commands
-      1070014/31 returned `command not found`; reference uses Official API app credentials)
+- [x] Image upload from a local file via cookie upload endpoint
+      `POST internal-api-lark-file.feishu.cn/uni_api/upload/file` (multipart file_type=2, mount_point
+      im_file) → new image_key → PUT_MESSAGE IMAGE. Verified pos 289 / API pos 291; /api/upload_image,
+      CLI upload-image, UI file picker.
 - [x] FILE send reusing an existing file_key: `Content.fileKey` + `fileName` via PUT_MESSAGE(5).
       Verified self positions 284 and 285; /api/send_file + UI 再次发送文件.
-- [ ] File upload from a local file / obtaining a brand-new file_key
+- [x] File upload via same cookie endpoint (file_type=1) → new file_key → PUT_MESSAGE FILE.
+      Verified pos 290 / API pos 292; /api/upload_file, CLI upload-file, UI file picker.
 - [x] Avatar fetch/render: `/api/avatar?key=<avatar.key>` proxies s1-imfile CDN (s3 fallback);
       pstatp url unnecessary. 120/164 chats have avatar keys; both key/chat_id endpoints returned
       200 image/png; UI chat rows show avatars.
