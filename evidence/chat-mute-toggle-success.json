@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop per-chat message mute (免打扰) toggle",
+  "command": 60,
+  "request": "chats.PatchChatSettingRequest {chatId, chatSetting:{isRemind:false|true}, updateChatSettingField:['IS_REMIND']}",
+  "enum": "entities.ChatSetting.Field.IS_REMIND=1 (also IS_MUTE_AT_ALL=6)",
+  "verification": {
+    "chat_id": "7219294446960836612",
+    "before": {"is_muted": false, "muted_count": 3},
+    "mute": {"http": 200, "is_remind": false},
+    "after_mute": {"is_muted": true, "muted_count": 4},
+    "unmute": {"http": 200, "is_remind": true},
+    "after_unmute": {"is_muted": false, "muted_count": 3},
+    "state_restored": true
+  },
+  "api": "POST /api/chat_mute {chat_id, muted:boolean} (allowSend); /api/chats is_muted uses isRemind===false",
+  "ui": "chatTabs 免打扰/取消免打扰 button, labeled from current row is_muted, rerenders list+filters and updates meta",
+  "cli": "chat-mute <chatId> on|off",
+  "notes": "Direct protocol test also confirmed top-level Chat.isRemind and Chat.userSetting.isRemind both flip and restore true.",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

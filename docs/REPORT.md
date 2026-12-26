@@ -701,3 +701,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第51轮：发布 v0.1.0-alpha.5 prerelease。alpha.4后17个提交（filters/@我, pin, forward, translate, thread replies+8111/8109, favorites full, read receipts, calendar agenda UI, todos, docs history, member list/message detail/copy, profile card, chat info/announcement）。创建 tag/release: https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.5，target e94ef13，notes file .tools/feishu-recon/release-alpha5-notes.md，README latest link 更新。CI run 51988440270 head e94ef13 conclusion success。evidence release-alpha5-success.json。Trial: Day1-2已记，Day3/用户确认仍待，不虚填。
 
+
+第52轮：每会话免打扰开关。PATCH_CHAT_SETTING(60) chats.PatchChatSettingRequest{chatId,chatSetting:{isRemind},updateChatSettingField:['IS_REMIND']}（Field IS_REMIND=1）。实测 self chat isRemind true→false→true，is_muted count 3→4→3 并恢复原状态。新增 Multipipe patchChatSetting/setChatRemind、POST /api/chat_mute {chat_id,muted}(allowSend)、UI chatTabs 免打扰/取消免打扰（状态读 allChatRows.is_muted，更新后重渲 filters/list）、CLI chat-mute <chatId> on|off。14测试+语法OK；evidence chat-mute-toggle-success.json。
+

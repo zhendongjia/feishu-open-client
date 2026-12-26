@@ -256,6 +256,14 @@ class MultipipeClient {
   async pullDocsHistory({ beginTime = 0, count = 20 } = {}) {
     return await this.call(14009, 'docs.PullDocsHistoryRequest', { beginTime: Number(beginTime) || 0, count: Number(count) || 20 });
   }
+  async patchChatSetting(chatId, chatSetting, updateFields) {
+    return await this.call(60, 'chats.PatchChatSettingRequest', {
+      chatId: String(chatId), chatSetting, updateChatSettingField: (updateFields || []).map(String),
+    });
+  }
+  async setChatRemind(chatId, on) {
+    return await this.patchChatSetting(chatId, { isRemind: !!on }, ['IS_REMIND']);
+  }
 
   async pullThreadsByIds(threadIds, { lastMessageCount = 0 } = {}) {
     const req = { threadIds: (threadIds || []).map(String) };

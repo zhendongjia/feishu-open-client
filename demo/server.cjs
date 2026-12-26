@@ -216,6 +216,16 @@ const server = http.createServer(async (req, res) => {
       });
       return json(res, 200, { chats });
     }
+    if (u.pathname === '/api/chat_mute') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.chat_id || typeof body.muted !== 'boolean') return json(res, 400, { error: 'chat_id and boolean muted required' });
+      const out = await client.setChatRemind(body.chat_id, !body.muted);
+      return json(res, 200, { ok: true, chat_id: String(body.chat_id), muted: body.muted,
+        is_remind: !!(out.chatSetting && out.chatSetting.isRemind) });
+    }
     if (u.pathname === '/api/chat_info') {
       if (!client) return json(res, 401, { error: 'no session' });
       const chatId = u.searchParams.get('chat_id');

@@ -50,6 +50,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todos [--count N]
   docs-history [--count N]
   chat-info <chatId>
+  chat-mute <chatId> on|off
   favorite <chatId> <messageId...> [--merge]
   unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
@@ -142,6 +143,13 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'unfavorite') {
     if (!rest.length) throw new Error('favoriteId required');
     out(await api('POST', '/api/unfavorite', { favorite_ids: rest }));
+    return;
+  }
+  if (cmd === 'chat-mute') {
+    const chatId = rest[0], state = rest[1];
+    if (!chatId || !/^(on|off|true|false)$/i.test(state || '')) throw new Error('chatId and on|off required');
+    const muted = /^(on|true)$/i.test(state);
+    out(await api('POST', '/api/chat_mute', { chat_id: chatId, muted }));
     return;
   }
   if (cmd === 'chat-info') {

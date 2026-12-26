@@ -74,8 +74,9 @@ and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回
 
 - Global search categories (messages done; contacts/docs/apps pending)
 - Mentions/unread badges & notification center
-- Chat info + group announcement dialog done (18 text announcements, 120 incl. doc links; 会话信息); still
-  missing group rename/invite/leave/DND management and announcement editing
+- Chat info + group announcement dialog done (18 text announcements, 120 incl. doc links; 会话信息);
+  per-chat DND toggle done (PATCH_CHAT_SETTING 60, `/api/chat_mute`, UI 免打扰/取消免打扰, CLI
+  chat-mute; verified 3→4→3); still missing group rename/invite/leave/admin management and announcement editing
 - Favorites, schedules, video meeting join/create, docs, tasks, bitable, bots, service desk
 - Settings, theme, shortcuts, notifications, download center
 - Right-click context menus and multi-window/detachable chat

@@ -97,6 +97,7 @@ node demo/cli.cjs favorite <chatId> <messageId...> [--merge] | unfavorite <favor
 node demo/cli.cjs todos [--count N]
 node demo/cli.cjs docs-history [--count N]
 node demo/cli.cjs chat-info <chatId>
+node demo/cli.cjs chat-mute <chatId> on|off
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs edit <messageId> <newText...>
 node demo/cli.cjs search <chatId> <query>
@@ -150,6 +151,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   docUrl,enableOpendoc}, readPosition,lastMessagePosition,ownerId,memberCount,chatMode. `/api/chats`
   adds description/has_announcement. Verified 164 chats: 120 has_announcement (18 non-empty text,
   7 descriptions); sample text announcement len 1172. chatTabs 会话信息 -> #chatdlg; CLI chat-info.
+- `POST /api/chat_mute {chat_id, muted:true|false}`: `chats.PatchChatSettingRequest(60)`
+  {chatSetting:{isRemind:!muted}, updateChatSettingField:['IS_REMIND']} (allowSend). Verified
+  is_muted count 3→4→3 on self chat with state restored; UI 免打扰/取消免打扰; CLI chat-mute.
 - `GET /api/favorites?count=50&last_id=0`: `PULL_FAVORITES(503)` → FavObject {id,createTime,type,
   content}. content decodes as full `entities.Message` (via entities.Message decoder + messageForApi).
   Verified 2 favorites (FILE + TEXT summaries); header 收藏 button opens #favdlg; CLI favorites.

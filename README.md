@@ -79,6 +79,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **Chat info + group announcement**: `/api/chat_info` (Chat.description + announcement content/
   updateTime/docUrl); chat list 📢 marker, chatTabs 会话信息 dialog, CLI `chat-info`. Verified
   164 chats: 120 announcements (18 with text, 7 descriptions); sample text announcement length 1172.
+- **Per-chat mute (免打扰)**: `PATCH_CHAT_SETTING(60)` with `IS_REMIND` false/true;
+  `/api/chat_mute`, chatTabs 免打扰/取消免打扰, CLI `chat-mute`; verified is_muted count 3→4→3
+  and state restored.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start

@@ -57,7 +57,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button></div>
+    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button><button id="mutebtn" title="切换当前会话消息免打扰">免打扰</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -202,6 +202,7 @@ async function loadChats() {
     });
     rows.sort((a,b) => (Number(b.last && b.last.create_time) || 0) - (Number(a.last && a.last.create_time) || 0));
     allChatRows = rows;
+    updateChatMuteButton();
     if (!rows.length) { $('#chatfilters').innerHTML = ''; $('#chatlist').innerHTML = '<div>没有可显示的会话</div>'; return; }
     renderChatFilters();
     renderChatList();
@@ -384,6 +385,7 @@ function renderMessages(list) {
 async function loadMessages(chatId) {
   currentThreadId = null;
   currentThreadRootId = null;
+  updateChatMuteButton();
   selectedMessageIds.clear();
   updateForwardSelectedButton();
   replyTarget = null;
@@ -444,6 +446,7 @@ $('#taskbtn').onclick = openTodos;
 $('#docbtn').onclick = openDocsHistory;
 $('#membersbtn').onclick = openMembers;
 $('#chatinfobtn').onclick = openChatInfo;
+$('#mutebtn').onclick = toggleChatMute;
 $('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
@@ -808,6 +811,29 @@ async function copyMessageText(m) {
     }
     $('#meta').textContent = '已复制消息 ' + m.id + ' 的文本';
   } catch (e) { alert('复制失败：' + e.message); }
+}
+function currentChatRow() {
+  return allChatRows.find(x => String(x.chat_id) === String(currentChat)) || null;
+}
+function updateChatMuteButton() {
+  const b = $('#mutebtn'); if (!b) return;
+  const row = currentChatRow();
+  b.disabled = !row;
+  b.textContent = row && row.is_muted ? '取消免打扰' : '免打扰';
+  b.title = row && row.is_muted ? '当前会话已免打扰，点击取消' : '点击开启当前会话消息免打扰';
+}
+async function toggleChatMute() {
+  if (!currentChat) return;
+  const row = currentChatRow(); const target = !(row && row.is_muted);
+  try {
+    const r = await fetch('/api/chat_mute', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: currentChat, muted: target }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    if (row) row.is_muted = target;
+    renderChatFilters(); renderChatList(); updateChatMuteButton();
+    $('#meta').textContent = '已' + (target ? '开启' : '关闭') + '免打扰 · ' + currentChat;
+  } catch (e) { alert('免打扰切换失败：' + e.message); }
 }
 async function openChatInfo() {
   if (!currentChat) { alert('请先选择会话'); return; }

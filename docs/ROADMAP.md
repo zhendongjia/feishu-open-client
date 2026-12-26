@@ -163,3 +163,5 @@
 - 第50轮: 会话信息/群公告 /api/chat_info + chat list 📢；120条含公告(18正文)/7描述；UI/CLI；evidence chat-info-announcement-success.json。
 
 - 第51轮: 发布 v0.1.0-alpha.5 prerelease（17 commits，CI 51988440270 success）；evidence release-alpha5-success.json。
+
+- 第52轮: 每会话免打扰 PATCH_CHAT_SETTING(60) 免打扰 toggle；3→4→3实测恢复；UI/CLI；evidence chat-mute-toggle-success.json。
