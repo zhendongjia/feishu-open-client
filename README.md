@@ -107,6 +107,9 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - Local-file upload to obtain a new image_key/file_key is not implemented; IMAGE/FILE send by
   reusing existing image_key/file_key works (verified self chat).
 - Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.
+- QR **web** login succeeded end-to-end (UI scan → enter_app → 164 chats → Frontier connected),
+  but original FILE download then returned HTTP 403 admin policy while the desktop-cookie session
+  had passed; session-type download permissions need a diff.
 - Some complex message types (CARD / rich POST) are rendered approximately.
 - Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.
 - Emacs client has no media rendering.

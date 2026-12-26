@@ -65,7 +65,11 @@ On success the server writes the temp `session.local.json`, switches the in-proc
 new cookie, clears `allowSend`, and restarts Frontier. It needs an auth template from the existing
 session or `demo/auth.json` (copy `auth` from `session.example.json`; git-ignored).
 Verified without a session: init → data:image/png URL (4138 chars), poll status 1, cancel, next poll 400.
-The UI success path relies on the QR flow already verified end-to-end via the CLI.
+Verified end-to-end with a real scan on 2026-12-26: enter_app → `logged_in:true`, user_id correct,
+chats=164, self messages=289, session.local.json written, allowSend cleared, SSE
+`frontier_connected` / push_connected=true.
+Caveat: with the QR **web** session the original FILE download returned HTTP 403 (admin policy);
+the desktop-cookie session had passed 14/14 smoke earlier. QR smoke was 13 passed / 1 failed.
 
 ## CLI (generic tool adapter)
 

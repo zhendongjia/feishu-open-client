@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-26",
+  "flow": "Web UI login panel: POST /api/login/qr/init -> user scanned with mobile Feishu -> POST /api/login/qr/poll -> enter_app -> loginFlow.cookies -> new MultipipeClient -> temp session.local.json -> Frontier reconnect",
+  "poll_result": {"next_step": "enter_app", "logged_in": true},
+  "after_login": {"loggedIn": true, "user_id": "7160308069220499460", "chats": 164, "self_messages": 289, "self_last_position": 288, "session_cookie_has_session_list": true, "allowSend_cleared": true},
+  "frontier": {"sse_events": ["hello", "frontier_connected"], "push_connected": true},
+  "smoke": {"passed": 13, "failed": 1, "failure": "file download HTTP 403 admin permission restriction after QR web login (code 900 / 321001, 由于管理员设定的权限限制，你无法下载); earlier desktop-cookie smoke passed 14/14"},
+  "notes": ["QR web session read path works; file download policy differs from desktop session and needs investigation.", "auth.json temporary and deleted after test; allowSend cleared by QR login handler."]
+}
