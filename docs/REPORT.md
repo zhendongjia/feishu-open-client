@@ -698,3 +698,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第50轮：会话信息 + 群公告。164 chats: hasAnn120（含仅docUrl；内容非空18），desc非空7；样本 7644491529104542668: 80成员,公告1172字,updateTime1781158184,https docUrl,opendoc true；仅docUrl样本 4109成员 annLen0。新增 /api/chats description/has_announcement（列表📢标记），GET /api/chat_info?chat_id=（description/说明/公告content+update_time+last_editor_id+doc_url/enable_opendoc/read_position/last_message_position/owner_id/chat_mode/member_count），header chatTabs 会话信息按钮→#chatdlg（正文/更新时间/打开公告文档链接 noopener），CLI chat-info。14测试+语法OK；evidence chat-info-announcement-success.json；只读。
 
+
+第51轮：发布 v0.1.0-alpha.5 prerelease。alpha.4后17个提交（filters/@我, pin, forward, translate, thread replies+8111/8109, favorites full, read receipts, calendar agenda UI, todos, docs history, member list/message detail/copy, profile card, chat info/announcement）。创建 tag/release: https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.5，target e94ef13，notes file .tools/feishu-recon/release-alpha5-notes.md，README latest link 更新。CI run 51988440270 head e94ef13 conclusion success。evidence release-alpha5-success.json。Trial: Day1-2已记，Day3/用户确认仍待，不虚填。
+

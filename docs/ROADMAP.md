@@ -161,3 +161,5 @@
 - 第49轮: 云文档(最近)只读 PULL_DOCS_HISTORY(14009) →20 docs; UI 云文档弹窗/CLI；evidence docs-history-success.json。
 
 - 第50轮: 会话信息/群公告 /api/chat_info + chat list 📢；120条含公告(18正文)/7描述；UI/CLI；evidence chat-info-announcement-success.json。
+
+- 第51轮: 发布 v0.1.0-alpha.5 prerelease（17 commits，CI 51988440270 success）；evidence release-alpha5-success.json。
