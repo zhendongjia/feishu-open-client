@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-26",
+  "adb": {
+    "device": "00285361P003103 model A069 (Frogger), Android 17, 1224x2720",
+    "wireless": "adb tcpip 5555 + adb connect 100.64.33.14:5555 (phone Tailscale IP; PC Tailscale 100.64.33.11)",
+    "over_cellular": "after USB unplugged and Wi-Fi disabled (svc wifi disable), adb device + adb shell still OK; phone had rmnet_data6 + tun1 100.64.33.14",
+    "automation": [
+      "push QR png to /sdcard/Pictures/feishu_login_qr3.png; MEDIA_SCANNER_SCAN_FILE",
+      "Lark app is com.larksuite.suite (NOT com.ss.android.lark); + → 扫一扫 → 相册 → first thumbnail",
+      "server /api/login/qr/poll → status=2 (scanned)",
+      "tap com.larksuite.suite:id/login_button 授权登录 (bounds 48,1616-1176,1760 → 612,1688)",
+      "server → next_step=enter_app, logged_in=true"
+    ]
+  },
+  "qr_file_403_investigation": {
+    "symptom": "FILE /api/file returns HTTP 403; err.code=321001 NO_AUTHORITY_FROM_POLICY after QR web login; same file succeeds with desktop cookie session",
+    "cookie_variants_tested_all_403": ["full QR cookies (passport_web_did,passport_trace_id,session,session_list,login_recently)", "minimal session+session_list", "minus passport_web_did", "minus passport_trace_id", "minus login_recently", "after /accounts/csrf adds QXV0aHpDb250ZXh0+swp_csrf_token+t_beda37", "after /accounts/web/user adds sl_session (9 cookies total)"],
+    "redirect_uri_test": "changed from https://open.feishu.cn/app?lang=zh-CN to https://www.feishu.cn/messenger/ (init accepted, scan+confirm label still 开放平台登录确认) → enter_app logged_in=true → FILE still 403",
+    "conclusion": "Not caused by missing sl_session/csrf/cookie mix or redirect_uri; appears to be tenant admin download policy applied to QR web login sessions. Workaround: desktop-cookie session (verified file download OK)."
+  }
+}

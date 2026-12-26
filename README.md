@@ -116,9 +116,11 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
   (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
   (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
-- QR **web** login succeeded end-to-end (UI scan → enter_app → 164 chats → Frontier connected),
-  but original FILE download then returned HTTP 403 admin policy while the desktop-cookie session
-  had passed; session-type download permissions need a diff.
+- QR **web** login succeeded end-to-end (UI/ADB scan → enter_app → 164 chats → Frontier connected),
+  but original FILE download returns HTTP 403 / 321001 `NO_AUTHORITY_FROM_POLICY` while the
+  desktop-cookie session works. Tested full/minimal cookie variants, `/accounts/csrf`, adding
+  `sl_session`, and messenger redirect URI — all still 403; likely tenant admin policy, use
+  desktop cookie for file download.
 - Some complex message types (CARD / thread / edited) are rendered approximately; POST HTML is
   now converted to readable text and MEDIA shows a video summary.
 - Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.

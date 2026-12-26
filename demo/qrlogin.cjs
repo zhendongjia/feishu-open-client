@@ -11,7 +11,7 @@ const DEFAULT_STATE = path.join(ROOT, '.local', 'qrlogin.local.json');
 const QR_MODULE = 'qrcode';
 
 const BASE = 'https://accounts.feishu.cn';
-const REDIRECT_URI = 'https://open.feishu.cn/app?lang=zh-CN';
+const REDIRECT_URI = 'https://www.feishu.cn/messenger/';
 const HEADERS = {
   'content-type': 'application/json', 'x-device-info': 'platform=websdk',
   'x-terminal-type': '2', 'x-app-id': '7', 'x-api-version': '1.0.0',

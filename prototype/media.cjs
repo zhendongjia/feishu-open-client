@@ -66,16 +66,7 @@ async function downloadImageMessage(message, { fetchImpl = fetch, maxBytes = 60 
 async function downloadFileMessage(message, { cookie = '', fetchImpl = fetch, maxBytes = 100 * 1024 * 1024 } = {}) {
   const f = decode('entities.FileContent', Buffer.from(message.content, 'base64'), serverRoot);
   if (!f.key) throw new Error('not a file message (no FileContent.key)');
-  const data = JSON.stringify({
-    src: { scene_type: 1, im_ext: { chat_id: '0' }, entity_id: String(message.id) },
-    ext: {}, file_key: f.key,
-  });
-  const url = 'https://internal-api-lark-file.feishu.cn/uni_api/download/file?data=' + encodeURIComponent(data);
-  const headers = {
-    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.7727.149 Safari/537.36 Lark/8.12.7',
-    'referer': 'https://www.feishu.cn/', 'accept': '*/*',
-  };
-  if (cookie) headers.cookie = cookie;
+  const { url, headers } = buildFileDownloadRequest(message, cookie);
   const res = await fetchImpl(url, { headers });
   const ct = (res.headers.get('content-type') || '').split(';')[0].trim();
   if (!res.ok || ct === 'application/json') {
@@ -87,4 +78,20 @@ async function downloadFileMessage(message, { cookie = '', fetchImpl = fetch, ma
   return { buffer: buf, mime: f.mime || ct || 'application/octet-stream', contentType: ct, size: buf.length, name: f.name || '', fsUnit: f.fsUnit || '' };
 }
 
-module.exports = { downloadImageMessage, downloadFileMessage, sniffImage, decryptImageBytes };
+function buildFileDownloadRequest(message, cookie = '') {
+  const f = decode('entities.FileContent', Buffer.from(message.content, 'base64'), serverRoot);
+  if (!f.key) throw new Error('not a file message (no FileContent.key)');
+  const data = JSON.stringify({
+    src: { scene_type: 1, im_ext: { chat_id: '0' }, entity_id: String(message.id) },
+    ext: {}, file_key: f.key,
+  });
+  const url = 'https://internal-api-lark-file.feishu.cn/uni_api/download/file?data=' + encodeURIComponent(data);
+  const headers = {
+    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.7727.149 Safari/537.36 Lark/8.12.7',
+    'referer': 'https://www.feishu.cn/', 'accept': '*/*',
+  };
+  if (cookie) headers.cookie = cookie;
+  return { url, headers };
+}
+
+module.exports = { downloadImageMessage, downloadFileMessage, buildFileDownloadRequest, sniffImage, decryptImageBytes };

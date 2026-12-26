@@ -68,8 +68,12 @@ Verified without a session: init → data:image/png URL (4138 chars), poll statu
 Verified end-to-end with a real scan on 2026-12-26: enter_app → `logged_in:true`, user_id correct,
 chats=164, self messages=289, session.local.json written, allowSend cleared, SSE
 `frontier_connected` / push_connected=true.
-Caveat: with the QR **web** session the original FILE download returned HTTP 403 (admin policy);
-the desktop-cookie session had passed 14/14 smoke earlier. QR smoke was 13 passed / 1 failed.
+The flow was also automated over wireless ADB (Lark `com.larksuite.suite`: + → 扫一扫 → 相册 →
+QR → 授权登录), with phone Wi-Fi disabled and Tailscale adb (`100.64.33.14:5555`) still working.
+QR redirect_uri is now `https://www.feishu.cn/messenger/` (same result as open platform redirect).
+Caveat: with the QR **web** session the original FILE download returns HTTP 403 / 321001 admin
+policy; tested cookie variants, csrf, added sl_session and redirect — still 403. Desktop-cookie
+session passes 14/14 smoke; use it for file download. QR smoke was 13/14.
 
 ## CLI (generic tool adapter)
 

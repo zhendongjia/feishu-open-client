@@ -113,3 +113,4 @@
 `n- 第12轮: sl_session假设排除（去sl_session仍下载200；csrf不发sl_session）；POST HTML→文本、MEDIA视频摘要、DIAGNOSE占位；证据 message-render-coverage/sl-session-file-403-probe。
 `n- 第17轮: 头像通过 avatar.key 走 s1-imfile CDN代理 /api/avatar 显示；120/164; evidence avatar-success.json。
 `n- 第18轮: 本地图像/文件上传打通（uni_api/upload/file cookie multipart）；upload→send IMAGE pos289/291, FILE pos290/292；api+CLI+UI+离线测试8；evidence file-upload-success.json。
+`n- 第19轮: 无线ADB(Tailscale)+Lark相册自动扫码；手机蜂窝+Tailscale adb实测OK；QR redirect改messenger；QR session FILE 403仍为管理员策略（cookie/csrf/sl_session排查完毕，desktop cookie workaround）；evidence adb-qr-login-and-cookie-probe.json。

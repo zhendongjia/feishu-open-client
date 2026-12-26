@@ -46,7 +46,9 @@ Known gaps to close before calling the client complete:
 - [ ] Stabilize login UX: web QR login panel + /api/login/qr/* now present, temp session persisted;
       expiry/logout/multiple accounts still pending
       - [x] Real UI QR scan verified 2026-12-26: enter_app → logged_in, chats=164, Frontier connected.
-      - [ ] QR web-session FILE download got 403 admin policy (desktop cookie worked); diff needed.
+      - [x] QR web-session FILE download 403/321001 investigated: full/minimal cookie variants,
+            csrf, added sl_session, messenger redirect all still 403; likely tenant admin policy.
+            Desktop-cookie session works for file download (known limitation).
 - [ ] Chat list / unread / search / filters
 - [ ] Message timeline with full type rendering, images, files, links
 - [ ] Compose: text, @ picker, reply, mention, recall, reactions, attachments
