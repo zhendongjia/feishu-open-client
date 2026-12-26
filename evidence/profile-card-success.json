@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "feature": "contact profile card from messages and chat member list",
+  "api": "GET /api/profile[?user_id=] (existing PULL_USER_PROFILE 5017)",
+  "ui": [
+    "every message with from_id gets 资料 button -> #profiledlg",
+    "member rows in #memdlg are clickable -> showUserProfile(id)",
+    "profile dialog shows 姓名/en_name, User ID, 邮箱, 员工 ID, 部门, 租户, 城市, 性别, 已离职/好友 flags, 描述"
+  ],
+  "verified_live": {
+    "self": {"name_present": true, "email": true, "department": true, "tenant": true, "gender": true, "description_length": 9, "is_friend": false, "is_resigned": false},
+    "group_member": {"user_id": "7174079814238912514", "name_present": true, "email": true, "department": true, "tenant": true, "is_friend": false, "is_resigned": false}
+  },
+  "verification": "14 offline tests passed; UI/server syntax OK; profile API verified live for self and a group member",
+  "read_only": true
+}

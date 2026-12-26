@@ -155,3 +155,5 @@
 - 第46轮: 任务只读模块 GET_TODO_ITEMS(1050006) →81条；header 任务弹窗/CLI；evidence todos-list-success.json。
 
 - 第47轮: 成员列表(55/1) + 消息详情 + 复制文本 UI；evidence message-info-members-success.json。
+
+- 第48轮: 联系人资料卡（/api/profile）UI；negative: mark-unread via 40 invalid, contacts 1104013 502；evidence profile-card-success.json。

@@ -96,6 +96,11 @@
   <pre id="msginfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <button onclick="document.getElementById('infodlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="profiledlg" style="max-width:600px;padding:12px">
+  <div style="margin-bottom:8px">联系人资料</div>
+  <pre id="profileinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <button onclick="document.getElementById('profiledlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="fwddlg" style="max-width:560px;padding:12px">
   <div style="margin-bottom:8px">转发到…</div>
   <label style="display:block;margin-bottom:8px"><input type="checkbox" id="fwdmerge"> 合并为一条转发（2 条以上自动合并）</label>
@@ -261,6 +266,10 @@ function renderMessages(list) {
     favb.title = '加入/移出收藏'; favb.onclick = () => toggleFavorite(m); h.appendChild(favb);
     const infob = document.createElement('button'); infob.textContent = '详情'; infob.style.marginLeft = '4px';
     infob.title = '查看消息详情'; infob.onclick = () => showMessageInfo(m); h.appendChild(infob);
+    if (m.from_id) {
+      const pfb = document.createElement('button'); pfb.textContent = '资料'; pfb.style.marginLeft = '4px';
+      pfb.title = '查看发送者资料'; pfb.onclick = () => showUserProfile(m.from_id); h.appendChild(pfb);
+    }
     if (m.text) {
       const cpb = document.createElement('button'); cpb.textContent = '复制'; cpb.style.marginLeft = '4px';
       cpb.title = '复制消息文本'; cpb.onclick = () => copyMessageText(m); h.appendChild(cpb);
@@ -766,8 +775,9 @@ async function openMembers() {
     if (!cs.length) { box.textContent = '没有成员数据'; return; }
     for (const c of cs) {
       const div = document.createElement('div');
-      div.style.cssText = 'padding:4px 6px;border-bottom:1px solid #eef1f5';
+      div.style.cssText = 'padding:4px 6px;border-bottom:1px solid #eef1f5;cursor:pointer'; div.title = '点击查看资料';
       div.textContent = (c.name || c.id) + (String(c.id) === String(currentUserId) ? '（我）' : '') + ' · ' + c.id + (c.type ? ' · ' + c.type : '');
+      div.onclick = () => showUserProfile(c.id);
       box.appendChild(div);
     }
   } catch (e) { box.textContent = '成员加载失败：' + e.message; }
@@ -782,6 +792,25 @@ async function copyMessageText(m) {
     }
     $('#meta').textContent = '已复制消息 ' + m.id + ' 的文本';
   } catch (e) { alert('复制失败：' + e.message); }
+}
+async function showUserProfile(userId) {
+  try {
+    const j = await api('/api/profile' + (userId ? '?user_id=' + encodeURIComponent(userId) : ''));
+    const lines = [
+      '姓名: ' + (j.name || '') + (j.en_name ? ' (' + j.en_name + ')' : ''),
+      'User ID: ' + (j.user_id || ''),
+      '邮箱: ' + (j.email || ''),
+      '员工 ID: ' + (j.employee_id || ''),
+      '部门: ' + (j.department_name || ''),
+      '租户: ' + (j.tenant_name || ''),
+      '城市: ' + (j.city || ''),
+      '性别: ' + (j.gender || ''),
+      '已离职: ' + (j.is_resigned ? '是' : '否') + ' · 好友: ' + (j.is_friend ? '是' : '否'),
+      '描述: ' + (j.description || ''),
+    ];
+    $('#profileinfo').textContent = lines.join('\n');
+    const d = $('#profiledlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  } catch (e) { alert('资料加载失败：' + e.message); }
 }
 async function showMessageInfo(m) {
   const lines = [];

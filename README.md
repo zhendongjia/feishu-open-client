@@ -54,7 +54,8 @@ The IM core loop works end-to-end against the authorized test account:
   Verified group own message read 36/unread 17; self message read 1/unread 0.
 - **Message detail + copy + member list**: per-message 详情 dialog (ids/type/sender/time/thread/
   reply/edit metadata + own read count), 复制 text button (clipboard+fallback), chatTabs 成员 N
-  dialog from `/api/chatters` (verified group 55 members, self 1).
+  dialog from `/api/chatters` (verified group 55 members, self 1), and 资料 profile cards
+  (`/api/profile?user_id=` from messages or member rows: email/department/tenant/city/description).
 - Message editing wired via `messages.EditMessageRequest` (cmd **900010**), `POST /api/edit`,
   UI 编辑 button (own TEXT) and CLI `edit`; the gateway accepts the command but the test tenant
   rejects: `管理员已设置不允许编辑消息`, so live edit success is not verified.

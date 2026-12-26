@@ -689,3 +689,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第47轮：群成员列表 + 消息详情 + 复制文本。复用 /api/chatters：群7712011888304884996 55人、self 1人（实时验证）；chatTabs 成员N按钮→#memdlg，按姓名排序并标（我）。每条消息加 详情按钮→#infodlg 显示 id/chat/type/status/sender/create time/position/thread/root/parent/reply counts/edit metadata/正文(<=4000)；own NORMAL 消息附 read_state 已读/未读数；文本消息加 复制按钮 navigator.clipboard（fallback textarea execCommand）。纯 UI 功能无新协议；14测试+语法OK；evidence message-info-members-success.json。headless Chrome DOM 仍未截图验证。
 
+
+第48轮：联系人资料卡（资料按钮/成员行点击 → #profiledlg 调 /api/profile?user_id=）。实测 self 与群成员均返回姓名/邮箱/部门/租户/gender/描述等；14测试+语法OK；evidence profile-card-success.json。负结果：① PUT_READ_MESSAGES(40) maxPosition=readPosition-1 后 readPosition仍300，不能回退标记未读；② 重试 contact.PullVisibleDepartmentStructure(1104013)（dep '',0,1,真实deptId +正确tenant）仍全部502，通讯录地址簿未接入。
+
