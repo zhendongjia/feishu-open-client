@@ -255,6 +255,19 @@ const server = http.createServer(async (req, res) => {
       const out = await client.pullReactions(ids);
       return json(res, 200, { message_reactions: out.messageReactions || [], self_reaction_status: out.selfReactionStatus || [] });
     }
+    if (u.pathname === '/api/reaction') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.message_id || !body.reaction_type) return json(res, 400, { error: 'message_id and reaction_type required' });
+      const remove = body.action === 'remove';
+      const r = remove
+        ? await client.deleteReaction(body.message_id, String(body.reaction_type))
+        : await client.putReaction(body.message_id, String(body.reaction_type));
+      return json(res, 200, { ok: true, action: remove ? 'remove' : 'add', message_id: body.message_id,
+        reaction_type: body.reaction_type, count: r && r.count !== undefined ? r.count : null });
+    }
     if (u.pathname === '/api/send') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

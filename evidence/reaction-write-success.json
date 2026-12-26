@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-26",
+  "message_id": "7723601303435218138",
+  "put_command": 25,
+  "delete_command": 26,
+  "result": {
+    "before": "no positive-count THUMBSUP",
+    "put": {"count": 1},
+    "after_put": {"type": "THUMBSUP", "count": 1, "our_user_present_in_udpateTimes": true},
+    "delete": {"http_status": 200, "payload": "empty", "client_now_returns": {}},
+    "after_delete": {"type": "THUMBSUP", "count": 0}
+  },
+  "demo_api": "POST /api/reaction {message_id, reaction_type, action:'add'|'remove'} (requires auth.allowSend)",
+  "ui": "reaction count chips + THUMBSUP quick toggle (syntax-checked; API tested)"
+}

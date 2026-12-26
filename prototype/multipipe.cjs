@@ -59,7 +59,8 @@ class MultipipeClient {
       throw err;
     }
     const wrapper = decode('improto.Packet', raw, serverRoot);
-    if (!wrapper.payload) throw new Error('gateway packet has no payload, cmd=' + cmd);
+    // Some write commands (e.g. DELETE_REACTION=26) answer HTTP 200 with an empty payload.
+    if (!wrapper.payload) return {};
     const bytes = Buffer.from(wrapper.payload, 'base64');
     return decode(typeName.replace(/Request$/, 'Response'), bytes, serverRoot);
   }
@@ -153,6 +154,20 @@ class MultipipeClient {
   async pullReactions(messageIds) {
     return await this.call(24, 'reactions.PullReactionsRequest', {
       messageIds: (messageIds || []).map(String), fetchUsers: false, fetchChatters: false,
+    });
+  }
+
+  /** 25 PUT_REACTION; returns { count }. */
+  async putReaction(messageId, reactionType = 'THUMBSUP') {
+    return await this.call(25, 'reactions.PutReactionRequest', {
+      messageId: String(messageId), reactionType, reactionStrategyVersion: 0,
+    });
+  }
+
+  /** 26 DELETE_REACTION; response payload is empty on HTTP 200 -> {}. */
+  async deleteReaction(messageId, reactionType = 'THUMBSUP') {
+    return await this.call(26, 'reactions.DeleteReactionRequest', {
+      messageId: String(messageId), reactionType, reactionStrategyVersion: 0,
     });
   }
 

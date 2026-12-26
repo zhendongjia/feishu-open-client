@@ -14,7 +14,8 @@ Known gaps to close before calling the client complete:
 - [ ] File upload + FILE send
 - [ ] Avatar fetch/render (avatar urls use p*.pstatp.com which did not resolve in the test env)
 - [ ] Message coverage: CARD, complex POST, thread fields, edited/deleted states, replies etc.
-- [ ] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display
+- [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display (THUMBSUP toggle;
+      arbitrary emoji picker pending)
 - [ ] Calendar event continuation beyond FIRST_SCREEN
 - [ ] Push reconnect/resume and coverage of other push commands besides PUSH_MESSAGES
 - [ ] Login: expiry handling, logout, refresh, multiple accounts

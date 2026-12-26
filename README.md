@@ -18,7 +18,7 @@ The IM core loop works end-to-end against the authorized test account:
 - Inline image previews, original image download + AES-GCM decrypt, original FILE download
 - Local full-history search
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
-- Calendar list/events, personal profile, reactions read
+- Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start
@@ -93,6 +93,6 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - Upload/send of images and files is not implemented (download/decrypt is).
 - Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.
 - Some complex message types (CARD / rich POST) are rendered approximately.
-- Calendar events are FIRST_SCREEN only; reaction writes not implemented.
+- Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.
 - Emacs client has no media rendering.
 - Full client packaging, a longer multi-day trial, and plugins are next.

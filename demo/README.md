@@ -143,6 +143,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   avatar_key/avatar_fs_unit.
 - `GET /api/reactions[?message_id=...|?chat_id=...]`: gateway `PULL_REACTIONS(24)`; returns
   message_reactions + self_reaction_status. Verified one THUMBSUP×1 on a known message.
+- `POST /api/reaction` `{message_id, reaction_type, action:'add'|'remove'}`: gateway
+  `PUT_REACTION(25)` / `DELETE_REACTION(26)`; requires `auth.allowSend`. DELETE returns HTTP 200
+  with empty payload (the client now treats that as `{}`). UI shows reaction counts and a 👍
+  toggle per message; verified add→count1→remove→count0 on a self message.
 
 ## Known gaps (before "complete replica demo")
 
@@ -160,6 +164,7 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - Authentication can bootstrap from the desktop cookie OR via standalone QR login
   (`demo/qrlogin.cjs`: accounts.feishu.cn init/poll → enter_app → session cookies; verified end-to-end).
 - Some message types (POST/card/rich text) are shown as raw JSON text.
+- Reaction UI only supports the THUMBSUP quick toggle; there is no emoji picker yet.
 - Image send after upload is not implemented: PUT_MESSAGE with an existing ImageV2 key is rejected
   (`ValidateKey found invalid image key`); UPLOAD_IMAGE 1070014 and PUT_IMAGE 31 return
   `command not found` via gateway.
