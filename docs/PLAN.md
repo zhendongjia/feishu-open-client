@@ -7,8 +7,12 @@ code on GitHub; trial it for several days until it is solid; only then build plu
 
 Known gaps to close before calling the client complete:
 
-- [ ] Server-side message search (search.v2 via `lark_sdk_invoke_v2` / bridge or another route;
-      current search is local full-history filtering)
+- [x] Server-side message search via `UNIVERSAL_SEARCH(11021)` + `search.v2.UniversalSearchRequest`:
+      `searchContext.tagName=SEARCH_IN_CHAT_SCENE`, `entityItems:[{type:5}]`, optional
+      `commonFilter.chatId`. Manual 8.12 wire parse (clientRoot SearchResult schema is older than
+      the response). Verified global 的=15 results/8 chats total=100 has_more=true; chat-scoped
+      的=7/7 has_more=false. Endpoints: /api/search_server, CLI search-server, UI 服务端搜索.
+      Global pagination token not decoded yet.
 - [x] IMAGE send reusing an existing ImageV2 image_key: `Content.imageKey` + wire field 10 set to
       imageKey (descriptor: `cryptoToken`; reference plugin: `thumbnailKey`). Verified self
       positions 282 and 283, type IMAGE, readback crypto/imageKeys; /api/send_image + UI button.

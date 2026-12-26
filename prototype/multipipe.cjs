@@ -6,7 +6,27 @@
 // The library never writes cookies or message bodies to disk. It performs only
 // POST /im/gateway/ reads (70007, 70006, 64) and never sends messages.
 'use strict';
-const { encode, decode, serverRoot } = require('./codec.cjs');
+const { encode, decode, serverRoot, clientRoot } = require('./codec.cjs');
+
+// Minimal protobuf wire reader used for 11021 search responses: their 8.12
+// response schema (newer than our captured clientRoot SearchResult) differs;
+// the fields we need are stable: 1=messageId, 2=type, 3=title, 4=summary,
+// 7->5 meta (6=chatId, 8=senderId). This helper tolerates unknown fields.
+function readWireFields(buffer) {
+  const out = []; let pos = 0;
+  const varint = () => { let v = 0, shift = 0; while (pos < buffer.length) { const b = buffer[pos++]; v += (b & 0x7f) * Math.pow(2, shift); if (!(b & 0x80)) break; shift += 7; } return v; };
+  while (pos < buffer.length) {
+    const tag = varint(); const field = tag >>> 3, wire = tag & 7;
+    if (wire === 0) out.push({ field, wire, value: varint() });
+    else if (wire === 2) { const len = varint(); const bytes = Buffer.from(buffer.subarray(pos, pos + len)); pos += len; out.push({ field, wire, bytes }); }
+    else if (wire === 5) { pos += 4; }
+    else if (wire === 1) { pos += 8; }
+    else break;
+  }
+  return out;
+}
+function wireField(fields, n) { return fields.find(x => x.field === n); }
+function wireText(fields, n) { const f = wireField(fields, n); return f && f.bytes ? f.bytes.toString('utf8') : ''; }
 
 class MultipipeClient {
   /**
@@ -193,6 +213,49 @@ class MultipipeClient {
     return await this.call(24, 'reactions.PullReactionsRequest', {
       messageIds: (messageIds || []).map(String), fetchUsers: false, fetchChatters: false,
     });
+  }
+
+  /**
+   * 11021 UNIVERSAL_SEARCH — server-side message search, verified 2026-12-26.
+   * tagName SEARCH_IN_CHAT_SCENE with entity type 5 returns MESSAGE results.
+   * If chatId is supplied, commonFilter.chatId scopes it to that chat; without
+   * it the search is cross-chat. Default result page was 15 items with
+   * header total=100/hasMore=1; pagination token not exposed in the observed
+   * header yet (pagination is not implemented here).
+   */
+  async searchMessages(query, { chatId = null, pageSize = 20 } = {}) {
+    if (!query || !String(query).trim()) throw new Error('query is required');
+    const rid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+    const commonFilter = { includeOuterTenant: true };
+    if (chatId) commonFilter.chatId = String(chatId);
+    const req = { header: {
+      searchSession: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()),
+      sessionSeqId: 1, query: String(query), pageSize: Number(pageSize) || 20,
+      searchContext: { tagName: 'SEARCH_IN_CHAT_SCENE', sourceKey: 'messenger', commonFilter, entityItems: [{ type: 5 }] },
+    } };
+    const payload = encode('search.v2.UniversalSearchRequest', req, clientRoot);
+    const packet = encode('improto.Packet', { cmd: 11021, payloadType: 1, payload, cid: rid }, serverRoot);
+    const res = await this.fetchImpl(this.origin, { method: 'POST', headers: this._headers(11021, rid), body: packet, redirect: 'manual' });
+    const raw = Buffer.from(await res.arrayBuffer());
+    if (res.status !== 200) { const e = new Error('search HTTP ' + res.status + ' logid=' + (res.headers.get('x-tt-logid') || '')); e.status = res.status; e.raw = raw; throw e; }
+    const wrapper = decode('improto.Packet', raw, serverRoot);
+    if (!wrapper.payload) throw new Error('search packet has no payload');
+    const body = Buffer.from(wrapper.payload, 'base64');
+    const top = readWireFields(body);
+    const header = readWireFields((wireField(top, 1) || {}).bytes || Buffer.alloc(0));
+    const results = [];
+    for (const r of top.filter(x => x.field === 2)) {
+      const rf = readWireFields(r.bytes); const id = wireText(rf, 1);
+      const metaWrap = wireField(rf, 7); let chat = '', sender = '';
+      if (metaWrap && metaWrap.bytes) {
+        const m5 = wireField(readWireFields(metaWrap.bytes), 5);
+        if (m5 && m5.bytes) { const mf = readWireFields(m5.bytes); chat = wireText(mf, 6); sender = wireText(mf, 8); }
+      }
+      results.push({ message_id: id, type: wireField(rf, 2) ? Number(wireField(rf, 2).value) : null,
+        title: wireText(rf, 3), summary: wireText(rf, 4), chat_id: chat, sender_id: sender });
+    }
+    return { results, total: wireField(header, 3) ? Number(wireField(header, 3).value) : results.length,
+      has_more: !!(wireField(header, 4) && wireField(header, 4).value), raw_size: body.length };
   }
 
   /** 25 PUT_REACTION; returns { count }. */

@@ -48,6 +48,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   reactions <messageId...> | --chat <chatId>
   messages <chatId> [--tail N] [--json]
   search <chatId> <query...>
+  search-server <query...> [--chat <chatId>] [--limit N]
   position <chatId>
   send <chatId> <text...> [--root <messageId>] [--at <userId>]
   send-image <chatId> <imageKey> [--root <messageId>] [--thumbnail <imageKey>]
@@ -123,6 +124,18 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`search "${q}" in ${chatId}: ${j.count} / scanned ${j.scanned}`);
     for (const m of j.messages) console.log(msgLine(m) + '\n');
+    return;
+  }
+  if (cmd === 'search-server' || cmd === 'search_server') {
+    const q = rest.join(' ').trim();
+    if (!q) throw new Error('query required');
+    const chatId = takeFlag('--chat', null);
+    const limit = takeFlag('--limit', '20');
+    const qs = '?q=' + encodeURIComponent(q) + '&limit=' + encodeURIComponent(limit) + (chatId ? '&chat_id=' + encodeURIComponent(chatId) : '');
+    const j = await api('GET', '/api/search_server' + qs);
+    if (JSON_MODE) return out(j);
+    console.log(`server search "${q}": ${j.results.length} results (total=${j.total}, has_more=${j.has_more})`);
+    for (const r of j.results) console.log(`${r.chat_id || '?'}  ${r.message_id}  ${String(r.summary || '').replace(/<[^>]+>/g, '')}`);
     return;
   }
   if (cmd === 'position') {

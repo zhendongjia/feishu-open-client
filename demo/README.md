@@ -66,6 +66,7 @@ node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
 node demo/cli.cjs search <chatId> <query>
+node demo/cli.cjs search-server <query> [--chat <chatId>] [--limit N]
 node demo/cli.cjs position <chatId>
 node demo/cli.cjs send <chatId> <text> [--root <messageId>] [--at <userId>]
 node demo/cli.cjs recall <messageId>
@@ -98,7 +99,14 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   Verified 274/274 for the self chat and 906/906 (no gaps) for a 55-member group.
 - `GET /api/snapshot`: `readAllCurrentMessages()` across all chats; combines hasMore pages.
 - `GET /api/search?chat_id=...&q=...`: local substring search over that chat's **full history**
-  (fetched via position scan). Server-side gateway search commands currently return 502.
+  (fetched via position scan).
+- `GET /api/search_server?q=...&chat_id=<optional>&limit=N`: **server-side** message search via
+  gateway `UNIVERSAL_SEARCH(11021)` + `search.v2.UniversalSearchRequest`. Payload:
+  `searchContext.tagName='SEARCH_IN_CHAT_SCENE'`, `entityItems:[{type:5}]`; optional
+  `commonFilter.chatId` scopes to a chat. Returned `results` are parsed from the 8.12 wire
+  (field1=messageId, 3=title, 4=highlight summary, 7→5 meta: 6=chatId, 8=senderId).
+  Verified: global 的→15 results across 8 chats (total=100, has_more=true);
+  chat-scoped 的→7/7 with has_more=false. Global pagination token is not decoded yet.
 - `POST /api/send` `{chat_id, text}`: one TEXT message via gateway `PUT_MESSAGE(5)`.
   **Disabled by default**; requires `auth.allowSend: true` in the local session (or a session JSON
   explicitly written for a test chat). Returns `message_id`, `position`, `chat_id`.
@@ -109,7 +117,8 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `POST /api/read` `{chat_id}`: mark chat read via `PUT_READ_MESSAGES(40)` up to metadata `lastMessagePosition`.
   Verified on a real unread chat: unread 1 → 0, readPosition 230 → 231 = lastMessagePosition.
 - The web UI shows the chat list and messages; message `content` is rendered as text (never as HTML).
-- UI has a "搜索当前会话" input that calls `/api/search`.
+- UI "搜索" calls local `/api/search`; the adjacent "服务端搜索" button calls global
+  `/api/search_server` and shows results with an 打开会话 button.
 - UI has a compose box that calls `/api/send` for the selected chat.
 - Each message has a "回复" button; clicking it sets reply mode and the next `/api/send` includes
   `root_id` (the server/helper fills both rootId and parentId).

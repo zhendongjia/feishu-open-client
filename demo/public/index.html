@@ -27,6 +27,7 @@
   <span id="status">checking…</span>
   <input id="q" placeholder="搜索当前会话">
   <button id="search">搜索</button>
+  <button id="searchserver">服务端搜索</button>
   <button id="markread">标为已读</button>
   <button id="autorefresh">自动刷新：关</button>
   <button id="refresh">刷新会话</button>
@@ -252,6 +253,29 @@ $('#search').onclick = async () => {
     renderMessages(j.messages);
     loadReactions(currentChat).catch(() => {});
   } catch (e) { $('#messages').textContent = e.message; }
+};
+$('#searchserver').onclick = async () => {
+  const q = $('#q').value.trim();
+  if (!q) { $('#meta').textContent = '请输入搜索词'; return; }
+  $('#messages').textContent = '正在服务端搜索…';
+  try {
+    const j = await api('/api/search_server?q=' + encodeURIComponent(q));
+    $('#meta').textContent = '服务端搜索「' + q + '」：' + j.results.length + ' 条' + (j.total ? '（total ' + j.total + '，has_more=' + j.has_more + '）' : '');
+    $('#messages').innerHTML = '';
+    if (!j.results.length) { $('#messages').textContent = '没有结果'; return; }
+    for (const r of j.results) {
+      const div = document.createElement('div'); div.className = 'msg';
+      const h = document.createElement('div'); h.className = 'h'; h.textContent = (r.title || '') + ' · ' + (r.message_id || '');
+      const b = document.createElement('div'); b.textContent = String(r.summary || '').replace(/<[^>]*>/g, '');
+      div.appendChild(h); div.appendChild(b);
+      if (r.chat_id) {
+        const ob = document.createElement('button'); ob.textContent = '打开会话';
+        ob.onclick = () => { currentChat = r.chat_id; loadMessages(r.chat_id); };
+        div.appendChild(ob);
+      }
+      $('#messages').appendChild(div);
+    }
+  } catch (e) { $('#messages').textContent = '服务端搜索失败：' + e.message; }
 };
 $('#send').onclick = async () => {
   let text = $('#draft').value.trim();

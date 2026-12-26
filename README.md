@@ -17,7 +17,8 @@ The IM core loop works end-to-end against the authorized test account:
 - Unread→read state (verified 1→0 on an unread chat)
 - Inline image previews, image send via existing image_key, original image download + AES-GCM
   decrypt, original FILE download, file send via existing file_key
-- Local full-history search
+- Local full-history search + server-side message search via `UNIVERSAL_SEARCH(11021)`
+  (`SEARCH_IN_CHAT_SCENE`, message entity type 5; global or chat-scoped)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
 - Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
 - CLI and a thin Emacs client over the same local HTTP API
@@ -93,7 +94,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 
 ## Known gaps (open work)
 
-- Server-side message search endpoint not found yet; search is local full-history filtering.
+- Server-side search first page returns 15 items; global total=100/has_more=true and pagination
+  token is not decoded yet. Chat-scoped search is exhaustive for the observed query (7/7).
 - Local-file upload to obtain a new image_key/file_key is not implemented; IMAGE/FILE send by
   reusing existing image_key/file_key works (verified self chat).
 - Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.

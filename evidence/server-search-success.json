@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-26",
+  "command": 11021,
+  "name": "UNIVERSAL_SEARCH",
+  "request_type": "search.v2.UniversalSearchRequest (encoded with clientRoot; serverRoot lacks search.v2)",
+  "request_shape": {
+    "header": {
+      "searchSession": "<uuid>", "sessionSeqId": 1, "query": "<q>", "pageSize": 20,
+      "searchContext": {
+        "tagName": "SEARCH_IN_CHAT_SCENE",
+        "sourceKey": "messenger",
+        "commonFilter": {"includeOuterTenant": true, "chatId": "<optional chatId>"},
+        "entityItems": [{"type": 5}]
+      }
+    }
+  },
+  "response_decoding": {
+    "note": "clientRoot SearchResult schema predates the 8.12 response; parsed wire fields manually",
+    "result_fields": {"1": "messageId", "2": "type (5=MESSAGE)", "3": "title", "4": "highlighted summary", "7.field5.field6": "chatId", "7.field5.field8": "senderId"},
+    "header_fields": {"3": "total", "4": "has_more"},
+    "raw_size_bytes": 5417
+  },
+  "global_test": {"query": "的", "results": 15, "unique_chats": 8, "total": 100, "has_more": true},
+  "chat_scoped_test": {"query": "的", "chat_id": "7219294446960836612", "results": 7, "unique_chats": 1, "total": 7, "has_more": false, "all_results_in_chat": true},
+  "query_push_test": {"query": "push", "results": 15, "note": "matched recent self messages"},
+  "demo": {"endpoint": "GET /api/search_server?q=...&chat_id=<optional>&limit=N", "cli": "node demo/cli.cjs search-server <q> [--chat <id>]", "ui": "服务端搜索 button"},
+  "limitations": ["Global first page 15, total=100, has_more=true; pagination token not decoded yet.", "Chat-scoped result set was exhaustive in the observed query.", "Whole payload had to be manually wire-parsed because the local SearchResult schema is older."]
+}

@@ -149,6 +149,15 @@ const server = http.createServer(async (req, res) => {
       const messages = hist.list.filter(m => decodeMessageContent(m).text.toLowerCase().includes(needle)).map(messageForApi);
       return json(res, 200, { chat_id: chatId, query: q, scanned: hist.list.length, count: messages.length, messages });
     }
+    if (u.pathname === '/api/search_server') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const q = (u.searchParams.get('q') || '').trim();
+      if (!q) return json(res, 400, { error: 'q required' });
+      const chatId = u.searchParams.get('chat_id') || null;
+      const limit = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));
+      const out = await client.searchMessages(q, { chatId, pageSize: limit });
+      return json(res, 200, { query: q, chat_id: chatId, ...out });
+    }
     if (u.pathname === '/api/chatters') {
       if (!client) return json(res, 401, { error: 'no session' });
       const chatId = u.searchParams.get('chat_id');
