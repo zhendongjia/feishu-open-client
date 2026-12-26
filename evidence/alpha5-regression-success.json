@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.5",
+  "build_base_commit": "e1067e3",
+  "suite": ["demo/smoke-test.cjs", "demo/smoke-alpha5.cjs"],
+  "results": {
+    "smoke-test": {"passed": 14, "failed": 0},
+    "smoke-alpha5": {"passed": 25, "failed": 0}
+  },
+  "alpha5_checks": [
+    "status", "chats count=164", "chat metadata fields", "has_announcement count=120", "description exposed",
+    "unread_at msgs=100 chats=4", "unread_at chat ids valid", "bot_chats p2p=44 bots=4", "bot ids in chat list",
+    "full history self chat count=301", "own message for read state", "read_state readCount=1", "pins count=0",
+    "favorites count=2", "todos count=81", "docs_history count=20", "calendars count=3", "calendar_events count=17",
+    "profile nameLen=3", "members group=7712011888304884996 count=55", "chat_info announcement docUrl=true",
+    "reaction detail userIds", "thread protocol count=7", "chat_mute guarded 403", "favorite guarded 403"
+  ],
+  "read_only": true,
+  "write_guard": "/api/chat_mute and /api/favorite returned 403 with the read-only session",
+  "session_cleanup": "VSS shadow and decrypted cookie temp files removed after run; demo/session.local.json removed; shadows=0",
+  "trial_status": "same-day alpha.5 regression; Day 3 and user confirmation still pending"
+}

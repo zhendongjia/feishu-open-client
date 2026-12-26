@@ -710,3 +710,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第54轮：谁回应了（反应详情）。PULL_REACTIONS(24) 默认 fetchUsers:false 的 userIds/chatterIds 为空；fetchUsers:true 或 fetchChatters:true 会填充（群 last200 有29条带回应；样本 7717887913391934490 OK×1 userIds1/chatterIds1）。改 Multipipe pullReactions options；GET /api/reactions?detail=1 触发 fetchUsers:true；UI 对有回应的消息加 谁回应了 按钮+chip右键，弹窗按 emoji×count 列出名字（chatterNames）；CLI reaction-users <messageId>。14测试+语法OK；evidence reaction-detail-success.json。只读。
 
+
+第55轮：alpha.5 只读回归 smoke。新增 demo/smoke-alpha5.cjs（25 checks）：chats 164/fields、has_announcement120、unread_at100→4 chats、bot_chats44→4、full history self301、read_state1、favorites2、todos81、docs20、cal3/17、profile、members55、chat_info announcement docUrl、reaction detail userIds、thread protocol count7、/api/chat_mute 与 /api/favorite 读会话403。旧 smoke-test.cjs 14/14，新 25/25；写 evidence alpha5-regression-success.json，TRIAL.md 记录同日 alpha.5 regression（明确不虚填Day3），README 增 smoke 指令。无新协议、全只读。session清理后 VSS=0。
+

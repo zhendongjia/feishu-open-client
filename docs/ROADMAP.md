@@ -169,3 +169,5 @@
 - 第53轮: 机器人筛选 via Chatter.type BOT→4 chats；/api/bot_chats；UI 机器人4+🤖；evidence bot-filter-success.json。
 
 - 第54轮: 谁回应了（PULL_REACTIONS fetchUsers:true → userIds）/api/reactions?detail=1/UI+CLI；evidence reaction-detail-success.json。
+
+- 第55轮: alpha.5 只读回归 smoke（新25项+旧14项全过）；TRIAL/README/evidence；session清理。

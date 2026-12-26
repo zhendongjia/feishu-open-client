@@ -33,6 +33,17 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 | 2 | 2026-12-27 | 6a093c0 | 14/14 (QR + download_cookie) | ✅ ADB QR | ✅ 164 | ✅ 293/292 | ✅ local smoke; server SSE 8/8 | ✅ SSE pos293; reconnect pos294 | ✅ self text (SSE tests) | ✅ image 269131 / file 27631588 | — | Day-2 automated regression; file via fallback header; SSE + reconnect + search rerun green |
 | 3 |  |  |  |  |  |  |  |  |  |  |  |  |
 
+### Alpha.5 read-only regression (2026-12-27, same day as Day 2 — Day 3 not claimed)
+
+- `node demo/smoke-test.cjs` → **14 passed, 0 failed**
+- `node demo/smoke-alpha5.cjs` → **25 passed, 0 failed** (new parity endpoints; read-only)
+  - chats 164 / has_announcement 120 / unread_at 100 msgs→4 chats / bot_chats 44 P2P→4 bots
+  - read_state readCount 1 / favorites 2 / todos 81 / docs_history 20 / calendars 3 / events 17
+  - members 55 / announcement docUrl / reaction detail userIds / thread protocol
+  - `/api/chat_mute` and `/api/favorite` returned **403** with read-only session (write guard OK)
+- Evidence: `evidence/alpha5-regression-success.json`. Session/cookies cleaned; VSS=0.
+- Day 3, SSE/reconnect re-check, and user confirmation remain pending before plugins.
+
 ## Issue template
 
 ```

@@ -111,6 +111,7 @@ npm run desktop                            # desktop shell: local server + Chrom
 node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
+node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
 ```
 
 Login state, cookies and QR state are local-only and git-ignored. Never commit `*.local.json`.
@@ -120,6 +121,8 @@ session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`
 
 `npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`
 (Ubuntu + Node 24: `npm ci` then `npm test`); `docs/ci-example.yml` remains a reference copy.
+Latest alpha.5 live regression: 14/14 old smoke + 25/25 new parity smoke (read-only); see
+`evidence/alpha5-regression-success.json` and TRIAL.md.
 
 ## Repository layout
 
