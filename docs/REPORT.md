@@ -719,3 +719,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第57轮：日历议程事件详情。EventInfo有attendees/meetingId/vchatUniqueId/videoConfig.meetingUrl，无description、locations全0。17事件：attendee_count 1..91全有、status_counts（NEEDS_ACTION/ACCEPT/DECLINE/TENTATIVE）和一致、organizer_name16、videoConfig17、meeting_url 1个https(45字)、meetingId有'0'/19位。enrich /api/calendar_events 加 attendee_count/status_counts/organizer/meeting_url/vchat/has_video/location_names/preview10；UI 议程事件点击→#calevdlg 展示，并给meeting_url「加入会议」链接；无URL时不显示'0' meetingId。14测试+语法OK；evidence calendar-event-detail-success.json。
 
+
+第58轮：视频会议链接 enrich。发现 ListCalendarEventsResponse.vchats（14条unique）有 meetingNo9位/meetingUrl32字https/isExpired/vchatType；按 event.vchatUniqueId→vchat.uniqueId 映射后 17/17事件都有URL+会议号（此前 videoConfig.meetingUrl 仅1/17）。meetings14按meetingId匹配3。server /api/calendar_events 加 meeting_no/vchat_expired/vchat_type/meeting_chat_id，meeting_url 现在优先vchat；UI详情显示会议号+加入会议链接。实测17/17 meeting_url/meeting_no、expired0、type VIDEO_CONFERENCE。14测试+语法OK；evidence vchat-meeting-enrich-success.json；parity 视频会议⬜→🟡。
+

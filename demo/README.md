@@ -278,8 +278,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `/api/calendar_events`, events are sorted by start and show time/summary/type/status/id.
   Event rows are clickable → `#calevdlg`: `/api/calendar_events` now adds attendee_count,
   attendee_status_counts, organizer_name/email, meeting_id, meeting_url, vchat_unique_id,
-  has_video, location_names, attendee_preview[10]. Verified 17 events all with attendees (1–91),
-  16 organizer names, 1 https meeting_url (45 chars), locations 0.
+  has_video, meeting_no, vchat_expired, vchat_type, meeting_chat_id, location_names, attendee_preview[10].
+  Verified 17 events all with attendees (1–91), 16 organizer names, locations 0. vchats (14) join
+  by vchatUniqueId → all 17 events get 32-char https meeting_url + 9-char meetingNo (videoConfig
+  alone had 1 URL); UI shows 会议号/加入会议 anchor.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`
   with `filterType=FIRST_SCREEN`; returns id/summary/start/end/is_all_day/status/type. Verified
  17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.

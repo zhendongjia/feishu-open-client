@@ -776,6 +776,7 @@ function showCalendarEventDetail(ev) {
     lines.push('参与者: ' + ev.attendee_count + ' 人 · ' + Object.entries(ev.attendee_status_counts || {}).map(([k, v]) => k + '=' + v).join(', '));
   }
   if (ev.location_names && ev.location_names.length) lines.push('地点: ' + ev.location_names.join(' / '));
+  if (ev.meeting_no) lines.push('会议号: ' + ev.meeting_no + (ev.vchat_expired ? ' · 已过期' : '') + (ev.vchat_type ? ' · ' + ev.vchat_type : ''));
   if (ev.meeting_url) lines.push('会议链接: ' + ev.meeting_url);
   else if (ev.meeting_id && ev.meeting_id !== '0') lines.push('会议 ID: ' + ev.meeting_id);
   if (ev.has_video) lines.push('视频会议: 有' + (ev.vchat_unique_id ? ' · vchat: ' + ev.vchat_unique_id : ''));

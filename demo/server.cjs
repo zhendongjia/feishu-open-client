@@ -560,12 +560,16 @@ const server = http.createServer(async (req, res) => {
       const out = all
         ? await client.listAllCalendarEvents(calendarId, { pageSize: limit, maxPages })
         : await client.listCalendarEvents(calendarId, { limit });
+      const vchatByUnique = new Map((out.vchats || []).map(v => [String(v.uniqueId), v]));
+      const meetingById = new Map((out.meetings || []).map(m => [String(m.id), m]));
       const events = (out.calendarEvents || []).map(ev => {
         const b = ev.basicEvent || {};
         const att = ev.attendees || [];
         const stCounts = {};
         for (const a of att) { const k = String(a.status || 'UNKNOWN'); stCounts[k] = (stCounts[k] || 0) + 1; }
         const org = att.find(a => a.isOrganizer) || null;
+        const vc = vchatByUnique.get(String(ev.vchatUniqueId)) || null;
+        const mt = meetingById.get(String(ev.meetingId)) || null;
         return {
           calendar_id: ev.calendarId || calendarId, event_id: b.eventId || ev.uniqueKey || '',
           unique_key: ev.uniqueKey || '', summary: b.summary || '', start: b.start || '', end: b.end || '',
@@ -574,7 +578,9 @@ const server = http.createServer(async (req, res) => {
           attendee_count: att.length, attendee_status_counts: stCounts,
           organizer_name: org ? (org.displayName || '') : '', organizer_email: org ? String(org.email || '') : '',
           meeting_id: ev.meetingId || '', vchat_unique_id: ev.vchatUniqueId || '', has_video: !!ev.videoConfig,
-          meeting_url: (ev.videoConfig && ev.videoConfig.meetingUrl) || '',
+          meeting_url: (vc && vc.meetingUrl) || (ev.videoConfig && ev.videoConfig.meetingUrl) || '',
+          meeting_no: vc ? (vc.meetingNo || '') : '', vchat_expired: vc ? !!vc.isExpired : null,
+          vchat_type: vc ? String(vc.type || '') : '', meeting_chat_id: mt ? String(mt.chatId || '') : '',
           location_names: (ev.locations || []).map(l => l.name || '').filter(Boolean),
           attendee_preview: att.slice(0, 10).map(a => ({ name: a.displayName || '', status: String(a.status || ''),
             is_organizer: !!a.isOrganizer, is_optional: !!a.isOptional, email: String(a.email || '') })),

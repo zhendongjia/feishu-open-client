@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-27",
+  "feature": "video meeting join info via calendar response vchats",
+  "source": "ListCalendarEventsResponse.vchats (entities.Vchat) + meetings (entities.Meeting); map by event.vchatUniqueId -> vchat.uniqueId and event.meetingId -> meeting.id",
+  "observed": {
+    "events": 17,
+    "vchats": 14,
+    "vchats_match_events": 17,
+    "meetings": 14,
+    "meetings_match_events": 3,
+    "vchat_sample": {"meetingNo_len": 9, "meetingUrl_len": 32, "meetingUrl_https": true, "isExpired": false, "type": "VIDEO_CONFERENCE", "vchatType": "LARK_VIDEO_CONFERENCE"},
+    "after_join": {"events_with_meeting_url": 17, "events_with_meeting_no": 17, "expired": 0, "vchat_types": ["VIDEO_CONFERENCE"]},
+    "before_join": "videoConfig.meetingUrl was non-empty for only 1/17"
+  },
+  "api": "GET /api/calendar_events stays 17 events; each now adds meeting_url (vchat fallback videoConfig), meeting_no, vchat_expired, vchat_type, meeting_chat_id",
+  "ui": "event detail shows 会议号/expired/vchat type; 加入会议 link now available for all 17 events target=_blank rel=noopener",
+  "tests": "14 offline tests passed; UI/server syntax OK",
+  "read_only": true
+}

@@ -175,3 +175,5 @@
 - 第56轮: 凭证卫生审计 tools/secret-scan.cjs → PASS (0 findings)；TRIAL exit criterion勾选；evidence credential-hygiene-audit.json。
 
 - 第57轮: 日历事件详情（attendees/status/organizer/meeting_url）；#calevdlg；evidence calendar-event-detail-success.json。
+
+- 第58轮: calendar vchats→17/17 meeting_url/meeting_no；视频会议🟡；evidence vchat-meeting-enrich-success.json。
