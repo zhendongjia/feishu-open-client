@@ -713,3 +713,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第55轮：alpha.5 只读回归 smoke。新增 demo/smoke-alpha5.cjs（25 checks）：chats 164/fields、has_announcement120、unread_at100→4 chats、bot_chats44→4、full history self301、read_state1、favorites2、todos81、docs20、cal3/17、profile、members55、chat_info announcement docUrl、reaction detail userIds、thread protocol count7、/api/chat_mute 与 /api/favorite 读会话403。旧 smoke-test.cjs 14/14，新 25/25；写 evidence alpha5-regression-success.json，TRIAL.md 记录同日 alpha.5 regression（明确不虚填Day3），README 增 smoke 指令。无新协议、全只读。session清理后 VSS=0。
 
+
+第56轮：凭证卫生审计（trial exit criterion）。新增 tools/secret-scan.cjs：扫描 tracked 文本中的 cookie 值/JSON cookie 字段/Bearer/FEISHU_DOWNLOAD_COOKIE，检查 tracked 敏感文件名（*.local.json, auth.json, cookie-key.b64, cookies-shadow.sqlite, decrypted-cookie-values.json）与 git 历史敏感路径、gitignore 关键模式。结果 PASS：scanned120, binarySkipped2, trackedSensitive0, historySensitive0, findings0; gitignore checks 5/5 true; 仅字段名/placeholder示例出现。加 npm scripts smoke:alpha5/secret-scan；TRIAL exit criterion 勾选该条；evidence credential-hygiene-audit.json。
+

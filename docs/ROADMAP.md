@@ -171,3 +171,5 @@
 - 第54轮: 谁回应了（PULL_REACTIONS fetchUsers:true → userIds）/api/reactions?detail=1/UI+CLI；evidence reaction-detail-success.json。
 
 - 第55轮: alpha.5 只读回归 smoke（新25项+旧14项全过）；TRIAL/README/evidence；session清理。
+
+- 第56轮: 凭证卫生审计 tools/secret-scan.cjs → PASS (0 findings)；TRIAL exit criterion勾选；evidence credential-hygiene-audit.json。
