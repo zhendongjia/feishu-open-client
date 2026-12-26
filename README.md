@@ -44,6 +44,7 @@ node demo/qrlogin.cjs clean                # remove QR tokens/png
 node demo/server.cjs                       # http://127.0.0.1:3377
 # If no session is loaded, the page shows a 扫码登录 panel (QR login from the UI).
 node demo/cli.cjs help
+node tests/offline.test.cjs                 # 7 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 ```
 
@@ -51,6 +52,10 @@ Login state, cookies and QR state are local-only and git-ignored. Never commit `
 The UI QR flow needs an auth template: it reuses an existing session's auth, or `demo/auth.json`
 (copy `auth` from `demo/session.example.json`, git-ignored). Successful QR login writes the temp
 session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`.
+
+`npm test` runs the offline test suite. A GitHub Actions workflow example is in
+`docs/ci-example.yml`; to enable it, copy it to `.github/workflows/ci.yml` (pushing that path requires
+GitHub CLI `workflow` scope: `gh auth refresh -s workflow`).
 
 ## Repository layout
 
