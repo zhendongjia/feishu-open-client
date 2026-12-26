@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-26",
+  "command": 43,
+  "name": "PULL_MESSAGES_BY_POSITIONS",
+  "request_type": "messages.PullMessagesByPositionsRequest",
+  "response_type": "messages.PullMessagesByPositionsResponse",
+  "transport": "POST https://internal-api-lark-api.feishu.cn/im/gateway/ with improto.Packet cmd=43",
+  "server_limit_observed": "HTTP 400 'positions too long,max=300' when requesting 906 positions",
+  "validation": [
+    {
+      "chat": "self P2P 7219294446960836612",
+      "last_message_position": 273,
+      "requested_positions": "0..273 (274)",
+      "returned_messages": 274,
+      "has_more": false,
+      "contains_sent_message_7723582205515009298": true,
+      "note": "readRecentMessages via multipipe change-list still returned only 13 old messages; position scan returns the full set including the previously sent message."
+    },
+    {
+      "chat": "group 7712011888304884996",
+      "last_message_position": 905,
+      "requested_positions": "0..905 in chunks of 300 (300,300,300,6)",
+      "returned_messages": 906,
+      "gaps": 0,
+      "pages": 4,
+      "elapsed_ms": 1487,
+      "has_more": false,
+      "types": {"SYSTEM":63,"POST":103,"TEXT":708,"FILE":4,"IMAGE":20,"MERGE_FORWARD":2,"VIDEO_CHAT":3,"FOLDER":2,"CARD":1}
+    }
+  ]
+}

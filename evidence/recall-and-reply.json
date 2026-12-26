@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-26",
+  "recall": {
+    "command": 9,
+    "name": "DELETE_MESSAGE",
+    "request_type": "messages.DeleteMessageRequest",
+    "request": {"id": "<messageId>"},
+    "response_type": "messages.DeleteMessageResponse",
+    "response": {"message": "ok"},
+    "http_status": 200,
+    "after_readback": {
+      "message_id": "7723586012508589274",
+      "position": 274,
+      "message_still_present": true,
+      "status": "DELETED",
+      "content_length": 0,
+      "note": "same behavior for reply-test message 7723586504492076245 at position 275"
+    }
+  },
+  "reply_attempt": {
+    "transport": "PUT_MESSAGE(5) messages.PutMessageRequest with rootId set to target",
+    "target_message": "7723582205515009298",
+    "new_message": "7723586504492076245",
+    "position": 275,
+    "readback_after_send": {
+      "rootId": null,
+      "parentId": null,
+      "rootSourceMessageId": "0",
+      "threadId": "7723586504492076245"
+    },
+    "conclusion": "rootId field did not create an observable quote/reply link in readback; reply semantics still need investigation (try parentId/other request shape)."
+  }
+}

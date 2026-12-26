@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# credentials and ephemeral login state (never commit)
+.local/
+*.local.json
+*.local.png
+session.local.json
+qrlogin.local.json
+qrlogin.local.png
+cookie-key.b64
+cookies-shadow.sqlite
+decrypted-cookie-values.json
+*.alaudalog
+*.tmp
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp

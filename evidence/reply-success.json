@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-26",
+  "transport": "PUT_MESSAGE(5) messages.PutMessageRequest",
+  "finding": "A quote reply requires BOTH rootId and parentId set to the target message id. rootId-only did not link.",
+  "successful_attempt": {
+    "chat_id": "7219294446960836612",
+    "target_message": "7723582205515009298",
+    "rootId": "7723582205515009298",
+    "parentId": "7723582205515009298",
+    "new_message_id": "7723586959498562769",
+    "position": 276,
+    "readback": {
+      "rootId": "7723582205515009298",
+      "parentId": "7723582205515009298",
+      "threadId": "7723582205515009298",
+      "rootSourceMessageId": "0",
+      "target_replyCount_after": 1,
+      "history_count": 277
+    }
+  },
+  "failed_attempt": {
+    "new_message_id": "7723586504492076245",
+    "rootId_set": "7723582205515009298",
+    "parentId_set": null,
+    "readback": {"rootId": null, "parentId": null, "rootSourceMessageId": "0", "threadId": "7723586504492076245"}
+  }
+}

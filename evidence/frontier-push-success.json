@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-26",
+  "flow": "msg-frontier ws/v2 -> protobuf frame.Frame -> improto.Packet PUSH_MESSAGES(6) -> messages.PushMessagesRequest -> SSE /api/events -> UI EventSource",
+  "ws_query": {
+    "endpoint": "wss://msg-frontier.feishu.cn/ws/v2",
+    "ticket": "GET https://login.feishu.cn/suite/passport/frontier_ticket/?local_device_id=<deviceId> (HTTP200)",
+    "access_key": "md5('2'+webAppKey+deviceId+accessKeySalt)",
+    "params": ["accept_encoding=gzip", "sdk_version=8.12.15", "version_code=8.12.15", "type=sdk_main", "platform=windows", "device_platform=windows", "terminal_type=1", "device_model=20KN000VCD", "lark_version=8.12.7", "net_status=5", "lark_env=online", "aid=1", "fpid=2", "ticket", "access_key", "device_id", "request_id"]
+  },
+  "direct_ws_test": {"sent_message": "7723601023519952093", "position": 280, "received_push_messages_frames": 4, "contained_sent_id": true, "other_cmd": "PUSH_DEVICE_ONLINE_STATUS"},
+  "sse_test": {
+    "endpoint": "GET /api/events",
+    "events": ["hello", "frontier_connected", "push_messages"],
+    "sent_message": "7723601303435218138",
+    "position": 281,
+    "push_event": {"id": "7723601303435218138", "chat_id": "7219294446960836612", "position": 281, "type": "TEXT", "from_id": "7160308069220499460"},
+    "result": "PUSH CONFIRMED"
+  },
+  "files": ["prototype/frontier.cjs", "demo/server.cjs", "demo/public/index.html", "demo/test-sse.cjs"]
+}

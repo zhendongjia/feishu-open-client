@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-26",
+  "scope": "self chat only (unread count already 0); no other chat's unread state was modified",
+  "put_read_messages": {
+    "command": 40,
+    "name": "PUT_READ_MESSAGES",
+    "request_type": "messages.PutReadMessagesRequest",
+    "request": {"chatId": "7219294446960836612", "maxPosition": 276},
+    "http_status": 200,
+    "response": {"lastMessagePosition": 276, "newMessageCount": 0, "readPosition": 276, "readPositionBadgedCount": 275},
+    "metadata_before": {"newMessageCount": 0, "readPosition": 276, "lastMessagePosition": 276},
+    "metadata_after": {"newMessageCount": 0, "readPosition": 276, "lastMessagePosition": 276}
+  },
+  "patch_feed_card_unread_probe": {
+    "command": 1045,
+    "name": "PATCH_FEED_CARD_UNREAD",
+    "request": {"card": {"id": "7219294446960836612", "type": "CHAT"}, "markAsUnread": true},
+    "http_status": 200,
+    "response_keys": ["card"],
+    "observation": "chat metadata newMessageCount stayed 0 (self chat); unread toggle was not confirmed."
+  },
+  "demo_endpoint": {
+    "endpoint": "POST /api/read {chat_id}",
+    "http_status": 200,
+    "ok": true,
+    "max_position": 276
+  }
+}

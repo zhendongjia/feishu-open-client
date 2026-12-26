@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "cli": "labs/feishu-protocol/demo/cli.cjs",
+  "tests": {
+    "status": {"loggedIn": true},
+    "chats": {"count": 164},
+    "messages_self_tail1": {"count": 280, "last_message_position": 279, "shown_message_id": "7723594749176745256"},
+    "search_self_query": "协议复刻",
+    "search_self": {"count": 1, "scanned": 280},
+    "position_self": {"last_message_position": 279, "unread_count": 0}
+  },
+  "commands_available": ["status", "chats", "messages", "search", "position", "send", "recall", "read", "image", "file"],
+  "notes": "Node builtins only; generic CLI adapter for terminals / Emacs shell-command / other tools. --json supported."
+}

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "script": "labs/feishu-protocol/demo/smoke-test.cjs",
+  "port": 38200,
+  "chat": "7219294446960836612",
+  "result": "14 passed, 0 failed",
+  "checks": [
+    "status", "chats=164", "chat titles=164/164", "full history=280 last=279",
+    "position=279", "local search=7/280", "chatters=1", "calendars=3", "calendar events=17",
+    "profile", "image download=269131 image/jpeg", "file download=27631588 meta=27631588",
+    "send guarded=403", "recall guarded=403"
+  ],
+  "notes": "Runs read-only against a session without auth.allowSend; verifies guard."
+}

@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// Small generic CLI over the local feishu-protocol demo HTTP API.
+// Usage: node demo/cli.cjs <command> ...
+'use strict';
+const fs = require('node:fs');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
+
+const BASE = (process.env.FEISHU_DEMO_URL || 'http://127.0.0.1:3377').replace(/\/$/, '');
+const args = process.argv.slice(2);
+const cmd = args.shift() || 'help';
+const JSON_MODE = args.includes('--json');
+const rest = args.filter(a => a !== '--json');
+
+async function api(method, path, body) {
+  const r = await fetch(BASE + path, {
+    method,
+    headers: body ? { 'content-type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  let data; try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+  if (!r.ok) throw new Error((data && data.error) || ('HTTP ' + r.status));
+  return data;
+}
+function ts(v) {
+  if (!v) return '';
+  const n = Number(v);
+  return Number.isFinite(n) ? new Date(n * 1000).toLocaleString() : String(v);
+}
+function msgLine(m) {
+  const st = m.status && m.status !== 'NORMAL' ? ' [' + m.status + ']' : '';
+  const txt = (m.text != null ? m.text : m.content || '').replace(/\n/g, ' ').slice(0, 160);
+  return `${String(m.position).padStart(6)}  ${ts(m.create_time)}  ${m.type || '?'}${st}  ${m.from_id || ''}  ${m.id}\n${txt}`;
+}
+function out(x) { if (JSON_MODE) console.log(JSON.stringify(x, null, 2)); else console.log(x); }
+function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return def; const v = rest[i + 1]; rest.splice(i, 2); return v; }
+
+(async () => {
+  if (cmd === 'help' || cmd === '--help' || cmd === '-h') {
+    console.log(`Feishu demo CLI  (base=${BASE})
+
+  status
+  chats
+  calendars
+  calendar-events [calendarId] [--limit N]
+  profile [userId]
+  reactions <messageId...> | --chat <chatId>
+  messages <chatId> [--tail N] [--json]
+  search <chatId> <query...>
+  position <chatId>
+  send <chatId> <text...> [--root <messageId>] [--at <userId>]
+  recall <messageId>
+  read <chatId>
+  image <chatId> <messageId> <outFile>
+  file <chatId> <messageId> <outFile>
+
+Set FEISHU_DEMO_URL if server is elsewhere. Writes (send/recall/read) need the
+session's auth.allowSend=true. image/file write only when an output path is given.`);
+    return;
+  }
+  if (cmd === 'status') {
+    const j = await api('GET', '/api/status');
+    out(j); return;
+  }
+  if (cmd === 'chats') {
+    const j = await api('GET', '/api/chats');
+    if (JSON_MODE) return out(j);
+    console.log(`chats: ${j.chats.length}`);
+    for (const c of j.chats) console.log(`${c.chat_id}  [${c.type}]  unread=${c.unread_count}  members=${c.member_count}  ${c.title}`);
+    return;
+  }
+  if (cmd === 'calendars') {
+    const j = await api('GET', '/api/calendars');
+    if (JSON_MODE) return out(j);
+    console.log(`calendars: ${j.count}`);
+    for (const c of j.calendars) console.log(`${c.id}  [${c.type}]  primary=${c.is_primary}  ${c.summary}`);
+    return;
+  }
+  if (cmd === 'calendar-events') {
+    const limit = takeFlag('--limit', '50');
+    const cid = rest[0] || '';
+    const qs = '?limit=' + encodeURIComponent(limit) + (cid ? '&calendar_id=' + encodeURIComponent(cid) : '');
+    const j = await api('GET', '/api/calendar_events' + qs);
+    if (JSON_MODE) return out(j);
+    console.log(`calendar ${j.calendar_id}: ${j.count} events (require_more=${j.require_more})`);
+    for (const e of j.events) console.log(`${e.start}  ${e.end}  ${e.is_all_day ? 'all-day' : 'timed'}  ${e.summary}  (${e.event_id})`);
+    return;
+  }
+  if (cmd === 'profile') {
+    const uid = rest[0] || '';
+    const j = await api('GET', '/api/profile' + (uid ? '?user_id=' + encodeURIComponent(uid) : ''));
+    if (JSON_MODE) return out(j);
+    console.log(`${j.name}  (${j.en_name || ''})  ${j.email || ''}\n${j.department_name || ''} / ${j.tenant_name || ''}  id=${j.user_id}`);
+    return;
+  }
+  if (cmd === 'reactions') {
+    const chatId = takeFlag('--chat', null);
+    const path = chatId ? '/api/reactions?chat_id=' + encodeURIComponent(chatId)
+      : '/api/reactions?message_id=' + rest.map(encodeURIComponent).join(',');
+    const j = await api('GET', path);
+    if (JSON_MODE) return out(j);
+    console.log('message reactions: ' + (j.message_reactions || []).length);
+    for (const mr of j.message_reactions || []) console.log(mr.messageId || '', (mr.reactions || []).map(r => (r.type || r.reactionType || '?') + '×' + (r.count || 0)).join(' '));
+    return;
+  }
+  if (cmd === 'messages') {
+    const chatId = rest[0]; if (!chatId) throw new Error('chatId required');
+    const tail = takeFlag('--tail', null);
+    const j = await api('GET', '/api/messages?chat_id=' + encodeURIComponent(chatId));
+    if (JSON_MODE) return out(j);
+    const list = tail ? j.messages.slice(-Number(tail)) : j.messages;
+    console.log(`chat ${chatId}: ${j.count} messages, last_position=${j.last_message_position}`);
+    for (const m of list) console.log(msgLine(m) + '\n');
+    return;
+  }
+  if (cmd === 'search') {
+    const chatId = rest.shift(); const q = rest.join(' ');
+    if (!chatId || !q) throw new Error('chatId and query required');
+    const j = await api('GET', '/api/search?chat_id=' + encodeURIComponent(chatId) + '&q=' + encodeURIComponent(q));
+    if (JSON_MODE) return out(j);
+    console.log(`search "${q}" in ${chatId}: ${j.count} / scanned ${j.scanned}`);
+    for (const m of j.messages) console.log(msgLine(m) + '\n');
+    return;
+  }
+  if (cmd === 'position') {
+    const chatId = rest[0]; if (!chatId) throw new Error('chatId required');
+    out(await api('GET', '/api/position?chat_id=' + encodeURIComponent(chatId))); return;
+  }
+  if (cmd === 'send') {
+    const chatId = rest.shift(); const text = rest.join(' ');
+    if (!chatId || !text) throw new Error('chatId and text required');
+    const root = takeFlag('--root', null), at = takeFlag('--at', null);
+    const body = { chat_id: chatId, text };
+    if (root) body.root_id = root;
+    if (at) body.at_user_ids = [at];
+    out(await api('POST', '/api/send', body)); return;
+  }
+  if (cmd === 'recall') {
+    const id = rest[0]; if (!id) throw new Error('messageId required');
+    out(await api('POST', '/api/recall', { message_id: id })); return;
+  }
+  if (cmd === 'read') {
+    const id = rest[0]; if (!id) throw new Error('chatId required');
+    out(await api('POST', '/api/read', { chat_id: id })); return;
+  }
+  if (cmd === 'image' || cmd === 'file') {
+    const [chatId, msgId, outFile] = rest;
+    if (!chatId || !msgId || !outFile) throw new Error('chatId messageId outFile required');
+    const r = await fetch(BASE + '/' + cmd + '?chat_id=' + encodeURIComponent(chatId) + '&message_id=' + encodeURIComponent(msgId));
+    if (!r.ok) throw new Error((await r.text()).slice(0, 300) || ('HTTP ' + r.status));
+    await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(outFile));
+    console.log(`wrote ${outFile} (${fs.statSync(outFile).size} bytes)`); return;
+  }
+  throw new Error('unknown command: ' + cmd + ' (try help)');
+})().catch(e => { console.error('feishu-demo-cli:', e.message); process.exitCode = 1; });

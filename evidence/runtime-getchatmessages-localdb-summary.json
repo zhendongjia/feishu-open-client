@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-26",
+  "status": "correction of earlier interpretation",
+  "sources": [
+    "larksdk-0-2026-12-26.alaudalog",
+    "backendthoth-0-2026-12-26.alaudalog",
+    "ltd: larkit open-source protocol notes (external context only)"
+  ],
+  "facts": [
+    "Command number 1020 is ambiguous: basic.v1.Command has GET_CHAT_MESSAGES=1020, while improto.Command has PULL_FEED_GROUPS=1020; larkit commands.json also has both feed.PullFeedGroupsRequest and im.v1.GetChatMessagesRequest at 1020.",
+    "The im-gateway cmd 1020 fetch records in larksdk show invoke_chain [FrontierOpen, FeedSync] - feed sync, not chat message reads.",
+    "For the click-triggered GET_CHAT_MESSAGES(1020) at 2026-12-26T09:36:42.592Z (success .714), larksdk shows GCM0_Start Get Chat Messages, GCM0_After From Database And Preload Success, and Invoke Lark SDK asynchronously end command GET_CHAT_MESSAGES command_value 1020. The gateway fetches in that call window were 70006, 70007, 1060015 only; no cmd 1020.",
+    "A direct read-only gateway probe using own cookie, trace-derived gateway headers, and improto.Packet{cmd:1020,payload:GetChatMessagesRequest} returned HTTP 400 with header/body text PullFeedGroups invalid request. This matches gateway interpreting 1020 as feed.PullFeedGroups."
+  ],
+  "conclusion": "GET_CHAT_MESSAGES(1020) in the sampled call was served from local DB/preload and did not produce an /im/gateway request. Its external wire (likely a sync/preload path) is not yet confirmed. All earlier statements that the TTNet /im/gateway command=1020 row was GET_CHAT_MESSAGES are retracted.",
+  "gateway_header_observation": "larksdk trace shows real Rust gateway request headers include x-appid 1161, x-lgw-terminal-type 1, x-lgw-os-type 1, x-lgw-req-sdk-type 1, x-auth-user, x-request-id, etc.; they do not include x-web-version/x-command-version/x-source from the old JS gateway.",
+  "residual_question": "Which sync path populates the local message DB and how to fetch message history from outside the app? Candidates: multipipe 70006/70007/1060015, Frontier/WS, or another background pipeline.",
+  "followup_sync_leads": {
+    "logs_indicators": {
+      "message_change_list_occurrences": 13045,
+      "multipipe_70006_occurrences": 206,
+      "multipipe_70007_occurrences": 194,
+      "frontier_push_dispatch_occurrences": 1815,
+      "begin_to_push_command_5065_occurrences": 20,
+      "ws_msg_frontier_v2_occurrences": 1049,
+      "ws_msg_frontier_hl_v2_occurrences": 16
+    },
+    "candidate_commands": {
+      "70006": "multipipe.PullMultiPipePacketsRequest",
+      "70007": "multipipe.PullChangeListsRequest"
+    },
+    "frontier_ws": {
+      "host": "msg-frontier.feishu.cn",
+      "path": "/ws/v2",
+      "handshake_protocol": "pbbp2",
+      "heartbeat_seconds": 25,
+      "query_has_sdk_version": "8.12.15",
+      "query_has_platform": "windows"
+    },
+    "hypothesis": "multipipe sync writes MESSAGE_CHANGE_LIST into local DB; GET_CHAT_MESSAGES reads local DB; updates are dispatched via frontier push to client command=5065",
+    "status": "candidate, not yet confirmed"
+  }
+}

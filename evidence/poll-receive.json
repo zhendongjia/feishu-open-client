@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-26",
+  "endpoint": "GET /api/position?chat_id=...",
+  "source": "PULL_CHATS_BY_IDS(64).lastMessagePosition + newMessageCount",
+  "validation": {"chat_id": "7219294446960836612", "last_message_position": 278, "unread_count": 0, "messages_endpoint_last_message_position": 278, "messages_count": 279},
+  "ui": "自动刷新 button: every 5s calls /api/position for currentChat; if last_message_position > lastSeenPosition, reloads full history via /api/messages; skips while document hidden or poll busy.",
+  "limit": "Receive is polling (no websocket push yet). New incoming message delivery was not independently exercised because no other participant sent one; own gateway sends raised position and are handled by the same comparison."
+}

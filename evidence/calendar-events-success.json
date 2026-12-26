@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-26",
+  "command": 1010048,
+  "name": "LIST_CALENDAR_EVENTS",
+  "request_type": "calendarevents.ListCalendarEventsRequest",
+  "request_shape": {"calendarParams": [{"calId": "<calendarId>", "filterType": "FIRST_SCREEN", "triggerSource": "ClientCalled"}], "eventsCountLimit": 50},
+  "result": {"primary_calendar_events": 17, "other_calendar_events": [1, 0], "require_more": true, "note": "FIRST_SCREEN only; this is a first-screen feed, not full event history."},
+  "api": "GET /api/calendar_events[?calendar_id=...&limit=...] (defaults to primary calendar)",
+  "cli": "node demo/cli.cjs calendar-events [calendarId] [--limit N]",
+  "event_fields": ["calendar_id", "event_id", "unique_key", "summary", "start", "end", "is_all_day", "status", "type"],
+  "other_probe": "ANCHOR_TIME with anchorTime ms/sec returned 0 events + requireMore=true; FIRST_SCREEN returned events."
+}

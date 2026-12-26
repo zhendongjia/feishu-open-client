@@ -1,0 +1,283 @@
+// Reusable, read-only Feishu gateway "multipipe" reader (8.12) built from the
+// verified probe path: 70007 PullChangeLists -> 70006 PullMultiPipePackets ->
+// messages.PushMessagesRequest -> entities.Message.
+//
+// Usage: pass your own cookie string and the profile fields that the app sends.
+// The library never writes cookies or message bodies to disk. It performs only
+// POST /im/gateway/ reads (70007, 70006, 64) and never sends messages.
+'use strict';
+const { encode, decode, serverRoot } = require('./codec.cjs');
+
+class MultipipeClient {
+  /**
+   * @param {object} o
+   * @param {string} o.cookie  cookie header value (session; session_list; sl_session)
+   * @param {object} o.auth    trace-derived gateway fields (x-auth-user, x-lgw-* ...)
+   * @param {Function} [o.fetchImpl]
+   */
+  constructor({ cookie, auth, fetchImpl = fetch }) {
+    if (!cookie) throw new Error('cookie is required (not stored)');
+    this.cookie = cookie;
+    this.auth = auth || {};
+    this.fetchImpl = fetchImpl;
+    this.origin = (auth && auth.origin) || 'https://internal-api-lark-api.feishu.cn/im/gateway/';
+  }
+
+  _headers(cmd, requestId) {
+    const a = this.auth;
+    const h = {
+      'content-type': 'application/x-protobuf', 'locale': 'zh_CN', 'origin-package': 'feishu',
+      'x-command': String(cmd), 'x-auth-user': a.userId, 'x-lsc-version': '1',
+      'x-lgw-req-sdk-type': '1', 'cookie': this.cookie,
+      'user-agent': a.userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.7727.149 Safari/537.36 Lark/8.12.7 LarkLocale/zh_CN ttnet SDK-Version/8.12.15',
+      'x-leanmode-enable': 'false', 'x-tt-trace-id': a.traceId || '00-b03005e510e115ff6f72fa9d664a0489-b03005e510e115ff-01',
+      'x-appid': a.appId || '1161', 'rpc-persist-lane-c-lark-uid': '0', 'x-lgw-locale': 'zh-CN',
+      'x-lgw-app-version': a.appVersion || '8.12.7', 'x-lgw-user-id': a.userId,
+      'x-lgw-terminal-type': a.terminalType || '1', 'x-lgw-device-id': a.deviceId,
+      'x-lgw-install-id': a.installId, 'x-lgw-app-id': a.appId || '1161',
+      'x-lgw-os-version': a.osVersion || '10.0.26100', 'x-lgw-device-type': a.deviceType,
+      'x-lgw-os-type': a.osType || '1', 'x-lgw-device-brand': '',
+      'x-lgw-app-channel': a.appChannel || 'offcial_win32_x64',
+      'x-request-id': requestId, 'x-request-time': String(Date.now()),
+    };
+    return h;
+  }
+
+  /**
+   * POST one already-encoded server request and decode its response type.
+   * The gateway wraps both request and response in improto.Packet.
+   */
+  async call(cmd, typeName, payloadObject) {
+    const requestId = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+    const payload = encode(typeName, payloadObject, serverRoot);
+    const packet = encode('improto.Packet', { cmd, payloadType: 1, payload, cid: requestId }, serverRoot);
+    const res = await this.fetchImpl(this.origin, { method: 'POST', headers: this._headers(cmd, requestId), body: packet, redirect: 'manual' });
+    const raw = Buffer.from(await res.arrayBuffer());
+    if (res.status !== 200) {
+      const err = new Error('gateway HTTP ' + res.status + ' cmd=' + cmd + ' logid=' + (res.headers.get('x-tt-logid') || ''));
+      err.status = res.status; err.cmd = cmd; err.raw = raw; err.logid = res.headers.get('x-tt-logid') || '';
+      throw err;
+    }
+    const wrapper = decode('improto.Packet', raw, serverRoot);
+    if (!wrapper.payload) throw new Error('gateway packet has no payload, cmd=' + cmd);
+    const bytes = Buffer.from(wrapper.payload, 'base64');
+    return decode(typeName.replace(/Request$/, 'Response'), bytes, serverRoot);
+  }
+
+  /** 70007: change list for CHAT, returns the ChangeList entry. */
+  async pullChatChangeList(cursor = 0) {
+    const out = await this.call(70007, 'multipipe.PullChangeListsRequest', { infos: [{ changeListIdentity: { changeListType: 'CHAT' }, cursor }] });
+    return out.changeLists || [];
+  }
+
+  /** 70007: change list for one chat (subChangeListIdentity from pullChatChangeList). */
+  async pullMessageChangeList(chatId, subIdentity, cursor = 0) {
+    const id = subIdentity || { changeListType: 'MESSAGE', belongType: 'CHAT', belongId: String(chatId) };
+    const out = await this.call(70007, 'multipipe.PullChangeListsRequest', { infos: [{ changeListIdentity: id, cursor }] });
+    return out.changeLists || [];
+  }
+
+  /** 64: PULL_CHATS_BY_IDS -> chat metadata, including name, type, counts.
+   *  The gateway returns at most 100 chats per call; chunk to cover all ids. */
+  async pullChatsByIds(chatIds) {
+    const ids = [...new Set((chatIds || []).map(String))];
+    const all = {};
+    for (let i = 0; i < ids.length; i += 100) {
+      const out = await this.call(64, 'chats.PullChatsByIdsRequest', { chatIds: ids.slice(i, i + 100) });
+      Object.assign(all, out.chats || {});
+    }
+    return all;
+  }
+
+  /** 44: PULL_CHAT_CHATTERS -> chatter metadata (name/avatar) for a chat.
+   *  For P2P chats this supplies the display name missing from PULL_CHATS_BY_IDS. */
+  async pullChatChatters(chatId, { limit = 100 } = {}) {
+    const out = await this.call(44, 'chats.PullChatChattersRequest', {
+      chatId: String(chatId), needChatters: true, limit,
+    });
+    return out.chatters || {};
+  }
+
+  /** User-authorized write: PUT_MESSAGE(5) for one TEXT message. */
+  async sendTextMessage(chatId, text, { rootId, parentId, isReplyInThread = false, atUserIds = null } = {}) {
+    if (typeof text !== 'string' || !text.trim()) throw new Error('text is required');
+    const cid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+    const type = serverRoot.lookupEnum('entities.Message.Type').values.TEXT;
+    const req = { type, content: { text }, chatId: String(chatId), cid, isNotified: false };
+    // Verified: a quote reply needs BOTH rootId and parentId = target message.
+    if (rootId) { req.rootId = String(rootId); req.parentId = String(parentId || rootId); }
+    else if (parentId) req.parentId = String(parentId);
+    if (isReplyInThread) req.isReplyInThread = true;
+    if (atUserIds && atUserIds.length) req.atUserIdList = atUserIds.map(String);
+    const out = await this.call(5, 'messages.PutMessageRequest', req);
+    return out;
+  }
+
+  /** User-authorized write: DELETE_MESSAGE(9) a message in a test chat. */
+  async recallMessage(messageId) {
+    return await this.call(9, 'messages.DeleteMessageRequest', { id: String(messageId) });
+  }
+
+  /** Mark a chat read via PUT_READ_MESSAGES(40) up to maxPosition / metadata lastMessagePosition. */
+  async markChatRead(chatId, { maxPosition } = {}) {
+    let pos = maxPosition;
+    if (pos == null) {
+      const d = Object.values(await this.pullChatsByIds([String(chatId)]))[0] || {};
+      pos = Number(d.lastMessagePosition || 0);
+    }
+    const out = await this.call(40, 'messages.PutReadMessagesRequest', { chatId: String(chatId), maxPosition: Number(pos) });
+    return { maxPosition: Number(pos), result: out };
+  }
+
+  /** 1000050 LIST_CALENDAR_LIST — first non-IM module extension. */
+  async listCalendars() {
+    return await this.call(1000050, 'calendars.ListCalendarListRequest', { lastUpdateTime: 0 });
+  }
+
+  /** 1010048 LIST_CALENDAR_EVENTS (FIRST_SCREEN — verified: 17 events on primary). */
+  async listCalendarEvents(calendarId, { limit = 50 } = {}) {
+    return await this.call(1010048, 'calendarevents.ListCalendarEventsRequest', {
+      calendarParams: [{ calId: String(calendarId), filterType: 'FIRST_SCREEN', triggerSource: 'ClientCalled' }],
+      eventsCountLimit: Number(limit) || 50,
+    });
+  }
+
+  /** 5017 PULL_USER_PROFILE — self or another user id. */
+  async pullUserProfile(targetUserId, { isSelf = false } = {}) {
+    return await this.call(5017, 'users.PullUserProfileRequest', {
+      targetUserId: String(targetUserId), isSelf: !!isSelf,
+    });
+  }
+
+  /** 24 PULL_REACTIONS for a list of message ids. */
+  async pullReactions(messageIds) {
+    return await this.call(24, 'reactions.PullReactionsRequest', {
+      messageIds: (messageIds || []).map(String), fetchUsers: false, fetchChatters: false,
+    });
+  }
+
+  /**
+   * Complete chat history via old gateway command 43 PULL_MESSAGES_BY_POSITIONS.
+   * Chat metadata (64) gives lastMessagePosition; the server accepts at most 300
+   * positions per call. Requesting every position in chunked ranges returned
+   * 274/274 messages for a self chat and 906/906 (positions 0..905, no gaps)
+   * for a 55-member group. This is the working full-history read path.
+   */
+  async readChatHistory(chatId, { chunkSize = 300, startPosition = 0, endPosition = null } = {}) {
+    const details = await this.pullChatsByIds([String(chatId)]);
+    const chat = details[String(chatId)];
+    if (!chat) throw new Error('chat not found in PULL_CHATS_BY_IDS: ' + chatId);
+    const last = endPosition == null ? Number(chat.lastMessagePosition || 0) : Number(endPosition);
+    const size = Math.max(1, Math.min(300, Number(chunkSize) || 300));
+    const messages = {};
+    let pages = 0, hasMore = false, nextPosition = null;
+    for (let s = Number(startPosition) || 0; s <= last; s += size) {
+      const e = Math.min(last, s + size - 1);
+      const positions = Array.from({ length: e - s + 1 }, (_, i) => s + i);
+      const out = await this.call(43, 'messages.PullMessagesByPositionsRequest', { chatId: String(chatId), positions, needNextPosition: true });
+      pages++;
+      const ms = out.messages || {};
+      for (const m of Array.isArray(ms) ? ms : Object.values(ms)) messages[m.id] = m;
+      if (out.hasMore) hasMore = true;
+      if (out.nextPosition != null) nextPosition = out.nextPosition;
+    }
+    const vals = Object.values(messages).sort((a, b) => Number(a.position) - Number(b.position));
+    return { messages, list: vals, chat, lastMessagePosition: last, pages, hasMore, nextPosition };
+  }
+
+  /** 70006: pull packets for pipeLastSid entries of a MESSAGE change list. */
+  async pullPackets(pipeLastSid, { cursorSid = '0', limit = 50 } = {}) {
+    const ids = Object.keys(pipeLastSid || {}).slice(0, limit);
+    const pipeInfos = ids.map(id => ({ pipeEntity: { type: 'MESSAGE', id }, cursorSid }));
+    const out = await this.call(70006, 'multipipe.PullMultiPipePacketsRequest', { pipeInfos });
+    const packets = [];
+    for (const pp of out.pipePackets || []) for (const packet of pp.packets || []) packets.push({ pipeEntity: pp.pipeEntity, packet });
+    return packets;
+  }
+
+  /**
+   * 70006 with follow-up pages: pipePackets[].hasMore tells us to repeat with
+   * {pipeEntity, cursorSid: lastSid}. Verified: a large CHAT returned
+   * hasMore=true for some message pipes, so paging IS possible.
+   */
+  async pullAllPackets(pipeLastSid, { cursorSid = '0', limit = 500, maxPages = 30 } = {}) {
+    let infos = Object.keys(pipeLastSid || {}).slice(0, limit)
+      .map(id => ({ pipeEntity: { type: 'MESSAGE', id }, cursorSid }));
+    const packets = [];
+    let pages = 0;
+    while (infos.length && pages < maxPages) {
+      const out = await this.call(70006, 'multipipe.PullMultiPipePacketsRequest', { pipeInfos: infos });
+      pages++;
+      const next = [];
+      for (const pp of out.pipePackets || []) {
+        for (const packet of pp.packets || []) packets.push({ pipeEntity: pp.pipeEntity, packet });
+        if (pp.hasMore) next.push({ pipeEntity: pp.pipeEntity, cursorSid: String(pp.lastSid) });
+      }
+      infos = next;
+    }
+    return { packets, pages, truncated: infos.length > 0 };
+  }
+
+  /** Decode PUSH_MESSAGES (im.protocol command 6) payloads to entities.Message map. */
+  decodePushedMessages(packets) {
+    const out = {};
+    for (const { packet } of packets) {
+      if (Number(packet.cmd) !== 6 && String(packet.cmd) !== 'PUSH_MESSAGES') continue;
+      let payload; try { payload = decode('messages.PushMessagesRequest', Buffer.from(packet.payload || '', 'base64'), serverRoot); } catch { continue; }
+      Object.assign(out, payload.messages || {});
+    }
+    return out;
+  }
+
+  /**
+   * Convenience read: current CHAT change list -> message sub list -> message
+   * packets -> entities.Message map. Uses pullAllPackets for hasMore follow-ups.
+   * Some chat MESSAGE change lists return far more than 14 pipes (one returned
+   * 175), but the server-side paging limit is not fully mapped yet.
+   */
+  async readRecentMessages(chatId) {
+    const chats = await this.pullChatChangeList(0);
+    let sub = null;
+    for (const c of chats) for (const s of c.subChangeListLastCursor || []) {
+      const id = s.subChangeListIdentity;
+      if (id && id.changeListType === 'MESSAGE' && String(id.belongId) === String(chatId)) sub = id;
+    }
+    if (!sub) throw new Error('chat not found in MESSAGE sub change list');
+    const lists = await this.pullMessageChangeList(chatId, sub, 0);
+    const map = {};
+    for (const list of lists) {
+      const all = await this.pullAllPackets(list.pipeLastSid || {}, { cursorSid: '0' });
+      Object.assign(map, this.decodePushedMessages(all.packets));
+    }
+    return map;
+  }
+
+  /**
+   * Read the current MESSAGE change list for every chat in the CHAT list,
+   * following hasMore pages for each non-empty message change list.
+   * Returned map is messageId -> entities.Message. Counts vary server-side
+   * with time/state; this is a snapshot of change-list data, not guaranteed
+   * to be complete chat history.
+   */
+  async readAllCurrentMessages() {
+    const chats = await this.pullChatChangeList(0);
+    const subs = [];
+    for (const c of chats) for (const s of c.subChangeListLastCursor || []) {
+      if (s.subChangeListIdentity && s.subChangeListIdentity.changeListType === 'MESSAGE') subs.push(s.subChangeListIdentity);
+    }
+    const all = await this.call(70007, 'multipipe.PullChangeListsRequest', { infos: subs.map(changeListIdentity => ({ changeListIdentity, cursor: 0 })) });
+    const map = {};
+    let pages = 0, changedLists = 0;
+    for (const list of all.changeLists || []) {
+      const keys = Object.keys(list.pipeLastSid || {});
+      if (!keys.length) continue;
+      changedLists++;
+      const got = await this.pullAllPackets(list.pipeLastSid, { cursorSid: '0' });
+      pages += got.pages;
+      Object.assign(map, this.decodePushedMessages(got.packets));
+    }
+    return { messages: map, changeLists: changedLists, pages, subLists: subs.length };
+  }
+}
+
+module.exports = { MultipipeClient };

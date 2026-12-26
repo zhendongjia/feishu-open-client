@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-26",
+  "status": "successful read-only probe via multipipe gateway",
+  "entry": "POST https://internal-api-lark-api.feishu.cn/im/gateway/ with cookie + trace-derived rust headers; Node fetch HTTP/1.1 accepted",
+  "steps": [
+    {
+      "cmd": 70007,
+      "type": "multipipe.PullChangeListsRequest",
+      "payload": "infos:[{changeListIdentity:{changeListType:'CHAT'},cursor:0}]",
+      "http": 200,
+      "changeLists": 1,
+      "subChangeListLastCursor": 165,
+      "pipeLastSid": 176
+    },
+    {
+      "cmd": 70007,
+      "type": "multipipe.PullChangeListsRequest",
+      "payload": "infos:[{changeListIdentity:{changeListType:'MESSAGE',belongType:'CHAT',belongId:'<redacted>'},cursor:0}]",
+      "http": 200,
+      "changeLists": 1,
+      "pipeLastSid": 14
+    },
+    {
+      "cmd": 70006,
+      "type": "multipipe.PullMultiPipePacketsRequest",
+      "payload": "pipeInfos:[{pipeEntity:{type:'MESSAGE',id:<messageId>},cursorSid:0}, ...14]",
+      "http": 200,
+      "pipePackets": 14,
+      "packets": 23,
+      "PUSH_MESSAGES": 20,
+      "PUSH_THREAD_REPLY_COUNT": 3
+    }
+  ],
+  "decoded": {
+    "cmd6_payload_type": "messages.PushMessagesRequest",
+    "field": "messages (map<string, entities.Message>)",
+    "decoded_message_objects": 20,
+    "sample_fields": [
+      "id",
+      "type",
+      "fromId",
+      "createTime",
+      "content",
+      "status",
+      "parentId",
+      "chatId",
+      "position",
+      "threadId",
+      "updateTime"
+    ]
+  },
+  "needs": [
+    "cursor semantics",
+    "isInitialScene",
+    "pullMultiPipePackets cursorSid paging to get older history"
+  ],
+  "not_confirmed": "only 14 message pipes for the test chat with hasMore=false; not full 231-message history",
+  "privacy": "message content not included; test chat/message ids omitted here; temp raw data deleted after summary",
+  "paginationAttempts": [
+    {
+      "action": "PullChangeLists MESSAGE cursor 0 with isInitialScene:true",
+      "result": "same 14 pipeLastSid, hasMore false"
+    },
+    {
+      "action": "PullChangeLists MESSAGE current cursor with isInitialScene:true",
+      "result": "0 pipeLastSid"
+    },
+    {
+      "action": "PullMultiPipePackets CHAT id=chat cursorSid 0 / -1",
+      "result": "0 packets, lastSid echoed"
+    },
+    {
+      "action": "PullMultiPipePackets MESSAGE id=chat id-as-message",
+      "result": "0 packets"
+    },
+    {
+      "action": "PullMultiPipePackets MESSAGE_CHANGE_LIST id=chat",
+      "result": "HTTP 400 invalid pipe type MESSAGE_CHANGE_LIST"
+    },
+    {
+      "action": "legacy PullChatMessages gateway command 7",
+      "result": "HTTP 400 command: 7 not found"
+    },
+    {
+      "action": "read local messages.db",
+      "result": "79MB file, not SQLite; header is high-entropy (encrypted/compressed); could not read schema"
+    },
+    {
+      "action": "PullChangeLists MESSAGE with real larksdk-loaded cursor 1798118630587124224",
+      "result": "HTTP 200, 3 pipeLastSid, hasMore false; not more than cursor 0 result (14)"
+    }
+  ],
+  "search_route_check": {
+    "note": "Gateway routes improto.Command; these basic.v1 search numbers collide with legacy commands so cannot be called via gateway numeric.",
+    "values": {
+      "1023": "UPDATE_FEED_GROUPS",
+      "1024": "PUSH_FEED_GROUPS",
+      "40102": "PUSH_APP_CENTER_UPDATE_V2",
+      "40108": "PUSH_MINIPROGRAM_PREVIEW",
+      "40109": "not in improto.Command"
+    }
+  },
+  "module_validation": {
+    "file": "labs/feishu-protocol/prototype/multipipe.cjs",
+    "method": "readRecentMessages(chat)",
+    "result": "HTTP 200; 1 chat changeList; 165 sub change lists; 13 unique entities.Message after merging 20 PUSH_MESSAGES payload entries",
+    "types": {
+      "POST": 2,
+      "FILE": 7,
+      "TEXT": 4
+    },
+    "content_field_present": true,
+    "note": "message content not printed; validated without persisting raw responses"
+  },
+  "pagination_followup_verified": {
+    "status": "hasMore/lastSid continuation worked",
+    "first_all_sub_lists_response": {
+      "changeLists": 165,
+      "nonEmpty": 22,
+      "totalPipeLastSid": 411,
+      "maxPerList": 77
+    },
+    "second_run_varied": {
+      "nonEmpty": 16,
+      "totalPipeLastSid": 406,
+      "topCounts": [
+        175,
+        63,
+        51,
+        29,
+        22,
+        20,
+        13,
+        9,
+        8,
+        5
+      ]
+    },
+    "last_run_top5_counts": [
+      79,
+      66,
+      22,
+      17,
+      16
+    ],
+    "top79_probe": {
+      "pages": 2,
+      "packets": 147,
+      "truncated": false,
+      "cmds": {
+        "PUSH_MESSAGES": 86,
+        "PUSH_THREAD_REPLY_COUNT": 13,
+        "PUSH_REACTIONS": 39,
+        "PUSH_MESSAGE_PREVIEWS": 5,
+        "PUSH_MESSAGE_READ_COUNT": 4
+      },
+      "unique_messages": 53,
+      "types": {
+        "TEXT": 13,
+        "IMAGE": 35,
+        "POST": 3,
+        "FILE": 1,
+        "STICKER": 1
+      }
+    },
+    "note": "Counts vary between runs (change-list state/time-dependent). Continue pages via pipeEntity + cursorSid=lastSid from entries with hasMore:true. Still not proven to cover all 231 historical messages.",
+    "readAllCurrentMessages_live": {
+      "subLists": 165,
+      "changeListsWithPipes": 11,
+      "pages": 11,
+      "uniqueMessages": 130,
+      "elapsedMs": 3080,
+      "types": {
+        "TEXT": 58,
+        "POST": 56,
+        "IMAGE": 10,
+        "VIDEO_CHAT": 4,
+        "MERGE_FORWARD": 1,
+        "FILE": 1
+      },
+      "note": "One run across all CHAT MESSAGE subchange lists with hasMore follow-ups. Counts may vary with state/time; not proven to be complete chat history."
+    }
+  }
+}

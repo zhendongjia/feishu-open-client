@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "path": "Demo UI reply mode -> POST /api/send {chat_id,text,root_id} -> sendTextMessage() fills rootId+parentId -> PUT_MESSAGE(5)",
+  "request": {"chat_id": "7219294446960836612", "root_id": "7723582205515009298"},
+  "response": {"http_status": 200, "ok": true, "message_id": "7723588141310840100", "position": 277},
+  "readback": {
+    "root_id": "7723582205515009298",
+    "parent_id": "7723582205515009298",
+    "thread_id": "7723582205515009298",
+    "status": "NORMAL",
+    "history_count": 278
+  },
+  "ui": "renderMessages() adds a reply button on each message; loadMessages resets replyTarget."
+}

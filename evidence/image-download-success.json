@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "message_id": "7219294451280265219",
+  "position": 0,
+  "chat_id": "7219294446960836612",
+  "dimensions": {"width": 1080, "height": 2400},
+  "url": "https://s1-imfile.feishucdn.com/static-resource/image/<imageKey> (s3 mirror fallback)",
+  "crypto": {"type": "AES_256_GCM", "secret_bytes": 32, "nonce_bytes": 12, "additional_data_bytes": 0},
+  "ciphertext_bytes": 269147,
+  "plaintext_bytes": 269131,
+  "decrypt": "AES-256-GCM, auth tag = last 16 ciphertext bytes",
+  "plaintext_magic": "ffd8ffe1 (JPEG, Exif)",
+  "demo_endpoint": {"GET": "/api/image?chat_id=...&message_id=...", "http_status": 200, "content_type": "image/jpeg", "bytes": 269131},
+  "ui": "image bubble gains a 查看原图 link to /api/image",
+  "note": "No image was written to disk; decrypted bytes were only held in memory."
+}

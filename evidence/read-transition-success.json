@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "chat_id": "7721734541315935513",
+  "chat_type": "GROUP",
+  "member_count": 13,
+  "before": {"newMessageCount": 1, "readPosition": 230, "lastMessagePosition": 231, "noBadgedNewMessageCount": 0},
+  "call": "PUT_READ_MESSAGES(40) messages.PutReadMessagesRequest {chatId, maxPosition:231}",
+  "response": {"lastMessagePosition": 231, "newMessageCount": 0, "readPosition": 231, "readPositionBadgedCount": 221},
+  "after": {"newMessageCount": 0, "readPosition": 231, "lastMessagePosition": 231, "noBadgedNewMessageCount": 0},
+  "note": "Selected the visible unread chat with the smallest unread count (1) to minimize side effects; no message was sent to this chat."
+}

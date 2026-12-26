@@ -1,0 +1,98 @@
+# Feishu Open Client
+
+Independent protocol engine and local web client for Feishu/Lark desktop **8.12** (Windows), built from
+black-box protocol research. **Unofficial / pre-alpha** — for personal experimentation and interoperability
+study only.
+
+> This repository is being prepared for GitHub. The name and repository owner may change.
+
+## Current status
+
+The IM core loop works end-to-end against the authorized test account:
+
+- QR login (independent of the desktop cookie) and desktop-cookie session files
+- Chat list, group/P2P names, unread counts
+- **Full history** via `PULL_MESSAGES_BY_POSITIONS(43)` (chunked at 300 positions)
+- Text send, quote reply, @ mentions, recall
+- Unread→read state (verified 1→0 on an unread chat)
+- Inline image previews, original image download + AES-GCM decrypt, original FILE download
+- Local full-history search
+- **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
+- Calendar list/events, personal profile, reactions read
+- CLI and a thin Emacs client over the same local HTTP API
+
+## Quick start
+
+Requires Node.js >= 22.5 (developed on Node 24).
+
+```powershell
+npm install
+
+# Option A — QR login (recommended for new machines)
+node demo/qrlogin.cjs init                 # writes .local/qrlogin.local.json + png
+# scan the printed PNG with mobile Feishu and confirm
+node demo/qrlogin.cjs wait 300             # polls until next_step=enter_app
+node demo/qrlogin.cjs session --auth auth.json
+# auth.json = {"auth":{"userId":"...","deviceId":"...","installId":"...","deviceType":"...","appId":"1161","appVersion":"8.12.7"}}
+node demo/qrlogin.cjs clean                # remove QR tokens/png
+# Option B — copy an existing session format from demo/session.example.json to demo/session.local.json
+
+node demo/server.cjs                       # http://127.0.0.1:3377
+node demo/cli.cjs help
+node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
+```
+
+Login state, cookies and QR state are local-only and git-ignored. Never commit `*.local.json`.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `demo/` | Node server, web UI, CLI, QR login, smoke/SSE tests |
+| `prototype/` | protobuf codec, Multipipe client, content decoder, media, Frontier WS |
+| `descriptors/` | protobuf FileDescriptorSets extracted from the app |
+| `emacs/` | Emacs thin client (`feishu-demo.el`) |
+| `docs/` | detailed research report, roadmap, send flow, Emacs notes |
+| `evidence/` | verification summaries (no cookies / no chat text) |
+
+Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md` documents every HTTP endpoint.
+
+## Protocol highlights
+
+- Gateway: `https://internal-api-lark-api.feishu.cn/im/gateway/` with `improto.Packet`
+- Chat list: `PULL_CHATS_BY_IDS(64)`; P2P names: `PULL_CHAT_CHATTERS(44)`
+- History: `PULL_MESSAGES_BY_POSITIONS(43)` over `0..lastMessagePosition` in ≤300 chunks
+- Send: `PUT_MESSAGE(5)`; delete/recall: `DELETE_MESSAGE(9)`; read: `PUT_READ_MESSAGES(40)`
+- Image: CDN download + AES-256-GCM (last 16 bytes = tag)
+- File original: `internal-api-lark-file.feishu.cn/uni_api/download/file?data=...`
+- Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key → `PUSH_MESSAGES(6)`
+- Extras: `LIST_CALENDAR_LIST(1000050)`, `LIST_CALENDAR_EVENTS(1010048)` (FIRST_SCREEN),
+  `PULL_USER_PROFILE(5017)`, `PULL_REACTIONS(24)`
+
+## Verification
+
+`evidence/` stores small JSON summaries from live runs; key ones:
+
+- `full-history-success.json` — 274/274 and 906/906, no gaps
+- `read-transition-success.json` — unread 1→0, readPosition 230→231
+- `qr-login-success.json` — QR scan → enter_app → gateway works
+- `frontier-push-success.json` — WS + SSE `push_messages` contained the sent message id
+- `smoke-test-success.json` — 14 passed / 0 failed (before SSE addition; SSE has its own live test)
+
+## Security / responsible use
+
+- Only use your own authorized account. No access-control bypass is intended.
+- Outgoing calls are limited to the owner's self-chat during validation; write endpoints require
+  `auth.allowSend: true`.
+- No cookies/tokens or chat-text copies are stored in this repo. Local session files are ignored.
+- This is research software; APIs are undocumented and may change or break.
+
+## Known gaps (open work)
+
+- Server-side message search endpoint not found yet; search is local full-history filtering.
+- Upload/send of images and files is not implemented (download/decrypt is).
+- Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.
+- Some complex message types (CARD / rich POST) are rendered approximately.
+- Calendar events are FIRST_SCREEN only; reaction writes not implemented.
+- Emacs client has no media rendering.
+- Full client packaging, a longer multi-day trial, and plugins are next.

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "command": 5017,
+  "name": "PULL_USER_PROFILE",
+  "request_type": "users.PullUserProfileRequest",
+  "request": {"targetUserId": "<self user id>", "isSelf": true},
+  "http_status": 200,
+  "response_fields": ["departmentName", "tenantName", "description", "email", "name", "enName", "employeeId", "avatarKey", "avatarFsUnit", "avatar", "gender", "isRegistered", "targetUserId"],
+  "demo_endpoint": "GET /api/profile[?user_id=...] (defaults to self)",
+  "demo_fields": ["user_id", "name", "en_name", "email", "employee_id", "department_name", "tenant_name", "tenant_id", "city", "description", "is_friend", "is_resigned", "gender", "avatar_key", "avatar_fs_unit"],
+  "cli": "node demo/cli.cjs profile [userId]",
+  "validated": "API and CLI returned matching name/email lengths; user_id matched self"
+}

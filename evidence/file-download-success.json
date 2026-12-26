@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-26",
+  "message_id": "7231883539615105027",
+  "chat_id": "7219294446960836612",
+  "file_key_len": 44,
+  "size_metadata": 27631588,
+  "url": "https://internal-api-lark-file.feishu.cn/uni_api/download/file?data=<encodeURIComponent(JSON)>",
+  "decoded_query_data": {
+    "src": {"scene_type": 1, "im_ext": {"chat_id": "0"}, "entity_id": "7231883539615105027"},
+    "ext": {},
+    "file_key": "<FileContent.key>"
+  },
+  "http_status": 200,
+  "content_type": "application/zip",
+  "bytes": 27631588,
+  "magic": "504b0304 (ZIP)",
+  "sha256_prefix": "27adfcb275df865f",
+  "finding": "ext={} works; ext={watermark_scene:'IM'} returned HTTP 400 for this message. chat_id '0' in src.im_ext was used in the successful attempt.",
+  "demo_endpoint": {"GET": "/api/file?chat_id=...&message_id=...", "http_status": 200, "bytes": 27631588, "content_type": "application/zip"},
+  "ui": "FILE bubble gains a 下载文件 link to /api/file",
+  "note": "Downloaded bytes were only held in memory; not written to disk."
+}

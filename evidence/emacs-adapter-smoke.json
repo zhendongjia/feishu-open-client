@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-26",
+  "emacs": "GNU Emacs 30.1 (portable, --batch -Q)",
+  "file": "labs/feishu-protocol/emacs/feishu-demo.el",
+  "tests": [
+    {"loaded": true, "status": true, "chats": 164, "first_chat_message_count": 343, "first_chat_last_position": 342, "chat_list_buffer_chars": 9944, "messages_buffer_chars": 51673, "messages_mode": "feishu-demo-messages-mode", "commands": ["feishu-demo-send", "feishu-demo-reply-at-point"]},
+    {"self_chat_count": 279, "self_last_position": 278, "search_query": "协议复刻", "search_scanned": 279, "search_count": 1, "search_buffer_mode": "feishu-demo-messages-mode"}
+  ],
+  "scope": "Read/list/search/navigation verified via HTTP; send commands defined but not triggered from Emacs in this smoke test."
+}

@@ -1,0 +1,300 @@
+#!/usr/bin/env node
+// Standalone Feishu read-only demo server (independent of Emacs/DSH).
+// Usage: set FEISHU_SESSION_JSON to a local session file, or put session.local.json here.
+// Run: node demo/server.cjs ; open http://127.0.0.1:3377
+'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { MultipipeClient } = require('../prototype/multipipe.cjs');
+const { decodeMessageContent } = require('../prototype/content.cjs');
+const { downloadImageMessage, downloadFileMessage } = require('../prototype/media.cjs');
+const { FrontierClient } = require('../prototype/frontier.cjs');
+
+const PORT = Number(process.env.PORT || 3377);
+const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
+let client = null;
+if (fs.existsSync(sessionFile)) {
+  const s = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+  client = new MultipipeClient({ cookie: s.cookie, auth: s.auth || {} });
+}
+
+let frontier = null;
+let frontierConnecting = null;
+const sseClients = new Set();
+function sseSend(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch {} }
+function sseBroadcast(obj) { for (const r of sseClients) sseSend(r, obj); }
+function publicPushMessages(map) {
+  return Object.values(map || {}).map(m => ({ id: m.id, chat_id: m.chatId, position: m.position, type: m.type, from_id: m.fromId }));
+}
+async function ensureFrontier() {
+  if (frontier && frontier.connected) return frontier;
+  if (frontierConnecting) return frontierConnecting;
+  frontierConnecting = (async () => {
+    const f = new FrontierClient({ cookie: client.cookie, deviceId: (client.auth && client.auth.deviceId) || '' });
+    f.on('pushMessages', map => sseBroadcast({ type: 'push_messages', at: Date.now(), messages: publicPushMessages(map) }));
+    f.on('close', code => { frontier = null; sseBroadcast({ type: 'frontier_closed', code: String(code || '') }); });
+    f.on('error', () => {});
+    f.on('decodeError', () => {});
+    await f.connect();
+    frontier = f;
+    return f;
+  })();
+  try { return await frontierConnecting; } finally { frontierConnecting = null; }
+}
+
+const publicDir = path.join(__dirname, 'public');
+function json(res, status, obj) {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+async function readJson(req) {
+  let s = '';
+  for await (const c of req) { s += c; if (s.length > 100000) throw new Error('request body too large'); }
+  if (!s) return {};
+  try { return JSON.parse(s); } catch { throw new Error('invalid json'); }
+}
+function messageForApi(m) {
+  const dec = decodeMessageContent(m);
+  const out = {
+    id: m.id, type: m.type, status: m.status, from_id: m.fromId, create_time: m.createTime,
+    position: m.position, thread_id: m.threadId, root_id: m.rootId, parent_id: m.parentId,
+    content: m.content, text: dec.text,
+  };
+  if (dec.media) out.media = dec.media;
+  return out;
+}
+function sendFile(res, file) {
+  if (!fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
+  const type = file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8';
+  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+  fs.createReadStream(file).pipe(res);
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const u = new URL(req.url, 'http://127.0.0.1');
+    if (u.pathname === '/' || u.pathname === '/index.html') return sendFile(res, path.join(publicDir, 'index.html'));
+    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null });
+    if (u.pathname === '/api/events') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      res.writeHead(200, {
+        'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform',
+        'connection': 'keep-alive', 'x-accel-buffering': 'no',
+      });
+      sseClients.add(res);
+      sseSend(res, { type: 'hello', at: Date.now() });
+      req.on('close', () => sseClients.delete(res));
+      ensureFrontier().then(() => sseSend(res, { type: 'frontier_connected', at: Date.now() }))
+        .catch(e => sseSend(res, { type: 'frontier_error', error: e.message }));
+      return;
+    }
+    if (u.pathname === '/api/chats') {
+      if (!client) return json(res, 401, { error: 'no session: put cookie/auth in demo/session.local.json or set FEISHU_SESSION_JSON' });
+      const lists = await client.pullChatChangeList(0);
+      const ids = [];
+      for (const list of lists) for (const s of list.subChangeListLastCursor || []) {
+        const id = s.subChangeListIdentity;
+        if (id && id.changeListType === 'MESSAGE' && id.belongId != null && !ids.includes(String(id.belongId))) ids.push(String(id.belongId));
+      }
+      const details = await client.pullChatsByIds(ids); // 64 PULL_CHATS_BY_IDS, chunks of 100
+      const selfId = String((client.auth && client.auth.userId) || '');
+      await Promise.all(ids.filter(id => details[id] && details[id].type === 'P2P' && !details[id].name).map(async id => {
+        try {
+          const chatters = Object.values(await client.pullChatChatters(id) || {});
+          const peer = chatters.find(x => String(x.id) !== selfId);
+          details[id]._p2p_name = peer ? (peer.name || '') : (chatters.length === 1 && chatters[0].id === selfId ? '我（自己）' : '');
+        } catch (e) { details[id]._p2p_name = ''; }
+      }));
+      const chats = ids.map(id => {
+        const d = details[id] || {};
+        return {
+          chat_id: id,
+          title: d.name || d._p2p_name || ('私聊 ' + id),
+          name: d.name || d._p2p_name || '',
+          type: d.type || '',
+          member_count: d.memberCount || 0,
+          unread_count: d.newMessageCount || 0,
+          no_badged_new_message_count: d.noBadgedNewMessageCount || 0,
+          update_time: d.updateTime || '',
+          last_message_position: d.lastMessagePosition || 0,
+          avatar: d.avatar || null,
+        };
+      });
+      return json(res, 200, { chats });
+    }
+    if (u.pathname === '/api/messages') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const hist = await client.readChatHistory(chatId);
+      const messages = hist.list.map(messageForApi);
+      return json(res, 200, { chat_id: chatId, count: messages.length, full_history: true,
+        last_message_position: hist.lastMessagePosition, pages: hist.pages, messages });
+    }
+    if (u.pathname === '/api/snapshot') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const r = await client.readAllCurrentMessages();
+      const byChat = {};
+      for (const m of Object.values(r.messages)) (byChat[m.chatId] ||= []).push(messageForApi(m));
+      return json(res, 200, { chat_count: Object.keys(byChat).length, message_count: Object.keys(r.messages).length, chats: byChat });
+    }
+    if (u.pathname === '/api/search') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      const q = (u.searchParams.get('q') || '').trim();
+      if (!chatId || !q) return json(res, 400, { error: 'chat_id and q required' });
+      const hist = await client.readChatHistory(chatId); // local search over the full fetched history
+      const needle = q.toLowerCase();
+      const messages = hist.list.filter(m => decodeMessageContent(m).text.toLowerCase().includes(needle)).map(messageForApi);
+      return json(res, 200, { chat_id: chatId, query: q, scanned: hist.list.length, count: messages.length, messages });
+    }
+    if (u.pathname === '/api/chatters') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const raw = await client.pullChatChatters(chatId);
+      const chatters = Object.values(raw || {}).map(x => ({ id: String(x.id), name: x.name || '', type: x.type || '' }));
+      return json(res, 200, { chat_id: chatId, chatters });
+    }
+    if (u.pathname === '/api/image') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      const messageId = u.searchParams.get('message_id');
+      if (!chatId || !messageId) return json(res, 400, { error: 'chat_id and message_id required' });
+      const hist = await client.readChatHistory(chatId);
+      const m = hist.messages[messageId];
+      if (!m || m.type !== 'IMAGE') return json(res, 404, { error: 'image message not found' });
+      const img = await downloadImageMessage(m);
+      res.writeHead(200, { 'content-type': img.mime, 'content-length': img.buffer.length, 'cache-control': 'no-store' });
+      return res.end(img.buffer);
+    }
+    if (u.pathname === '/api/file') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      const messageId = u.searchParams.get('message_id');
+      if (!chatId || !messageId) return json(res, 400, { error: 'chat_id and message_id required' });
+      const hist = await client.readChatHistory(chatId);
+      const m = hist.messages[messageId];
+      if (!m || m.type !== 'FILE') return json(res, 404, { error: 'file message not found' });
+      const f = await downloadFileMessage(m, { cookie: client.cookie });
+      res.writeHead(200, {
+        'content-type': f.mime, 'content-length': f.buffer.length, 'cache-control': 'no-store',
+        'content-disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(f.name || (messageId + '.bin')),
+      });
+      return res.end(f.buffer);
+    }
+    if (u.pathname === '/api/position') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const d = Object.values(await client.pullChatsByIds([chatId]))[0] || {};
+      return json(res, 200, {
+        chat_id: chatId,
+        last_message_position: d.lastMessagePosition || 0,
+        unread_count: d.newMessageCount || 0,
+      });
+    }
+    if (u.pathname === '/api/calendars') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const out = await client.listCalendars();
+      const calendars = (out.calendars || []).map(c => ({
+        id: c.id, summary: c.summary || '', description: c.description || '',
+        type: c.type || '', access_role: c.accessRole || '', default_role: c.defaultRole || '',
+        is_primary: !!c.isPrimary, is_default: !!c.isDefault, is_visible: !!c.isVisible,
+        timezone: c.defaultTimezone || '', foreground_color: c.foregroundColor || '',
+        background_color: c.backgroundColor || '', create_time: c.createTime || '', update_time: c.updateTime || '',
+      }));
+      return json(res, 200, { count: calendars.length, calendars });
+    }
+    if (u.pathname === '/api/calendar_events') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      let calendarId = u.searchParams.get('calendar_id');
+      if (!calendarId) {
+        const cs = await client.listCalendars();
+        const primary = (cs.calendars || []).find(c => c.isPrimary) || (cs.calendars || [])[0];
+        if (!primary) return json(res, 404, { error: 'no calendar' });
+        calendarId = primary.id;
+      }
+      const limit = Math.max(1, Math.min(100, Number(u.searchParams.get('limit') || 50)));
+      const out = await client.listCalendarEvents(calendarId, { limit });
+      const events = (out.calendarEvents || []).map(ev => {
+        const b = ev.basicEvent || {};
+        return {
+          calendar_id: ev.calendarId || calendarId, event_id: b.eventId || ev.uniqueKey || '',
+          unique_key: ev.uniqueKey || '', summary: b.summary || '', start: b.start || '', end: b.end || '',
+          is_all_day: !!b.isAllDay, status: b.status || '', type: ev.type || '',
+        };
+      });
+      return json(res, 200, { calendar_id: calendarId, count: events.length,
+        require_more: !!(out.calendarInfos && out.calendarInfos[0] && out.calendarInfos[0].requireMore), events });
+    }
+    if (u.pathname === '/api/profile') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const selfId = String((client.auth && client.auth.userId) || '');
+      const uid = String(u.searchParams.get('user_id') || selfId);
+      if (!uid) return json(res, 400, { error: 'user_id required' });
+      const p = await client.pullUserProfile(uid, { isSelf: uid === selfId });
+      return json(res, 200, {
+        user_id: String(p.targetUserId || uid), name: p.name || '', en_name: p.enName || '',
+        email: p.email || '', employee_id: p.employeeId || '', department_name: p.departmentName || '',
+        tenant_name: p.tenantName || '', tenant_id: p.tenantId || '', city: p.city || '',
+        description: p.description || '', is_friend: !!p.isFriend, is_resigned: !!p.isResigned,
+        gender: p.gender || '', avatar_key: p.avatarKey || '', avatar_fs_unit: p.avatarFsUnit || '',
+      });
+    }
+    if (u.pathname === '/api/reactions') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      let ids = [];
+      const chatId = u.searchParams.get('chat_id');
+      const messageId = u.searchParams.get('message_id');
+      if (chatId) ids = (await client.readChatHistory(chatId)).list.map(m => m.id);
+      else if (messageId) ids = messageId.split(',').filter(Boolean);
+      if (!ids.length) return json(res, 400, { error: 'chat_id or message_id required' });
+      ids = ids.slice(0, 500);
+      const out = await client.pullReactions(ids);
+      return json(res, 200, { message_reactions: out.messageReactions || [], self_reaction_status: out.selfReactionStatus || [] });
+    }
+    if (u.pathname === '/api/send') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) {
+        return json(res, 403, { error: 'send disabled; set auth.allowSend=true in the local session for an explicitly chosen test chat' });
+      }
+      const body = await readJson(req);
+      if (!body.chat_id || typeof body.text !== 'string' || !body.text.trim()) return json(res, 400, { error: 'chat_id and non-empty text required' });
+      if (body.text.length > 10000) return json(res, 400, { error: 'text too long (max 10000)' });
+      const out = await client.sendTextMessage(body.chat_id, body.text, {
+        rootId: body.root_id, parentId: body.parent_id, isReplyInThread: !!body.is_reply_in_thread,
+        atUserIds: body.at_user_ids,
+      });
+      const m = out.message || {};
+      return json(res, 200, { ok: true, message_id: m.id, chat_id: m.chatId, position: m.position, type: m.type });
+    }
+    if (u.pathname === '/api/recall') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.message_id) return json(res, 400, { error: 'message_id required' });
+      const out = await client.recallMessage(body.message_id);
+      return json(res, 200, { ok: true, message_id: body.message_id, result: out.message || '' });
+    }
+    if (u.pathname === '/api/read') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.chat_id) return json(res, 400, { error: 'chat_id required' });
+      const r = await client.markChatRead(body.chat_id, { maxPosition: body.max_position });
+      return json(res, 200, { ok: true, chat_id: body.chat_id, max_position: r.maxPosition, result: r.result });
+    }
+    res.writeHead(404); res.end('not found');
+  } catch (e) {
+    console.error('[demo]', e.message);
+    json(res, 500, { error: e.message });
+  }
+});
+server.listen(PORT, '127.0.0.1', () => console.log(`Feishu read-only demo: http://127.0.0.1:${PORT}`));
+const sseHeartbeat = setInterval(() => { for (const r of sseClients) { try { r.write(': ping\n\n'); } catch {} } }, 20000);
+if (sseHeartbeat.unref) sseHeartbeat.unref();

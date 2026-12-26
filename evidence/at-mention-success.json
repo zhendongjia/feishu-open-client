@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "transport": "PUT_MESSAGE(5) messages.PutMessageRequest",
+  "request": {
+    "chat_id": "7219294446960836612",
+    "content_text": "@<self display name> plus one generated mention test message",
+    "atUserIdList": ["7160308069220499460"]
+  },
+  "response": {"http_status": 200, "message_id": "7723588427966319858", "position": 278},
+  "readback": {
+    "atUserIdList": ["7160308069220499460"],
+    "type": "TEXT",
+    "position": 278,
+    "history_count": 279,
+    "content_keys": ["text"],
+    "text_contains_name": true,
+    "note": "TextContent has only the plain text field with @name; no richText.atIds on this message. Server kept atUserIdList metadata."
+  }
+}

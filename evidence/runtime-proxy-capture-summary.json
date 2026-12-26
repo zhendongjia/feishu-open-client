@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-26",
+  "method": "temporary HKCU system proxy 127.0.0.1:8899 + local MITM CA in CurrentUser Root (removed after capture)",
+  "captureWindow": {
+    "from": "2026-12-26T09:34:32.591Z",
+    "to": "2026-12-26T09:37:47.208Z"
+  },
+  "requestHosts": {
+    "example.com": 1,
+    "internal-api-security.feishu.cn": 12,
+    "slardar-bd.feishu.cn": 7,
+    "accounts.feishu.cn": 2
+  },
+  "requestPaths": {
+    "example.com/": 1,
+    "internal-api-security.feishu.cn/lark/scs/compliance/ping": 12,
+    "slardar-bd.feishu.cn/monitor_browser/collect/batch/": 6,
+    "accounts.feishu.cn/accounts/status/heartbeat": 1,
+    "accounts.feishu.cn/accounts/session/refresh": 1,
+    "slardar-bd.feishu.cn/monitor_pc/collect/api/pc_log": 1
+  },
+  "errorsByKind": {
+    "HTTPS_CLIENT_ERROR": 12
+  },
+  "messageTrafficCaptured": false,
+  "gatewayPathCaptured": false,
+  "chatClickRuntimeEvidence": {
+    "utc": "2026-12-26T09:36:42.592Z",
+    "call": "[call:rust] call start GET_CHAT_MESSAGES(1020)",
+    "successUtc": "2026-12-26T09:36:42.714Z",
+    "rustCostMs": 71
+  },
+  "conclusion": "System proxy was honored by renderer fetches (security ping, slardar telemetry, accounts heartbeat/session refresh). A chat click at 09:36:42 UTC produced a successful GET_CHAT_MESSAGES(1020) in the Feishu runtime log, but no corresponding request appeared in the proxy log. This capture therefore did not reveal the Rust transport wire; it may use a separate network stack or have reused an existing keep-alive connection established before the proxy was enabled. 12 untargeted TLS certificate-unknown errors were also seen and cannot be attributed to the GET_CHAT_MESSAGES call.",
+  "correction": "Later larksdk logs (REPORT.md 5.8) show the click-triggered GET_CHAT_MESSAGES was served from local DB/preload, with no gateway request. Absence from proxy log therefore does not indicate a separate proxy stack. Original conclusion kept for history."
+}

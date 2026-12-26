@@ -1,0 +1,104 @@
+# 飞书协议复刻路线（2026-12-26 目标调整）
+
+用户新目标：**先搞透协议，做一个可以独立工作的、功能完整复刻的 Demo；之后再做 Emacs 等通用开源工具适配。**
+
+## 范围理解
+
+- 第一阶段先完成 **IM 桌面客户端核心闭环**：
+  登录/会话、会话列表、完整历史、发送与接收、实时推送、未读/已读、回复/@/撤回、图片文件、消息搜索、个人资料。
+- 日历、文档、视频会议、邮件等其它飞书模块不在第一个 Demo 的初始范围，但命令注册表和 proto 描述符都在，可按同一 transport 扩展。
+- “独立工作” = 不依赖 DSH 运行框架、不依赖 Emacs；自己启动一个本地 Demo（Node 后端 + 本地 Web UI，后续可换 TUI）。
+- “通用开源工具适配”放到 Demo 的协议层稳定之后：Emacs / 其它客户端只使用同一套本地 bridge/API。
+
+## 当前已验证的基础
+
+- `GET_CHAT_MESSAGES(1020)` 的 Rust 调用读取的是**本地 DB/预加载数据**，不是 gateway 1020（1020 在 improto 命令空间中重号给 `PULL_FEED_GROUPS`）。
+- gateway 只读入口已打通：
+  `70007 multipipe.PullChangeLists` → `70006 multipipe.PullMultiPipePackets` → `messages.PushMessagesRequest` → `entities.Message`。
+- `hasMore` / `lastSid` 翻页已经验证：一次 `readAllCurrentMessages()` 实跑得到 165 个 sub list → 11 个非空 change list → 11 页 → **130 条唯一 entities.Message**（TEXT 58、POST 56、IMAGE 10、VIDEO_CHAT 4、MERGE_FORWARD 1、FILE 1）。
+- 仍未解决：完整历史分页（change list 是状态相关增量集合，重复调用计数会变）；需要找出真正的历史归档/全量同步入口或本地加密 DB。
+- 可复用代码：`prototype/codec.cjs`、`prototype/multipipe.cjs`；`EMACS-MVP.md` 是早期适配草图，现在只作参考。
+
+## 下一阶段（按顺序）
+
+### P0 完整历史与协议补全（当前重点）
+1. 找出稳定回溯全部历史消息的入口：
+   - 继续查 `PullChangeLists` cursor 语义、初始场景/全量同步参数；
+   - 检查 `search` 类 API 是否能按 chat/时间取历史 messageId，再用 70006 拉内容；
+   - 研究本地加密消息库（`sdk_storage/.../messages.db`）的格式/密钥。
+2. 把消息字段补成统一模型（文本/POST/图片/文件/回复/撤回/编辑/thread 等）。
+3. 跑通会话列表、联系人、个人资料等只读命令。
+
+### P1 独立 Demo 骨架
+1. `demo/` 独立 Node 工程：配置、cookie/session（内存）、gateway 客户端、protobuf registry。
+2. 本地 Web UI：登录状态 -> 会话列表 -> 聊天窗口（历史消息）+ 轮询/推送更新。
+3. 先只读（list_chats/get_messages/push），再按最小授权范围验证发送/已读操作。
+
+### P2 功能完整复刻
+- 发送文字/富文本/回复/@、撤回、未读/已读、输入中、图片文件上传下载。
+- 搜索、联系人/群资料、消息编辑、通知等。
+- 目前最有用的只读数据流是 multipipe；写入类走 gateway 需按命令号命名空间区分（`improto.Command` vs `basic.v1.Command` 重号）。
+
+### P3 外部工具适配
+- Emacs：本地 JSON lines bridge + 薄 Elisp UI（另文 `EMACS-MVP.md`，暂不投入）。
+- 其它工具：同一 bridge/protocol 层复用。
+
+## 保密/授权约束
+
+- 只用本人已授权账号；不自动发消息/不批量。
+- 报告、代码、日志不落 cookie/token/聊天正文；临时 cookie/解密快照用完即删。
+- 任何发送类最小验证先与用户确认范围。
+
+## 进度记录
+- 2026-12-27：首个独立只读 Demo 骨架已建：demo/server.cjs + public/index.html + README。API: /api/chats、/api/messages、/api/snapshot；无 session 时的 /、/api/status、/api/chats(401) 已 HTTP 验证。
+- 尚未接真实 session 做浏览器 UI 验证。
+
+- 已用临时真实 session 实跑 Demo：164 chats、单个 chat 13 条 messages、snapshot 8 chats/187 messages；验证后删除临时 session。
+
+- Demo UI 更新：refresh 同时取 /api/chats 与 /api/snapshot，按 chatId join；按最后消息时间排序，显示消息数与内容预览；点击聊天优先用 snapshot 消息，否则 /api/messages。脚本文法已校验。
+
+- 2026-12-27: 用 Chrome headless 截图验证新 UI：session loaded，左侧会话列表按消息数/预览渲染成功。发现 entities.Message.content 预览是 base64 样字节，不是解码后的文本；需要按消息类型解析 content。截图/临时 profile/session 已删除。
+
+
+- 已确认 content bytes 按 Message.Type 解码：IMAGE→ImageContent、POST→PostContent、TEXT→TextContent、VIDEO_CHAT→VideoChatContent。TEXT 常把文本放在 richText.elements，text 字段可能为空，UI 渲染待补。
+
+
+- 新增 prototype/content.cjs：按 Message.Type 解码 content；TEXT 走 TextContent/richText elements，POST/IMAGE/VIDEO_CHAT 等有基础文本/占位。Demo API 返回 text；snapshot 实测 19 chat / 215 msg / 182 有 text。
+
+
+- 新增 SEND-FLOW.md：整理 1001 CREATE_QUASI_MESSAGE → 2003 SEND_MESSAGE、8028 SEND_MESSAGE_V2、旧 gateway PUT_MESSAGE=5 的 request 字段；未执行真实发送，等待指定安全测试 chat。
+
+- 2026-12-26：用户批准发送本人；PUT_CHAT P2P 找到 self chat 7219294446960836612，PUT_MESSAGE 5 返回 HTTP200/messageId 7723582205515009298/position273。发送响应成功，但 multipipe change-list 读路径 45 秒内未回显新消息；下一步查 push/sync 或其它读回方式。
+
+- 重大：PULL_CHATS_BY_IDS=64 gateway 可用（chats.PullChatsByIdsRequest，100/次）；得到 group name/avatar/unread/memberCount 等。Demo /api/chats 已升级；实测164 chats/120 named/85 unread>0。P2P 名未得。
+
+- 2026-12-26：完整历史打通！PULL_MESSAGES_BY_POSITIONS(43)+64 的 lastMessagePosition；每次最多300 positions（300分块）。self chat 274/274（含发送消息），群 906/906 无缺口 1.49s。readChatHistory 已封装；/api/messages 改为完整历史。
+
+- P2P 名补齐：PULL_CHAT_CHATTERS=44 可用，demo /api/chats 现 164/164 有 title。搜索 11001/11003/11021 仍 502，未通。
+- 本地完整历史搜索上线：/api/search + UI 搜索框；实测 274 条扫描中命中“协议复刻”1条（含已发消息）。服务端搜索仍502。
+- Demo 发送接通：MultipipeClient.sendTextMessage + POST /api/send + UI compose，默认需 auth.allowSend=true（无=403）。实测 self chat 发送成功 messageId 7723586012508589274 position274，完整历史275条读回。证据 evidence/demo-send-success.json。
+- 撤回打通：DELETE_MESSAGE=9 成功，state DELETED + content空；新增 recallMessage 和 /api/recall；消息接口返回 status。回复用 rootId 未生效（rootSourceMessageId=0），待查。
+- 引用回复打通：rootId+parentId 都要设=目标消息；实测 pos276 reply rootId/parentId/threadId 目标，目标 replyCount=1。sendTextMessage 自动补 parentId。证据 evidence/reply-success.json。
+- 已读路由：PUT_READ_MESSAGES=40 HTTP200（仅 self chat 验证返回；未验证真未读→已读）；markChatRead + /api/read + UI 标为已读已加。PATCH_FEED_CARD_UNREAD=1045 返回200但自聊 newMessageCount 未变。证据 evidence/read-state-probe.json。
+- 回复 UI 接入：每消息“回复”按钮 -> /api/send 带 root_id（自动补 parentId）；实测 messageId 7723588141310840100 pos277，root/parent/thread=目标。证据 evidence/reply-ui-success.json。
+- @ 提及 metadata 成功：atUserIdList 读回保留（messageId 7723588427966319858 pos278）；sendTextMessage(opts.atUserIds)/api 支持；无 UI picker。证据 evidence/at-mention-success.json。
+- 图片/文件媒体：content.cjs media 字段+UI 内嵌 WebP 预览（IMAGE119/78预览，FILE24；self history279）。原图/文件字节下载未打通。证据 evidence/image-preview-media.json。
+- 原图下载打通：imageKey URL s1-imfile…/static-resource/image/<key> + AES-256-GCM(secret32/nonce12,末尾16B tag) -> JPEG；media.cjs + /api/image + UI 查看原图。FILE 字节仍未解决。证据 evidence/image-download-success.json。
+- FILE 下载未通：uni_api/download/file 8种GET参数全400；open API 需access token。media.DownloadFileRequest 只在 clientRoot，流程走 native。图片成功、文件元数据已有。临时 decode log/cookie清理。
+- FILE 下载打通：UniDownload URL '?data=' JSON（src.scene_type1, im_ext.chat_id "0", entity_id=messageId, ext {}, file_key）；实测27631588B ZIP。media.downloadFileMessage + /api/file + UI 下载文件。证据 evidence/file-download-success.json。
+- 轮询接收：/api/position + UI 自动刷新（5s比较lastpos后loadMessages）。实测位置278/279条一致。仍无websocket push。证据 evidence/poll-receive.json。
+- Emacs 适配首版：emacs/feishu-demo.el + README；Emacs 30.1 batch 实测 chat list/完整历史/搜索/打开等成功（164 chats、343条、self 279、search1）。send/reply 命令已定义未从 Emacs 发。证据 evidence/emacs-adapter-smoke.json。
+- Emacs 增强：a 自动刷新计时器、m 标已读、d 撤回。实测 Emacs 发送 messageId 7723594749176745256 pos279；mark-read max279；poll 278→279 刷新成功。证据 evidence/emacs-send-and-poll.json。
+- 已读验证成功：选最小 unread=1 群，markChatRead → newMessageCount1→0，readPosition230→231；实测生效。证据 evidence/read-transition-success.json。
+- 通用 CLI：demo/cli.cjs 支持 status/chats/messages/search/position/send/recall/read/image/file + --json；实测 chats164、self280条、search1。证据 evidence/cli-smoke.json。
+- 独立 QR 登录打通：demo/qrlogin.cjs init/poll/wait/session；扫码→enter_app→新 session/session_list cookies→gateway70007 OK 164 chats→demo loggedIn/chats164。证据 evidence/qr-login-success.json。
+- UI 补齐：@ 选择器（/api/chatters+at_user_ids）、本人消息撤回按钮、status.user_id；API 实测 self chatters1/group13。证据 evidence/mention-picker-recall-ui.json。
+- 首个非 IM 扩展：LIST_CALENDAR_LIST=1000050 → 3日历；/api/calendars + CLI calendars 已加。事件未做。证据 evidence/calendar-list-success.json。
+- 日历事件：LIST_CALENDAR_EVENTS=1010048 FIRST_SCREEN；主日历17、其他1/0；/api/calendar_events + CLI calendar-events。require_more=true。证据 evidence/calendar-events-success.json。
+- 服务端搜索仍未找到：日志只有本地 search_message 索引，无 HTTP endpoint；保留本地完整历史搜索。
+- 头像：120 chat 有 p*.pstatp.com url，但 DNS ENOTFOUND，未接UI。发图片未解：existing key 400 ValidateKey invalid；UPLOAD_IMAGE1070014/PUT_IMAGE31 command not found。
+- 个人资料：PULL_USER_PROFILE5017 OK；/api/profile + CLI profile；默认self，返回姓名/邮箱/部门/租户/avatarKey 等。证据 evidence/profile-success.json。
+- 综合 smoke-test.cjs：14/14 pass（164 chats、full history280、search、calendars、profile、image/file 下载、403 guards）。证据 evidence/smoke-test-success.json。
+`n- 查 search.v2 替代入口：本地只有 53211 TCP（非HTTP/CDP）和 51470 UDP，无可复用 bridge；服务端搜索仍缺。
+- 表情回应读：PULL_REACTIONS24 OK（THUMBSUP×1，selfReactionStatus）；/api/reactions + CLI reactions。写反应未做。证据 evidence/reactions-success.json。
+- 实时推送打通！Frontier ws/v2(ticket+access_key)→PUSH_MESSAGES6；frontier.cjs + SSE /api/events + UI EventSource；SSE 实测发 7723601303435218138 pos281→push_messages收到。证据 evidence/frontier-push-success.json。

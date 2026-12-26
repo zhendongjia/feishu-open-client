@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-26",
+  "authorization": "User replied '直接给我本人发' after being asked for a safe test chat.",
+  "flow": [
+    {
+      "command": 13,
+      "name": "PUT_CHAT",
+      "request_type": "chats.PutChatRequest",
+      "request": {"type": "P2P", "userIds": ["7160308069220499460"]},
+      "http_status": 200,
+      "result": "returned existing self P2P chat; 13 prior messages all from self; chatType=P2P"
+    },
+    {
+      "command": 5,
+      "name": "PUT_MESSAGE",
+      "request_type": "messages.PutMessageRequest",
+      "request": {"type": "TEXT", "chatId": "7219294446960836612", "text": "one generated protocol-test message"},
+      "http_status": 200,
+      "response_type": "messages.PutMessageResponse",
+      "response_keys": ["message", "positions", "feedCard", "feedCards"],
+      "message_id": "7723582205515009298",
+      "chat_id": "7219294446960836612",
+      "position": 273,
+      "prior_max_position": 272,
+      "prior_message_count": 13
+    }
+  ],
+  "post_send_read_check": {
+    "pull_changelist_after_45s_has_message": false,
+    "message_count_still": 13,
+    "note": "Gateway write returned success, but the current multipipe PullChangeLists read path still showed the 13 old messages and max position 272. Push/sync of gateway-written messages is unresolved."
+  }
+}

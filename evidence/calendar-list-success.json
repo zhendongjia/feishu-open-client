@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "module": "calendar (first non-IM extension)",
+  "command": 1000050,
+  "name": "LIST_CALENDAR_LIST",
+  "request_type": "calendars.ListCalendarListRequest",
+  "request": {"lastUpdateTime": 0},
+  "http_status": 200,
+  "result": {"calendars": 3, "primary_flags": [false, false, true], "types": ["OTHER", "PRIMARY", "OTHER"], "has_summary": 3, "has_timezone": 3},
+  "demo_endpoint": "GET /api/calendars",
+  "cli": "node demo/cli.cjs calendars",
+  "status": "list only; calendar events not implemented"
+}

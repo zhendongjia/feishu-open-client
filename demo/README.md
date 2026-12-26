@@ -1,0 +1,165 @@
+# Feishu read-only standalone demo
+
+This is the first standalone prototype (not Emacs, not DSH-specific) for the protocol work in
+`labs/feishu-protocol`. It uses the verified multipipe read path:
+
+`70007 PullChangeLists -> 70006 PullMultiPipePackets -> messages.PushMessagesRequest -> entities.Message`
+
+## Run
+
+1. Put your local session in `demo/session.local.json` (git-ignored; never commit it):
+
+```json
+{
+  "cookie": "session=...; session_list=...; sl_session=...",
+  "auth": {
+    "userId": "<numeric user id>",
+    "deviceId": "<x-lgw-device-id>",
+    "installId": "<x-lgw-install-id>",
+    "deviceType": "<x-lgw-device-type>"
+  }
+}
+```
+
+Or point `FEISHU_SESSION_JSON` to that file. The cookie/auth file is read only by the local server
+and is never logged.
+
+2. Start:
+
+```
+node demo/server.cjs
+```
+
+3. Open `http://127.0.0.1:3377` (default port 3377; use `PORT=...` to change).
+
+## QR login (independent of the desktop cookie)
+
+`demo/qrlogin.cjs` implements the web QR-login init/poll flow (`accounts.feishu.cn/accounts/qrlogin/*`,
+`X-App-Id: 7`, `X-Device-Info: platform=websdk`, `X-Terminal-Type: 2`):
+
+```
+node demo/qrlogin.cjs init                 # write state + qrlogin.local.png under .local
+# scan the PNG with mobile Feishu; mobile must confirm
+node demo/qrlogin.cjs wait 300             # polls every 1.5s until next_step=enter_app
+node demo/qrlogin.cjs session --auth auth.json   # cookie + auth -> demo/session.local.json
+node demo/qrlogin.cjs clean                # delete temp token/cookies/QR
+```
+
+`auth.json` is `{ "auth": { userId, deviceId, installId, deviceType, appId, appVersion } }`.
+If `demo/session.local.json` already has an `auth` block, `session` reuses it, so `--auth` can be omitted.
+Flow verified end-to-end on 2026-12-26: poll status `1` (wait) → `2` (scanned) → `enter_app`
+with `front_user_id`; the returned `session` + `session_list` cookies authorized gateway read
+(`PullChangeLists(70007)` → 164 chats) and `/api/status → loggedIn:true`.
+The temporary QR state/png/cookies are cleaned after login; never commit them.
+
+## CLI (generic tool adapter)
+
+`demo/cli.cjs` is a zero-dependency CLI over the same HTTP API (set `FEISHU_DEMO_URL` if not on 3377):
+
+```
+node demo/cli.cjs help
+node demo/cli.cjs status
+node demo/cli.cjs chats
+node demo/cli.cjs calendars
+node demo/cli.cjs calendar-events [calendarId] [--limit N]
+node demo/cli.cjs profile [userId]
+node demo/cli.cjs reactions <messageId...> | --chat <chatId>
+node demo/cli.cjs messages <chatId> --tail 20
+node demo/cli.cjs search <chatId> <query>
+node demo/cli.cjs position <chatId>
+node demo/cli.cjs send <chatId> <text> [--root <messageId>] [--at <userId>]
+node demo/cli.cjs recall <messageId>
+node demo/cli.cjs read <chatId>
+node demo/cli.cjs image <chatId> <messageId> <outFile>
+node demo/cli.cjs file <chatId> <messageId> <outFile>
+```
+
+Every command accepts `--json`. Write commands need `auth.allowSend: true` in the session.
+
+## Smoke test
+
+```
+node demo/smoke-test.cjs
+```
+
+Starts its own server on port `SMOKE_PORT` (default 38200) and runs read-only checks against
+`demo/session.local.json`: status, chats, titles, full history, position, local search, chatters,
+calendars, calendar events, profile, image, file, plus verifies `/api/send` and `/api/recall`
+return 403 without `auth.allowSend`. Set `SMOKE_CHAT_ID` to a chat that contains image/file
+messages to exercise downloads. Latest run: 14 passed, 0 failed.
+
+## What works now
+
+- `GET /api/chats`: MESSAGE change-list sub identities + gateway `PULL_CHATS_BY_IDS(64)`
+  -> real group chat names, type, member_count, unread_count and avatar metadata.
+  P2P chats get their peer name from `PULL_CHAT_CHATTERS(44)` (self chat shows 我（自己）).
+- `GET /api/messages?chat_id=...`: **full history** via `PULL_MESSAGES_BY_POSITIONS(43)`:
+  chat metadata 64 gives `lastMessagePosition`; positions 0..last are fetched in <=300 chunks.
+  Verified 274/274 for the self chat and 906/906 (no gaps) for a 55-member group.
+- `GET /api/snapshot`: `readAllCurrentMessages()` across all chats; combines hasMore pages.
+- `GET /api/search?chat_id=...&q=...`: local substring search over that chat's **full history**
+  (fetched via position scan). Server-side gateway search commands currently return 502.
+- `POST /api/send` `{chat_id, text}`: one TEXT message via gateway `PUT_MESSAGE(5)`.
+  **Disabled by default**; requires `auth.allowSend: true` in the local session (or a session JSON
+  explicitly written for a test chat). Returns `message_id`, `position`, `chat_id`.
+  Optional `root_id` (quote reply) and `at_user_ids` (`PutMessageRequest.atUserIdList`,
+  verified it persists back on the message; UI has an @ picker).
+- `POST /api/recall` `{message_id}`: recall/delete via gateway `DELETE_MESSAGE(9)`; response `{message:"ok"}`;
+  message remains in position history with `status=DELETED` and empty content.
+- `POST /api/read` `{chat_id}`: mark chat read via `PUT_READ_MESSAGES(40)` up to metadata `lastMessagePosition`.
+  Verified on a real unread chat: unread 1 → 0, readPosition 230 → 231 = lastMessagePosition.
+- The web UI shows the chat list and messages; message `content` is rendered as text (never as HTML).
+- UI has a "搜索当前会话" input that calls `/api/search`.
+- UI has a compose box that calls `/api/send` for the selected chat.
+- Each message has a "回复" button; clicking it sets reply mode and the next `/api/send` includes
+  `root_id` (the server/helper fills both rootId and parentId).
+- Own NORMAL messages have a "撤回" button (DELETE_MESSAGE); the compose bar has an @ mention
+  picker fed by `GET /api/chatters?chat_id=...` (PULL_CHAT_CHATTERS 44), sending `at_user_ids`
+  and prefixing the text with `@<display-name> `.
+- UI has a "标为已读" button that calls `/api/read` for the selected chat.
+- `IMAGE` messages include `media {kind:'image', width, height, preview_base64}` from
+  `ImageSetV2.inlinePreview` (WebP); UI renders that inline preview. `FILE` messages include
+  `media {kind:'file', name, size, mime}`.
+- `GET /api/image?chat_id=...&message_id=...`: downloads `ImageSetV2.imageKey` from
+  `s1-imfile.feishucdn.com/static-resource/image/<key>` (s3 fallback), decrypts AES-256-GCM
+  (`crypto.secret`/`nonce`, tag = last 16 bytes), returns full-resolution JPEG. UI has a 查看原图 link.
+- `GET /api/file?chat_id=...&message_id=...`: original FILE bytes via
+  `internal-api-lark-file.feishu.cn/uni_api/download/file?data=<JSON>` where
+  `data = {src:{scene_type:1,im_ext:{chat_id:"0"},entity_id:<messageId>},ext:{},file_key:<key>}`.
+  `ext` must be `{}`; UI has a 下载文件 link (verified a 27,631,588-byte ZIP).
+- `GET /api/position?chat_id=...`: lightweight poll (64) returning `lastMessagePosition` and
+  `newMessageCount`. UI 自动刷新 polls every 5s and reloads the current chat full history when the
+  position increases. This is receive-by-polling, not websocket push.
+- `GET /api/events`: SSE push bridge. On first subscribe the server connects to
+  `wss://msg-frontier.feishu.cn/ws/v2` (ticket + access_key + 8.12 query params) and streams
+  `push_messages` events; the UI uses EventSource and reloads the open chat when its id arrives.
+- `GET /api/calendars`: first non-IM extension; gateway `LIST_CALENDAR_LIST(1000050)` returns
+  calendars (id/summary/type/role/timezone/colors). Verified 3 calendars.
+- `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`
+  with `filterType=FIRST_SCREEN`; returns id/summary/start/end/is_all_day/status/type. Verified
+  17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.
+- `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
+  Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
+  avatar_key/avatar_fs_unit.
+- `GET /api/reactions[?message_id=...|?chat_id=...]`: gateway `PULL_REACTIONS(24)`; returns
+  message_reactions + self_reaction_status. Verified one THUMBSUP×1 on a known message.
+
+## Known gaps (before "complete replica demo")
+
+- Avatar metadata exists for 120 chats (`avatar.urls` → p*.pstatp.com) but that host is ENOTFOUND
+  from this machine, so avatar rendering is not enabled.
+- Self history contained 119 IMAGE msgs (78 with inline preview) and 24 FILE msgs; full image/file
+  download was verified on samples. Range/chunked downloads for very large files remain untested.
+- The `readRecentMessages` change-list path is partial (e.g. 13 of 274 for the self chat);
+  `/api/messages` now uses the full-position-history path instead.
+- Push is implemented for `PUSH_MESSAGES` via Frontier WS → SSE `/api/events`; polling
+  (`/api/position` + 自动刷新) remains as fallback. @ mention UI picker and own-message recall
+  button are present. Read marking was verified on an unread chat (1 → 0).
+- Quote reply requires **both** `rootId` and `parentId` = target message; rootId-only did not link.
+  `sendTextMessage(..., {rootId})` now defaults `parentId` to `rootId`.
+- Authentication can bootstrap from the desktop cookie OR via standalone QR login
+  (`demo/qrlogin.cjs`: accounts.feishu.cn init/poll → enter_app → session cookies; verified end-to-end).
+- Some message types (POST/card/rich text) are shown as raw JSON text.
+- Image send after upload is not implemented: PUT_MESSAGE with an existing ImageV2 key is rejected
+  (`ValidateKey found invalid image key`); UPLOAD_IMAGE 1070014 and PUT_IMAGE 31 return
+  `command not found` via gateway.

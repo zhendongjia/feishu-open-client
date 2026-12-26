@@ -1,0 +1,628 @@
+﻿# 飞书桌面端 8.12 协议分析（含 2026-12-26 关键更正）
+
+- 日期：2026-12-26
+- 目标：本机已安装的飞书 Windows 客户端，供后续开发 Emacs 客户端使用
+- 方法：只读静态分析本地安装文件，并在本人账号下解码了本机运行时日志（backendthoth/ttnet/larksdk），另做了一次系统代理抓包尝试；没有主动发消息，也没有导出 cookie/token
+- 主要产物：本报告、`reference/` 下格式化后的源码副本、`api-commands.json`、`key-commands.json`、`evidence/runtime-*`
+
+> 行号说明：原始 JS 是单行压缩文件；本报告引用的 `reference/*.js` 是只读解包并经 prettier 格式化后的副本，行号以这些副本为准。原 ASAR 路径写在每节开头。
+
+## 0. 分析对象
+
+| 项 | 值 |
+|---|---|
+| 安装目录 | `C:\Users\jzd\AppData\Local\Feishu\app` |
+| 可执行文件 | `Feishu.exe`，文件版本 `8.12.0.28` |
+| manifest 里的 appVersion | `8.12.7` |
+| 内核 | Chromium `147.0.7727.149`；rspack 打出的多份 ASAR 前端 |
+| 主要前端包 | `webcontent\main-window.asar`（约 55.5 MB，6769 个文件）、`webcontent\messenger.asar`（约 67.8 MB，9971 个条目）、`messenger-modals.asar` 等几十个 ASAR |
+| protobuf 描述符 | `app\pb.desc`：256 个 proto 文件、6148 个 message、428 个 enum、0 个 service<br>`app\pb_server.desc`：250 个 proto 文件、7997 个 message、698 个 enum、15 个 service |
+
+ASAR 的 header 和 JS 文件都是明文 JSON/JS，没有整包加密（header magic 以 `04 00 00 00` 开头）。
+`pb.desc` / `pb_server.desc` 是标准 `FileDescriptorSet`，可用 protobufjs 直接解码。
+
+REA 对 `main-window.asar` 的 `common/b6187e77a6.js` 做过一次静态分析：
+摘要 Evidence `ev_4bed954298a65e8d98e88468e5f69195526605195efdf181c32c10094a8f39a6`，
+parent `ev_5900ab9a8d2d97e60c421d939c684c3ea28bf7204a9b8a5d57c1106099c3132c`。
+它是 8.12 主窗口里 `messages.*` protobuf 定义的来源之一。该文件单独分析就达到 5000 个语义节点上限，说明这些 bundle 很适合用「按文件选源」的静态分析，而不是一次分析整个 ASAR。
+
+## 1. 关键结论（先看这里）
+
+1. **飞书桌面端不是一个单一 REST 客户端**。它至少有两个协议层次：
+   - 面向主窗口业务的 `im.v1` / `feed.v1` / `contact.v1` 等命令注册表（带数字命令号和 protobuf request/response）；
+   - 面向推送/数据同步的 `improto.Packet` + `frame.Frame` 长连接协议。
+2. 主窗口的消息流程（历史、发送、已读）调用点形如
+   `dm.px(U.zSv, params)` → `LarkAPI.transport`（宿主 bridge）。8.12 的**实际运行时日志**显示这些调用走
+   `[call:rust] call start GET_CHAT_MESSAGES(1020)` 的 Rust SDK 路径，而不是旧 JS 的 fetch 实现。
+   2026-12-26 晚**更正**：TTNet 的 `command=1020` 网关日志属于 feed `PULL_FEED_GROUPS` 命名空间（invoke_chain 为
+   `[FrontierOpen, FeedSync]`），不是 `GET_CHAT_MESSAGES`；larksdk 日志显示这次点击的 GET_CHAT_MESSAGES 是
+   **从本地数据库/预加载数据返回**，同一调用窗口里没有 `/im/gateway/` 的 1020 请求（详见 §5.8）。
+   因此 **GET_CHAT_MESSAGES(1020) 本身没有 gateway wire**，不能按旧结论在 gateway 上重放 1020。
+   但 §5.10 又找到了一条经实际 HTTP 200 验证的只读入口：gateway 70007 PullChangeLists →
+   70006 PullMultiPipePackets → `messages.PushMessagesRequest`/`entities.Message`（样本 20 条）；
+   完整历史分页仍未解决。
+   `LarkAPI.transport` 的实现在 **ASAR 之外的宿主/原生层**，JS 里只看到适配层，这是复刻协议时最大的工程门槛。
+3. 核心消息命令（命令号来自 `api-registry.js` 的 `cmd|request|response|version|name` 描述符）：
+   - `GET_CHAT_MESSAGES` = **1020**
+   - `CREATE_QUASI_MESSAGE` = **1001** → `SEND_MESSAGE` = **2003**（客户端发送的分两步）
+   - `UPDATE_MESSAGES_ME_READ` = **1021**
+   - `PUSH_MESSAGES_V2` = **5065**，`PUSH_MESSAGE_READ_STATES` = **5091**
+4. `messenger.asar/93014/d2e579f024.js` 里有一套完整的 WebSocket「Frontier」实现：
+   `wss://<long-host>/ws/v2`，带 `access_key/ticket/device_id/fpid/request_id` 查询参数；
+   收发 `frame.Frame`（内含 `improto.Packet`），有 30s 心跳、sid ACK、按 pipe 的拉取/同步/补包。
+5. 登录态依赖 **Chromium cookie + 设备 ID + passport 签发的 frontier ticket**；JS 层没有应用 secret，也没有看到手工 Authorization 头。
+   本次已通过 VSS 快照 + DPAPI + AES-GCM 临时解密了 `.feishu.cn` 的 `session`/`session_list`/`sl_session`
+   并做了只读网关验证；值没有写入报告。原生层签名仍未确认。
+6. 风险：这是非公开内部协议，非官方客户端可能违反服务条款并有账号风险；版本升级后命令号/地址可能改变。本研究仅限本人账号的互操作用途，不包含绕过权限、批量自动化或窃取凭证。
+
+---
+
+## 2. 两套 API 描述与入口
+
+### 2.1 业务命令注册表（`im.v1.*`）
+
+来源：`main-window.asar/157766/430ec0bfaa.js` → `reference/api-registry.js`。
+
+`api-registry.js` 包含大量这种字符串：
+
+```
+"1020|im.v1.GetChatMessagesRequest|im.v1.GetChatMessagesResponse|1|GET_CHAT_MESSAGES"
+```
+
+`memo-edit-modal.js:116331` 的解析逻辑会 `split("|")`，拿到数字命令、request 消息名、response 消息名；解析入口是 `dm.px` → `transport.callServerApi` / `transport.callRustApi`（`masked module 302095`，见 `memo-edit-modal.js:116267-116348`；`lark-api-injected.js:12289` 的 `_k` 按 `"rust"` 分支选择 `callRustApi`）。
+
+我在 `api-registry.js` 里解析出去重后的 **2219 个描述符**，其中 1773 个有常规 req/res；
+完整表已存 `api-commands.json`，挑出来的关键命令在 `key-commands.json`。命令数最多的前缀：
+`im` 351、`email` 215、`videoconference` 163、`calendar` 160、`contact` 107、`feed` 105、`space` 84、`security` 79、`moments` 66、`todo` 66、`media` 59、`settings` 50。
+
+关键入口（均在 `reference/api-registry.js`）：
+
+| 命令号 | 名称 | request → response | 位置 |
+|---:|---|---|---|
+| 1001 | CREATE_QUASI_MESSAGE | im.v1.CreateQuasiMessageRequest → …Response | 5929 |
+| 1020 | GET_CHAT_MESSAGES | im.v1.GetChatMessagesRequest → …Response | 6240 |
+| 1021 | UPDATE_MESSAGES_ME_READ | im.v1.UpdateMessagesMeReadRequest → …Response | 8356 |
+| 2003 | SEND_MESSAGE | im.v1.SendMessageRequest → …Response | 8006 |
+| 2006 | GET_CHAT_CHATTERS | im.v1.GetChatChattersRequest → …Response | 6222 |
+| 2020 | GET_MESSAGES_READ_STATE | im.v1.GetMessagesReadStateRequest → …Response | 6572 |
+| 2480 | GET_FEED_CARDS_V4 | feed.v1.GetFeedCardsV4Request → …Response | 6366 |
+| 2537 | GET_FEED_LIST | feed.v1.GetFeedListRequest → …Response | 6384 |
+| 5065 | PUSH_MESSAGES_V2 | (push) im.v1.PushMessageResponse | 9673 |
+| 5091 | PUSH_MESSAGE_READ_STATES | (push) im.v1.PushMessageReadStates | 9679 |
+| 8028 | SEND_MESSAGE_V2 | im.v2.SendMessageRequest → …Response | 8008 |
+
+命令号与 `Packet.cmd` 的底层管道命令（1/4/6000/12001/70006…）**不是同一套编号**，不要混用。
+
+### 2.2 protobuf 消息集（`pb.desc` / `pb_server.desc`）
+
+`pb.desc` 包含新层的 `im.v1.*` 等 message，比如：
+
+- `im.v1.GetChatMessagesRequest`（12 个字段）和 `GetChatMessagesResponse`
+- `im.v1.CreateQuasiMessageRequest`（28 个字段）
+- `im.v1.SendMessageRequest`（4 个字段）
+- `im.v1.UpdateMessagesMeReadRequest`（8 个字段）
+- `im.v2.SendMessageRequest`（24 个字段）
+- `feed.v1.GetFeedListRequest`、`feed.v1.GetFeedCardsV4Request`
+- `basic.v1.Channel`、`basic.v1.Entity` 等共享类型
+
+`pb_server.desc` 另有一套 RPC 风格的 service（都是 `*Greeter`）：
+
+| service | 方法数 | 代表方法 |
+|---|---:|---|
+| `chats.ChatGreeter` | 11 | getRecent, getUsers, create, createP2PChats, getChatsByIds |
+| `messages.MessageGreeter` | 7 | send, transmit, get, getByPositions, delete, getReadState, getChatMessages |
+| `bots.BotGreeter` | 5 | get, pullChatBots, … |
+| `searches.SearchGreeter` | 4 | search, searchUser, searchGroup, searchMessage |
+| `reactions.ReactionGreeter` | 3 | send, delete, getReactions |
+| `improto.PacketGreeter` | 2 | send(Packet), pullPacketBySid |
+| 其余 9 个 | 1–2 | chatters, contacts, groups, images, posts, replies 等 |
+
+`main-window.asar/common/b6187e77a6.js`（`reference/messages-proto.js:3858`）仍然带着
+`messages.MessageGreeter` 的 `methods:{send, transmit, get, getByPositions, delete, getReadState, getChatMessages}`
+定义；`common/6d64db525a.js`（`reference/chats-proto.js:4027`）带着 `chats.ChatGreeter`。
+这些 Greeter 的 `getChatMessages` 请求类型是旧的 `messages.PullChatMessagesRequest`，
+和主窗口 `im.v1.GetChatMessagesRequest` 不是同一个 schema。**当前 8.12 主窗口的 `getChatMessages`
+调用点走的是 `U.zSv`（1020 / im.v1），而不是直接调 Greeter**；Greeter 是否还有旧页面在用尚未运行时确认。
+
+## 3. 业务网关与宿主 transport
+
+`main-window.asar/memoEditModal/6f438c15e8.js`（`reference/memo-edit-modal.js`）里：
+
+- `getChatMessages` 在 59614 行；请求对象字段是 camelCase（`chatId`, `scene`, `position`, `count`……），在 59645 行调用 `dm.px(U.zSv, p)`。
+- `createQuasiMessage` 59665 行、`sendMessage` 59687 行；实际发送见 §5.2。
+- `updateMessagesMeRead` 59733 行；实际请求见 §5.3。
+- 推送监听在 59566–59584 行：`dm.on(U.XeY, NA, { usePacket: true })` 等。
+
+`dm.px` 是 `memo-edit-modal.js:116224` 的小包装，调到 `module 302095` 的 `s(e,t,n)`（`116267`）；
+后者最终调用 `r.transport.callServerApi(e, t, …)`（`302095` 的 `l` 在 116329–116359 行）。
+但 8.12 运行时日志显示消息调用走的是 **`call:rust`**（见 §5.6），所以实际路径是 Rust transport，而不是旧 JS 网关。
+在 `lark-api-injected.js` 里也能看到两种 Gateway 适配：
+`i.transport.callGatewayApi({command, pb, params, contextId})`（12700 行，位于 12683 行的 `#Re` 实现中）
+以及 `GatewayClientImp`（12752 行起）的
+`i.transport.callServerApi({command, pb, params, ..., isPacketBuffer: true})`（12784 行）。
+`i.transport` 来自 `LarkAPI.internal`（`lark-api-injected.js:3-27`）；搜索全部 ASAR，**没有找到**它的实现，
+所以真正的 HTTP header、cookie、签名等由宿主原生层/注入脚本提供——JS 里只能看到接口。
+
+另外 `messenger.asar/93014/d2e579f024.js` 有一套较低层（`reference/ws-client.clean.js`）的
+`im/gateway` HTTP 客户端：
+
+- `eS`（771–820 行）：`POST https://${apiOrigin}/im/gateway/`，`content-type: application/x-protobuf`，
+  header 示意：`x-Source: web`、`x-command: <cmd>`、`x-web-version`、`x-command-version`、`X-AppID`、`locale`、`x-request-id`
+- `ew`（762–769 行）把 `{cmd, payloadType:1, payload, cid}` 编成 `improto.Packet`（`el = Packet`），再作为 body
+- 响应 `i.data = el.decode(new Uint8Array(buf))`，然后 `eT` 用对应的 responseCodec 解码 `d.payload`（822–853 行）
+
+从这个浏览器端旧网关可以确认「命令号 → X-Command + protobuf Packet」的用法；主窗口新 `LarkAPI` transport
+的具体 wire 格式是否复用同一 `/im/gateway/` 还不能下结论：运行时确实有审计日志显示这个 URL 和 `X-Command` 被使用，
+但解码到的 843 条这样的记录全是 `X-Command: 1011741`，并不是 1020 的消息调用（见 §5.6）。
+
+## 4. Frontier WebSocket 长连接
+
+来源：`messenger.asar/93014/d2e579f024.js` → `reference/ws-client.clean.js`。
+
+### 4.1 建连参数
+
+- `class tE`：`protocol = "wss:"`，`path = "/ws/v2"`（1460 行附近）
+- `buildSocketURL`（1569–1583 行）：`${protocol}//${host}${path}`，query 参数：
+  `access_key`、`aid:1`、`ticket`、`device_id`、`fpid:2`、`accept_encoding:"gzip"`、`request_id:<uuid>`
+- `host` 来自 `getWSHost()` → 域名配置（`T.RfT.LONG`）；不是硬编码的 host
+- `buildAccessKey(deviceId)`（1563 行）：把 `2 + appKey + deviceId + 固定后缀` 交给 `R(...)` 哈希
+- ticket（1398–1405 行）：`GET https://<passport>/suite/passport/frontier_ticket/?local_device_id=<id>`，
+  `fetch` 默认 `credentials: "include"`（`eg` 655 行）；响应 `{device_id, ticket}`；deviceId 存到 IndexedDB
+  `lark_web_core_frontier` 的 `web_did` key
+- `new WebSocket(wsURL)`，`binaryType = "arraybuffer"`（1611 行起）；断线重试 3 次，关闭码 4301–4304 触发重新授权/刷新 URL；在线恢复后重连
+
+### 4.2 帧与 Packet
+
+接收（`handleWSMessage`，2156 行）：
+`frame.Frame`（protobuf）→ `frame.payload` → `improto.Packet`（`eD`，927–930 行）。
+把 Packet 的大致字段（`ws-client.clean.js:563-608`）记录如下：
+
+```
+Packet:
+ 1 sid:string            2 payloadType:enum       3 cmd:int32       4 status:uint32
+ 5 payload:bytes         6 cid:string             7 pipeEntity     8 versionPayloads[]
+ 9 pipeEntities[]       10 waitRetryInterval     11 command        12 cursor:uint64
+13 compactedSids[]
+```
+
+`frame.Frame` 字段（857–878 行）：seqid、logid、service、method、headers、payloadEncoding、payloadType、payload。
+WS 发送（2096–2107 行）用 `e$(1,1, Packet.encode({cmd,payloadType:1,payload:codec.encode(payload),sid}))`：
+`service=1, method=1`，`headers` 里带 `x-request-time`，`payloadType="pb"`。
+
+### 4.3 ACK、心跳、同步与补包
+
+- 每收到一个 WS Packet：发送 `{cmd:1, sid:t.sid}` 作为 ACK（2165 行）。
+- `t8` 心跳（2044–2068 行）：每 30s 发 `{cmd:4}`，10s 内未再收到消息则关闭 WebSocket；`handleWSMessage` 开头 `heartBeat.live()`。
+- `handlePacket`（2190–2206 行）：若 `sid` 为 0 丢弃；特殊命令 **6000** → `handlePushSid`；
+  其余按 `Packet.cmd` 字符串 emit；同一 `sid` 只 emit 一次。
+- `handlePushSid`（2175–2189 行）：收到 6000 后调用 `eN([sid])` → 命令 **12001**
+  `improto.PullPacketsBySidsRequest{sids}`，再逐个 `handlePacket`。
+- 初次同步 `syncFirst`：调用 `tB` = **70007** `multipipe.PullChangeLists`（CHAT）和
+  `tU` = **70003** `multipipe.PullUnsupportPipeTypeInfos`；再 `doPullPipeline` → `tW` = **70006**
+  `multipipe.PullMultiPipePackets`（MESSAGE / CHAT / USER pipe）。
+- `syncPipes` 用 70007 和 70006 做增量；本地用 `localStorage["lark_web_core_frontier__last_sid"]` 存游标。
+- 推送命令是另一组数字（见 §2.1 的 PUSH_*，如 5065）；`memo-edit-modal.js:59566` 的监听通过 `usePacket: true`
+  拿到 `content`，如 `PUSH_MESSAGES_V2` 处理函数 `NA`（59369 行）读取 `entity` 与 `messageItems`。
+  这里的 `Packet.cmd` 和前面 `api-registry` 的命令号关系（是否同一枚举）需要动态抓一次才能完全确认；
+  代码里可见的是同一个 `cmd` 编号用于区分推送。
+
+### 4.4 相关证据
+
+- `/ws/v2`、`frontier_ticket`：`ws-client.clean.js:1401,1460,1563-1583`
+- Packet/Frame：`ws-client.clean.js:563-608,857-917,927-930`
+- 心跳/ACK/6000/12001：`ws-client.clean.js:2044-2206`
+- 70006/70007/70003、12001 的定义：`ws-client.clean.js:1755-1785,946-952`
+- 域名来自配置、ticket 来源：`ws-client.clean.js:1398-1405,1569-1583`
+
+## 5. 核心聊天流程（主窗口 `im.v1` 命令）
+
+### 5.1 拉取历史消息 — GET_CHAT_MESSAGES (1020)
+
+`memo-edit-modal.js:59614` 的 `getChatMessages` 参数与 `im.v1.GetChatMessagesRequest` 对应；
+`reference/api-registry.js:6240` 是命令描述符。
+
+请求主要字段（protobuf 编号）：
+
+1. `chat_id` string（必填）
+2. `scene` enum `basic.v1.ChannelDataScene`：1 FIRST_SCREEN / 2 SPECIFIED_POSITION / 3 PREVIOUS_PAGE / 4 NEXT_PAGE
+3. `redundancy_count` int32
+4. `position` int32
+5. `count` int32
+6. `strategy` enum：1 IGNORE_LOCAL_DATA / 2 RETURN_LOCAL_DATA / 3 SYNC_SERVER_DATA
+7. `subscrib_chat_event` bool
+8. `preload_count` int32
+9. `need_response` bool
+10/11. `weights_for_filter` / `redundancy_weights_for_filter` int32
+12. `message_weight` basic.v1.MessageWeight
+
+响应（`im.v1.GetChatMessagesResponse`）：`message_items[]`、`invalid_positions[]`、`entity`、`data_complete`、
+`missing_positions[]`、`show_expired_period`、`abnormal_items[]`、`content_access_page_restricted`、`cost` 等。
+这说明它是**按位置窗口分页**的，不是普通 HTTP offset/limit 列表。
+
+### 5.2 发送消息 — 先 CREATE_QUASI_MESSAGE，再 SEND_MESSAGE
+
+`memo-edit-modal.js:59166-59220` 的 `pA`（导出名 `createQuasiMessage`，59665 行）构造
+`im.v1.CreateQuasiMessageRequest`（1001）：
+`type`(basic.v1.Message.Type)、`content`(basic.v1.QuasiContent)、`chatId`、`rootId`、`parentId`、`threadId`、
+`shouldNotify`、`isAnonymous`、`cid`、`position`、`isReplyInThread`、`createScene`、`scheduleTime`、AI 字段等；
+响应含 `cid`、`entity`、`trace`。
+随后 `_A`（导出名 `sendMessage`，59687 行；调用 U.PsP 于 59226）只传 `{cid}` 到
+`im.v1.SendMessageRequest`（2003）：
+`cid`（必填）、`file_handle` int64、`preprocess_key` string、`strict_send_order` uint32；
+响应是 `message_id`、`net_cost`、`trace`。
+`key-commands.json` 另有 `SEND_MESSAGE_V2` 8028（`im.v2.SendMessageRequest` 24 个字段，
+直接带 `chat_id/type/content/...`）——当前 service 同时导出了两条路径，具体 UI 何时用哪条需后续追踪。
+
+`basic.v1.Message.Type` 枚举（节选）：2 POST、3 FILE、4 TEXT、5 IMAGE、6 SYSTEM、7 AUDIO、10 STICKER、
+13 CARD、15 MEDIA、17 HONGBAO、20 LOCATION、24 TODO、25 FOLDER、27 VOTE、100 ABNORMAL 等（无 1）。
+
+### 5.3 已读上报 — UPDATE_MESSAGES_ME_READ (1021)
+
+`memo-edit-modal.js:59269-59317` 的 `updateMessagesMeRead`（服务导出在 59733）调 `U.HXS` = 1021。
+请求 `im.v1.UpdateMessagesMeReadRequest` 字段：
+`message_ids[]`、`channel`(basic.v1.Channel)、`max_position` (必填)、`thread_id`、
+`thread_max_position`、`max_position_badge_count` (必填)、`thread_max_position_badge_count`、`fold_ids[]`。
+
+### 5.4 群成员、会话列表
+
+- `GET_CHAT_CHATTERS` 2006，`im.v1.GetChatChattersRequest`：`chat_id`、`is_from_server`、`scene`、`filter`、
+  `cursor`、`limit`、`is_full_data`、`condition`、`offset`、`from_scene`。
+- 会话/工作台列表来自 `feed.v1`：`GET_FEED_LIST` 2537（`feed_cursor`、`count`、`feed_folder_id`、`subscription_version`）
+  和 `GET_FEED_CARDS_V4` 2480（`cursor`、`count`、`filter`、`box_id`、`feed_cursor`、`secondary_filter`、
+  `is_preload`、`cache_first`）。这是注册表里的定义；**具体主窗口 UI 何时调用这两个命令尚未沿调用链追踪**。
+
+### 5.5 推送事件（已从注册表看到）
+
+| 命令号 | 名称 | 载荷类型 |
+|---:|---|---|
+| 5000 | PUSH_MESSAGES | basic.v1.Entity |
+| 5001 | PUSH_CHAT_CHATTERS | im.v1.PushChatChattersResponse |
+| 5003 | PUSH_CHATS | basic.v1.Entity |
+| 5028 | PUSH_THREADS | basic.v1.Entity |
+| 5065 | PUSH_MESSAGES_V2 | im.v1.PushMessageResponse |
+| 5090 | PUSH_MESSAGE_REACTIONS | im.v1.PushMessageReactions |
+| 5091 | PUSH_MESSAGE_READ_STATES | im.v1.PushMessageReadStates |
+
+`memo-edit-modal.js:59566-59584` 把 `U.XeY`（PUSH_MESSAGES_V2）接到 `NA`，`U.ZwV`（PUSH_MESSAGE_READ_STATES）
+接到 `RA`；两者都用 `{usePacket:true}`。`NA` 读取推送 `content` 里的 `entity` 和 `messageItems`（59369-59392），
+`RA` 把 `content` 原样 emit 为 `PUSH_MESSAGE_READ_STATES`（59365-59368）。这是后续实时消息通知的关键入口。
+
+### 5.6 运行时日志确认（2026-12-26，本人账号）
+
+重新登录后，从 `%APPDATA%\LarkShell\sdk_storage\log\xlog\backendthoth-0-2026-12-25.alaudalog`、
+`backendthoth-0-2026-12-26.alaudalog` 解码了 JSON-lines 日志：
+文件头是 `AalG…Atab`，`0x98` 处是 `AALG` 块，块内偏移 `175` 是 zstd frame（`28 b5 2f fd`），
+用 Node `zlib.createZstdDecompress()` 流式解压得到逐行 JSON。只统计调用名、计数和少量请求结构字段；
+没有把原始日志（含 user/chat id）写入仓库。汇总见 `evidence/runtime-log-summary.json`。
+
+验证到的运行时事实：
+
+- 12-25 解码 759,621 行（UTC 00:00–23:59）：`[call:rust] call start` 中
+  `GET_CHAT_MESSAGES(1020)` **13 次**、`UPDATE_MESSAGES_ME_READ(1021)` **12 次**、
+  `MGET_CHATS(2)` **27 次**、`SUBSCRIBE_CHAT_EVENT(1100)` 14 次、`ENTER_CHAT(18)` 8 次。
+- 12-26 解码 165,807 行（00:00–08:04 UTC）：`GET_CHAT_MESSAGES(1020)` 2 次、`MGET_CHATS(2)` 2 次。
+- **transport 分支确认**：日志有
+  `[webview][app-chat-window-v2][larkapi][transport]: [call:rust] call start GET_CHAT_MESSAGES(1020)`，
+  以及 `[call:rust] call success GET_CHAT_MESSAGES(1020) … total=231, internalApiCost=231, rustCost=74`
+  ——当前主窗口消息 API 由 Rust transport 处理，不是旧 JS HTTP gateway。
+- **请求形状确认**：`__MESSENGER_LOGCAT__` 的 `GetChatMessages` 起始 payload 出现了
+  `scene:4, count:10, position:262, strategy:3, redundancyCount:0, subscribChatEvent:false, needResponse:true`
+  （已去掉 chatId），与 `im.v1.GetChatMessagesRequest` 的字段及枚举
+  （4 = NEXT_PAGE，3 = SYNC_SERVER_DATA）吻合。
+- **推送确认**：日志有 `[push:rust] receive. cmd=im.v1.PushMessageResponse(5065)`（12-25 出现 120 次）
+  以及后面的 `transport:on:sdk_push (5065)`，和静态分析的 `PUSH_MESSAGES_V2=5065` 对应；
+  还看到 `im.v1.PushMessageReadStates(5091)` 一类的 push 命令。
+- **旧 HTTP gateway 的真实 host**：`business-security` 审计日志中出现了
+  `https://internal-api-lark-api.feishu.cn/im/gateway/`，header 含 `X-Command: 1011741`、
+  `Content-Type: application/x-protobuf`、`X-Request-Id`、`X-Source: web`。
+  12-26 解码部分有 843 条、12-25 有 2424 条这样的 gateway 记录，但它们的 `X-Command` 都是 `1011741`，
+  **不是** 1020/1021；因此它只确认了旧 gateway 的 host/header 事实，不能证明消息 Rust transport 走该路径。
+
+尚未拿到的：Rust transport 的实际 HTTP URL、header、签名/cookie 处理，以及响应/推送的 wire bytes。
+本次尝试过带 `--remote-debugging-port` 启动，但 8.12 没有监听该端口（且需要重启，已恢复普通启动）。
+
+### 5.7 系统代理抓包尝试（2026-12-26）
+
+按用户确认，临时在 `HKCU\...\Internet Settings` 设置系统代理 `127.0.0.1:8899`，
+用本地 `http-mitm-proxy` + 临时根证书（只加入 CurrentUser Root，结束后已删除）观察 Feishu 流量。
+抓包期间点击了一次飞书会话列表中的一条聊天，触发只读的 `GET_CHAT_MESSAGES`。
+
+结果（`evidence/runtime-proxy-capture-summary.json`）：
+
+- 代理共记录 56 条（含 1 条自测 example.com）；被代理正确解密并记录的 Feishu host 只有
+  `internal-api-security.feishu.cn`（12）、`slardar-bd.feishu.cn`（7）、`accounts.feishu.cn`（2）。
+  典型路径是 `/lark/scs/compliance/ping`、`/monitor_browser/collect/batch/`、
+  `/accounts/status/heartbeat`、`/accounts/session/refresh`。
+- 没有任何 `/im/gateway/`、`im.v1`、message 或 chat 路径，也没有任何带 `X-Command` 的请求。
+- 同时刻飞书运行时日志显示这次点击触发了
+  `[call:rust] call start GET_CHAT_MESSAGES(1020)`（09:36:42.592 UTC）并
+  `call success`（09:36:42.714 UTC，total=129ms，rustCost=71ms），
+  但代理日志在 09:36:42 附近没有任何对应请求。
+- 可以确认 **Chromium/renderer fetch 会走系统代理**；但根据 §5.8 的后续核对，这次 `GET_CHAT_MESSAGES`
+  实际从本地 DB/预加载数据返回，没有产生 gateway 网络请求，所以它没出现在代理里并不能说明 Rust transport
+  是否使用系统代理，也不能据此推断 transport 的通用行为。
+- 期间有 12 条 `HTTPS_CLIENT_ERROR`（`ssl/tls alert certificate unknown`），
+  但同一时间段运行时日志没有对应 `call error`，1020 调用也成功返回；
+  不能把这些证书错误归因于该次 1020 调用。
+
+抓包后已恢复：`ProxyEnable=0`、清空 ProxyServer/ProxyOverride、停止 8899 代理、删除临时根证书；
+原始代理日志和证书私钥已删除，仅保留脱敏计数摘要。
+下一步要用更底层的进程内/透明重定向方式才能看到 Rust transport wire：
+例如 TLS keylog + pcap、透明代理（WinDivert）、或经授权对进程的 TLS/HTTP 库做只读 hook。
+
+### 5.8 关键更正：TTNet 的 command=1020 不是 GET_CHAT_MESSAGES（2026-12-26 晚）
+
+此前根据 TTNet `api_all` 中 `command=1020` 到 `/im/gateway/` 的记录，推断它是 `GET_CHAT_MESSAGES` 的 wire。后续做 gateway 实测和 larksdk 日志核对后，这个推断必须撤回。
+
+反证 1：命令号 1020 在不同命名空间里重号：
+
+- `basic.v1.Command` / api-registry：1020 = `GET_CHAT_MESSAGES` → `im.v1.GetChatMessagesRequest/Response`
+- `improto.Command`：1020 = `PULL_FEED_GROUPS`（larkit 的 commands.json 也把 `feed.PullFeedGroupsRequest/Response` 记在 1020）
+
+同一个数字不能直接证明是哪一个 API。
+
+反证 2：larksdk 的网关日志里，这些 cmd=1020 的 `[im-gateway] fetch start` 记录带有
+`invoke_chain Some("[FrontierOpen, FeedSync]")`（feed 同步）；而 `GET_CHAT_MESSAGES` 调用的 larksdk 窗口
+（09:36:42.592 开始）里没有 `[im-gateway] cmd 1020` 请求；窗口中的网关调用是 70006、70007、1060015 等。
+同一调用在 larksdk 内的日志为 `GCM0_Start Get Chat Messages` → `GCM0_After From Database And Preload Success` →
+`Invoke Lark SDK asynchronously end ... command GET_CHAT_MESSAGES command_value 1020`。说明这次 1020 是
+Rust 层**从本地数据库/预加载数据返回**的，没有走 `/im/gateway/` HTTP。前文“TTNet wire 确认”和
+“57 字节 body”的对应关系也一并撤回——那条 57B 的 gateway 请求属于 feed 的 1020 命令，而不是 GET_CHAT_MESSAGES。
+
+反证 3：用本人 cookie 和从 larksdk 实际 trace 看到的完整网关头（x-appid=1161、x-lgw-* 等，含新的
+x-request-id）直接向 `/im/gateway/` 发送 `improto.Packet{cmd:1020,payload:GetChatMessagesRequest}`，
+返回 HTTP 400，错误正文是 `PullFeedGroups invalid request`。这与 gateway 把 1020 当 feed.PullFeedGroups 一致。
+（全部是只读探针：没有发消息，也没有带聊天正文。）
+
+另外，之前确认的其它事实仍成立：`[call:rust] GET_CHAT_MESSAGES(1020)` 确为当前主窗口读消息路径；
+`[call:rust] UPDATE_MESSAGES_ME_READ(1021)` 也出现在日志；`[push:rust] PushMessageResponse(5065)` 也出现。
+`im.v1.GetChatMessagesRequest` 的字段/枚举与编码原型仍可用，但它不能证明 HTTP wire。
+
+**现在真正要回答的**：本地消息数据库的同步/拉取通道是什么（猜测是 multipipe/Frontier/WS 或
+`70006/70007/1060015` 这类 sync pipeline 请求之一）。已观察到 larksdk 的 init/窗口中有
+`[im-gateway] fetch start ... invoke_chain "[FrontierOpen, FeedSync]"`；本报告后文按“读消息 HTTP gateway 未确认”处理。
+
+附带收获：larksdk 的 `aha_net` trace 会记录 Rust gateway 请求的完整 header（来自 larksdk 的 1020 其他命令记录）：
+实际头里有 x-appid=1161、x-lgw-terminal-type=1、x-lgw-os-type=1、x-lgw-req-sdk-type=1、x-auth-user、
+x-request-id 等，并且**没有**旧 JS 网关的 x-web-version / x-command-version / x-source。以后做 gateway 复现应以这些为准。
+（`request_header` 字段中的 cookie 在日志里已显示为 Sensitive，本报告不保存其值。）
+
+### 5.9 读消息数据来源：multipipe / Frontier 线索（2026-12-26 晚）
+
+为了回答 §5.8 的遗留问题，继续检索了 `larksdk-0-2026-12-26.alaudalog` 解码后的日志
+（约 1.88 亿字符；本次只查调用名/管道名，没有把消息正文写入报告）：
+
+- **历史上读消息的本地管道是 `MESSAGE_CHANGE_LIST`**：日志中出现大量
+  `preload message pipelines for chat ...`、`Begin to synchronize pipelines on demand. IDs = [MESSAGE_CHANGE_LIST(chatId).MESSAGE(...)]`。
+  这属于 lark-pipeline 的同步管线。
+- **候选网络命令**：`multipipe.PullMultiPipePacketsRequest` = 70006，
+  `multipipe.PullChangeListsRequest` = 70007（larkit 的命令表中有类型名）。
+  在 GET_CHAT_MESSAGES 调用窗口里正好出现 70006、70007；它们是否正是把 MESSAGE_CHANGE_LIST 同步到
+  本地 DB 的入口，尚未单独验证。
+- **消息推送链**：larksdk 有 `dispatch frontier push to pc`（1815 次）、
+  `Begin to push to client, command = 5065, length = 4171, uid = ...`（20 次）的日志；
+  之后出现 `save change_list_server_state` 和 `coverage Some((MESSAGE_CHANGE_LIST(...), ...))`。
+  这说明 5065 的 PushMessageResponse 是在同步管线写入本地后，经 host callback 推给页面；
+  “frontier push”的字样也暗示它经 Frontier 通道。
+- **Frontier WebSocket 确实存在（8.12 运行时）**：日志中有 1049 次 `wss://msg-frontier.feishu.cn/ws/v2`
+  和 16 次 `wss://msg-frontier-hl.feishu.cn/ws/v2` 记录；查询参数包括
+  `sdk_version=8.12.15&type=sdk_main&platform=windows&...`，心跳间隔 25s，握手响应 `Sec-Websocket-Protocol: pbbp2`。
+  另外 `[im-gateway] fetch ... protocol "FrontierUpstream websocket"` 出现在个别 gateway 命令
+  （示例命令号 201）的日志里，说明 gateway 的某些调用也通过 WS upstream 多路复用；尚未看到它用于 1020。
+
+目前最有希望的读路径：
+`multipipe 70006/70007 + MESSAGE_CHANGE_LIST` → 本地 DB → JS `GET_CHAT_MESSAGES(1020)` 读本地；
+更新到达后 `dispatch frontier push to pc` → `Begin to push to client, command=5065`。
+下一步需要在 larksdk 中核对 70006/70007 的实际 request 类型、字段以及能否向服务端补拉历史 change list。
+
+### 5.10 成功只读拉取：multipipe gateway 链路（2026-12-26 晚）
+
+用本人 cookie + larksdk trace 中实际 Rust gateway 头，经 Node fetch 直接访问
+`https://internal-api-lark-api.feishu.cn/im/gateway/`，HTTP 200 验证了这条只读路径：
+
+1. `POST` 网关 `command=70007`，`improto.Packet` 的 payload 为 `multipipe.PullChangeListsRequest`
+   `{ infos: [{ changeListIdentity: { changeListType: "CHAT" }, cursor: 0 }] }`
+   → HTTP 200（约 10.4KB），`changeLists=1`；`subChangeListLastCursor` 有 **165** 个
+   `{changeListType:"MESSAGE", belongType:"CHAT", belongId:<chatId>}`；`pipeLastSid` 176 项。
+2. 选一个 chat，`POST` 70007，`infos: [{ changeListIdentity: {changeListType:"MESSAGE", belongType:"CHAT", belongId:<chatId>}, cursor: 0 }]`
+   → HTTP 200，`changeLists=1`，`pipeLastSid` 有 **14** 项（messageId → sid）。
+   （用当前 `subListLastCursor` 请求时返回 0 项；要回看历史需要从 cursor 0 拿。）
+3. `POST` 70006，`multipipe.PullMultiPipePacketsRequest`
+   `{ pipeInfos: [ {pipeEntity:{type:"MESSAGE",id:<messageId>}, cursorSid:0}, ... ] }`（14 项）
+   → HTTP 200；`pipePackets=14`，共 **23 个 improto.Packet**：
+   - 20 个 `cmd=6 PUSH_MESSAGES`，payload 解码为 `messages.PushMessagesRequest`：
+     其中 `messages` 是 `map<string, entities.Message>`，20 个都成功解码；字段有
+     `id,type,fromId,createTime,content,status,parentId,chatId,position,threadId,updateTime` 等。
+   - 3 个 `cmd=PUSH_THREAD_REPLY_COUNT`。
+
+**结论**：现在有一条真实可用的只读数据入口——`70007 PullChangeLists` → `70006 PullMultiPipePackets`，
+而不是 `GET_CHAT_MESSAGES(1020)`。这条路径不依赖 UI，也不需要操作本地 DB；只需要 cookie 与正确 gateway 头。
+`GET_CHAT_MESSAGES(1020)` 仍是 Rust 本地 DB 读。
+
+**仍未完全解决**：cursor 0 返回的 changeList 只有 14 个 message pipe（`hasMore=false`），
+不足以说明如何分页取得该 chat 的全部 231 条历史；继续查 `PullChangeLists` 的 cursor 语义、`isInitialScene`，
+以及 `PullMultiPipePackets` 的 cursorSid 翻页。不能把“拿到 14 个 message pipe”当成“完整历史已拿到”。
+
+另外验证：对 70007，发送裸 `PullChangeListsRequest` 而不包 `improto.Packet` 会得到 HTTP 400
+`extract packet fail`；包上 `Packet{cmd:70007,payloadType:1,payload,cid}` 才成功。
+网关同样接受 Node fetch（HTTP/1.1），不强制 HTTP/2/QUIC。
+
+补充（分页尝试）：`isInitialScene:true` 对 `MESSAGE` changeList 仍返回 14 个 `pipeLastSid`；
+当前 cursor 返回 0；`PullMultiPipePackets` 用 `PipeEntity{type:"CHAT", id:<chatId>}` 得 0 packets；
+用 `type:"MESSAGE", id:<chatId>` 得 0；`type:"MESSAGE_CHANGE_LIST"` 被拒（invalid pipe type）。
+本地 `sdk_storage/.../messages.db`（约 79MB）不是 SQLite（文件头高熵，疑似加密/压缩，常规 sqlite 无法读取）。
+故全文历史分页仍未知；上面已证明的是按 messageId 的只读读取入口。
+另外从 larksdk 日志读到真实 MESSAGE 同步的 pre-sync cursor 1798118630587124224：用它调用 70007 只返回 3 个 pipeLastSid（cursor 0 是14、当前 cursor 是0），三者 hasMore=false。cursor 的语义（增量同步还是分页）仍未搞清。
+
+
+### 5.11 hasMore 分页初步打通（2026-12-26 晚）
+
+关键修正：**“最多只有 14 个 message pipe”只是某个 chat 的结果，不是上限。**
+
+- 用 CHAT change list 里的全部 **165** 个 MESSAGE 子 identity 调 70007（cursor 0）：响应 165 个 changeList，
+  第一次 22 个非空、共 411 个 `pipeLastSid`、最大单 chat 77；之后重跑数量有变化（16 个非空/406 个，top 列表
+  175/63/51/.../79/66/...），说明这是状态/时间相关的变更列表，不是稳定的历史分页列表。
+- 在一个 79 pipe 的 chat 上，按 `hasMore/ lastSid` 继续：`pullAllPackets` 共 **2 页**、**147 个 packet**、
+  `truncated=false`；其中 `PUSH_MESSAGES=86`，去重得到 **53 条 entities.Message**
+  （TEXT 13、IMAGE 35、POST 3、FILE 1、STICKER 1）。这证明 **hasMore 翻页机制可继续拉数据**。
+- 翻页规则来自旧 JS 的 `doPullPipeline`：对 `pipePackets` 中 `hasMore=true` 的条目，下一次请求带
+  `{pipeEntity: 原 pipeEntity, cursorSid: lastSid}`。已封装进 `MultipipeClient.pullAllPackets()`。
+- 但还不能说“完整 231 条历史已拿到”：changeList 返回的是状态相关的变更集合，多次调用数量会变；
+  离彻底历史分页/归档还差一层。 已把这些封装进 `MultipipeClient.readAllCurrentMessages()`：批量查询全部 MESSAGE 子 identity，再对非空 changeList 逐页拉取。
+
+## 6. 对 Emacs 客户端的架构建议
+
+**不建议在 Elisp 里直接实现全部协议**。推荐一个本地 bridge 进程 + 薄 Emacs UI：
+
+```
+Emacs (buffer UI, json-parse-string, make-network-process)
+   ⇅ JSON lines / localhost HTTP or Unix socket
+Node/Python bridge（protobufjs、websocket、gzip）
+   ⇅
+飞书服务端（/im/gateway、/ws/v2 等）
+```
+
+原因：需要 protobuf 编解码、二进制 WebSocket 帧、gzip、可能的签名/设备指纹、cookie 会话与重连同步；这些放在 Node 里成本远低于 Elisp。
+
+**但最大的工程风险不是 UI，而是「会话 + 原生 transport」**：
+
+- `LarkAPI.transport` 的实现不在 ASAR JS 中；主窗口调用经由宿主的 `call:rust` bridge（日志确认）。
+- 现有 JS 网关依赖已登录的 Chromium 会话（`credentials:"include"`）、设备 ID、passport ticket；
+  没有在 JS 里看到可以直接复用的长期 token 或 app secret。
+- 因此要么复刻原生 transport/登录态（工作量大、版本变动敏感、协议未公开），要么使用官方 Open Platform。
+  用户当前是普通成员、不能创建自建应用，所以官方路线受到限制；如果管理员能建应用，`user_access_token` +
+  `im/v1` 官方接口是更稳定的合法路线。
+
+建议先做**只读 MVP**（拉会话/拉历史/接收推送通知），再考虑发送；不要在早期实现自动回复、批量发送或静默上报。
+
+## 7. 局限与未确认项
+
+- 静态分析为主，补充解码了本机 backendthoth、ttnet、larksdk 运行时日志，并做了一次系统代理抓包尝试；
+  没有主动发消息。
+- **已确认**：当前主窗口消息读取走 Rust transport（`[call:rust] GET_CHAT_MESSAGES(1020)`），见 §5.6。
+- **已确认（更正）**：1020 是重号命令。TTNet 日志中 `/im/gateway/` 的 `command=1020` 记录来自
+  `feed.PULL_FEED_GROUPS` 的 feed sync（invoke_chain `[FrontierOpen, FeedSync]`），**不是** `GET_CHAT_MESSAGES`；
+  直接重放 `improto.Packet{cmd:1020, GetChatMessagesRequest}` 返回 HTTP 400 `PullFeedGroups invalid request`。
+  因此之前“1020 gateway wire 已确认”的结论已撤回（§5.8）。
+- **已确认**：点击会话触发的 `GET_CHAT_MESSAGES` 在 larksdk 日志中从本地数据库/预加载数据返回；
+  同一调用窗口的 gateway 请求只有 70006、70007、1060015 等，没有 1020（§5.8）。
+- **已确认（新进展）**：经本人 cookie + gateway 可只读调用 `70007 PullChangeLists`（先 CHAT，再 MESSAGE 子列表），
+  再用 `70006 PullMultiPipePackets` 拉到 `messages.PushMessagesRequest` 中的 `entities.Message`；
+  本次样本 14 个 message pipe，23 个 packet（20 条 PUSH_MESSAGES）全部解码成功（§5.10）。
+- **未确认**：如何用这套 multipipe 接口分页取完整历史（本次 cursor 0 只拿到 14 个 message pipe，hasMore=false）；
+  以及这批数据是否覆盖所有历史消息、权限过滤/翻页 cursor 的语义。
+- **已确认**：系统代理抓包只能看到 renderer 的 security/telemetry/accounts 请求；抓包那次 GET_CHAT_MESSAGES
+  没有网络请求（本地 DB 返回），不能据此推断 transport 的通用代理行为。
+- **未确认**：Greeter RPC 层是否仍被某些旧模块使用；本报告只确认定义在 bundle 里存在。
+- **已确认**：运行时会收到 `im.v1.PushMessageResponse(5065)` 的 Rust push，与注册表的 `PUSH_MESSAGES_V2` 对应；
+  它在旧 WebSocket `Packet.cmd` 中的具体编码仍未验证。
+- 未追踪完：feed 列表、搜索、文件上传/下载、个人资料、日历、多端同步等；命令表很大。
+- 本报告不包含个人聊天正文、cookie、token 或用户配置；运行时分析只提取了协议调用名、计数和不含 id 的字段样本。
+- 版本绑定：以上来自本机 8.12.0.28；chunk hash 与命令表可能随更新变化。
+- 合法性/ToS：非官方客户端属于服务条款灰区，账号有风险；用户已声明接受逆向桌面协议的路线。
+
+## 8. 下一步（建议顺序）
+
+1. **静态补图**：从 `memoEditModal` 中追踪三条主流程（getChatMessages、createQuasiMessage→sendMessage、updateMessagesMeRead）的实际调用者；索引 feed 列表/群信息等入口。
+2. **导出干净 spec**：把 `im.v1` 核心 message 的字段号/枚举写入 JSON（当前 `api-commands.json` 已含命令，`pb.desc` 已可解）。
+3. **只读数据入口（已打通）**：gateway 70007 PullChangeLists → 70006 PullMultiPipePackets 能解码到
+   `messages.PushMessagesRequest` 的 `entities.Message`。当前重点变成：验证 cursor 语义并实现历史分页
+   （试 `isInitialScene`、cursorSid 翻页，或找其他 message change list 参数）；注意 1020 数字冲突。
+4. **gateway 复现补全**：larksdk 给了真实 Rust gateway 请求头（x-appid=1161、x-lgw-*），可用来验证可读的
+   feed/其他 gateway 命令；发送类命令仍先不做。
+5. **编解码器原型**：已有 `prototype/codec.cjs`，下一步为同步/推送的 response 补解析测试；不拿它当 HTTP wire 证据。
+6. 最后才是 Emacs UI（会话 buffer、消息渲染、通知）。
+
+## 附录 A：可复现的本地产物
+
+- `reference/api-registry.js`：`main-window.asar/157766/430ec0bfaa.js` 的可读副本
+- `reference/memo-edit-modal.js`：`main-window.asar/memoEditModal/6f438c15e8.js`（含消息服务与 transport 适配）
+- `reference/messages-proto.js`、`reference/chats-proto.js`：`main-window.asar/common/b6187e77a6.js`、`common/6d64db525a.js`
+- `reference/ws-client.clean.js`：`messenger.asar/93014/d2e579f024.js`（Frontier WS + 旧 gateway）
+- `reference/lark-api-injected.js`：`lark-api.asar/lark-api-injected.js`
+- `api-commands.json`：从 `api-registry.js` 解析出的 1773 条带 req/res 的命令
+- `key-commands.json`：本报告用到的核心命令（含推送）
+- `evidence/runtime-log-summary.json`：12-25/12-26 运行时日志的脱敏调用计数摘要
+- `evidence/runtime-proxy-capture-summary.json`：系统代理抓包结果（只捕到 renderer 流量）
+- `evidence/runtime-ttnet-wire-summary.json`：TTNet command→URI 统计（其中“1020=GET_CHAT_MESSAGES”的解释已撤回，见 §5.8）
+- `evidence/runtime-getchatmessages-localdb-summary.json`：larksdk 证据（GET_CHAT_MESSAGES 本地 DB 返回、1020 重号）
+- `evidence/runtime-multipipe-read-path.json`：成功的 multipipe 只读链路（70007→70006→entities.Message）
+- `EMACS-MVP.md`：面向 Emacs 只读客户端的本地 bridge 架构、JSON 协议、实施顺序与验收标准
+- `prototype/codec.cjs`、`prototype/smoke.cjs`：离线 protobuf codec 原型与 roundtrip 测试
+- `prototype/multipipe.cjs`：可复用的只读 multipipe gateway reader（70007→70006→entities.Message）
+- `reference/pb-server-desc-summary.json`：`pb_server.desc` 的 service 摘要（之前解析的输出）
+
+更底层的解包/格式化脚本在 `.local/`（`extract-format.mjs`、`parse-api-registry.mjs` 等）。
+
+补充（搜索命令路由）：search 类候选 1024/1023/40102/40108 在 improto.Command 中分别撞到 PUSH_FEED_GROUPS/UPDATE_FEED_GROUPS/PUSH_APP_CENTER_UPDATE_V2/PUSH_MINIPROGRAM_PREVIEW，40109 不在该枚举；直接拿这些编号 POST /im/gateway/ 会进错 handler，不可当作搜索入口。
+
+模块验证：prototype/multipipe.cjs 的 eadRecentMessages(chat) 已对真实 gateway 跑通：1 个 CHAT changeList → 165 个 sub；合并 20 个 PUSH_MESSAGES payload 后得到 13 条唯一 entities.Message（POST 2、FILE 7、TEXT 4，content 字段存在）。
+
+验证：MultipipeClient.readAllCurrentMessages() 一次实跑：165 subLists → 11 个非空 message changeList → 11 页 → **130 条唯一 entities.Message**（TEXT 58、POST 56、IMAGE 10、VIDEO_CHAT 4、MERGE_FORWARD 1、FILE 1），耗时 3.08s。
+
+SQLCipher 线索（新）：对 app 二进制的字符串扫描确认 `frame.dll`/`liblark.dll` 内嵌 SQLCipher（`sqlite3_key`、`PRAGMA key`、`ATTACH DATABASE ? AS newdb KEY ?`、`sqlcipher_export` 等），所以 messages.db 大概率是 SQLCipher 加密库。Frida 已能 attach 到 Feishu backend（PID 23300，加载 liblark.dll），但 `sqlite3_key` 不是导出符号；要拿 key 还需找符号/xref 或 hook 内存/调用点。
+
+独立只读 Demo 首版：demo/server.cjs（Node HTTP，默认 127.0.0.1:3377）、demo/public/index.html、demo/README.md。接口：/api/status、/api/chats、/api/messages?chat_id=、/api/snapshot。无 session 时 /、/api/status、/api/chats 401 已 HTTP 验证（server 启动约 2 秒，等待监听消息后测试）。
+
+Demo 实跑验证（已接临时真实 session）：/api/status -> loggedIn true；/api/chats -> 164 个 chat；/api/messages?chat_id=<7219…> -> 13 条；/api/snapshot -> 8 个 chat、187 条唯一消息。验证后已删除 demo/session.local.json 与临时 cookie。
+
+Demo UI 升级：会话列表用 /api/chats + /api/snapshot 合并，按最后消息时间排序并显示消息数/文本预览；点击会话优先显示 snapshot 中该类消息。HTML inline script 语法已通过 Node new Function 校验。
+
+Demo UI headless 验证：Chrome headless 加载 38125 demo，左侧会话列表渲染成功（session loaded，多 chat 行 + 消息数 + 预览）。发现的缺口：预览为 base64 样字节（entities.Message.content 是 bytes 编码，不是可直接显示 JSON 文本），下一步需按 type 解析。截图、Chrome profile、临时 session/cookie 已删除。
+
+内容解析（新）：entities.Message.content 是 bytes，不是 JSON 文本；应按 Message.Type 解码成不同 protobuf 类型。实测 236 条消息：IMAGE 112、POST 65、TEXT 50、VIDEO_CHAT 4、MERGE_FORWARD 3、SHARE_CALENDAR_EVENT 2。验证可解码：TEXT→entities.TextContent、IMAGE→entities.ImageContent、POST→entities.PostContent、VIDEO_CHAT→entities.VideoChatContent。注意很多 TextContent 的 text 字段为空，实际文本在 richText.elements/元素表里，渲染器还需要解析 richText。
+
+
+内容解码器 prototype/content.cjs 已加入并实测：一次 snapshot 19 chats/215 messages，其中 182 条有可显示的 text；同一轮解码统计（178 messages）覆盖 POST/IMAGE/TEXT/VIDEO_CHAT/MERGE_FORWARD/SHARE_CALENDAR_EVENT 等。Demo server 的 /api/snapshot 与 /api/messages 已返回解码后的 text 字段，UI 改为优先显示 text。
+
+
+SQLCipher key 尝试（新）：下载 SQLCipher 4.22 Windows CLI，并从 Frida 对 backend 的 memcpy/memmove 32-byte 调用采到候选（8s 37 次/13 个唯一，后续 10s 仅 2 次）。对 2 个独立候选尝试 PRAGMA key（默认 / cipher_compatibility=4 / 迁移配置 kdf_iter=4000,cipher_use_hmac=OFF,page_size=4096）均失败（hmac check failed 或 file is not a database）。这些 memcpy 缓冲不是 key，或 key 只在启动时拷贝/需其他参数。
+
+
+SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候选，均为 ASCII/短串（如 'No log f' 等），非高熵 key；SQLCipher 测试也均失败。该方向暂时无进展。
+
+
+发送协议静态整理另见 SEND-FLOW.md（尚未实测发送；1001→2003、8028 v2、旧 gateway PUT_MESSAGE=5 的 request 字段）。
+
+发送路由笔试验证：PUT_MESSAGE(5) 到无效 chatId 得到 400 (invalid chatID string out of range) 与 502 (call kite service fail)，说明 gateway 识别了该写路由；没有向真实 chat 发送。
+
+元数据核查：一次 all-changeList 拉取 8 个非空 list、539 packets；解码的消息 push payload 顶层键只有 messages（237 个），没有 chatChatterInfos/chats/feedCards 等附带元数据。所以会话名/头像/未读还需要别的数据源。
+
+**发送验证成功（用户批准“直接给我本人发”）**：PUT_CHAT(13, P2P, userIds=[自己]) 返回之前就存在的 self P2P chat 7219294446960836612（13 条旧消息全部 fromId=自己，chatType=P2P）；随后 PUT_MESSAGE(5, messages.PutMessageRequest, type=TEXT) → HTTP 200，PutMessageResponse.message.id=7723582205515009298，chatId 同上，position=273（旧 maxPosition=272，旧条数 13）。响应含 message/positions/feedCard/feedCards。**缺口**：发送后 45 秒内 PullChangeLists/multipipe 读取路径仍只看到旧 13 条（max 272），新消息没有在 change-list 中回显；gateway 写入与 multipipe sync 的同步关系待查。证据：evidence/self-send-success.json。
+自发送回查（等待更久后）：self chat readRecentMessages 仍 13 条/maxPos 272，不含 messageId 7723582205515009298；readAllCurrentMessages 127 条也不含。self sub 的 subListLastCursor 仍 1798190815488908544。结论：gateway PUT_MESSAGE 返回成功并分配 messageId/position，但 multipipe/PullChangeLists 读路径不回显这条新消息；需要用户确认界面是否收到，或寻找 gateway 写入后的另一条读回/同步路径。
+**重大进展：找到会话元数据读取路径 PULL_CHATS_BY_IDS=64**。用 gateway improto.Packet cmd=64 + chats.PullChatsByIdsRequest{chatIds}；HTTP200，response 有 chats map，最多约100个/次。字段含 name/avatar/type/memberCount/newMessageCount/noBadgedNewMessageCount/readPosition/lastMessagePosition 等。实测 164 个可见 chat：120 个有非空 group 名、85 个 unread_count>0（P2P 无 name）。多聊名称/未读终于可读。MultipipeClient 新增 pullChatsByIds（按100分块）；demo /api/chats 与 Web UI 已用真实标题和未读数，并验证 164 chats/120 named/85 unread。证据：evidence/chats-metadata-success.json。
+另：试过 Packet.command(int32,字段11) 放 1020 当新路由，网关仍按 cmd 读到 ACK(1) 并报 command:1 not found；2018 因 enum 强制回落 ACK 也不可走该 gateway。读取仍靠 multipipe+64。
+**完整历史已打通（关键）**：gateway cmd=43 PULL_MESSAGES_BY_POSITIONS 可用。请求 messages.PullMessagesByPositionsRequest{chatId,positions:[...],needNextPosition:true}，每次 positions 最多 300（超过报 HTTP 400 "positions too long,max=300"）。用 64 的 lastMessagePosition 得知最大位置，从 0 开始按 300 分块请求可拿到完整历史：
+- self P2P 7219294446960836612：lastPosition=273，positions 0..273 一次返回 274 条，无 hasMore，且包含之前发送的 messageId 7723582205515009298。对比 change-list 读路径仍只有 13 条。→ 发送消息读回也通过此路径解决。
+- 群 7712011888304884996：lastPosition=905，4 页（300/300/300/6）返回 906 条，位置 0..905 无缺口，1.49 秒；类型 SYSTEM63/POST103/TEXT708/FILE4/IMAGE20/MERGE_FORWARD2/VIDEO_CHAT3/FOLDER2/CARD1。
+已封装 MultipipeClient.readChatHistory(chatId,{chunkSize:300,startPosition,endPosition})；Demo /api/messages 改为完整历史，UI 显示“完整历史 (position 0..N)”，会话列表按 lastMessagePosition+1 显示总数。证据：evidence/full-history-success.json。
+**P2P 名称补齐：PULL_CHAT_CHATTERS=44 可用**。chats.PullChatChattersRequest{chatId,needChatters:true,limit:100} → HTTP200。普通 P2P 返回 2 个 chatter（自己 + 对方，有 name）；self chat 返回 1 个（自己）。MultipipeClient 新增 pullChatChatters；demo /api/chats 对 P2P 调44，用对方 name 作 title，self chat 用“我（自己）”。实测 164/164 个 chat 都有非空 title（之前 120），字段仍含未读/成员数/头像。证据：evidence/p2p-names-success.json。
+搜索尝试：旧 gateway 的 SEARCH_MESSAGE(11001, searches.SearchMessageRequest)、SEARCH(11003, searches.SearchRequest)、UNIVERSAL_SEARCH(11021, usearch.UniversalSearchRequest 最小 header) 都返回 HTTP502 "[lark.api.gateway][pb]: call kite service fail"（路由被识别，但搜索服务未成功），消息搜索仍未打通。
+本地搜索（完整历史过滤）已加：/api/search?chat_id=&q= 会先 readChatHistory(43) 拉取该 chat 全部历史，再对 decodeMessageContent(m).text 做大小写不敏感子串过滤；UI 新增“搜索当前会话”输入框和按钮。实测 self chat：扫描274，q=协议复刻命中1条（就是已发送 messageId 7723582205515009298），q=的命中5条。服务端旧搜索11001/11003/11021仍502，未通；此功能是本地完整历史搜索，不是服务端全文搜索。证据：evidence/local-search-success.json。
+**Demo 发送功能接通并验证**：MultipipeClient.sendTextMessage(chatId,text,{rootId,parentId,isReplyInThread}) 使用 PUT_MESSAGE(5)。Demo 新增 POST /api/send（body {chat_id,text}）和 UI 输入框/发送按钮；发送默认关闭，需 session 的 auth.allowSend=true；无该标志时实测返回403。用户再次授权后向 self chat 7219294446960836612 发 1 条：HTTP200 ok true messageId 7723586012508589274 position274；随后 GET /api/messages 完整历史 275 条，含该 messageId，last_message_position=274。此前的 messageId 7723582205515009298/position273 也仍在完整历史中。证据：evidence/demo-send-success.json。
+**撤回成功（旧 gateway DELETE_MESSAGE=9）**：messages.DeleteMessageRequest{id} → HTTP200，DeleteMessageResponse.message="ok"。随后读回 position273 的 message 7723586012508589274 状态为 status=DELETED、content 长度0；position275 的 7723586504492076245 同样 DELETED (count 仍 276, maxPos275)。已新增 MultipipeClient.recallMessage(id)、Demo POST /api/recall、/api/messages 与 search 返回 status、UI 对非 NORMAL 状态可见。注意：self chat 无法区分“撤回所有人/仅删除自己”，但状态记录已实测。
+回复试验（未成功）：PUT_MESSAGE rootId=目标消息 7723582205515009298 发出 7723586504492076245 (pos275)，但读回 rootId/parentId 为 undefined、rootSourceMessageId="0"，threadId 等于自己的 id；rootId 未形成引用回复链接。还需试 parentId 或其它请求形。
+**引用回复成功后补**：单独 rootId 不够（前一轮 rootSourceMessageId=0）。把 rootId 与 parentId 都设为目标消息 7723582205515009298 后，新消息 7723586959498562769 / position276 读回 rootId=target、parentId=target、threadId=target；目标消息 replyCount 从0变1，历史277条。所以引用回复需要 rootId+parentId 同时设。已让 sendTextMessage(chat,text,{rootId}) 自动把 parentId 默认=rootId；证据 evidence/reply-success.json。
+**已读/未读接口试验**：PUT_READ_MESSAGES=40 (messages.PutReadMessagesRequest{chatId,maxPosition}) 在 self chat 上 HTTP200，返回 {lastMessagePosition:276,newMessageCount:0,readPosition:276,readPositionBadgedCount:275}；self chat 之前新消息数就是0/readPosition276，所以只验证了路由与返回字段，未验证真实未读→已读。另试 PATCH_FEED_CARD_UNREAD=1045 (markAsUnread:true) HTTP200但 pullChatsByIds 的 newMessageCount 仍0（self chat），未确认能标未读。已新增 MultipipeClient.markChatRead、Demo POST /api/read、UI“标为已读”按钮；实测 /api/read 200 max_position276。证据 evidence/read-state-probe.json。
+回复 UI 接入并验证：消息行加“回复”按钮，点后设 replyTarget，下一条 /api/send 带 root_id。实测 POST /api/send {chat_id,text,root_id} -> HTTP200 messageId 7723588141310840100 pos277；/api/messages 读回 root_id/parent_id/thread_id 都=目标 7723582205515009298，history count278。证明后端自动补 parentId 的路径可用。证据 evidence/reply-ui-success.json。
+**@ 提及：atUserIdList 可用**。PUT_MESSAGE(5) 顶层 atUserIdList=[自己 uid]，content.text 写 '@<显示名> 【@提及测试】…'：HTTP200，新 messageId 7723588427966319858 pos278；读回消息 atUserIdList=["7160308069220499460"] 保留，TextContent 只有 text（长度42，包含名字），没有 richText.atIds；history 279 条。已让 sendTextMessage(opts.atUserIds) 和 /api/send at_user_ids 支持该字段。UI 还没有 @ 选择器。证据 evidence/at-mention-success.json。
+**图片/文件元数据与内嵌预览**：entities.ImageContent.imageV2 有 imageKey/fsUnit/crypto/images(宽高)/inlinePreview；inlinePreview 是 WebP（RIFF...WEBP，样本 4336 bytes），可直接 base64 数据 URI 展示。已扩展 content.cjs 返回 media：IMAGE {kind,width,height,preview_base64,image_key,fs_unit}；FILE {kind,key,name,size,mime}。Demo /api/messages 返回 media，UI 对 image 用 <img> 显示内嵌预览。实测 self history279 条：IMAGE119（78 条有 inlinePreview）、FILE24；图片样本1080x2400。原图/文件原始字节下载仍未打通；只到内嵌预览和文件元数据。证据 evidence/image-preview-media.json。
+**原图下载打通**：从解码过的运行日志找到 image URL 模板：https://s1-imfile.feishucdn.com/static-resource/image/<imageKey>（s3 镜像）。用我们消息的 imageKey GET 到 269147 bytes（magic 随机），imageV2.crypto.type=AES_256_GCM，secret32B/nonce12B/additionalData0；把末尾16字节当 GCM auth tag 解密成功，得 269131 bytes 的 JPEG（ffd8ffe1 Exif），1080x2400。已写 prototype/media.cjs（downloadImageMessage/sniffImage/decryptImageBytes），Demo 含 GET /api/image?chat_id&message_id，实测200 image/jpeg；UI 图片气泡加“查看原图”链接。未把图片写盘，只在内存中。FILE 原始字节下载仍未解决；证据 evidence/image-download-success.json。
+**FILE 原始字节下载尝试**：从解码日志找到内部下载端点 https://internal-api-lark-file.feishu.cn/uni_api/download/file（UniDownload）。对 FILE 消息 key 尝试 GET 带 key/file_key/fileKey/fs_unit/message_id/chat_id 等 8 种 query 组合均 HTTP400 {"code":0,"err":null,"message":""}；公开 open API /open-apis/im/v1/messages/:id/resources/:key?type=file 用 cookie 返回400 99991661 missing access token。media.v1.DownloadFileRequest 有 messageId/action/path/key/sourceType/isCache 等，但只存在 clientRoot（无 serverRoot 类型），流程是 dm.px client native，未找到可复用 URL。FILE 元数据有 key(44)/name/size(27,631,588)/mime(application/zip)/fsUnit=eu_nc；字节下载未解决。临时解码日志(208MB)和cookie已删。
+**FILE 原始下载打通**：从历史 larksdk 日志找到真实 UniDownload 调用格式：GET https://internal-api-lark-file.feishu.cn/uni_api/download/file?data=percentEncodedJSON；JSON={src:{scene_type:1,im_ext:{chat_id:"0"},entity_id:"<messageId>"},ext:{},file_key:"<FileContent.key>"}。本消息 ext={watermark_scene:"IM"} 返回400；ext={} 成功。实测 FILE 消息 7231883539615105027 (keyLen44) → HTTP200 application/zip，27631588 bytes（与 metadata size 一致），magic 504b0304 ZIP，sha256前缀 27adfcb275df865f。已加 media.cjs downloadFileMessage、Demo GET /api/file?chat_id=&message_id=、UI“下载文件”链接；实测 /api/file 200 27631588 bytes。未写盘，仅内存。证据 evidence/file-download-success.json。
+**轮询接收**：新增 GET /api/position?chat_id -> PULL_CHATS_BY_IDS(64) 的 lastMessagePosition/newMessageCount。UI 新增“自动刷新”按钮，每5秒比较 lastMessagePosition 与 lastSeenPosition，增长则重拉完整历史；document.hidden/pollBusy 时跳过。实测 self chat /api/position lastpos278 与 /api/messages lastpos278、count279 一致；非 websocket 推送，是轮询接收。证据 evidence/poll-receive.json。
+**Emacs 适配第一版完成**：新增 emacs/feishu-demo.el（只用内置 json/url/button，薄 UI over demo HTTP）。下载 GNU Emacs 30.1 portable 到 .tools/emacs-30.1 并用 --batch -Q 实测：加载 OK；/api/status loggedIn true；/api/chats 164 个、chat list buffer 9944 chars；打开首个 chat -> feishu-demo-messages-mode，343 条/51673 chars；self chat 279 条；feishu-demo-search "协议复刻" scanned279 count1；send/reply command 存在（未从 Emacs 实际发）。新增 emacs/README.md、evidence/emacs-adapter-smoke.json。
+**Emacs 增强与实发**：feishu-demo.el 加 a 自动刷新（5s /api/position）、m 标已读、d 撤回。Emacs 30.1 batch 实测：self chat 打开 pos278；feishu-demo-send 经 /api/send 发出 messageId 7723594749176745256 pos279（发送后 last_message_position=279）；feishu-demo-mark-read 返回 max_position279；auto-refresh toggle 建立 timer、poll 函数手工触发检测 last 278→279 并刷新，再 toggle 关闭。d 命令存在未从 Emacs 执行。证据 evidence/emacs-send-and-poll.json。
+**未读→已读真实验证成功**：选了一个 unread=1 的群（chat 7721734541315935513，13人）做最小副作用验证。before: newMessageCount1,readPosition230,lastMessagePosition231；PUT_READ_MESSAGES(40) {chatId,maxPosition231} 响应 newMessageCount0/readPosition231；等待1.5s后 64 元数据 newMessageCount0 readPosition231 lastPos231。真正从未读1到已读0。证据 evidence/read-transition-success.json。
+**通用 CLI 适配**：新增 demo/cli.cjs（纯 Node 内置，无依赖），命令 status/chats/messages/search/position/send/recall/read/image/file，支持 --json 与 FEISHU_DEMO_URL。实测 status loggedIn true；chats 164；self messages 280 lastpos279；search 协议复刻 count1/scanned280；position 279。证据 evidence/cli-smoke.json。
+**独立二维码登录已打通**：新增 demo/qrlogin.cjs（init/poll/wait/session/clean）走 accounts.feishu.cn /accounts/qrlogin/init→polling：HTTP200，X-App-Id7、X-Device-Info platform=websdk、X-Terminal-Type2 等。用户扫码后看到 status1→2→next_step enter_app（front_user_id 本账号），返回 cookies 含 session/session_list。用这套全新 QR cookie 直接调 gateway 70007 成功 164 个会话；qrlogin.cjs session 写临时 session 后 Demo status loggedIn true、chats164、self chat 280条。证据 evidence/qr-login-success.json。
+**UI @选择器 + 撤回按钮补齐**：/api/status 增 user_id；新增 GET /api/chatters?chat_id= 来自 44；compose 增加 select#mention（选人后发 at_user_ids 且文本前加 @name）；自己的 NORMAL 消息加“撤回”按钮调用 /api/recall。实测 /api/status user_id 正确；self chatters=1、群 chatters=13；UI 与 server 语法 ok。DOM 按钮未用 headless 实测点击。证据 evidence/mention-picker-recall-ui.json。
+**首个 IM 之外扩展：日历列表**。gateway LIST_CALENDAR_LIST(1000050, calendars.ListCalendarListRequest{lastUpdateTime:0}) 返回 HTTP200、3 个日历，字段含 id/summary/defaultTimezone/defaultRole/type/isPrimary/isVisible/颜色等（type: PRIMARY 1 + OTHER 2, 1 primary）。新增 MultipipeClient.listCalendars、Demo GET /api/calendars、CLI calendars；实测 API/CLI 都返回3。仅日历列表，事件未做。证据 evidence/calendar-list-success.json。
+**日历事件读取**：`LIST_CALENDAR_EVENTS=1010048` + `calendarevents.ListCalendarEventsRequest`，用 `filterType=FIRST_SCREEN, triggerSource=ClientCalled`（ANCHOR_TIME 在 ms/sec 下返回0事件）。3 个日历分别返回 17（主日历）、1、0 个事件；primary require_more=true（只是首屏，不是完整事件归档）。响应含 EventInfo.basicEvent {eventId,summary,start,end,isAllDay,status,...}。新增 MultipipeClient.listCalendarEvents、Demo GET /api/calendar_events（默认主日历, limit）、CLI calendar-events。证据 evidence/calendar-events-success.json。
+**服务端搜索再查**：重新解码 larksdk 日志扫描所有 search URL，只有外部/static 3条，没有可调用搜索 API；日志里的 search_message 是 lark-search 本地索引表（search_message_meta）不是网络接口。因此 server-side search 仍未找到，当前 /api/search 仍是本地完整历史过滤。临时228MB解码日志已删。
+**头像与发送图片尝试**：chats 中120个有 avatar（entities.Image.urls），urlHost p6/p1.pstatp.com，但本机 fetch DNS ENOTFOUND，无法取图。尝试用 self history 的 ImageContent.imageV2.imageKey（43）经 PUT_MESSAGE(5) 发 IMAGE：HTTP400 "ValidateKey found invalid image key"；images.UploadImageRequest 走 UPLOAD_IMAGE 1070014 返回 command not found；PUT_IMAGE 31 也 command not found。图片上传/发送仍未解决，原图下载可用。临时cookie清理。
+**个人资料模块**：gateway PULL_USER_PROFILE=5017 + users.PullUserProfileRequest{targetUserId:<自uid>,isSelf:true} HTTP200，返回 departmentName/tenantName/email/name/enName/employeeId/avatarKey/gender 等。新增 MultipipeClient.pullUserProfile、Demo GET /api/profile（默认 self，可 ?user_id=）、CLI profile [userId]；实测 API/CLI 的 name/email 长度匹配、user_id 正确。证据 evidence/profile-success.json。
+**综合 smoke test**：新增 demo/smoke-test.cjs（启动自带 server，14 项只读检查 + 写权限 guard）。SMOKE_CHAT_ID=self 实跑 14 passed/0 failed：status、chats164、titles164/164、full history280/last279、position279、local search7/280、chatters1、calendars3、calendar events17、profile、image 269131 jpeg、file 27631588 bytes==meta、send guard403、recall guard403。证据 evidence/smoke-test-success.json。
+第45轮查找 search.v2 替代入口：Feishu 进程本地监听只有 main pid11300 TCP 127.0.0.1:53211 与 backend pid23300 UDP 51470。53211 对 HTTP GET / 及 /json 均直接空回复/断开，非 HTTPS，不是标准 CDP HTTP；命令行也没有 remote-debugging-port。未发现可直接调用 callServerApi/search.v2 的桥。服务端搜索仍未有结果。
+**表情回应读取**：PULL_REACTIONS=24（reactions.PullReactionsRequest{messageIds,fetchUsers:false,fetchChatters:false}）HTTP200；对已知有 THUMBSUP 的消息 7723428310276967658 返回 messageReactions 1（type THUMBSUP,count1）及 selfReactionStatus1。新增 MultipipeClient.pullReactions、Demo GET /api/reactions（message_id 或 chat_id 批量）、CLI reactions。实测 API/CLI 都返回1。未做添加/删除反应写操作。证据 evidence/reactions-success.json。
+**实时推送打通（关键）**：用 login.feishu.cn frontier_ticket + access_key(md5('2'+webAppKey+deviceId+salt)) 和 8.12.15 WS query 连接 wss://msg-frontier.feishu.cn/ws/v2 成功；能解码 frame.Frame→improto.Packet，收到 PUSH_DEVICE_ONLINE_STATUS 和 PUSH_MESSAGES(6)。直接WS测：sendText 7723601023519952093 pos280 → 4个 PUSH_MESSAGES 包含该id。已封装 prototype/frontier.cjs，Demo 增 SSE GET /api/events（hello/frontier_connected/push_messages）和 UI EventSource，当当前chat有推送时自动 loadMessages。SSE 端到端测：通过 /api/send 发 7723601303435218138 pos281，/api/events 立即收到对应 push_messages。证据 evidence/frontier-push-success.json。

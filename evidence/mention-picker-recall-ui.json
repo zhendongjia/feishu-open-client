@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "changes": [
+    "GET /api/status now returns user_id",
+    "GET /api/chatters?chat_id=... returns chatter id/name/type from PULL_CHAT_CHATTERS(44)",
+    "UI compose select #mention: sends at_user_ids and prefixes @<name> ",
+    "UI own-message 撤回 button: POST /api/recall"
+  ],
+  "api_validation": {
+    "status": {"loggedIn": true, "user_id": "7160308069220499460"},
+    "self_chatters": 1,
+    "group_7721734541315935513_chatters": 13
+  },
+  "syntax_validation": "inline <script> compiled with new Function; server.cjs --check OK",
+  "note": "HTTP endpoint data validated; the new DOM buttons/select were syntax-checked but not clicked via headless browser."
+}

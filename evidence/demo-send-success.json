@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-26",
+  "endpoint": "POST /api/send",
+  "body": {"chat_id": "7219294446960836612", "text": "one generated demo-send verification message"},
+  "guard": {
+    "without_allowSend": "HTTP 403 send disabled",
+    "with_auth_allowSend_true": "allowed"
+  },
+  "send_result": {
+    "http_status": 200,
+    "ok": true,
+    "message_id": "7723586012508589274",
+    "position": 274,
+    "chat_id": "7219294446960836612"
+  },
+  "readback": {
+    "endpoint": "GET /api/messages?chat_id=7219294446960836612",
+    "count_after": 275,
+    "contains_new_message": true,
+    "last_message_position": 274
+  }
+}

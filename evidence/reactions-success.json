@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "command": 24,
+  "name": "PULL_REACTIONS",
+  "request_type": "reactions.PullReactionsRequest",
+  "request_shape": {"messageIds": ["<id>"], "fetchUsers": false, "fetchChatters": false},
+  "http_status": 200,
+  "verified": {"message_id": "7723428310276967658", "message_reactions": 1, "reaction_type": "THUMBSUP", "count": 1, "self_reaction_status": 1},
+  "demo_endpoint": "GET /api/reactions?message_id=<id[,id...]>  OR ?chat_id=<id>",
+  "cli": "node demo/cli.cjs reactions <messageId...> | --chat <chatId>"
+}

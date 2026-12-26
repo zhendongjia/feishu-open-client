@@ -1,0 +1,110 @@
+{
+  "source": "%APPDATA%\\\\LarkShell\\\\sdk_storage\\\\log\\\\xlog\\\\backendthoth-0-*.alaudalog",
+  "logs": [
+    {
+      "date": "2026-12-25",
+      "lines": 759621,
+      "timeFrom": "2026-12-25T00:00:00.009+00:00",
+      "timeTo": "2026-12-25T23:59:48.307+00:00",
+      "selectedCallStarts": {
+        "2 MGET_CHATS": 27,
+        "18 ENTER_CHAT": 8,
+        "1020 GET_CHAT_MESSAGES": 13,
+        "1060 GET_CHAT_CHATTERS_BY_IDS": 8,
+        "1100 SUBSCRIBE_CHAT_EVENT": 14,
+        "1021 UPDATE_MESSAGES_ME_READ": 12
+      },
+      "topPush": [
+        {
+          "cmd": "5010 basic.v1.Entity",
+          "count": 19062
+        },
+        {
+          "cmd": "5130 feed.v1.PushFeedEntityPreviews",
+          "count": 7576
+        },
+        {
+          "cmd": "50524 im.v1.PushAtAiReply",
+          "count": 5084
+        },
+        {
+          "cmd": "5003 basic.v1.Entity",
+          "count": 4563
+        },
+        {
+          "cmd": "5062 feed.v1.PushTraySummary",
+          "count": 3790
+        },
+        {
+          "cmd": "5083 basic.v1.Notification",
+          "count": 3717
+        },
+        {
+          "cmd": "1061 statistics.v1.Track",
+          "count": 1131
+        },
+        {
+          "cmd": "5011 media.v1.PushDownloadFileResponse",
+          "count": 300
+        }
+      ],
+      "gatewayAuditXCommand1011741": 2424,
+      "sawGatewayUrl": true,
+      "push5065": 120,
+      "sdkPush5065": 60
+    },
+    {
+      "date": "2026-12-26",
+      "lines": 165807,
+      "timeFrom": "2026-12-26T00:00:00.014+00:00",
+      "timeTo": "2026-12-26T08:04:56.271+00:00",
+      "selectedCallStarts": {
+        "2 MGET_CHATS": 2,
+        "1020 GET_CHAT_MESSAGES": 2
+      },
+      "topPush": [
+        {
+          "cmd": "50524 im.v1.PushAtAiReply",
+          "count": 1732
+        },
+        {
+          "cmd": "5130 feed.v1.PushFeedEntityPreviews",
+          "count": 1372
+        },
+        {
+          "cmd": "5010 basic.v1.Entity",
+          "count": 1116
+        },
+        {
+          "cmd": "5083 basic.v1.Notification",
+          "count": 858
+        },
+        {
+          "cmd": "5003 basic.v1.Entity",
+          "count": 842
+        },
+        {
+          "cmd": "5062 feed.v1.PushTraySummary",
+          "count": 688
+        },
+        {
+          "cmd": "1061 statistics.v1.Track",
+          "count": 367
+        },
+        {
+          "cmd": "3843 url.v1.PushPreviewsRequest",
+          "count": 90
+        }
+      ],
+      "gatewayAuditXCommand1011741": 843,
+      "sawGatewayUrl": true,
+      "push5065": 6,
+      "sdkPush5065": 3
+    }
+  ],
+  "checks": {
+    "callStartGetChatMessagesPresent": true,
+    "callRustObserved": true
+  },
+  "note": "Counts only. No chat ids, user ids, tokens, or message contents retained. Raw decoded logs deleted after summarizing."
+}

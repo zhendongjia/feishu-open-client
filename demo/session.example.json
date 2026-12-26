@@ -1,0 +1,10 @@
+{
+  "_comment": "Example only. Do not put real cookie values in git. Copy to demo/session.local.json at runtime.",
+  "cookie": "session=...; session_list=...; sl_session=...",
+  "auth": {
+    "userId": "<numeric user id>",
+    "deviceId": "<x-lgw-device-id>",
+    "installId": "<x-lgw-install-id>",
+    "deviceType": "<x-lgw-device-type>"
+  }
+}

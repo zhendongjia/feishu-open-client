@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-26",
+  "chat_id": "7219294446960836612",
+  "content_media": {
+    "IMAGE": "entities.ImageContent.imageV2 -> {imageKey, fsUnit, crypto, images[]{type,attribute{width,height}}, inlinePreview}",
+    "FILE": "entities.FileContent -> {key,name,size,mime}",
+    "inline_preview_sample": {"bytes": 4336, "magic": "RIFF....WEBP", "width": 1080, "height": 2400, "base64_length": 5784}
+  },
+  "api_validation": {
+    "endpoint": "GET /api/messages?chat_id=7219294446960836612",
+    "message_count": 279,
+    "IMAGE_media": 119,
+    "IMAGE_with_inline_preview": 78,
+    "FILE_media": 24,
+    "note": "media contains preview_base64 for images; UI renders <img src=data:image/webp;base64,...>; FILE has name/size/mime but no byte download."
+  },
+  "limitation": "Original full-resolution image/file download endpoint not found yet."
+}

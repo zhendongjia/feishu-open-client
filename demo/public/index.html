@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feishu read-only demo</title>
+<style>
+  body { margin: 0; font: 14px system-ui, "Segoe UI", sans-serif; background: #f6f7f9; color: #222; }
+  header { padding: 12px 18px; background: #1f2d44; color: #fff; display: flex; gap: 16px; align-items: center; }
+  header button { margin-left: auto; }
+  header input { padding: 4px 6px; width: 180px; margin-left: auto; }
+  header #search { margin-left: 0; }
+  main { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 50px); }
+  #chats { border-right: 1px solid #d8dde6; overflow: auto; background: #fff; }
+  #chats div { padding: 10px 14px; border-bottom: 1px solid #edf0f4; cursor: pointer; }
+  #chats div:hover, #chats div.sel { background: #e9f2ff; }
+  #right { display: flex; flex-direction: column; min-width: 0; }
+  #meta { padding: 10px 16px; border-bottom: 1px solid #d8dde6; background: #fff; }
+  #messages { overflow: auto; padding: 16px; flex: 1; }
+  #compose { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid #d8dde6; background: #fff; }
+  #compose textarea { flex: 1; min-height: 44px; font: inherit; }
+  .msg { max-width: 78%; margin: 8px 0; padding: 8px 12px; background: #fff; border: 1px solid #e0e5ec; border-radius: 8px; white-space: pre-wrap; word-break: break-word; }
+  .msg .h { color: #666; font-size: 12px; margin-bottom: 4px; }
+  #status { color: #ffd; }
+</style>
+<header>
+  <strong>Feishu read-only demo</strong>
+  <span id="status">checking…</span>
+  <input id="q" placeholder="搜索当前会话">
+  <button id="search">搜索</button>
+  <button id="markread">标为已读</button>
+  <button id="autorefresh">自动刷新：关</button>
+  <button id="refresh">刷新会话</button>
+  <button id="snapshot">当前消息快照</button>
+</header>
+<main>
+  <section id="chats"><div>加载中…</div></section>
+  <section id="right">
+    <div id="meta">选择左侧会话</div>
+    <div id="messages"></div>
+    <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let currentChat = null;
+let currentUserId = null;
+let replyTarget = null;
+let autoRefresh = null;
+let lastSeenPosition = 0;
+let pollBusy = false;
+let snapshotByChat = {};
+
+function previewText(m) {
+  let b = m && (m.text != null ? m.text : m.content);
+  if (m && m.text == null) try { const c = JSON.parse(b); b = c.text || c.title || c.content || JSON.stringify(c); } catch {}
+  return String(b == null ? '' : b).replace(/\s+/g, ' ').slice(0, 80);
+}
+
+async function api(path) {
+  const r = await fetch(path);
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+async function loadStatus() {
+  const s = await api('/api/status');
+  currentUserId = s.user_id || null;
+  $('#status').textContent = s.loggedIn ? 'session loaded' : 'no session (demo/session.local.json missing)';
+}
+async function loadChats() {
+  $('#chats').innerHTML = '<div>加载中…</div>';
+  try {
+    const [j, ss] = await Promise.all([api('/api/chats'), api('/api/snapshot')]);
+    snapshotByChat = ss.chats || {};
+    const rows = j.chats.map(c => {
+      const ms = (snapshotByChat[c.chat_id] || []).slice().sort((a,b) => String(a.position).localeCompare(String(b.position), undefined, {numeric:true}));
+      snapshotByChat[c.chat_id] = ms;
+      return { chat_id: c.chat_id, title: c.title || ('chat ' + c.chat_id), unread_count: c.unread_count || 0, total: Number(c.last_message_position || 0) + 1, count: ms.length, last: ms[ms.length - 1] };
+    });
+    rows.sort((a,b) => (Number(b.last && b.last.create_time) || 0) - (Number(a.last && a.last.create_time) || 0));
+    $('#chats').innerHTML = '';
+    if (!j.chats.length) { $('#chats').innerHTML = '<div>没有可显示的会话</div>'; return; }
+    for (const c of rows) {
+      const d = document.createElement('div');
+      d.style.whiteSpace = 'pre-line';
+      d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (c.last ? '\n' + previewText(c.last) : '');
+      d.dataset.id = c.chat_id;
+      d.onclick = () => { document.querySelectorAll('#chats .sel').forEach(e=>e.classList.remove('sel')); d.classList.add('sel'); currentChat = c.chat_id; loadMessages(c.chat_id); };
+      $('#chats').appendChild(d);
+    }
+  } catch (e) { $('#chats').innerHTML = '<div>' + e.message + '</div>'; }
+}
+function renderMessages(list) {
+  $('#messages').innerHTML = '';
+  for (const m of list) {
+    const div = document.createElement('div'); div.className = 'msg';
+    const h = document.createElement('div'); h.className = 'h';
+    h.textContent = (m.create_time ? new Date(Number(m.create_time)*1000).toLocaleString() : '') + ' · ' + (m.type || '?') + (m.status && m.status !== 'NORMAL' ? ' · ' + m.status : '') + ' · ' + (m.id || '');
+    const rb = document.createElement('button'); rb.textContent = '回复'; rb.style.marginLeft = '8px';
+    rb.onclick = () => { replyTarget = m.id; $('#draft').placeholder = '回复 ' + m.id + ' — 输入内容后发送'; $('#meta').textContent = '回复消息 ' + m.id + '（点其它会话或重新打开可取消）'; $('#draft').focus(); };
+    h.appendChild(rb);
+    if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
+      const db = document.createElement('button'); db.textContent = '撤回'; db.style.marginLeft = '4px';
+      db.onclick = async () => {
+        if (!confirm('撤回这条消息？')) return;
+        try {
+          const r = await fetch('/api/recall', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message_id: m.id }) });
+          const j = await r.json().catch(()=>({}));
+          if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+          await loadMessages(currentChat);
+        } catch (e) { alert('撤回失败：' + e.message); }
+      };
+      h.appendChild(db);
+    }
+    const body = document.createElement('div');
+    // content is rendered as text, never as HTML.
+    let bodyText = m.text != null ? m.text : m.content;
+    if (m.text == null) try { const c = JSON.parse(m.content); bodyText = c.text || c.title || JSON.stringify(c); } catch {}
+    body.textContent = bodyText == null ? '' : String(bodyText);
+    if (m.media && m.media.kind === 'image' && m.media.preview_base64) {
+      const img = document.createElement('img');
+      img.src = 'data:image/webp;base64,' + m.media.preview_base64;
+      img.style.maxWidth = '320px'; img.style.display = 'block'; img.style.marginTop = '4px'; img.loading = 'lazy';
+      body.appendChild(img);
+      const a = document.createElement('a');
+      a.href = '/api/image?chat_id=' + encodeURIComponent(currentChat || '') + '&message_id=' + encodeURIComponent(m.id || '');
+      a.target = '_blank'; a.textContent = '查看原图'; a.style.display = 'inline-block'; a.style.marginTop = '4px';
+      body.appendChild(a);
+    }
+    if (m.media && m.media.kind === 'file') {
+      const a = document.createElement('a');
+      a.href = '/api/file?chat_id=' + encodeURIComponent(currentChat || '') + '&message_id=' + encodeURIComponent(m.id || '');
+      a.textContent = '下载文件'; a.style.display = 'inline-block'; a.style.marginTop = '4px';
+      if (m.media.name) a.download = m.media.name;
+      body.appendChild(a);
+    }
+    div.appendChild(h); div.appendChild(body); $('#messages').appendChild(div);
+  }
+}
+async function loadMessages(chatId) {
+  replyTarget = null;
+  $('#draft').placeholder = '输入消息（需 auth.allowSend=true）';
+  $('#meta').textContent = chatId;
+  $('#messages').innerHTML = '加载中…';
+  try {
+    const j = await api('/api/messages?chat_id=' + encodeURIComponent(chatId));
+    $('#meta').textContent = chatId + ' — ' + j.count + ' messages' + (j.full_history ? ' · 完整历史 (position 0..' + j.last_message_position + ')' : '');
+    lastSeenPosition = Number(j.last_message_position || 0);
+    renderMessages(j.messages);
+    loadChatters(chatId).catch(() => {});
+  } catch (e) { $('#messages').textContent = e.message; }
+}
+async function loadChatters(chatId) {
+  const sel = $('#mention');
+  try {
+    const j = await api('/api/chatters?chat_id=' + encodeURIComponent(chatId));
+    sel.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '@提及…'; sel.appendChild(o0);
+    for (const c of j.chatters || []) {
+      const o = document.createElement('option'); o.value = c.id; o.textContent = c.name || c.id; sel.appendChild(o);
+    }
+  } catch (e) { sel.innerHTML = '<option value="">@提及不可用</option>'; }
+}
+$('#search').onclick = async () => {
+  const q = $('#q').value.trim();
+  if (!currentChat) { $('#meta').textContent = '请先选择会话，再搜索'; return; }
+  if (!q) { $('#meta').textContent = '请输入搜索词'; return; }
+  $('#messages').textContent = '正在完整历史里本地搜索…';
+  try {
+    const j = await api('/api/search?chat_id=' + encodeURIComponent(currentChat) + '&q=' + encodeURIComponent(q));
+    $('#meta').textContent = currentChat + ' — 搜索「' + q + '」：' + j.count + ' 条 / 共扫描 ' + j.scanned + ' 条（完整历史本地过滤）';
+    renderMessages(j.messages);
+  } catch (e) { $('#messages').textContent = e.message; }
+};
+$('#send').onclick = async () => {
+  let text = $('#draft').value.trim();
+  if (!currentChat) { $('#meta').textContent = '请先选择会话'; return; }
+  if (!text) { $('#meta').textContent = '请输入消息'; return; }
+  $('#send').disabled = true;
+  try {
+    const payload = { chat_id: currentChat, text };
+    if (replyTarget) payload.root_id = replyTarget;
+    const mentionId = $('#mention') ? $('#mention').value : '';
+    if (mentionId) {
+      const sel = $('#mention'); const label = sel.options[sel.selectedIndex].textContent;
+      payload.text = '@' + label + ' ' + text;
+      payload.at_user_ids = [mentionId];
+    }
+    const r = await fetch('/api/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('#draft').value = '';
+    if ($('#mention')) $('#mention').value = '';
+    await loadMessages(currentChat);
+    $('#meta').textContent += ' · 已发送 ' + j.message_id;
+  } catch (e) { $('#meta').textContent = '发送失败：' + e.message; }
+  finally { $('#send').disabled = false; }
+};
+$('#markread').onclick = async () => {
+  if (!currentChat) { $('#meta').textContent = '请先选择会话'; return; }
+  try {
+    const r = await fetch('/api/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: currentChat }) });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('#meta').textContent = '已标为已读 · chat ' + currentChat + ' · max_position ' + j.max_position;
+    await loadChats();
+  } catch (e) { $('#meta').textContent = '标为已读失败：' + e.message; }
+};
+$('#autorefresh').onclick = () => {
+  if (autoRefresh) {
+    clearInterval(autoRefresh); autoRefresh = null;
+    $('#autorefresh').textContent = '自动刷新：关';
+    return;
+  }
+  autoRefresh = setInterval(async () => {
+    if (pollBusy || document.hidden || !currentChat) return;
+    pollBusy = true;
+    try {
+      const p = await api('/api/position?chat_id=' + encodeURIComponent(currentChat));
+      if (Number(p.last_message_position) > Number(lastSeenPosition || 0)) await loadMessages(currentChat);
+      $('#autorefresh').textContent = '自动刷新：开 · ' + new Date().toLocaleTimeString();
+    } catch (e) { $('#meta').textContent = '自动刷新失败：' + e.message; }
+    finally { pollBusy = false; }
+  }, 5000);
+  $('#autorefresh').textContent = '自动刷新：开';
+};
+$('#refresh').onclick = loadChats;
+$('#snapshot').onclick = async () => {
+  $('#messages').textContent = '正在读取全部当前消息快照…';
+  try {
+    const j = await api('/api/snapshot');
+    $('#messages').textContent = 'chat_count=' + j.chat_count + ', message_count=' + j.message_count;
+    $('#messages').appendChild(document.createElement('br'));
+    const pre = document.createElement('pre'); pre.textContent = JSON.stringify(j.chats, null, 2).slice(0, 200000);
+    $('#messages').appendChild(pre);
+  } catch (e) { $('#messages').textContent = e.message; }
+};
+let eventSource = null;
+function connectEvents() {
+  if (!window.EventSource) return;
+  eventSource = new EventSource('/api/events');
+  eventSource.onmessage = (e) => {
+    let ev; try { ev = JSON.parse(e.data); } catch { return; }
+    if (ev.type === 'frontier_connected') $('#status').textContent = 'session loaded · push connected';
+    if (ev.type === 'frontier_closed') $('#status').textContent = 'session loaded · push closed ' + (ev.code || '');
+    if (ev.type === 'frontier_error') $('#status').textContent = 'session loaded · push error: ' + ev.error;
+    if (ev.type === 'push_messages' && Array.isArray(ev.messages)) {
+      const hit = ev.messages.some(mm => String(mm.chat_id) === String(currentChat));
+      if (hit) loadMessages(currentChat);
+      $('#status').textContent = 'session loaded · push pushed ' + ev.messages.length + ' msg @ ' + new Date().toLocaleTimeString();
+    }
+  };
+  eventSource.onerror = () => { $('#status').textContent = 'session loaded · push reconnecting…'; };
+}
+loadStatus().then(loadChats).then(connectEvents);
+</script>
+</html>

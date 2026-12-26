@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "command": 44,
+  "name": "PULL_CHAT_CHATTERS",
+  "request_type": "chats.PullChatChattersRequest",
+  "response_type": "chats.PullChatChattersResponse",
+  "request_example": {"chatId": "<p2p chat id>", "needChatters": true, "limit": 100},
+  "verification": {
+    "p2p_sample": "2 chatters returned: self + peer; peer.name present",
+    "self_chat": "1 chatter (self only)",
+    "after_merge_with_64": "164/164 visible chats got nonempty display title; 164 names after filling P2P from command 44",
+    "demo_api": "GET /api/chats fills P2P title using chatter.name (or '我（自己）' for the self-only chat)"
+  }
+}

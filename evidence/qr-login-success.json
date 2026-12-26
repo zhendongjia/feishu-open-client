@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "flow": "accounts.feishu.cn /accounts/qrlogin/init -> polling -> enter_app -> session + session_list cookies -> gateway read",
+  "headers": {"X-App-Id": "7", "X-Device-Info": "platform=websdk", "X-Terminal-Type": "2", "X-Api-Version": "1.0.0"},
+  "init": {"http_status": 200, "next_step": "qr_login_polling", "status": 0, "has_flow_key": true, "has_token": true},
+  "poll": [
+    {"status": 1, "phase": "waiting for scan"},
+    {"status": 2, "phase": "scanned, waiting for phone confirmation"},
+    {"next_step": "enter_app", "mode": "redirect", "front_user_id_present": true}
+  ],
+  "cookies_after_login_names": ["passport_web_did", "passport_trace_id", "session", "session_list", "login_recently"],
+  "gateway_test_with_qr_cookies": {"command": 70007, "change_lists": 1, "sub_message_lists": 164},
+  "demo_session_test": {"status_loggedIn": true, "chats": 164, "self_chat_messages": 280, "self_chat_last_position": 279},
+  "artifacts": ["demo/qrlogin.cjs", "demo/README.md"],
+  "note": "All cookies/token were kept only in a git-ignored temp path and deleted after verification."
+}

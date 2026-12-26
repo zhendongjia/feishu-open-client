@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "command": 64,
+  "name": "PULL_CHATS_BY_IDS",
+  "request_type": "chats.PullChatsByIdsRequest",
+  "response_type": "chats.PullChatsByIdsResponse",
+  "transport": "POST https://internal-api-lark-api.feishu.cn/im/gateway/ with improto.Packet cmd=64",
+  "max_per_call_observed": 100,
+  "verification": {
+    "chat_ids_from_changelist": 164,
+    "chats_with_nonempty_name": 120,
+    "chats_with_unread_count_gt_0": 85,
+    "named_example_fields": ["id", "type", "name", "avatar", "memberCount", "newMessageCount", "noBadgedNewMessageCount", "readPosition", "lastMessagePosition"],
+    "note": "P2P chats returned no name field in the response; group chats have names. Response also has avatar/read position/unread counts."
+  }
+}

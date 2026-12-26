@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "type": "local full-history substring search fallback (not server-side search)",
+  "endpoint": "GET /api/search?chat_id=<id>&q=<term>",
+  "method": "readChatHistory(43) then filter decodeMessageContent(m).text.toLowercase().includes(q)",
+  "validation": [
+    {"chat_id": "7219294446960836612", "query": "协议复刻", "scanned": 274, "count": 1, "matched_sent_message": "7723582205515009298"},
+    {"chat_id": "7219294446960836612", "query": "的", "scanned": 274, "count": 5}
+  ],
+  "server_search_status": "SEARCH_MESSAGE 11001 / SEARCH 11003 / UNIVERSAL_SEARCH 11021 all returned HTTP 502 call kite service fail; not solved."
+}

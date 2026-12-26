@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-26",
+  "emacs": "GNU Emacs 30.1 portable --batch -Q",
+  "send": {
+    "command": "feishu-demo-send",
+    "http": "POST /api/send",
+    "message_id": "7723594749176745256",
+    "position": 279,
+    "last_message_position_after": 279,
+    "note": "Sent one message from Emacs to self chat; function refreshed full history after send."
+  },
+  "mark_read": {"command": "feishu-demo-mark-read", "result": "max_position=279"},
+  "auto_refresh": {
+    "toggle": "feishu-demo-toggle-auto-refresh sets a 5s timer bound to current messages buffer",
+    "poll_function_manual_test": "after setting lastSeen one behind (278), calling poll once fetched /api/position=279 and reloaded; printed 'Feishu: new messages (position 279)'",
+    "timer_on": true,
+    "timer_off_after_second_toggle": null
+  },
+  "recall_command_defined": true
+}
