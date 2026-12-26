@@ -89,6 +89,7 @@ node demo/cli.cjs calendar-events [calendarId] [--limit N] [--all] [--max-pages 
 node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
+node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs search <chatId> <query>
 node demo/cli.cjs search-server <query> [--chat <chatId>] [--limit N] [--all] [--max-pages N] [--end-time N]
 node demo/cli.cjs position <chatId>
@@ -129,6 +130,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/messages?chat_id=...`: **full history** via `PULL_MESSAGES_BY_POSITIONS(43)`:
   chat metadata 64 gives `lastMessagePosition`; positions 0..last are fetched in <=300 chunks.
   Verified 274/274 for the self chat and 906/906 (no gaps) for a 55-member group.
+- `GET /api/thread_messages?chat_id=&thread_id=|message_id=`: returns all messages with the same
+  `threadId` from full history (root + replies) with root_id/reply_count. Verified root
+  replyCount=21 → 22 members (root + 21), all same threadId. UI 回复 N / 话题 opens a topic view
+  with a 返回会话 button; CLI `thread-messages`.
 - `GET /api/snapshot`: `readAllCurrentMessages()` across all chats; combines hasMore pages.
 - `GET /api/search?chat_id=...&q=...`: local substring search over that chat's **full history**
   (fetched via position scan).

@@ -59,6 +59,7 @@
 <script>
 const $ = s => document.querySelector(s);
 let currentChat = null;
+let currentThreadId = null;
 let currentUserId = null;
 let replyTarget = null;
 let autoRefresh = null;
@@ -138,7 +139,9 @@ function renderMessages(list) {
     const h = document.createElement('div'); h.className = 'h';
     h.textContent = (m.create_time ? new Date(Number(m.create_time)*1000).toLocaleString() : '') + ' · ' + (m.type || '?') + (m.status && m.status !== 'NORMAL' ? ' · ' + m.status : '') + ' · ' + (m.id || '');
     if (Number(m.reply_count) > 0) {
-      const rc = document.createElement('span'); rc.textContent = ' · 回复 ' + m.reply_count + (m.thread_id ? ' (话题)' : ''); rc.title = m.thread_id || '';
+      const rc = document.createElement('button'); rc.textContent = '回复 ' + m.reply_count + (m.thread_id ? ' / 话题' : '');
+      rc.title = m.thread_id ? '查看话题 ' + m.thread_id : '查看回复'; rc.style.marginLeft = '4px';
+      rc.onclick = () => openThread(m.thread_id || '', m.id);
       h.appendChild(rc);
     }
     if (m.is_edited) { const ed = document.createElement('span'); ed.textContent = ' · 已编辑'; ed.title = m.edit_time_ms ? new Date(m.edit_time_ms).toLocaleString() : ''; h.appendChild(ed); }
@@ -215,6 +218,7 @@ function renderMessages(list) {
   }
 }
 async function loadMessages(chatId) {
+  currentThreadId = null;
   replyTarget = null;
   $('#draft').placeholder = '输入消息（需 auth.allowSend=true）';
   $('#meta').textContent = chatId;
@@ -227,6 +231,24 @@ async function loadMessages(chatId) {
     loadChatters(chatId).catch(() => {});
     loadReactions(chatId).catch(() => {});
   } catch (e) { $('#messages').textContent = e.message; }
+}
+async function openThread(threadId, messageId) {
+  if (!currentChat) return;
+  try {
+    let qs = 'chat_id=' + encodeURIComponent(currentChat);
+    qs += threadId ? '&thread_id=' + encodeURIComponent(threadId) : '&message_id=' + encodeURIComponent(messageId || '');
+    const j = await api('/api/thread_messages?' + qs);
+    currentThreadId = j.thread_id;
+    replyTarget = null;
+    $('#draft').placeholder = '输入消息…';
+    $('#meta').textContent = '话题 ' + j.thread_id + ' — ' + j.count + ' 条消息';
+    const back = document.createElement('button'); back.textContent = '返回会话'; back.style.marginLeft = '8px';
+    back.onclick = () => loadMessages(currentChat);
+    $('#meta').appendChild(back);
+    renderMessages(j.messages);
+    loadChatters(currentChat).catch(() => {});
+    loadReactions(currentChat).catch(() => {});
+  } catch (e) { $('#meta').textContent = '话题加载失败：' + e.message; }
 }
 function reactionMine(r) {
   const upd = r.udpateTimes || r.updateTimes || {};

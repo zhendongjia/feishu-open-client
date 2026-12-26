@@ -48,6 +48,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   profile [userId]
   reactions <messageId...> | --chat <chatId>
   messages <chatId> [--tail N] [--json]
+  thread-messages <chatId> <threadId> [--json]
+  thread-messages <chatId> --message <messageId>
   search <chatId> <query...>
   search-server <query...> [--chat <chatId>] [--limit N] [--all] [--max-pages N] [--end-time N]
   position <chatId>
@@ -123,6 +125,19 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const list = tail ? j.messages.slice(-Number(tail)) : j.messages;
     console.log(`chat ${chatId}: ${j.count} messages, last_position=${j.last_message_position}`);
     for (const m of list) console.log(msgLine(m) + '\n');
+    return;
+  }
+  if (cmd === 'thread-messages' || cmd === 'thread_messages') {
+    const chatId = rest.shift(); if (!chatId) throw new Error('chatId required');
+    const messageId = takeFlag('--message', null);
+    const threadId = rest[0] || '';
+    if (!threadId && !messageId) throw new Error('threadId or --message required');
+    let qs = '?chat_id=' + encodeURIComponent(chatId);
+    qs += threadId ? '&thread_id=' + encodeURIComponent(threadId) : '&message_id=' + encodeURIComponent(messageId);
+    const j = await api('GET', '/api/thread_messages' + qs);
+    if (JSON_MODE) return out(j);
+    console.log(`thread ${j.thread_id}: ${j.count} messages (root ${j.root_id}, reply_count ${j.reply_count})`);
+    for (const m of j.messages) console.log(msgLine(m) + '\n');
     return;
   }
   if (cmd === 'search') {

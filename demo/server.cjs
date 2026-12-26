@@ -208,6 +208,27 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { chat_id: chatId, count: messages.length, full_history: true,
         last_message_position: hist.lastMessagePosition, pages: hist.pages, messages });
     }
+    if (u.pathname === '/api/thread_messages') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const chatId = u.searchParams.get('chat_id');
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const hist = await client.readChatHistory(chatId);
+      const all = hist.list || [];
+      let threadId = u.searchParams.get('thread_id') || '';
+      const messageId = u.searchParams.get('message_id');
+      if (!threadId && messageId) {
+        const mm = all.find(m => String(m.id) === String(messageId));
+        threadId = (mm && (mm.threadId || mm.rootId || mm.id)) || '';
+      }
+      if (!threadId) return json(res, 400, { error: 'thread_id or message_id required' });
+      let matched = all.filter(m => String(m.threadId || '') === String(threadId));
+      if (!matched.length) matched = all.filter(m => String(m.rootId || '') === String(threadId) || String(m.id) === String(threadId));
+      const messages = matched.map(messageForApi);
+      const root = matched.find(m => Number(m.replyCount || 0) > 0) || matched.find(m => String(m.id) === String(threadId)) || null;
+      return json(res, 200, { chat_id: chatId, thread_id: threadId, count: messages.length,
+        root_id: root ? root.id : '', reply_count: root ? Number(root.replyCount || 0) : 0,
+        full_history: true, messages });
+    }
     if (u.pathname === '/api/avatar') {
       if (!client) return json(res, 401, { error: 'no session' });
       let key = u.searchParams.get('key') || '';

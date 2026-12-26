@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "chat": "7712011888304884996",
+  "finding": "All thread members are already in readChatHistory: filter by threadId gives root + replies; root.replyCount=21 → 22 members. Child rootId equals threadId (root's rootId is empty).",
+  "verification": {
+    "root_position": 851,
+    "reply_count": 21,
+    "thread_messages_count": 22,
+    "root_count_match": true,
+    "all_members_same_thread_id": true,
+    "has_root": true,
+    "lookup_by_message_id": {"count": 22, "thread_id_match": true}
+  },
+  "api": "GET /api/thread_messages?chat_id=&thread_id= | message_id= → {thread_id,count,root_id,reply_count,messages}",
+  "ui": "回复 N / 话题 button opens thread view; 返回会话 button restores chat",
+  "cli": "node demo/cli.cjs thread-messages <chatId> <threadId> | --message <id>",
+  "notes": "Edit-history view remains unavailable (no edit samples observed; editVersion/editTime metadata is surfaced)."
+}

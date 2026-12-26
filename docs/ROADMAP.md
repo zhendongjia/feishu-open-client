@@ -124,3 +124,4 @@
 `n- 第27轮: 31 reaction类型官方emoji图（全部HEAD200）；evidence reaction-official-emoji-images.json。
 `n- 第28轮: offline tests 8→13（SYSTEM/CARD/MERGE_FORWARD/FOLDER/SHARE/DIAGNOSE合成fixture）。
 `n- 第30轮: 全182官方reaction emoji共享dialog；182/182 HEAD200；evidence reaction-all-emoji-picker.json。
+`n- 第31轮: thread drilldown API/UI/CLI（21 replies→22 members）；evidence thread-drilldown-success.json。
