@@ -151,3 +151,5 @@
 - 第44轮: 真话题内回复 + thread协议升级(8111/8109)，修lastMessageCount=0 400；UI/CLI；evidence thread-reply-success.json。
 
 - 第45轮: 已读回执 PULL_MESSAGE_READ_STATE(12)；/api/read_state/UI按钮/CLI；read36/unread17实测；evidence read-receipt-success.json。
+
+- 第46轮: 任务只读模块 GET_TODO_ITEMS(1050006) →81条；header 任务弹窗/CLI；evidence todos-list-success.json。

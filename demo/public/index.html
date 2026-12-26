@@ -44,6 +44,7 @@
   <button id="snapshot">当前消息快照</button>
   <button id="favbtn" title="桌面收藏模块">收藏</button>
   <button id="calbtn" title="桌面日历模块">日历</button>
+  <button id="taskbtn" title="桌面任务模块">任务</button>
 </header>
 <div id="login">
   <h3>登录飞书</h3>
@@ -77,6 +78,12 @@
   <div id="calmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="callist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('caldlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="tododlg" style="max-width:760px;padding:12px">
+  <div style="margin-bottom:8px">任务</div>
+  <div id="todometa" style="color:#666;margin-bottom:6px"></div>
+  <div id="todolist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
+  <button onclick="document.getElementById('tododlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="fwddlg" style="max-width:560px;padding:12px">
   <div style="margin-bottom:8px">转发到…</div>
@@ -393,6 +400,7 @@ $('#forwardselected').onclick = () => openForwardDialog([...selectedMessageIds])
 $('#favoriteselected').onclick = favoriteSelected;
 $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
+$('#taskbtn').onclick = openTodos;
 $('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
@@ -701,6 +709,32 @@ async function toggleReaction(messageId, type) {
     if (!resp.ok) throw new Error(j.error || ('HTTP ' + resp.status));
     await loadMessages(currentChat);
   } catch (e) { alert('反应操作失败：' + e.message); }
+}
+function todoDate(v) {
+  const n = Number(v); if (!n) return '';
+  return new Date(n < 1e12 ? n * 1000 : n).toLocaleString();
+}
+async function openTodos() {
+  const box = $('#todolist'); box.textContent = '加载中…'; $('#todometa').textContent = '';
+  const d = $('#tododlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  try {
+    const j = await api('/api/todos?count=100');
+    const done = (j.todos || []).filter(t => t.completed).length;
+    $('#todometa').textContent = '共 ' + j.count + ' 条 · 已完成 ' + done + (j.has_more ? ' · has_more' : '');
+    box.innerHTML = '';
+    if (!j.count) { box.textContent = '暂无任务'; return; }
+    for (const t of j.todos || []) {
+      const div = document.createElement('div');
+      div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap';
+      const st = document.createElement('div'); st.style.cssText = 'font-size:12px;color:' + (t.completed ? '#2ea043' : '#b45309');
+      st.textContent = (t.completed ? '✓ 已完成' : '○ 未完成')
+        + (t.due_time ? ' · 截止 ' + todoDate(t.due_time) : '')
+        + (t.start_time ? ' · 开始 ' + todoDate(t.start_time) : '');
+      const sm = document.createElement('div'); sm.textContent = t.summary || '(无标题)';
+      const gd = document.createElement('div'); gd.style.cssText = 'font-size:12px;color:#888'; gd.textContent = 'guid ' + t.guid;
+      div.appendChild(st); div.appendChild(sm); div.appendChild(gd); box.appendChild(div);
+    }
+  } catch (e) { box.textContent = '任务加载失败：' + e.message; }
 }
 async function showReadReceipt(m) {
   try {

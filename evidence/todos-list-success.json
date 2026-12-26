@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop 任务 module — read-only todo list",
+  "command": 1050006,
+  "request": "todo.GetTodoItemsRequest {count:100, itemType:'DEFAULT', enableUserComplete:true}",
+  "response": "todo.GetTodoItemsResponse {items:[{category,todo:{guid,summary,completedMilliTime,dueTime,startTime,createMilliTime,updateMilliTime,isNotMine,...}}], hasMore}",
+  "result": {
+    "count": 81,
+    "has_more": true,
+    "category_counts": {"TODO": 81},
+    "completed": 81,
+    "due_time_present": 32,
+    "summary_lengths_sample": [28, 22, 7],
+    "time_scale_note": "completedMilliTime is 13-digit ms (e.g. 1692020891423); dueTime is 10-digit seconds (e.g. 1686132000); UI todoDate handles both."
+  },
+  "caveats": [
+    "itemType COMPLETED returned 20 (all completed); DELETED returned 0",
+    "enableUserComplete:false still returned 20 completed items in this account",
+    "request count=100 returned 81 with hasMore=true; startPosition=81 and lastId=lastGuid both returned the same 81 items, so pagination semantics are not yet established",
+    "all items on this page had completedMilliTime>0; whether this endpoint is a history view or account state is unclear"
+  ],
+  "api": "GET /api/todos?count=100 -> {count,has_more,todos:[{guid,category,summary,completed,completed_time,due_time,start_time,create_time,update_time,is_not_mine,complete_mode}]}",
+  "ui": "header 任务 button -> #tododlg; shows 共N条 · 已完成N, each task with ✓/○, due/start time, summary, guid",
+  "cli": "todos [--count N] (verified: todos: 5 (completed 5, has_more=true))",
+  "read_only": true,
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

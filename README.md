@@ -68,6 +68,8 @@ The IM core loop works end-to-end against the authorized test account:
   `entities.Message`; add `PUT_FAVORITE(500)` / remove `REMOVE_FAVORITE(502)` / merge
   `PUT_MERGE_MESSAGE_FAVORITE(504)` verified count 2→3→2; `/api/favorites|favorite|unfavorite`,
   UI 收藏 dialog + per-message toggle + multi-select 收藏选中, CLI `favorites|favorite|unfavorite`.
+- **任务 module (read-only)**: `GET_TODO_ITEMS(1050006)` → 81 todos (all completed, due 32);
+  `/api/todos`, header 任务 dialog, CLI `todos`; single page `has_more=true`, pagination unclear.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start

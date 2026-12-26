@@ -19,7 +19,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 通讯录 | 🟡 | chatters/profile/chats only; no address book UI |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | ⬜ | not started |
-| 任务 | ⬜ | not started |
+| 任务 | 🟡 | read-only todo list via GET_TODO_ITEMS(1050006), 81 returned (all completed, due 32); UI 任务 dialog / CLI; create/complete/edit pending |
 | 多维表格 | ⬜ | not started |
 | 日程会议 | 🟡 | API events + agenda dialog now; distinct 日程会议 module and meeting links pending |
 | 即时会议 | ⬜ | not started |

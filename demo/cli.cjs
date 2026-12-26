@@ -47,6 +47,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   profile [userId]
   favorites [--count N]
+  todos [--count N]
   favorite <chatId> <messageId...> [--merge]
   unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
@@ -139,6 +140,15 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'unfavorite') {
     if (!rest.length) throw new Error('favoriteId required');
     out(await api('POST', '/api/unfavorite', { favorite_ids: rest }));
+    return;
+  }
+  if (cmd === 'todos') {
+    const count = takeFlag('--count', '100');
+    const j = await api('GET', '/api/todos?count=' + encodeURIComponent(count));
+    if (JSON_MODE) return out(j);
+    const done = (j.todos || []).filter(t => t.completed).length;
+    console.log(`todos: ${j.count} (completed ${done}, has_more=${j.has_more})`);
+    for (const t of j.todos || []) console.log(`${t.completed ? '✓' : '○'} ${String(t.summary || '').replace(/\s+/g, ' ').slice(0, 120)}  ${t.guid}`);
     return;
   }
   if (cmd === 'reactions') {

@@ -214,6 +214,20 @@ const server = http.createServer(async (req, res) => {
       });
       return json(res, 200, { chats });
     }
+    if (u.pathname === '/api/todos') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 100)));
+      const out = await client.getTodoItems({ count, itemType: 'DEFAULT', enableUserComplete: true });
+      const todos = (out.items || []).map(it => {
+        const t = it.todo || {};
+        return { guid: t.guid || '', category: it.category || '', summary: t.summary || '',
+          completed: Number(t.completedMilliTime || 0) > 0, completed_time: Number(t.completedMilliTime || 0),
+          due_time: Number(t.dueTime || 0), start_time: Number(t.startTime || 0),
+          create_time: Number(t.createMilliTime || 0), update_time: Number(t.updateMilliTime || 0),
+          is_not_mine: !!t.isNotMine, complete_mode: t.completeMode || '' };
+      });
+      return json(res, 200, { count: todos.length, has_more: !!out.hasMore, todos });
+    }
     if (u.pathname === '/api/favorites') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 30)));

@@ -683,3 +683,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第45轮：消息已读回执。协议 PULL_MESSAGE_READ_STATE(12) messages.PullMessageReadStateRequest{pairs:[{chatId,messageId}],needUsers:true} → readStates map{readUserIds,unreadUserIds,readCount,unreadCount,lastUserReadInfo}。测试：群自己消息7717936052467469506 read36/unread17（36 read users/17 unread）；self消息7723656154324143326 read1/unread0；别人发的群消息readStates空。PULL_MESSAGE_READ_USERS(79) self total0、群400（不可用）。新增 Multipipe pullMessageReadState、GET /api/read_state、UI 自己的NORMAL消息「已读回执」按钮（面板显示人数+chatterNames，chatterNames由loadChatters缓存）、CLI read-state。14测试+语法OK；evidence read-receipt-success.json。
 
+
+第46轮：桌面任务只读模块。GET_TODO_ITEMS(1050006) todo.GetTodoItemsRequest{count:100,itemType:DEFAULT,enableUserComplete:true} → 81 items(TODO), hasMore true, 81带completedMilliTime, due32。时间：completedMilliTime ms(1692020891423)，dueTime秒(1686132000)，UI todoDate兼容。尝试 startPosition81/lastId 首页 guid 仍返回同81条，hasMore true，分页语义未明；itemType COMPLETED20, DELETED0。新增 Multipipe getTodoItems、GET /api/todos、header 任务按钮 + #tododlg 任务弹窗、CLI todos。14测试+语法OK；evidence todos-list-success.json。只读，无写操作。
+

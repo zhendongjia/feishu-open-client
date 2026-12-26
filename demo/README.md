@@ -94,6 +94,7 @@ node demo/cli.cjs forward <messageId...> --to <chatId> [--merge]
 node demo/cli.cjs translate <messageId...> [--to en]
 node demo/cli.cjs favorites [--count N]
 node demo/cli.cjs favorite <chatId> <messageId...> [--merge] | unfavorite <favoriteId...>
+node demo/cli.cjs todos [--count N]
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs edit <messageId> <newText...>
 node demo/cli.cjs search <chatId> <query>
@@ -135,6 +136,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/unread_at`: `PULL_UNREAD_AT_MESSAGE_IDS(96)` (empty request returns 100 ids) +
   `PULL_MESSAGES_BY_IDS(8)` to map each unread @me message to its chat. Verified 100 message IDs
   → 4 chats (51/44/4/1), types 94 TEXT + 6 POST; UI filter `@我` and per-row `@我 N`.
+- `GET /api/todos?count=100`: `todo.GetTodoItemsRequest(1050006)` {count,itemType:'DEFAULT',
+  enableUserComplete:true} → 81 items (all completedMilliTime>0, due 32, hasMore=true). API returns
+  guid/summary/completed_time/due_time/start_time/category; header 任务 dialog; CLI todos.
+  Note: completedMilliTime is ms; dueTime seconds. startPosition/lastId did not change the page.
 - `GET /api/favorites?count=50&last_id=0`: `PULL_FAVORITES(503)` → FavObject {id,createTime,type,
   content}. content decodes as full `entities.Message` (via entities.Message decoder + messageForApi).
   Verified 2 favorites (FILE + TEXT summaries); header 收藏 button opens #favdlg; CLI favorites.
