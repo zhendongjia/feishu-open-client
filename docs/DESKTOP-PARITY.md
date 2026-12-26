@@ -53,10 +53,10 @@ local/server search, copy-on-selection (browser native), thread view, edited mar
 (new 8.12 pin protocol 5100/5102/5103/5112; `/api/pins|pin|unpin`; UI 置顶 + 📌 marker), and
 forwarding: single (PUT_TRANSMIT_MESSAGE 51), merged (PUT_MERGE_FORWARD_MESSAGE 1201), UI
 multi-select checkboxes + forward target dialog, and translation (TRANSLATE_MESSAGES_V2 126;
-`/api/translate`, UI 翻译, CLI translate).
+`/api/translate`, UI 翻译, CLI translate), and true in-thread replies (`isReplyInThread` +
+thread 8111/8109 read protocol; thread view sends root_id=thread root and stays in topic).
 - Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
-- Missing: reply-in-thread targeting, copy as text/image, save to docs, mark unread, delete,
-  message info.
+- Missing: copy as text/image, save to docs, mark unread, delete, message info.
 
 ## Media / files
 

@@ -59,7 +59,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   search <chatId> <query...>
   search-server <query...> [--chat <chatId>] [--limit N] [--all] [--max-pages N] [--end-time N]
   position <chatId>
-  send <chatId> <text...> [--root <messageId>] [--at <userId>]
+  send <chatId> <text...> [--root <messageId>] [--at <userId>] [--in-thread]
   send-image <chatId> <imageKey> [--root <messageId>] [--thumbnail <imageKey>]
   send-file <chatId> <fileKey> <fileName...> [--root <messageId>]
   forward <messageId...> --to <chatId> [--merge]
@@ -221,12 +221,16 @@ session's auth.allowSend=true. image/file write only when an output path is give
     out(await api('GET', '/api/position?chat_id=' + encodeURIComponent(chatId))); return;
   }
   if (cmd === 'send') {
-    const chatId = rest.shift(); const text = rest.join(' ');
-    if (!chatId || !text) throw new Error('chatId and text required');
+    const chatId = rest.shift();
+    if (!chatId) throw new Error('chatId and text required');
     const root = takeFlag('--root', null), at = takeFlag('--at', null);
+    const inThread = rest.includes('--in-thread'); if (inThread) rest.splice(rest.indexOf('--in-thread'), 1);
+    const text = rest.join(' ');
+    if (!text) throw new Error('chatId and text required');
     const body = { chat_id: chatId, text };
     if (root) body.root_id = root;
     if (at) body.at_user_ids = [at];
+    if (inThread) body.is_reply_in_thread = true;
     out(await api('POST', '/api/send', body)); return;
   }
   if (cmd === 'send-image' || cmd === 'send_image') {

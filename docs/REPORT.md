@@ -677,3 +677,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第43轮：收藏合并闭环。PUT_MERGE_MESSAGE_FAVORITE(504) favorite.PutMergeFavoriteRequest{messageIds,chatId,originMergeForwardId}→{id}；实测 2→3→2，收藏 id 7723673516339383599，type MERGEMESSAGE（content decode=entities.Message type MERGE_FORWARD）。新增 Multipipe putMergeFavorite、/api/favorite 支持 message_ids+merge、UI 收藏选中N（多选合并）、CLI favorite 多个 messageId/--merge。14测试+语法OK；evidence merge-favorite-success.json。另尝试通讯录：PULL_CONTACTS(37) 400、旧 department 80/81 400、PULL_VISIBLE_DEPARTMENT_STRUCTURE(1104013) 即使真实deptId+tenantId也502 → 暂未接入。
 
+
+第44轮：真正的话题内回复 + thread 读协议升级。关键发现：isReplyInThread=true 发出的回复不在主历史；必须用 thread.PullThreadsByIDsRequest(8111) + thread.PullThreadMessagesByPositionsRequest(8109) 按 positions 0..replyCount-1 拉取；8111 若显式传 lastMessageCount=0 会 HTTP400，须省略。改造 /api/thread_messages 合并 8111/8109 + 旧历史 fallback，新增 thread_protocol/thread_message_count/thread_reply_count。实测 root7723582205515009298: before count6 thread_protocol=true thread_reply_count3; /api/send root_id+is_reply_in_thread → id7723674558682631471 thread API可见(NORMAL,rootId/threadId=root)；recall后DELETED。UI currentThreadRootId，thread视图输入话题回复自动带root_id+is_reply_in_thread并留在话题；上传同样；CLI send --in-thread（顺手修flag先解析再拼text）。14测试+语法OK；evidence thread-reply-success.json。
+

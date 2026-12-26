@@ -89,6 +89,7 @@
 const $ = s => document.querySelector(s);
 let currentChat = null;
 let currentThreadId = null;
+let currentThreadRootId = null;
 let currentUserId = null;
 let replyTarget = null;
 let autoRefresh = null;
@@ -332,6 +333,7 @@ function renderMessages(list) {
 }
 async function loadMessages(chatId) {
   currentThreadId = null;
+  currentThreadRootId = null;
   selectedMessageIds.clear();
   updateForwardSelectedButton();
   replyTarget = null;
@@ -397,9 +399,12 @@ async function openThread(threadId, messageId) {
     qs += threadId ? '&thread_id=' + encodeURIComponent(threadId) : '&message_id=' + encodeURIComponent(messageId || '');
     const j = await api('/api/thread_messages?' + qs);
     currentThreadId = j.thread_id;
+    currentThreadRootId = j.root_id || j.thread_id;
     replyTarget = null;
-    $('#draft').placeholder = '输入消息…';
-    $('#meta').textContent = '话题 ' + j.thread_id + ' — ' + j.count + ' 条消息';
+    $('#draft').placeholder = '输入话题回复…';
+    $('#meta').textContent = '话题 ' + j.thread_id + ' — ' + j.count + ' 条消息'
+      + (j.thread_reply_count != null ? ' · 回复 ' + j.thread_reply_count : '')
+      + (j.thread_protocol === false ? ' · 使用历史过滤' : '');
     const back = document.createElement('button'); back.textContent = '返回会话'; back.style.marginLeft = '8px';
     back.onclick = () => loadMessages(currentChat);
     $('#meta').appendChild(back);
@@ -745,9 +750,14 @@ $('#send').onclick = async () => {
   if (!currentChat) { $('#meta').textContent = '请先选择会话'; return; }
   if (!text) { $('#meta').textContent = '请输入消息'; return; }
   $('#send').disabled = true;
+  const inThreadId = currentThreadId;
   try {
     const payload = { chat_id: currentChat, text };
-    if (replyTarget) payload.root_id = replyTarget;
+    if (inThreadId) {
+      payload.root_id = currentThreadRootId || inThreadId;
+      payload.is_reply_in_thread = true;
+      if (replyTarget) payload.parent_id = replyTarget;
+    } else if (replyTarget) payload.root_id = replyTarget;
     const mentionId = $('#mention') ? $('#mention').value : '';
     if (mentionId) {
       const sel = $('#mention'); const label = sel.options[sel.selectedIndex].textContent;
@@ -759,7 +769,7 @@ $('#send').onclick = async () => {
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     $('#draft').value = '';
     if ($('#mention')) $('#mention').value = '';
-    await loadMessages(currentChat);
+    if (inThreadId) await openThread(inThreadId); else await loadMessages(currentChat);
     $('#meta').textContent += ' · 已发送 ' + j.message_id;
   } catch (e) { $('#meta').textContent = '发送失败：' + e.message; }
   finally { $('#send').disabled = false; }
@@ -788,12 +798,17 @@ $('#uploadsend').onclick = async () => {
     const sendBody = isImage
       ? { chat_id: currentChat, image_key: uj.image_key }
       : { chat_id: currentChat, file_key: uj.file_key, file_name: f.name, file_size: uj.size, file_mime: uj.mime };
-    if (replyTarget) sendBody.root_id = replyTarget;
+    const inThreadId = currentThreadId;
+    if (inThreadId) {
+      sendBody.root_id = currentThreadRootId || inThreadId;
+      sendBody.is_reply_in_thread = true;
+      if (replyTarget) sendBody.parent_id = replyTarget;
+    } else if (replyTarget) sendBody.root_id = replyTarget;
     const sr = await fetch(isImage ? '/api/send_image' : '/api/send_file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sendBody) });
     const sj = await sr.json().catch(()=>({}));
     if (!sr.ok) throw new Error(sj.error || ('send HTTP ' + sr.status));
     inp.value = '';
-    await loadMessages(currentChat);
+    if (inThreadId) await openThread(inThreadId); else await loadMessages(currentChat);
     $('#meta').textContent += ' · 已上传并发送 ' + (isImage ? '图片' : '文件') + ' ' + sj.message_id;
   } catch (e) { alert('上传发送失败：' + e.message); }
   finally { $('#uploadsend').disabled = false; }

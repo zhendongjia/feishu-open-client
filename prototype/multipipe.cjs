@@ -247,6 +247,18 @@ class MultipipeClient {
     return await this.call(8, 'messages.PullMessagesByIdsRequest', { messageIds: (messageIds || []).map(String) });
   }
 
+  async pullThreadsByIds(threadIds, { lastMessageCount = 0 } = {}) {
+    const req = { threadIds: (threadIds || []).map(String) };
+    if (Number(lastMessageCount) > 0) req.lastMessageCount = Number(lastMessageCount);
+    return await this.call(8111, 'thread.PullThreadsByIDsRequest', req);
+  }
+  async pullThreadMessagesByPositions(threadId, positions, { channelId = '', onlyVisibleMessages = false } = {}) {
+    return await this.call(8109, 'thread.PullThreadMessagesByPositionsRequest', {
+      threadId: String(threadId), positions: (positions || []).map(Number), onlyVisibleMessages: !!onlyVisibleMessages,
+      channelId: String(channelId || ''), channelType: 'CHAT_CHANNEL', needNextPosition: false,
+    });
+  }
+
   async forwardMessage(messageId, toChatId, { cid = null } = {}) {
     const c = cid || ((globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()));
     return await this.call(51, 'messages.PutTransmitMessageRequest', {

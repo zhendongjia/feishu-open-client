@@ -147,3 +147,5 @@
 - 第42轮: 日历议程 UI（3日历选择/首屏17事件/时间排序）+ header 日历弹窗；evidence calendar-agenda-ui.json。
 
 - 第43轮: 合并收藏 PUT_MERGE_MESSAGE_FAVORITE(504)；UI 收藏选中、CLI；2→3→2实测；evidence merge-favorite-success.json。
+
+- 第44轮: 真话题内回复 + thread协议升级(8111/8109)，修lastMessageCount=0 400；UI/CLI；evidence thread-reply-success.json。

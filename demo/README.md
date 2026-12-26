@@ -154,6 +154,13 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `threadId` from full history (root + replies) with root_id/reply_count. Verified root
   replyCount=21 → 22 members (root + 21), all same threadId. UI 回复 N / 话题 opens a topic view
   with a 返回会话 button; CLI `thread-messages`.
+  Upgraded: real thread replies are NOT in main history. Now also calls
+  `thread.PullThreadsByIDsRequest(8111)` (omit lastMessageCount unless >0; 0 → HTTP 400) and
+  `thread.PullThreadMessagesByPositionsRequest(8109)` positions 0..replyCount-1; merges with
+  history fallback and exposes thread_protocol/thread_message_count/thread_reply_count.
+  UI thread view auto-sends root_id=thread root + is_reply_in_thread=true (text + upload) and
+  reopens the thread; verified new NORMAL reply visible via thread API then recalled DELETED.
+  CLI: `send <chatId> <text...> --root <rootId> --in-thread`.
 - `POST /api/edit` `{message_id, text}` (requires allowSend): `messages.EditMessageRequest` cmd
   900010 with plain RichText; UI 编辑 button on own TEXT; CLI `edit`. Gateway accepts command, but
   test tenant rejects with "管理员已设置不允许编辑消息" (HTTP 400 / API 502); message unchanged.

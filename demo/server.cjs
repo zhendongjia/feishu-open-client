@@ -302,11 +302,39 @@ const server = http.createServer(async (req, res) => {
       if (!threadId) return json(res, 400, { error: 'thread_id or message_id required' });
       let matched = all.filter(m => String(m.threadId || '') === String(threadId));
       if (!matched.length) matched = all.filter(m => String(m.rootId || '') === String(threadId) || String(m.id) === String(threadId));
+      let threadError = '';
+      try {
+        const tr = await client.pullThreadsByIds([threadId]);
+        const threads = tr.threads || {};
+        const threadMeta = threads[String(threadId)] || Object.values(threads)[0] || null;
+        const combined = new Map();
+        for (const m of Object.values(tr.rootMessages || {})) if (m && m.id) combined.set(String(m.id), m);
+        for (const m of matched) combined.set(String(m.id), m);
+        let threadMessageCount = 0;
+        const rc = Math.min(500, Math.max(0, Number(threadMeta && threadMeta.replyCount || 0)));
+        if (threadMeta && rc > 0) {
+          const positions = Array.from({ length: rc }, (_, i) => i);
+          for (let off = 0; off < positions.length; off += 100) {
+            const out = await client.pullThreadMessagesByPositions(threadId, positions.slice(off, off + 100), { channelId: chatId });
+            const entries = Object.entries(out.messages || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+            for (const [, m] of entries) if (m && m.id) { combined.set(String(m.id), m); threadMessageCount++; }
+          }
+        }
+        const rootId = threadMeta && threadMeta.rootMessageId ? String(threadMeta.rootMessageId) : String(threadId);
+        let root = combined.get(rootId) || matched.find(m => Number(m.replyCount || 0) > 0) || combined.get(String(threadId)) || null;
+        const arr = [...combined.values()].sort((a, b) => (Number(a.createTime || 0) - Number(b.createTime || 0)) || (Number(a.position || 0) - Number(b.position || 0)));
+        const messages = arr.map(messageForApi);
+        return json(res, 200, { chat_id: chatId, thread_id: threadId, count: messages.length,
+          root_id: root ? root.id : rootId, reply_count: root ? Number(root.replyCount || 0) : 0,
+          thread_reply_count: threadMeta ? Number(threadMeta.replyCount || 0) : null,
+          thread_message_count: threadMessageCount, thread_protocol: true,
+          full_history: rc < 500, messages });
+      } catch (e) { threadError = e.message; }
       const messages = matched.map(messageForApi);
       const root = matched.find(m => Number(m.replyCount || 0) > 0) || matched.find(m => String(m.id) === String(threadId)) || null;
       return json(res, 200, { chat_id: chatId, thread_id: threadId, count: messages.length,
         root_id: root ? root.id : '', reply_count: root ? Number(root.replyCount || 0) : 0,
-        full_history: true, messages });
+        full_history: true, messages, thread_protocol: false, thread_error: threadError });
     }
     if (u.pathname === '/api/avatar') {
       if (!client) return json(res, 401, { error: 'no session' });

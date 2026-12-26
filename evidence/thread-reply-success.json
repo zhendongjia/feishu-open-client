@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "feature": "true in-thread reply (is_reply_in_thread) + upgraded thread read protocol 8111/8109",
+  "root": {"chat_id": "7219294446960836612", "thread_id": "7723582205515009298"},
+  "key_findings": {
+    "main_history_excludes_thread_replies": true,
+    "thread_read": "thread.PullThreadsByIDsRequest(8111) gives replyCount/rootMessageId; thread.PullThreadMessagesByPositionsRequest(8109) with positions 0..replyCount-1 returns messages map keyed by thread position",
+    "pitfall": "8111 with explicit lastMessageCount:0 returns gateway HTTP 400; omit the field unless >0",
+    "channel": "channelId=chatId, channelType=CHAT_CHANNEL, onlyVisibleMessages=false"
+  },
+  "flow": {
+    "before": {"thread_protocol": true, "count": 6, "reply_count": 2, "thread_reply_count": 3, "thread_message_count": 3, "statuses": ["NORMAL", "NORMAL", "NORMAL", "DELETED", "DELETED", "DELETED"]},
+    "send": {"http": 200, "message_id": "7723674558682631471", "endpoint": "POST /api/send {chat_id,text,root_id,is_reply_in_thread:true}"},
+    "after": {"count": 7, "has_new": true, "new": {"status": "NORMAL", "root_id": "7723582205515009298", "thread_id": "7723582205515009298"}},
+    "recall": {"http": 200, "status": "DELETED", "count": 7}
+  },
+  "other_test_thread_replies_recalled": ["7723673912239721702", "7723674155404496133", "7723674411433217331"],
+  "server_changes": "/api/thread_messages now merges 8111/8109 thread messages + main-history fallback (thread_protocol, thread_message_count, thread_reply_count fields)",
+  "ui": "thread view saves currentThreadRootId; 输入话题回复…; text and upload sends use root_id=thread root + is_reply_in_thread=true; after send reopen thread (not main chat); supports thread parent",
+  "cli": "existing send --root + server is_reply_in_thread now usable; no CLI flag added",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

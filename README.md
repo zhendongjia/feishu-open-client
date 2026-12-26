@@ -45,7 +45,10 @@ The IM core loop works end-to-end against the authorized test account:
   906-msg group: 145 messages with reply_count>0 (max 21), 616 distinct threadIds.
 - **Thread drill-down**: `/api/thread_messages?chat_id=&thread_id=` (or `message_id=`), CLI
   `thread-messages`, and UI topic view; verified root replyCount=21 → 22 members (root + 21),
-  all same threadId, root present.
+  all same threadId, root present. Upgraded with true thread protocol: `PULL_THREADS_BY_IDS(8111)`
+  + `PULL_THREAD_MESSAGE_BY_POSITIONS(8109)` (main history excludes in-thread replies; omitting
+  lastMessageCount avoids 400). UI thread view sends `root_id` + `is_reply_in_thread:true` and
+  stays in topic; send→thread-api→recall verified. CLI: `send <chat> <text> --root <rootId> --in-thread`.
 - Message editing wired via `messages.EditMessageRequest` (cmd **900010**), `POST /api/edit`,
   UI 编辑 button (own TEXT) and CLI `edit`; the gateway accepts the command but the test tenant
   rejects: `管理员已设置不允许编辑消息`, so live edit success is not verified.
