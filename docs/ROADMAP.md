@@ -143,3 +143,5 @@
 - 第40轮: 收藏只读模块 PULL_FAVORITES(503) + 解码消息摘要；UI/CLI；evidence favorites-list-success.json。
 
 - 第41轮: 收藏写闭环 PUT_FAVORITE(500)/REMOVE_FAVORITE(502)，API/UI/CLI；2→3→2实测；evidence favorite-write-success.json。
+
+- 第42轮: 日历议程 UI（3日历选择/首屏17事件/时间排序）+ header 日历弹窗；evidence calendar-agenda-ui.json。

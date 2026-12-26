@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop calendar module UI: agenda dialog with calendar picker",
+  "data_verified_live": {
+    "GET /api/calendars": {"count": 3, "primary_present": true},
+    "GET /api/calendar_events?limit=20": {"count": 17, "require_more": true},
+    "event_time_format": "start/end are epoch-second strings; converted with new Date(Number(x)*1000)",
+    "event_fields": ["calendar_id", "event_id", "unique_key", "summary", "start", "end", "is_all_day", "status", "type", "original_time"]
+  },
+  "ui": "header 日历 button -> #caldlg; #calpick lists 3 calendars; selecting a calendar reloads /api/calendar_events; events sorted by start; shows time, summary, type/status/id; shows 首屏（还有更多） when require_more",
+  "existing_full_sync": "evidence/calendar-full-sync-success.json: all=1 -> 25 pages, 2414 unique events, complete=true (~24.9s), not used by default dialog",
+  "limitations": "dialog intentionally loads first-screen only; no month grid, create/edit/RSVP event yet",
+  "tests": "14 offline tests passed; UI syntax OK; live HTTP responses verified for calendar list and first-screen events",
+  "headless_note": "headless Chrome --dump-dom produced empty output earlier on this host, so DOM interactivity was not screenshot-verified"
+}

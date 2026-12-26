@@ -234,6 +234,8 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `demo/test-sse-reconnect.cjs` using the `FEISHU_TEST_HOOKS=1` test route.
 - `GET /api/calendars`: first non-IM extension; gateway `LIST_CALENDAR_LIST(1000050)` returns
   calendars (id/summary/type/role/timezone/colors). Verified 3 calendars.
+  UI header `日历` button opens `#caldlg`: `#calpick` lists 3 calendars, selecting one reloads
+  `/api/calendar_events`, events are sorted by start and show time/summary/type/status/id.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`
   with `filterType=FIRST_SCREEN`; returns id/summary/start/end/is_all_day/status/type. Verified
  17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.

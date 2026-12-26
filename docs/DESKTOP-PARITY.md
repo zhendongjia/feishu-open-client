@@ -13,7 +13,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 |---|---|---|
 | 消息 | ✅ | chat list, full history, search, send, upload, media, reactions, threads |
 | 邮箱 | ⬜ | separate mail module; not started |
-| 日历 | 🟡 | calendar list + events API/CLI/full sync (2414 events); no calendar UI yet |
+| 日历 | 🟡 | calendar list/events API/CLI + full sync (2414); UI header 日历 dialog (3 calendars, first-screen agenda 17 events); month view/create pending |
 | 视频会议 | ⬜ | not started |
 | 云文档 | ⬜ | docs/drive not started |
 | 通讯录 | 🟡 | chatters/profile/chats only; no address book UI |
@@ -21,7 +21,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 工作台 | ⬜ | not started |
 | 任务 | ⬜ | not started |
 | 多维表格 | ⬜ | not started |
-| 日程会议 | 🟡 | API events; no agenda UI |
+| 日程会议 | 🟡 | API events + agenda dialog now; distinct 日程会议 module and meeting links pending |
 | 即时会议 | ⬜ | not started |
 | 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |
 | 机器人 | ⬜ | no bot filter/inventory |

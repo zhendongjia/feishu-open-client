@@ -43,6 +43,7 @@
   <button id="refresh">刷新会话</button>
   <button id="snapshot">当前消息快照</button>
   <button id="favbtn" title="桌面收藏模块">收藏</button>
+  <button id="calbtn" title="桌面日历模块">日历</button>
 </header>
 <div id="login">
   <h3>登录飞书</h3>
@@ -69,6 +70,13 @@
   <div id="favmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="favlist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('favdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="caldlg" style="max-width:720px;padding:12px">
+  <div style="margin-bottom:8px">日历议程</div>
+  <label style="display:block;margin-bottom:8px">日历：<select id="calpick"></select></label>
+  <div id="calmeta" style="color:#666;margin-bottom:6px"></div>
+  <div id="callist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
+  <button onclick="document.getElementById('caldlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="fwddlg" style="max-width:560px;padding:12px">
   <div style="margin-bottom:8px">转发到…</div>
@@ -378,6 +386,8 @@ $('#tab_files').onclick = () => switchChatTab('files');
 $('#tab_docs').onclick = () => switchChatTab('docs');
 $('#forwardselected').onclick = () => openForwardDialog([...selectedMessageIds]);
 $('#favbtn').onclick = openFavorites;
+$('#calbtn').onclick = openCalendar;
+$('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
@@ -613,6 +623,49 @@ async function toggleFavorite(m) {
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     await loadFavoriteState();
   } catch (e) { alert('收藏操作失败：' + e.message); }
+}
+function calendarEventTime(ev) {
+  const st = Number(ev.start); if (!st) return String(ev.start || '');
+  const a = new Date(st * 1000);
+  if (ev.is_all_day) return a.toLocaleDateString() + ' · 全天';
+  let s = a.toLocaleString(); const en = Number(ev.end);
+  if (en) s += ' – ' + new Date(en * 1000).toLocaleTimeString();
+  return s;
+}
+async function fillCalendarEvents(calendarId) {
+  const box = $('#callist'); box.textContent = '加载中…';
+  try {
+    const j = await api('/api/calendar_events?calendar_id=' + encodeURIComponent(calendarId) + '&limit=50');
+    const sel = $('#calpick'); const cname = sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : (j.calendar_id || '');
+    $('#calmeta').textContent = cname + ' · ' + j.count + ' 个事件' + (j.require_more ? ' · 首屏（还有更多）' : '');
+    box.innerHTML = '';
+    const evs = (j.events || []).slice().sort((a, b) => Number(a.start) - Number(b.start));
+    if (!evs.length) { box.textContent = '暂无事件'; return; }
+    for (const ev of evs) {
+      const div = document.createElement('div');
+      div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap';
+      const t = document.createElement('div'); t.style.cssText = 'color:#666;font-size:12px'; t.textContent = calendarEventTime(ev);
+      const title = document.createElement('div'); title.style.cssText = 'font-weight:600'; title.textContent = ev.summary || '(无标题)';
+      const meta = document.createElement('div'); meta.style.cssText = 'color:#888;font-size:12px';
+      meta.textContent = (ev.type || '') + (ev.status ? ' · ' + ev.status : '') + ' · ' + ev.event_id;
+      div.appendChild(t); div.appendChild(title); div.appendChild(meta); box.appendChild(div);
+    }
+  } catch (e) { box.textContent = '日历加载失败：' + e.message; }
+}
+async function openCalendar() {
+  $('#callist').textContent = '加载中…'; $('#calmeta').textContent = '';
+  const d = $('#caldlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  try {
+    const cs = await api('/api/calendars'); const calendars = cs.calendars || [];
+    const sel = $('#calpick'); sel.innerHTML = '';
+    for (const c of calendars) {
+      const o = document.createElement('option'); o.value = c.id;
+      o.textContent = (c.summary || c.id) + (c.is_primary ? ' (主)' : ''); sel.appendChild(o);
+    }
+    const def = calendars.find(c => c.is_primary) || calendars[0];
+    if (!def) { $('#callist').textContent = '没有日历'; return; }
+    sel.value = def.id; await fillCalendarEvents(def.id);
+  } catch (e) { $('#callist').textContent = '日历加载失败：' + e.message; }
 }
 async function toggleReaction(messageId, type) {
   if (!currentChat) return;
