@@ -167,3 +167,5 @@
 - 第52轮: 每会话免打扰 PATCH_CHAT_SETTING(60) 免打扰 toggle；3→4→3实测恢复；UI/CLI；evidence chat-mute-toggle-success.json。
 
 - 第53轮: 机器人筛选 via Chatter.type BOT→4 chats；/api/bot_chats；UI 机器人4+🤖；evidence bot-filter-success.json。
+
+- 第54轮: 谁回应了（PULL_REACTIONS fetchUsers:true → userIds）/api/reactions?detail=1/UI+CLI；evidence reaction-detail-success.json。

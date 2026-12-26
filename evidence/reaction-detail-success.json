@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "feature": "reaction detail: who reacted (谁回应了)",
+  "protocol": "PULL_REACTIONS(24) reactions.PullReactionsRequest with fetchUsers:true (fetchChatters also works) populates entities.MessageReaction.Reaction.userIds/chatterIds; default fetchUsers:false leaves them undefined",
+  "verified": {
+    "group_chat": "7712011888304884996 last-200 messages had 29 with positive reactions",
+    "sample_message": "7717887913391934490",
+    "reaction_type": "OK", "count": 1, "userIds_length": 1, "chatterIds_length": 1, "user_id_length": 19,
+    "without_detail": {"userIds": "undefined", "chatterIds": "undefined"}
+  },
+  "api": "GET /api/reactions?message_id=...&detail=1 -> same message_reactions shape plus populated userIds/chatterIds",
+  "ui": "messages with reactions get 谁回应了 button and reaction chips support right-click; #rxusersdlg lists each emoji type × count and names via chatterNames (fallback id)",
+  "cli": "reaction-users <messageId> (verified: OK × 1)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK",
+  "read_only": true
+}

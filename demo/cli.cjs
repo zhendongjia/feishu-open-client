@@ -54,6 +54,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   favorite <chatId> <messageId...> [--merge]
   unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
+  reaction-users <messageId>
   pins <chatId> [--limit N]
   pin <chatId> <messageId>
   unpin <chatId> <messageId>
@@ -169,6 +170,18 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`docs-history: ${j.count} / total ${j.total} has_more=${j.has_more}`);
     for (const d of j.docs || []) console.log(`${d.doc_type || '?'}  ${d.title || d.doc_id}  ${d.url}`);
+    return;
+  }
+  if (cmd === 'reaction-users') {
+    const messageId = rest[0]; if (!messageId) throw new Error('messageId required');
+    const j = await api('GET', '/api/reactions?message_id=' + encodeURIComponent(messageId) + '&detail=1');
+    if (JSON_MODE) return out(j);
+    const mr = (j.message_reactions || []).find(x => String(x.messageId) === String(messageId));
+    if (!mr || !(mr.reactions || []).length) { console.log('no reactions'); return; }
+    for (const r of mr.reactions) {
+      console.log(`${r.type} × ${r.count}`);
+      console.log(' users: ' + (r.userIds || r.chatterIds || []).join(', '));
+    }
     return;
   }
   if (cmd === 'todos') {

@@ -390,9 +390,9 @@ class MultipipeClient {
   }
 
   /** 24 PULL_REACTIONS for a list of message ids. */
-  async pullReactions(messageIds) {
+  async pullReactions(messageIds, { fetchUsers = false, fetchChatters = false } = {}) {
     return await this.call(24, 'reactions.PullReactionsRequest', {
-      messageIds: (messageIds || []).map(String), fetchUsers: false, fetchChatters: false,
+      messageIds: (messageIds || []).map(String), fetchUsers: !!fetchUsers, fetchChatters: !!fetchChatters,
     });
   }
 

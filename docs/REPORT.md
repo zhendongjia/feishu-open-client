@@ -707,3 +707,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第53轮：机器人筛选。Chatter.Type={USER1,BOT2,AI3,DOUBAO4}; 对44个P2P逐一会话 pullChatChatters 发现4个含BOT类型（botConfig true）：7211114682411663361,7223602017879719937,7219106572331646977,7163561154151809028；Chat flags isP2pAi/isP2pOfficialBotAi/isCustomerService均0，不能靠chat字段。新增 GET /api/bot_chats（并发8，10min缓存；首次2133ms，缓存5ms），UI CHAT_FILTERS 加 机器人4 + 🤖行标记，loadChats并行取。14测试+语法OK；evidence bot-filter-success.json。只读。
 
+
+第54轮：谁回应了（反应详情）。PULL_REACTIONS(24) 默认 fetchUsers:false 的 userIds/chatterIds 为空；fetchUsers:true 或 fetchChatters:true 会填充（群 last200 有29条带回应；样本 7717887913391934490 OK×1 userIds1/chatterIds1）。改 Multipipe pullReactions options；GET /api/reactions?detail=1 触发 fetchUsers:true；UI 对有回应的消息加 谁回应了 按钮+chip右键，弹窗按 emoji×count 列出名字（chatterNames）；CLI reaction-users <messageId>。14测试+语法OK；evidence reaction-detail-success.json。只读。
+

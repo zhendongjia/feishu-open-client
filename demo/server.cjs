@@ -598,7 +598,8 @@ const server = http.createServer(async (req, res) => {
       else if (messageId) ids = messageId.split(',').filter(Boolean);
       if (!ids.length) return json(res, 400, { error: 'chat_id or message_id required' });
       ids = ids.slice(0, 500);
-      const out = await client.pullReactions(ids);
+      const detail = u.searchParams.get('detail') === '1' || u.searchParams.get('detail') === 'true';
+      const out = detail ? await client.pullReactions(ids, { fetchUsers: true }) : await client.pullReactions(ids);
       return json(res, 200, { message_reactions: out.messageReactions || [], self_reaction_status: out.selfReactionStatus || [] });
     }
     if (u.pathname === '/api/reaction') {

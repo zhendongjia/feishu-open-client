@@ -67,6 +67,11 @@
   <div id="rxgrid" style="display:flex;flex-wrap:wrap;gap:4px;max-height:60vh;overflow:auto"></div>
   <button id="rxclose" onclick="document.getElementById('rxdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="rxusersdlg" style="max-width:600px;padding:12px">
+  <div style="margin-bottom:8px">回应详情</div>
+  <pre id="rxusersinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <button onclick="document.getElementById('rxusersdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="favdlg" style="max-width:640px;padding:12px">
   <div style="margin-bottom:8px">我的收藏</div>
   <div id="favmeta" style="color:#666;margin-bottom:6px"></div>
@@ -523,14 +528,35 @@ function applyReactions() {
       b.title = (reactionMine(r) ? '点击移除你的反应' : '点击添加反应') + ' (' + r.type + ')';
       b.style.marginLeft = '4px';
       b.onclick = () => toggleReaction(el.dataset.id, r.type);
+      b.oncontextmenu = (ev) => { ev.preventDefault(); showReactionDetails(el.dataset.id); };
       row.appendChild(b);
     }
     const more = document.createElement('button'); more.className = 'rx-pick'; more.textContent = '＋回应';
     more.title = '添加/切换 emoji 回应 (全部 ' + Object.keys(REACTION_IMAGE).length + ' 种)'; more.style.marginLeft = '4px';
     more.onclick = () => openReactionPicker(el.dataset.id);
     row.appendChild(more);
+    if (rs.length) {
+      const det = document.createElement('button'); det.textContent = '谁回应了'; det.style.marginLeft = '4px';
+      det.onclick = () => showReactionDetails(el.dataset.id); row.appendChild(det);
+    }
     h.appendChild(row);
   }
+}
+async function showReactionDetails(messageId) {
+  try {
+    const j = await api('/api/reactions?message_id=' + encodeURIComponent(messageId) + '&detail=1');
+    const mr = (j.message_reactions || []).find(x => String(x.messageId) === String(messageId));
+    const lines = ['消息 ' + messageId + ' 的回应'];
+    if (!mr || !(mr.reactions || []).length) lines.push('暂无回应');
+    else for (const r of mr.reactions) {
+      if (Number(r.count) <= 0) continue;
+      const ids = r.userIds || r.chatterIds || [];
+      const names = ids.map(id => chatterNames[String(id)] || id);
+      lines.push(reactionEmoji(r.type) + ' ' + r.type + ' × ' + r.count + (names.length ? '\n  ' + names.join('、') : ''));
+    }
+    $('#rxusersinfo').textContent = lines.join('\n');
+    const d = $('#rxusersdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  } catch (e) { alert('回应详情加载失败：' + e.message); }
 }
 async function loadReactions(chatId) {
   try {

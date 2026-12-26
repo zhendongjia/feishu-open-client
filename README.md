@@ -53,6 +53,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **Read receipts (已读回执)**: `PULL_MESSAGE_READ_STATE(12)` → per-message readUserIds/
   unreadUserIds/readCount/unreadCount; `/api/read_state`, own-message 已读回执 button, CLI read-state.
   Verified group own message read 36/unread 17; self message read 1/unread 0.
+- **Reaction details (谁回应了)**: `PULL_REACTIONS(24)` with `fetchUsers:true` populates
+  userIds/chatterIds (default false leaves them empty); `/api/reactions?...&detail=1`, UI
+  right-click/谁回应了 dialog, CLI reaction-users; sample OK×1 → 1 user.
 - **Message detail + copy + member list**: per-message 详情 dialog (ids/type/sender/time/thread/
   reply/edit metadata + own read count), 复制 text button (clipboard+fallback), chatTabs 成员 N
   dialog from `/api/chatters` (verified group 55 members, self 1), and 资料 profile cards

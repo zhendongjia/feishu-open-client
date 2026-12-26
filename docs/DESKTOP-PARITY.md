@@ -57,6 +57,8 @@ multi-select checkboxes + forward target dialog, and translation (TRANSLATE_MESS
 `/api/translate`, UI 翻译, CLI translate), and true in-thread replies (`isReplyInThread` +
 thread 8111/8109 read protocol; thread view sends root_id=thread root and stays in topic),
 and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回执, CLI read-state).
+- Reaction details (谁回应了): PULL_REACTIONS(24) fetchUsers:true → userIds/chatterIds; UI
+  right-click chip / 谁回应了 dialog, CLI reaction-users.
 - Message detail dialog (`详情`: id/type/sender/time/thread/parent/reply/edit metadata + own read count)
   and copy text (`复制`, Clipboard API with fallback); chat member list dialog via `/api/chatters`
   (55-member group / 1 self; marks 我; header 成员 N); 资料 profile card from messages and member rows.

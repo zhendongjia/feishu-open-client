@@ -299,7 +299,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   target language `en` works (en-US → error_code 1). UI 翻译 button + translation panel; CLI translate.
   Verified 1 TranslateInfo, language=en, isOrigin=false, error_code=0, decoded text 91 chars.
 - `GET /api/reactions[?message_id=...|?chat_id=...]`: gateway `PULL_REACTIONS(24)`; returns
- message_reactions + self_reaction_status. Verified THUMBSUP×1 and HEART 1→0 on known messages.
+  message_reactions + self_reaction_status. Verified THUMBSUP×1 and HEART 1→0 on known messages.
+  Add `detail=1` to pass fetchUsers:true (populates userIds/chatterIds; default false gives undefined).
+  UI 谁回应了 button (and right-click on chip) opens #rxusersdlg; CLI reaction-users <messageId>.
 - `POST /api/reaction` `{message_id, reaction_type, action:'add'|'remove'}`: gateway
   `PUT_REACTION(25)` / `DELETE_REACTION(26)`; requires `auth.allowSend`. DELETE returns HTTP 200
   with empty payload (the client now treats that as `{}`). UI shows reaction counts and a 👍
