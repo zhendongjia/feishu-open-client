@@ -135,3 +135,5 @@
 - 第36轮: 桌面置顶pin/unpin（5100-5112新协议）；API/UI/CLI；count 0→1→0实测；evidence pin-unpin-success.json。
 
 - 第37轮: 单条/合并转发 + 多选 UI；cmd51/1201；pos298/299实测并召回；evidence forward-success.json。
+
+- 第38轮: 消息翻译 TRANSLATE_MESSAGES_V2(126) API/UI/CLI；messageContexts map 正确用法；evidence translate-message-success.json。
