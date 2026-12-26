@@ -23,6 +23,8 @@ The IM core loop works end-to-end against the authorized test account:
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
 - Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
+- Chat avatars via `/api/avatar?key=...` (uses `avatar.key` on the reachable s1-imfile CDN;
+  the pstatp URL is not needed)
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start
@@ -113,7 +115,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
 - Local-file upload to obtain a new image_key/file_key is not implemented; IMAGE/FILE send by
   reusing existing image_key/file_key works (verified self chat).
-- Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.
+- (Resolved) Avatar CDN host was not resolvable; `/api/avatar` now fetches `avatar.key` from
+  s1-imfile.feishucdn.com → 200 image/png.
 - QR **web** login succeeded end-to-end (UI scan → enter_app → 164 chats → Frontier connected),
   but original FILE download then returned HTTP 403 admin policy while the desktop-cookie session
   had passed; session-type download permissions need a diff.

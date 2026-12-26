@@ -196,6 +196,25 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { chat_id: chatId, count: messages.length, full_history: true,
         last_message_position: hist.lastMessagePosition, pages: hist.pages, messages });
     }
+    if (u.pathname === '/api/avatar') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      let key = u.searchParams.get('key') || '';
+      const chatId = u.searchParams.get('chat_id');
+      if (!key && chatId) {
+        const det = await client.pullChatsByIds([String(chatId)]);
+        const av = det[String(chatId)] && det[String(chatId)].avatar;
+        key = (av && av.key) || '';
+      }
+      if (!key || !/^[A-Za-z0-9._-]+$/.test(key)) return json(res, 404, { error: 'avatar key not found' });
+      let r = null;
+      for (const base of ['https://s1-imfile.feishucdn.com/static-resource/image/', 'https://s3-imfile.feishucdn.com/static-resource/image/']) {
+        try { r = await fetch(base + encodeURIComponent(key)); if (r.ok) break; } catch {}
+      }
+      if (!r || !r.ok) return json(res, 502, { error: 'avatar CDN HTTP ' + (r ? r.status : 'network') });
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.writeHead(200, { 'content-type': r.headers.get('content-type') || 'image/png', 'cache-control': 'public, max-age=3600', 'content-length': buf.length });
+      res.end(buf); return;
+    }
     if (u.pathname === '/api/snapshot') {
       if (!client) return json(res, 401, { error: 'no session' });
       const r = await client.readAllCurrentMessages();

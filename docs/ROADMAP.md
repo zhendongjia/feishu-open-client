@@ -111,3 +111,4 @@
 `n- 第9-10轮: 真实UI扫码登录端到端验证成功（164 chats; frontier connected,push_connected）；但 QR web session的FILE下载403管理员限制，smoke13/14。新增TRIAL.md、evidence/ui-qr-login-success.json。
 `n- 第11轮: 11021搜索时间游标分页解决：timeRange.endTime=last_returned_message_timestamp+去重；fetchAll；SSE7/7、的global12页169唯一；/api/search_server all=1、CLI --all、UI。证据 search-pagination-success.json。
 `n- 第12轮: sl_session假设排除（去sl_session仍下载200；csrf不发sl_session）；POST HTML→文本、MEDIA视频摘要、DIAGNOSE占位；证据 message-render-coverage/sl-session-file-403-probe。
+`n- 第17轮: 头像通过 avatar.key 走 s1-imfile CDN代理 /api/avatar 显示；120/164; evidence avatar-success.json。

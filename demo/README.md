@@ -113,6 +113,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/chats`: MESSAGE change-list sub identities + gateway `PULL_CHATS_BY_IDS(64)`
   -> real group chat names, type, member_count, unread_count and avatar metadata.
   P2P chats get their peer name from `PULL_CHAT_CHATTERS(44)` (self chat shows 我（自己）).
+- `GET /api/avatar?key=<avatar.key>` (or `?chat_id=`): proxies the avatar image from
+  `s1-imfile.feishucdn.com/static-resource/image/<avatar.key>` (s3 fallback) because the
+  metadata `avatar.urls` pstatp host is not DNS-resolvable here. Verified 120/164 chats have
+  avatar keys; both forms return HTTP 200 image/png. UI chat rows show the avatar.
 - `GET /api/messages?chat_id=...`: **full history** via `PULL_MESSAGES_BY_POSITIONS(43)`:
   chat metadata 64 gives `lastMessagePosition`; positions 0..last are fetched in <=300 chunks.
   Verified 274/274 for the self chat and 906/906 (no gaps) for a 55-member group.

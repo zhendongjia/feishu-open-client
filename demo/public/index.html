@@ -93,7 +93,8 @@ async function loadChats() {
     const rows = j.chats.map(c => {
       const ms = (snapshotByChat[c.chat_id] || []).slice().sort((a,b) => String(a.position).localeCompare(String(b.position), undefined, {numeric:true}));
       snapshotByChat[c.chat_id] = ms;
-      return { chat_id: c.chat_id, title: c.title || ('chat ' + c.chat_id), unread_count: c.unread_count || 0, total: Number(c.last_message_position || 0) + 1, count: ms.length, last: ms[ms.length - 1] };
+      return { chat_id: c.chat_id, title: c.title || ('chat ' + c.chat_id), unread_count: c.unread_count || 0, total: Number(c.last_message_position || 0) + 1, count: ms.length, last: ms[ms.length - 1],
+        avatar_url: c.avatar && c.avatar.key ? '/api/avatar?key=' + encodeURIComponent(c.avatar.key) : '' };
     });
     rows.sort((a,b) => (Number(b.last && b.last.create_time) || 0) - (Number(a.last && a.last.create_time) || 0));
     $('#chats').innerHTML = '';
@@ -102,6 +103,12 @@ async function loadChats() {
       const d = document.createElement('div');
       d.style.whiteSpace = 'pre-line';
       d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (c.last ? '\n' + previewText(c.last) : '');
+      if (c.avatar_url) {
+        const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
+        img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';
+        img.onerror = () => img.remove();
+        d.prepend(img);
+      }
       d.dataset.id = c.chat_id;
       d.onclick = () => { document.querySelectorAll('#chats .sel').forEach(e=>e.classList.remove('sel')); d.classList.add('sel'); currentChat = c.chat_id; loadMessages(c.chat_id); };
       $('#chats').appendChild(d);

@@ -23,7 +23,9 @@ Known gaps to close before calling the client complete:
 - [x] FILE send reusing an existing file_key: `Content.fileKey` + `fileName` via PUT_MESSAGE(5).
       Verified self positions 284 and 285; /api/send_file + UI 再次发送文件.
 - [ ] File upload from a local file / obtaining a brand-new file_key
-- [ ] Avatar fetch/render (avatar urls use p*.pstatp.com which did not resolve in the test env)
+- [x] Avatar fetch/render: `/api/avatar?key=<avatar.key>` proxies s1-imfile CDN (s3 fallback);
+      pstatp url unnecessary. 120/164 chats have avatar keys; both key/chat_id endpoints returned
+      200 image/png; UI chat rows show avatars.
 - [ ] Message coverage: CARD, thread fields, edited states etc. (POST HTML→readable text and
       MEDIA video text now handled; self sample types: IMAGE121/TEXT135/FILE26/MEDIA1/POST5/DIAGNOSE1)
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display (THUMBSUP toggle;

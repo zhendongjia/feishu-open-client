@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-26",
+  "finding": "Chat avatar.urls point to p*.pstatp.com which is not DNS-resolvable here. Avatar.key works on the reachable image CDN: https://s1-imfile.feishucdn.com/static-resource/image/<avatar.key> (s3 fallback).",
+  "probe": {"sample_key_prefix": "default-avatar_v3_", "sample_key_length": 59, "s1_http": 200, "content_type": "image/png", "bytes": 15127},
+  "api_verification": {"chats": 164, "chats_with_avatar_key": 120, "cache_busted_keyLen": 51, "avatar_by_key": {"http": 200, "content_type": "image/png", "bytes": 44156}, "avatar_by_chat_id": {"http": 200, "bytes": 44156}},
+  "implementation": ["demo/server.cjs GET /api/avatar?key=... | ?chat_id=...", "demo/public/index.html chat rows render <img>", "avatar URLs built from /api/chats avatar.key"],
+  "note": "UI DOM not visually screenshot-tested; endpoint + inline script syntax verified."
+}
