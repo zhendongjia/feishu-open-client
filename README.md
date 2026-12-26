@@ -13,7 +13,8 @@ The IM core loop works end-to-end against the authorized test account:
 
 - QR login (independent of the desktop cookie) and desktop-cookie session files
 - Chat list, group/P2P names, unread counts
-- Desktop-style chat filters: 全部/未读/单聊/群组/话题群/会议/免打扰 (164/85/44/120/1/1/3)
+- Desktop-style chat filters: 全部/未读/@我/单聊/群组/话题群/会议/免打扰 (164/85/4/44/120/1/1/3;
+  @我 = 100 unread mention messages in 4 chats via PULL_UNREAD_AT_MESSAGE_IDS 96)
   and chat header tabs 消息/文件/云文档 (self sample 296 msgs → 28 files, 2 doc links)
 - **Full history** via `PULL_MESSAGES_BY_POSITIONS(43)` (chunked at 300 positions)
 - Text send, quote reply, @ mentions, recall

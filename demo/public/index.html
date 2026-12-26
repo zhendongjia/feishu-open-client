@@ -89,8 +89,10 @@ let allChatRows = [];
 let chatFilter = 'all';
 let currentMessages = [];
 let chatTab = 'messages';
+let mentionChatIds = new Set();
+let mentionCounts = {};
 const CHAT_FILTERS = [
-  ['all', '全部'], ['unread', '未读'], ['p2p', '单聊'], ['group', '群组'],
+  ['all', '全部'], ['unread', '未读'], ['mention', '@我'], ['p2p', '单聊'], ['group', '群组'],
   ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'],
 ];
 const REACTION_EMOJI = {
@@ -130,8 +132,11 @@ async function loadStatus() {
 async function loadChats() {
   $('#chatlist').innerHTML = '<div>加载中…</div>';
   try {
-    const [j, ss] = await Promise.all([api('/api/chats'), api('/api/snapshot')]);
+    const [j, ss, ua] = await Promise.all([api('/api/chats'), api('/api/snapshot'), api('/api/unread_at').catch(() => ({ chats: [] }))]);
     snapshotByChat = ss.chats || {};
+    mentionCounts = {};
+    for (const x of (ua.chats || [])) mentionCounts[String(x.chat_id)] = Number(x.count) || 0;
+    mentionChatIds = new Set(Object.keys(mentionCounts));
     const rows = j.chats.map(c => {
       const ms = (snapshotByChat[c.chat_id] || []).slice().sort((a,b) => String(a.position).localeCompare(String(b.position), undefined, {numeric:true}));
       snapshotByChat[c.chat_id] = ms;
@@ -149,6 +154,7 @@ async function loadChats() {
 }
 function chatMatchesFilter(c, f) {
   if (f === 'unread') return c.unread_count > 0;
+  if (f === 'mention') return mentionChatIds.has(String(c.chat_id));
   if (f === 'p2p') return c.type === 'P2P';
   if (f === 'group') return c.type === 'GROUP' || c.type === 'TOPIC_GROUP';
   if (f === 'topic') return c.chat_mode === 'THREAD' || c.chat_mode === 'THREAD_V2' || c.type === 'TOPIC_GROUP';
@@ -173,7 +179,7 @@ function renderChatList() {
   if (!rows.length) { list.innerHTML = '<div>该分类没有会话</div>'; return; }
   for (const c of rows) {
     const d = document.createElement('div');
-    d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
+    d.textContent = c.title + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
     if (c.avatar_url) {
       const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
       img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';

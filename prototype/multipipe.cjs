@@ -240,6 +240,13 @@ class MultipipeClient {
     return await this.call(5112, 'pin.PullChatPinCountRequest', { chatId: String(chatId) });
   }
 
+  async pullUnreadAtMessageIds() {
+    return await this.call(96, 'messages.PullUnreadAtMessageIdsRequest', {});
+  }
+  async pullMessagesByIds(messageIds) {
+    return await this.call(8, 'messages.PullMessagesByIdsRequest', { messageIds: (messageIds || []).map(String) });
+  }
+
   async forwardMessage(messageId, toChatId, { cid = null } = {}) {
     const c = cid || ((globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()));
     return await this.call(51, 'messages.PutTransmitMessageRequest', {

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop chat filter @我 (unread @me mentions)",
+  "protocol": {
+    "PULL_UNREAD_AT_MESSAGE_IDS": 96,
+    "request": "messages.PullUnreadAtMessageIdsRequest {} (empty version/messageIds worked)",
+    "response": "messageIds:string[] (100 returned), messageThreadIds: map",
+    "mapping": "PULL_MESSAGES_BY_IDS=8 messages.PullMessagesByIdsRequest {messageIds} -> messages map; chatId gives target chat"
+  },
+  "result": {
+    "message_count": 100,
+    "chat_count": 4,
+    "chats": [
+      {"chat_id": "7220305290494001155", "count": 51},
+      {"chat_id": "7220293690949500930", "count": 44},
+      {"chat_id": "7215505948375203842", "count": 4},
+      {"chat_id": "7242135347600703516", "count": 1}
+    ],
+    "message_types": {"TEXT": 94, "POST": 6},
+    "mapping_missing": 0
+  },
+  "api": "GET /api/unread_at -> {message_count, chat_count, message_ids, chats:[{chat_id,count,message_ids}], unread_at_chat_ids, message_thread_ids}",
+  "ui": "filter button '@我 4' in chat filter bar; matching rows show '@我 N'",
+  "limitations": "PULL_UNREAD_AT returned exactly 100 message ids (likely a server page/cap; not verified). Counts reflect unread @ mentions at query time; messageThreadIds only maps thread ids, not chats.",
+  "tests": "14 offline tests passed; UI syntax OK; /api/unread_at verified live (message_count=100 chat_count=4 chats=51,44,4,1)"
+}

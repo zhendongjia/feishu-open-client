@@ -128,7 +128,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   -> real group chat names, type, member_count, unread_count and avatar metadata.
   P2P chats get their peer name from `PULL_CHAT_CHATTERS(44)` (self chat shows 我（自己）).
   Also exposes `chat_mode`, `is_muted` (userSetting.isRemind=false), `is_meeting`, `is_customer_service`.
-  UI has desktop-style filters 全部/未读/单聊/群组/话题群/会议/免打扰 (counts 164/85/44/120/1/1/3).
+  UI has desktop-style filters 全部/未读/@我/单聊/群组/话题群/会议/免打扰 (164/85/4/44/120/1/1/3).
+- `GET /api/unread_at`: `PULL_UNREAD_AT_MESSAGE_IDS(96)` (empty request returns 100 ids) +
+  `PULL_MESSAGES_BY_IDS(8)` to map each unread @me message to its chat. Verified 100 message IDs
+  → 4 chats (51/44/4/1), types 94 TEXT + 6 POST; UI filter `@我` and per-row `@我 N`.
 - `GET /api/avatar?key=<avatar.key>` (or `?chat_id=`): proxies the avatar image from
   `s1-imfile.feishucdn.com/static-resource/image/<avatar.key>` (s3 fallback) because the
   metadata `avatar.urls` pstatp host is not DNS-resolvable here. Verified 120/164 chats have

@@ -213,6 +213,24 @@ const server = http.createServer(async (req, res) => {
       });
       return json(res, 200, { chats });
     }
+    if (u.pathname === '/api/unread_at') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const ua = await client.pullUnreadAtMessageIds();
+      const ids = ua.messageIds || [];
+      const byChat = {};
+      if (ids.length) {
+        const mm = await client.pullMessagesByIds(ids);
+        for (const m of Object.values(mm.messages || {})) {
+          const cid = String(m.chatId || '');
+          if (!byChat[cid]) byChat[cid] = [];
+          byChat[cid].push(String(m.id));
+        }
+      }
+      const chats = Object.entries(byChat).map(([chat_id, message_ids]) => ({ chat_id, count: message_ids.length, message_ids }))
+        .sort((a, b) => b.count - a.count);
+      return json(res, 200, { message_count: ids.length, chat_count: chats.length, message_ids: ids,
+        chats, unread_at_chat_ids: chats.map(c => c.chat_id), message_thread_ids: ua.messageThreadIds || {} });
+    }
     if (u.pathname === '/api/messages') {
       if (!client) return json(res, 401, { error: 'no session' });
       const chatId = u.searchParams.get('chat_id');

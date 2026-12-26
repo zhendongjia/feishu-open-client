@@ -662,3 +662,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第38轮：桌面消息翻译。协议 TRANSLATE_MESSAGES_V2=126；关键：messageContexts 是 map<messageId,TranslateContext>（非array；messageContextsV2 array单独用无结果），配 messageIds+translateSource=MANUAL_TRANSLATE；messageContext targetLanguage=en 成功, en-US error_code1。响应TranslateInfo：language en,isOrigin false,error0,content(TextContent文字在richText，text字段为空→用decodeMessageContent fallback) 91字符。新增 MultipipeClient.translateMessages、POST /api/translate、UI翻译按钮+译文面板(translationsByMessage)、CLI translate；实测200,1条,textLen91。evidence translate-message-success.json。
 
+
+第39轮：桌面会话 @我 未读筛选。PULL_UNREAD_AT_MESSAGE_IDS(96) 无参请求返回 100 条 messageIds + messageThreadIds map；PULL_MESSAGES_BY_IDS(8) 映射 messages→chatId，得到 4 个会话：7220305290494001155(51)、7220293690949500930(44)、7215505948375203842(4)、7242135347600703516(1)。消息类型 94 TEXT+6 POST。新增 MultipipeClient.pullUnreadAtMessageIds/pullMessagesByIds、GET /api/unread_at、UI 筛选栏 @我 4 与每行 @我 N。14 离线测试与 UI 语法通过；evidence unread-at-filter.json。注意：返回恰好 100 条，疑似服务端 cap，未验证；messageThreadIds 不含 chat 映射。
+

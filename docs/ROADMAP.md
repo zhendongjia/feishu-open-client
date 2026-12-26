@@ -137,3 +137,5 @@
 - 第37轮: 单条/合并转发 + 多选 UI；cmd51/1201；pos298/299实测并召回；evidence forward-success.json。
 
 - 第38轮: 消息翻译 TRANSLATE_MESSAGES_V2(126) API/UI/CLI；messageContexts map 正确用法；evidence translate-message-success.json。
+
+- 第39轮: @我 未读筛选 PULL_UNREAD_AT_MESSAGE_IDS(96)+PULL_MESSAGES_BY_IDS(8)；100条→4 chats；evidence unread-at-filter.json。
