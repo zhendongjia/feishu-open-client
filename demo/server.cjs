@@ -472,6 +472,17 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, pin_id: pinId, chat_id: String(body.chat_id),
         message_id: body.message_id ? String(body.message_id) : null });
     }
+    if (u.pathname === '/api/translate') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      const body = await readJson(req);
+      let ids = Array.isArray(body.message_ids) ? body.message_ids.map(String) : [];
+      if (body.message_id) ids = [...new Set([...ids, String(body.message_id)])];
+      if (!ids.length) return json(res, 400, { error: 'message_id or message_ids required' });
+      const target = String(body.target_language || body.target || 'en');
+      const out = await client.translateMessages(ids, { targetLanguage: target, messageLanguage: body.message_language || '' });
+      return json(res, 200, { ok: true, message_ids: ids, target_language: target, translations: out });
+    }
     if (u.pathname === '/api/forward') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

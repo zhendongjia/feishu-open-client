@@ -91,6 +91,7 @@ node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
 node demo/cli.cjs pins <chatId> | pin <chatId> <messageId> | unpin <chatId> <messageId>
 node demo/cli.cjs forward <messageId...> --to <chatId> [--merge]
+node demo/cli.cjs translate <messageId...> [--to en]
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
 node demo/cli.cjs edit <messageId> <newText...>
 node demo/cli.cjs search <chatId> <query>
@@ -240,6 +241,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `messages.PutMergeForwardMessageRequest(1201)` (`messageIds[],toChatIds,cids,type=MESSAGE,locale`);
   UI `转发` button/多选 checkbox/`#fwddlg` target list/合并选项; CLI `forward`. Verified single
   → TEXT pos298 and merge → MERGE_FORWARD pos299, all test messages recalled (DELETED).
+- `POST /api/translate {message_id|message_ids[],target_language?}`: `TRANSLATE_MESSAGES_V2(126)`;
+  requires `messageContexts` **map** keyed by message id (not array), `translateSource=MANUAL_TRANSLATE`;
+  target language `en` works (en-US → error_code 1). UI 翻译 button + translation panel; CLI translate.
+  Verified 1 TranslateInfo, language=en, isOrigin=false, error_code=0, decoded text 91 chars.
 - `GET /api/reactions[?message_id=...|?chat_id=...]`: gateway `PULL_REACTIONS(24)`; returns
  message_reactions + self_reaction_status. Verified THUMBSUP×1 and HEART 1→0 on known messages.
 - `POST /api/reaction` `{message_id, reaction_type, action:'add'|'remove'}`: gateway

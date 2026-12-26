@@ -53,6 +53,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **Forwarding + multi-select**: single `PUT_TRANSMIT_MESSAGE(51)` → TEXT (pos298), merged
   `PUT_MERGE_FORWARD_MESSAGE(1201)` → MERGE_FORWARD (pos299); UI checkboxes + 转发 target dialog
   + 合并选项, CLI `forward`; test messages recalled (DELETED).
+- **Message translation**: `TRANSLATE_MESSAGES_V2(126)` with `messageContexts` map keyed by
+  message id (`targetLanguage=en`; en-US returns errCode 1); `/api/translate`, UI 翻译 (译文面板),
+  CLI `translate`; verified 1 translation, error_code 0, decoded text 91 chars.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start

@@ -84,6 +84,7 @@ let reactionsByMessage = {};
 let pinnedByMessage = {};
 let selectedMessageIds = new Set();
 let forwardMessageIds = [];
+let translationsByMessage = {};
 let allChatRows = [];
 let chatFilter = 'all';
 let currentMessages = [];
@@ -208,6 +209,10 @@ function renderMessages(list) {
     h.appendChild(rb);
     const fwb = document.createElement('button'); fwb.textContent = '转发'; fwb.style.marginLeft = '4px'; fwb.title = '转发这条消息';
     fwb.onclick = () => openForwardDialog([m.id]); h.appendChild(fwb);
+    if (m.text) {
+      const trb = document.createElement('button'); trb.textContent = '翻译'; trb.style.marginLeft = '4px'; trb.title = '翻译这条消息';
+      trb.onclick = () => translateMessage(m); h.appendChild(trb);
+    }
     if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
       const db = document.createElement('button'); db.textContent = '撤回'; db.style.marginLeft = '4px';
       db.onclick = async () => {
@@ -291,7 +296,12 @@ function renderMessages(list) {
         body.appendChild(sb);
       }
     }
-    div.appendChild(h); div.appendChild(body); $('#messages').appendChild(div);
+    div.appendChild(h); div.appendChild(body);
+    const tr = translationsByMessage[m.id];
+    if (tr) { const td = document.createElement('div'); td.className = 'translation';
+      td.style.cssText = 'margin-top:6px;padding:6px 8px;border-left:3px solid #1f6feb;background:#f1f6ff;white-space:pre-wrap';
+      td.textContent = '译文 (' + tr.language + '): ' + tr.text; div.appendChild(td); }
+    $('#messages').appendChild(div);
   }
 }
 async function loadMessages(chatId) {
@@ -505,6 +515,27 @@ async function doForwardTo(targetId) {
     if (String(targetId) === String(currentChat)) await loadMessages(currentChat);
     $('#meta').textContent += ' · 已转发 ' + j.results.length + ' 条 → ' + targetId;
   } catch (e) { alert('转发失败：' + e.message); }
+}
+async function translateMessage(m) {
+  const target = prompt('翻译为语言代码（如 en / zh / ja）', 'en');
+  if (!target) return;
+  try {
+    const r = await fetch('/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message_id: m.id, target_language: target.trim() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    const tr = (j.translations || [])[0];
+    if (!tr || tr.error_code) throw new Error(tr && tr.error_message ? tr.error_message : '翻译失败');
+    translationsByMessage[m.id] = tr;
+    let el = null;
+    for (const q of document.querySelectorAll('.msg')) if (q.dataset.id === String(m.id)) { el = q; break; }
+    if (el) {
+      el.querySelectorAll('.translation').forEach(e => e.remove());
+      const td = document.createElement('div'); td.className = 'translation';
+      td.style.cssText = 'margin-top:6px;padding:6px 8px;border-left:3px solid #1f6feb;background:#f1f6ff;white-space:pre-wrap';
+      td.textContent = '译文 (' + tr.language + '): ' + tr.text; el.appendChild(td);
+    }
+  } catch (e) { alert('翻译失败：' + e.message); }
 }
 async function toggleReaction(messageId, type) {
   if (!currentChat) return;

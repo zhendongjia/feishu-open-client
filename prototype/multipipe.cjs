@@ -7,6 +7,7 @@
 // POST /im/gateway/ reads (70007, 70006, 64) and never sends messages.
 'use strict';
 const { encode, decode, serverRoot, clientRoot } = require('./codec.cjs');
+const { decodeMessageContent } = require('./content.cjs');
 
 // Minimal protobuf wire reader used for 11021 search responses: their 8.12
 // response schema (newer than our captured clientRoot SearchResult) differs;
@@ -252,6 +253,23 @@ class MultipipeClient {
     return await this.call(1201, 'messages.PutMergeForwardMessageRequest', {
       messageIds: (messageIds || []).map(String), toChatIds: [String(toChatId)],
       cids: { [String(toChatId)]: c }, type: 'MESSAGE', locale,
+    });
+  }
+
+  /** Translate messages (TRANSLATE_MESSAGES_V2=126). messageContexts is a map keyed by message id. */
+  async translateMessages(messageIds, { targetLanguage = 'en', messageLanguage = '', translateSource = 'MANUAL_TRANSLATE' } = {}) {
+    const ids = (messageIds || []).map(String);
+    if (!ids.length) throw new Error('messageIds required');
+    const contexts = {};
+    for (const id of ids) contexts[id] = { messageId: id, targetLanguage, ...(messageLanguage ? { messageLanguage } : {}) };
+    const out = await this.call(126, 'translate.TranslateMessagesV2Request', {
+      messageIds: ids, translateSource, messageContexts: contexts,
+    });
+    return (out.translateInfos || []).map(ti => {
+      let text = '';
+      try { text = decodeMessageContent({ type: ti.messageType, content: ti.content }).text; } catch {}
+      return { message_id: ti.messageId || '', language: ti.language || '', is_origin: !!ti.isOrigin,
+        error_code: Number(ti.errCode || 0), error_message: ti.errMsg || '', text, content_length: ti.content ? ti.content.length : 0 };
     });
   }
 

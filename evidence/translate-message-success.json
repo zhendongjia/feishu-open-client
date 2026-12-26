@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop message translation (TRANSLATE_MESSAGES_V2=126)",
+  "request_requirements": {
+    "messageIds": ["7723656154324143326"],
+    "translateSource": "MANUAL_TRANSLATE",
+    "messageContexts": "map<messageId, TranslateContext> with {messageId, messageLanguage:'zh-CN', targetLanguage:'en'}",
+    "notes": ["messageContextsV2 array alone returned 0 translateInfos; messageContexts map is required", "targetLanguage must be 'en' (en-US returned errCode 1)", "messageContexts is a map, not a single object"]
+  },
+  "result": {"http": 200, "count": 1, "language": "en", "is_origin": false, "error_code": 0, "text_length": 91, "decoded_from": "TranslateInfo.content (TextContent with richText; text field empty → content.decodeMessageContent richText fallback)"},
+  "api": "POST /api/translate {message_id|message_ids[], target_language?}",
+  "ui": "message header 翻译 button → prompt target language (default en) → translation panel below message (stored in translationsByMessage)",
+  "cli": "translate <messageId...> [--to en]",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}
