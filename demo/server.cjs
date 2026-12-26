@@ -293,6 +293,32 @@ const server = http.createServer(async (req, res) => {
       const out = await client.recallMessage(body.message_id);
       return json(res, 200, { ok: true, message_id: body.message_id, result: out.message || '' });
     }
+    if (u.pathname === '/api/send_image') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.chat_id || !body.image_key) return json(res, 400, { error: 'chat_id and image_key required (upload is not implemented yet; reuse an existing image_key)' });
+      const out = await client.sendImageMessage(body.chat_id, body.image_key, {
+        thumbnailKey: body.thumbnail_key, rootId: body.root_id, parentId: body.parent_id,
+        isReplyInThread: !!body.is_reply_in_thread,
+      });
+      const m = out.message || {};
+      return json(res, 200, { ok: true, message_id: m.id, chat_id: m.chatId, position: m.position, type: m.type });
+    }
+    if (u.pathname === '/api/send_file') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.chat_id || !body.file_key || !body.file_name) return json(res, 400, { error: 'chat_id, file_key and file_name required (upload is not implemented yet; reuse an existing file_key)' });
+      const out = await client.sendFileMessage(body.chat_id, body.file_key, body.file_name, {
+        fileSize: body.file_size, fileMime: body.file_mime, rootId: body.root_id, parentId: body.parent_id,
+        isReplyInThread: !!body.is_reply_in_thread,
+      });
+      const m = out.message || {};
+      return json(res, 200, { ok: true, message_id: m.id, chat_id: m.chatId, position: m.position, type: m.type });
+    }
     if (u.pathname === '/api/read') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

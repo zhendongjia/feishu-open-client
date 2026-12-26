@@ -102,3 +102,4 @@
 `n- 查 search.v2 替代入口：本地只有 53211 TCP（非HTTP/CDP）和 51470 UDP，无可复用 bridge；服务端搜索仍缺。
 - 表情回应读：PULL_REACTIONS24 OK（THUMBSUP×1，selfReactionStatus）；/api/reactions + CLI reactions。写反应未做。证据 evidence/reactions-success.json。
 - 实时推送打通！Frontier ws/v2(ticket+access_key)→PUSH_MESSAGES6；frontier.cjs + SSE /api/events + UI EventSource；SSE 实测发 7723601303435218138 pos281→push_messages收到。证据 evidence/frontier-push-success.json。
+`n- 第3轮: IMAGE/FILE send via existing key 打通（imageKey+field10/thumbnailKey；fileKey+fileName），API+CLI+UI，证据 image-send-success/file-send-success。本地上传仍缺。

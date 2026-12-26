@@ -50,6 +50,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   search <chatId> <query...>
   position <chatId>
   send <chatId> <text...> [--root <messageId>] [--at <userId>]
+  send-image <chatId> <imageKey> [--root <messageId>] [--thumbnail <imageKey>]
+  send-file <chatId> <fileKey> <fileName...> [--root <messageId>]
   recall <messageId>
   read <chatId>
   image <chatId> <messageId> <outFile>
@@ -135,6 +137,24 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (root) body.root_id = root;
     if (at) body.at_user_ids = [at];
     out(await api('POST', '/api/send', body)); return;
+  }
+  if (cmd === 'send-image' || cmd === 'send_image') {
+    const chatId = rest.shift(); const imageKey = rest.shift();
+    if (!chatId || !imageKey) throw new Error('chatId and imageKey required');
+    const root = takeFlag('--root', null), thumbnail = takeFlag('--thumbnail', null);
+    const body = { chat_id: chatId, image_key: imageKey };
+    if (root) body.root_id = root;
+    if (thumbnail) body.thumbnail_key = thumbnail;
+    out(await api('POST', '/api/send_image', body)); return;
+  }
+  if (cmd === 'send-file' || cmd === 'send_file') {
+    const chatId = rest.shift(); const fileKey = rest.shift();
+    const root = takeFlag('--root', null);
+    const fileName = rest.join(' ');
+    if (!chatId || !fileKey || !fileName) throw new Error('chatId, fileKey and fileName required');
+    const body = { chat_id: chatId, file_key: fileKey, file_name: fileName };
+    if (root) body.root_id = root;
+    out(await api('POST', '/api/send_file', body)); return;
   }
   if (cmd === 'recall') {
     const id = rest[0]; if (!id) throw new Error('messageId required');

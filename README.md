@@ -15,7 +15,8 @@ The IM core loop works end-to-end against the authorized test account:
 - **Full history** via `PULL_MESSAGES_BY_POSITIONS(43)` (chunked at 300 positions)
 - Text send, quote reply, @ mentions, recall
 - Unread→read state (verified 1→0 on an unread chat)
-- Inline image previews, original image download + AES-GCM decrypt, original FILE download
+- Inline image previews, image send via existing image_key, original image download + AES-GCM
+  decrypt, original FILE download, file send via existing file_key
 - Local full-history search
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
 - Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
@@ -63,7 +64,10 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - Chat list: `PULL_CHATS_BY_IDS(64)`; P2P names: `PULL_CHAT_CHATTERS(44)`
 - History: `PULL_MESSAGES_BY_POSITIONS(43)` over `0..lastMessagePosition` in ≤300 chunks
 - Send: `PUT_MESSAGE(5)`; delete/recall: `DELETE_MESSAGE(9)`; read: `PUT_READ_MESSAGES(40)`
-- Image: CDN download + AES-256-GCM (last 16 bytes = tag)
+- Image: CDN download + AES-256-GCM (last 16 bytes = tag); send `PUT_MESSAGE(5)` type IMAGE with
+  `Content.imageKey` (field 2) + field 10 = imageKey (the descriptor calls it `cryptoToken`;
+  reference plugin calls it `thumbnailKey`)
+- File: send `PUT_MESSAGE(5)` type FILE with existing `Content.fileKey` + `fileName` (verified)
 - File original: `internal-api-lark-file.feishu.cn/uni_api/download/file?data=...`
 - Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key → `PUSH_MESSAGES(6)`
 - Extras: `LIST_CALENDAR_LIST(1000050)`, `LIST_CALENDAR_EVENTS(1010048)` (FIRST_SCREEN),
@@ -90,7 +94,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 ## Known gaps (open work)
 
 - Server-side message search endpoint not found yet; search is local full-history filtering.
-- Upload/send of images and files is not implemented (download/decrypt is).
+- Local-file upload to obtain a new image_key/file_key is not implemented; IMAGE/FILE send by
+  reusing existing image_key/file_key works (verified self chat).
 - Avatar CDN host was not resolvable from the test machine, so avatars are not rendered.
 - Some complex message types (CARD / rich POST) are rendered approximately.
 - Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.

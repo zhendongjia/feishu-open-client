@@ -131,6 +131,20 @@ function renderMessages(list) {
       a.href = '/api/image?chat_id=' + encodeURIComponent(currentChat || '') + '&message_id=' + encodeURIComponent(m.id || '');
       a.target = '_blank'; a.textContent = '查看原图'; a.style.display = 'inline-block'; a.style.marginTop = '4px';
       body.appendChild(a);
+      if (m.media.image_key) {
+        const sb = document.createElement('button'); sb.textContent = '再次发送图片'; sb.style.marginLeft = '8px';
+        sb.onclick = async () => {
+          if (!currentChat || !confirm('向当前会话再发送这张图片？')) return;
+          try {
+            const r = await fetch('/api/send_image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: currentChat, image_key: m.media.image_key }) });
+            const j = await r.json().catch(()=>({}));
+            if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+            await loadMessages(currentChat);
+            $('#meta').textContent += ' · 已发送图片 ' + j.message_id;
+          } catch (e) { alert('发送图片失败：' + e.message); }
+        };
+        body.appendChild(sb);
+      }
     }
     if (m.media && m.media.kind === 'file') {
       const a = document.createElement('a');
@@ -138,6 +152,20 @@ function renderMessages(list) {
       a.textContent = '下载文件'; a.style.display = 'inline-block'; a.style.marginTop = '4px';
       if (m.media.name) a.download = m.media.name;
       body.appendChild(a);
+      if (m.media.key) {
+        const sb = document.createElement('button'); sb.textContent = '再次发送文件'; sb.style.marginLeft = '8px';
+        sb.onclick = async () => {
+          if (!currentChat || !confirm('向当前会话再发送这个文件？')) return;
+          try {
+            const r = await fetch('/api/send_file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: currentChat, file_key: m.media.key, file_name: m.media.name || 'file', file_size: m.media.size, file_mime: m.media.mime }) });
+            const j = await r.json().catch(()=>({}));
+            if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+            await loadMessages(currentChat);
+            $('#meta').textContent += ' · 已发送文件 ' + j.message_id;
+          } catch (e) { alert('发送文件失败：' + e.message); }
+        };
+        body.appendChild(sb);
+      }
     }
     div.appendChild(h); div.appendChild(body); $('#messages').appendChild(div);
   }

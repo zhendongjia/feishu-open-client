@@ -9,9 +9,14 @@ Known gaps to close before calling the client complete:
 
 - [ ] Server-side message search (search.v2 via `lark_sdk_invoke_v2` / bridge or another route;
       current search is local full-history filtering)
-- [ ] Image upload + IMAGE send (existing ImageV2 key rejected by PUT_MESSAGE; gateway upload
-      commands 1070014/31 returned `command not found`)
-- [ ] File upload + FILE send
+- [x] IMAGE send reusing an existing ImageV2 image_key: `Content.imageKey` + wire field 10 set to
+      imageKey (descriptor: `cryptoToken`; reference plugin: `thumbnailKey`). Verified self
+      positions 282 and 283, type IMAGE, readback crypto/imageKeys; /api/send_image + UI button.
+- [ ] Image upload from a local file / obtaining a brand-new image_key (gateway upload commands
+      1070014/31 returned `command not found`; reference uses Official API app credentials)
+- [x] FILE send reusing an existing file_key: `Content.fileKey` + `fileName` via PUT_MESSAGE(5).
+      Verified self positions 284 and 285; /api/send_file + UI 再次发送文件.
+- [ ] File upload from a local file / obtaining a brand-new file_key
 - [ ] Avatar fetch/render (avatar urls use p*.pstatp.com which did not resolve in the test env)
 - [ ] Message coverage: CARD, complex POST, thread fields, edited/deleted states, replies etc.
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display (THUMBSUP toggle;

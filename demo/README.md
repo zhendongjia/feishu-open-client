@@ -123,6 +123,15 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/image?chat_id=...&message_id=...`: downloads `ImageSetV2.imageKey` from
   `s1-imfile.feishucdn.com/static-resource/image/<key>` (s3 fallback), decrypts AES-256-GCM
   (`crypto.secret`/`nonce`, tag = last 16 bytes), returns full-resolution JPEG. UI has a 查看原图 link.
+- `POST /api/send_image` `{chat_id, image_key, thumbnail_key?, root_id?}`: IMAGE send via
+  `PUT_MESSAGE(5)` using an **existing** image_key. Required content: imageKey (field 2) + field 10
+  set to imageKey (our descriptor names field 10 `cryptoToken`; reference feishu-user-plugin calls
+  it thumbnailKey). Verified 2026-12-26: self message position 282 then API message position 283,
+  type IMAGE, readback has imageKey + crypto; the history count grew 283→284. UI image messages have
+  a 再次发送图片 button. Local-file upload for a brand-new image_key is not implemented.
+- `POST /api/send_file` `{chat_id, file_key, file_name, file_size?, file_mime?, root_id?}`: FILE send
+  via `PUT_MESSAGE(5)` using an **existing** file_key. Verified self positions 284 and 285, type
+  FILE, readback fileName/size; count grew 285→286. UI file messages have a 再次发送文件 button.
 - `GET /api/file?chat_id=...&message_id=...`: original FILE bytes via
   `internal-api-lark-file.feishu.cn/uni_api/download/file?data=<JSON>` where
   `data = {src:{scene_type:1,im_ext:{chat_id:"0"},entity_id:<messageId>},ext:{},file_key:<key>}`.

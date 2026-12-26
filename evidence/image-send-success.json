@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-26",
+  "command": 5,
+  "type": "IMAGE",
+  "wire_finding": "Content.imageKey (field 2) plus wire field 10 set to the same imageKey. Our 8.12 descriptor names field 10 cryptoToken; public feishu-user-plugin v1.3.9 calls it thumbnailKey. Image width/height/mime optional.",
+  "source_image_key_length": 43,
+  "direct_client_test": {"message_id": "7723604310617001247", "position": 282, "http": 200, "type": "IMAGE", "readback_imageKey_len": 43, "readback_crypto": true, "readback_images": 5},
+  "api_test": {"endpoint": "POST /api/send_image", "message_id": "7723604507413744943", "position": 283, "type": "IMAGE", "before_count": 283, "after_count": 284, "last_position_after": 283},
+  "files": ["prototype/multipipe.cjs sendImageMessage", "demo/server.cjs /api/send_image", "demo/cli.cjs send-image", "demo/public/index.html 再次发送图片"],
+  "reference": "https://github.com/EthanQC/feishu-user-plugin CHANGELOG v1.3.9 B.1",
+  "limitation": "Reuses an existing image_key; local-file upload (new image_key) is not implemented."
+}

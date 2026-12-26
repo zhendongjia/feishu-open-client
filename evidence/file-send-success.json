@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "command": 5,
+  "type": "FILE",
+  "content_required": ["fileKey (wire field 6)", "fileName (wire field 11)"],
+  "source_file": {"message_id": "7231883539615105027", "fileKey_len": 44, "name_len": 17, "size": 27631588},
+  "direct_client_test": {"message_id": "7723604644869442866", "position": 284, "http": 200, "type": "FILE", "readback_fileKey_len": 44, "readback_name_len": 17, "readback_size": 27631588},
+  "api_test": {"endpoint": "POST /api/send_file", "message_id": "7723604759709486313", "position": 285, "type": "FILE", "before_count": 285, "after_count": 286, "last_position_after": 285},
+  "files": ["prototype/multipipe.cjs sendFileMessage", "demo/server.cjs /api/send_file", "demo/cli.cjs send-file", "demo/public/index.html 再次发送文件"],
+  "limitation": "Reuses an existing file_key; local-file upload (new file_key) is not implemented."
+}

@@ -114,6 +114,44 @@ class MultipipeClient {
     return out;
   }
 
+  /**
+   * User-authorized IMAGE send via PUT_MESSAGE(5), verified 2026-12-26.
+   * The gateway requires both Content.imageKey (field 2) and a thumbnail key in
+   * wire field 10. Our 8.12 descriptor calls field 10 `cryptoToken` (string);
+   * the public feishu-user-plugin research calls the same wire field
+   * `thumbnailKey`. Defaulting it to imageKey is accepted by Feishu.
+   */
+  async sendImageMessage(chatId, imageKey, { thumbnailKey = null, rootId, parentId, isReplyInThread = false } = {}) {
+    if (!imageKey) throw new Error('imageKey is required');
+    const cid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+    const type = serverRoot.lookupEnum('entities.Message.Type').values.IMAGE;
+    const content = { imageKey: String(imageKey), cryptoToken: String(thumbnailKey || imageKey) };
+    const req = { type, content, chatId: String(chatId), cid, isNotified: false };
+    if (rootId) { req.rootId = String(rootId); req.parentId = String(parentId || rootId); }
+    else if (parentId) req.parentId = String(parentId);
+    if (isReplyInThread) req.isReplyInThread = true;
+    return await this.call(5, 'messages.PutMessageRequest', req);
+  }
+
+  /**
+   * User-authorized FILE send via PUT_MESSAGE(5), verified 2026-12-26.
+   * Existing fileKey + fileName is enough (fileSize/fileMime are optional).
+   */
+  async sendFileMessage(chatId, fileKey, fileName, { fileSize = null, fileMime = null, rootId, parentId, isReplyInThread = false } = {}) {
+    if (!fileKey) throw new Error('fileKey is required');
+    if (!fileName) throw new Error('fileName is required');
+    const cid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+    const type = serverRoot.lookupEnum('entities.Message.Type').values.FILE;
+    const content = { fileKey: String(fileKey), fileName: String(fileName) };
+    if (fileSize != null) content.fileSize = Number(fileSize);
+    if (fileMime) content.fileMime = String(fileMime);
+    const req = { type, content, chatId: String(chatId), cid, isNotified: false };
+    if (rootId) { req.rootId = String(rootId); req.parentId = String(parentId || rootId); }
+    else if (parentId) req.parentId = String(parentId);
+    if (isReplyInThread) req.isReplyInThread = true;
+    return await this.call(5, 'messages.PutMessageRequest', req);
+  }
+
   /** User-authorized write: DELETE_MESSAGE(9) a message in a test chat. */
   async recallMessage(messageId) {
     return await this.call(9, 'messages.DeleteMessageRequest', { id: String(messageId) });
