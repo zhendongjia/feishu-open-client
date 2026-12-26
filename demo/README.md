@@ -140,6 +140,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   enableUserComplete:true} → 81 items (all completedMilliTime>0, due 32, hasMore=true). API returns
   guid/summary/completed_time/due_time/start_time/category; header 任务 dialog; CLI todos.
   Note: completedMilliTime is ms; dueTime seconds. startPosition/lastId did not change the page.
+- `GET /api/docs_history?count=30`: `docs.PullDocsHistoryRequest(14009)` {beginTime:0,count} →
+  `{docs, total, hasMore, nextTime}`; DocHistory fields url/docType/strDocType/title/docId/updateTime/
+  openTime/... Verified 20 docs (total20, hasMore=false; WIKI17/SHEET2/DOCX1), all https; UI 云文档
+  dialog renders links; CLI docs-history.
 - `GET /api/favorites?count=50&last_id=0`: `PULL_FAVORITES(503)` → FavObject {id,createTime,type,
   content}. content decodes as full `entities.Message` (via entities.Message decoder + messageForApi).
   Verified 2 favorites (FILE + TEXT summaries); header 收藏 button opens #favdlg; CLI favorites.

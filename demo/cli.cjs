@@ -48,6 +48,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   profile [userId]
   favorites [--count N]
   todos [--count N]
+  docs-history [--count N]
   favorite <chatId> <messageId...> [--merge]
   unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
@@ -140,6 +141,14 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'unfavorite') {
     if (!rest.length) throw new Error('favoriteId required');
     out(await api('POST', '/api/unfavorite', { favorite_ids: rest }));
+    return;
+  }
+  if (cmd === 'docs-history') {
+    const count = takeFlag('--count', '30');
+    const j = await api('GET', '/api/docs_history?count=' + encodeURIComponent(count));
+    if (JSON_MODE) return out(j);
+    console.log(`docs-history: ${j.count} / total ${j.total} has_more=${j.has_more}`);
+    for (const d of j.docs || []) console.log(`${d.doc_type || '?'}  ${d.title || d.doc_id}  ${d.url}`);
     return;
   }
   if (cmd === 'todos') {

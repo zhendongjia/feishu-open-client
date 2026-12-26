@@ -253,6 +253,9 @@ class MultipipeClient {
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }
+  async pullDocsHistory({ beginTime = 0, count = 20 } = {}) {
+    return await this.call(14009, 'docs.PullDocsHistoryRequest', { beginTime: Number(beginTime) || 0, count: Number(count) || 20 });
+  }
 
   async pullThreadsByIds(threadIds, { lastMessageCount = 0 } = {}) {
     const req = { threadIds: (threadIds || []).map(String) };

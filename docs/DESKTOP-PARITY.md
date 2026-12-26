@@ -15,7 +15,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 邮箱 | ⬜ | separate mail module; not started |
 | 日历 | 🟡 | calendar list/events API/CLI + full sync (2414); UI header 日历 dialog (3 calendars, first-screen agenda 17 events); month view/create pending |
 | 视频会议 | ⬜ | not started |
-| 云文档 | ⬜ | docs/drive not started |
+| 云文档 | 🟡 | recent docs history PULL_DOCS_HISTORY(14009): 20 docs (WIKI17/SHEET2/DOCX1), UI 云文档 dialog + links, CLI docs-history; drive tree/editing pending |
 | 通讯录 | 🟡 | chats/profile + member list dialog (/api/chatters: 55/1) + contact profile cards (资料 button / member click); address book UI still missing |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | ⬜ | not started |

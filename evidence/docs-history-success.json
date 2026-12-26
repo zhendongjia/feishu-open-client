@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop 云文档 module — read-only recent docs history",
+  "command": 14009,
+  "request": "docs.PullDocsHistoryRequest {beginTime:0, count:20}",
+  "response": "docs.PullDocsHistoryResponse {docs:DocHistory[], total, hasMore, nextTime}",
+  "doc_fields": ["url", "docType", "strDocType", "title", "docId", "updateTime", "openTime", "createUid", "editUid", "isCrossTenant"],
+  "result": {
+    "count": 20, "total": 20, "has_more": false,
+    "types": {"WIKI": 17, "SHEET": 2, "DOCX": 1},
+    "urls_all_https": true,
+    "title_lengths_sample": [10, 10, 10],
+    "time_scale": "openTime/updateTime are 10-digit epoch seconds (UI todoDate handles seconds)"
+  },
+  "api": "GET /api/docs_history?count=30 -> {count,total,has_more,next_time,docs:[{doc_id,title,url,doc_type,update_time,open_time,is_cross_tenant,create_uid,edit_uid}]}",
+  "ui": "header 云文档 button -> #docsdlg; 最近云文档 list with title/type/open-update time/docId and 打开文档 https link (target=_blank rel=noopener)",
+  "cli": "docs-history [--count N] (verified: docs-history: 20 / total 20 has_more=false)",
+  "read_only": true,
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

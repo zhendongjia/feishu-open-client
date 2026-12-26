@@ -74,6 +74,8 @@ The IM core loop works end-to-end against the authorized test account:
   UI 收藏 dialog + per-message toggle + multi-select 收藏选中, CLI `favorites|favorite|unfavorite`.
 - **任务 module (read-only)**: `GET_TODO_ITEMS(1050006)` → 81 todos (all completed, due 32);
   `/api/todos`, header 任务 dialog, CLI `todos`; single page `has_more=true`, pagination unclear.
+- **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
+  (WIKI17/SHEET2/DOCX1, https links); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
 - CLI and a thin Emacs client over the same local HTTP API
 
 ## Quick start

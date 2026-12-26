@@ -214,6 +214,16 @@ const server = http.createServer(async (req, res) => {
       });
       return json(res, 200, { chats });
     }
+    if (u.pathname === '/api/docs_history') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 30)));
+      const out = await client.pullDocsHistory({ count });
+      const docs = (out.docs || []).map(d => ({ doc_id: d.docId || '', title: d.title || '', url: d.url || '',
+        doc_type: d.strDocType || d.docType || '', update_time: Number(d.updateTime || 0), open_time: Number(d.openTime || 0),
+        is_cross_tenant: !!d.isCrossTenant, create_uid: String(d.createUid || ''), edit_uid: String(d.editUid || '') }));
+      return json(res, 200, { count: docs.length, total: Number(out.total || 0), has_more: !!out.hasMore,
+        next_time: out.nextTime || 0, docs });
+    }
     if (u.pathname === '/api/todos') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 100)));

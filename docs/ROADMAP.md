@@ -157,3 +157,5 @@
 - 第47轮: 成员列表(55/1) + 消息详情 + 复制文本 UI；evidence message-info-members-success.json。
 
 - 第48轮: 联系人资料卡（/api/profile）UI；negative: mark-unread via 40 invalid, contacts 1104013 502；evidence profile-card-success.json。
+
+- 第49轮: 云文档(最近)只读 PULL_DOCS_HISTORY(14009) →20 docs; UI 云文档弹窗/CLI；evidence docs-history-success.json。

@@ -692,3 +692,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第48轮：联系人资料卡（资料按钮/成员行点击 → #profiledlg 调 /api/profile?user_id=）。实测 self 与群成员均返回姓名/邮箱/部门/租户/gender/描述等；14测试+语法OK；evidence profile-card-success.json。负结果：① PUT_READ_MESSAGES(40) maxPosition=readPosition-1 后 readPosition仍300，不能回退标记未读；② 重试 contact.PullVisibleDepartmentStructure(1104013)（dep '',0,1,真实deptId +正确tenant）仍全部502，通讯录地址簿未接入。
 
+
+第49轮：桌面云文档（最近）只读模块。PULL_DOCS_HISTORY(14009) docs.PullDocsHistoryRequest{beginTime:0,count:20} → 20 docs,total20,hasMore false；类型 WIKI17/SHEET2/DOCX1；url全部https；openTime/updateTime 10位秒。新增 Multipipe pullDocsHistory、GET /api/docs_history、header「云文档」按钮→#docsdlg（标题/类型/打开+更新时间/docId/打开文档链接 target_blank rel noopener）、CLI docs-history。14测试+语法OK；evidence docs-history-success.json。只读，无写操作。
+
