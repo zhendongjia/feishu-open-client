@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop chat member list + message detail + copy message text",
+  "member_list": {
+    "api": "GET /api/chatters?chat_id= (already existing)",
+    "verified_live": {"7712011888304884996": 55, "7219294446960836612": 1},
+    "ui": "chatTabs 成员 button -> #memdlg; sorted list with name/id/type, marks (我), header 成员 N from loadChatters; /api/chatters refetched on open"
+  },
+  "message_info": {
+    "ui": "each message 详情 button -> #infodlg: id, chat, type/status, sender, create time, position, thread/root/parent, reply counts, edit metadata, up-to-4000-char body; own NORMAL message also includes read/unread counts from /api/read_state",
+    "copy": "m.text messages get 复制 button -> navigator.clipboard.writeText with textarea/execCommand fallback; updates meta line",
+    "note": "no new protocol; combines messageForApi fields + PULL_MESSAGE_READ_STATE(12) result"
+  },
+  "verification": "14 offline tests passed; UI/server/cli syntax OK; /api/chatters member counts verified live (55 / 1); read_state verified prior round; clipboard not exercised in a browser",
+  "read_only": true
+}

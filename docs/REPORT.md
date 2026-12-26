@@ -686,3 +686,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第46轮：桌面任务只读模块。GET_TODO_ITEMS(1050006) todo.GetTodoItemsRequest{count:100,itemType:DEFAULT,enableUserComplete:true} → 81 items(TODO), hasMore true, 81带completedMilliTime, due32。时间：completedMilliTime ms(1692020891423)，dueTime秒(1686132000)，UI todoDate兼容。尝试 startPosition81/lastId 首页 guid 仍返回同81条，hasMore true，分页语义未明；itemType COMPLETED20, DELETED0。新增 Multipipe getTodoItems、GET /api/todos、header 任务按钮 + #tododlg 任务弹窗、CLI todos。14测试+语法OK；evidence todos-list-success.json。只读，无写操作。
 
+
+第47轮：群成员列表 + 消息详情 + 复制文本。复用 /api/chatters：群7712011888304884996 55人、self 1人（实时验证）；chatTabs 成员N按钮→#memdlg，按姓名排序并标（我）。每条消息加 详情按钮→#infodlg 显示 id/chat/type/status/sender/create time/position/thread/root/parent/reply counts/edit metadata/正文(<=4000)；own NORMAL 消息附 read_state 已读/未读数；文本消息加 复制按钮 navigator.clipboard（fallback textarea execCommand）。纯 UI 功能无新协议；14测试+语法OK；evidence message-info-members-success.json。headless Chrome DOM 仍未截图验证。
+

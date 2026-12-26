@@ -16,7 +16,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 日历 | 🟡 | calendar list/events API/CLI + full sync (2414); UI header 日历 dialog (3 calendars, first-screen agenda 17 events); month view/create pending |
 | 视频会议 | ⬜ | not started |
 | 云文档 | ⬜ | docs/drive not started |
-| 通讯录 | 🟡 | chatters/profile/chats only; no address book UI |
+| 通讯录 | 🟡 | chats/profile + chat member list dialog (/api/chatters: 55-member group, self 1); address book UI still missing |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | ⬜ | not started |
 | 任务 | 🟡 | read-only todo list via GET_TODO_ITEMS(1050006), 81 returned (all completed, due 32); UI 任务 dialog / CLI; create/complete/edit pending |
@@ -56,8 +56,11 @@ multi-select checkboxes + forward target dialog, and translation (TRANSLATE_MESS
 `/api/translate`, UI 翻译, CLI translate), and true in-thread replies (`isReplyInThread` +
 thread 8111/8109 read protocol; thread view sends root_id=thread root and stays in topic),
 and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回执, CLI read-state).
+- Message detail dialog (`详情`: id/type/sender/time/thread/parent/reply/edit metadata + own read count)
+  and copy text (`复制`, Clipboard API with fallback); chat member list dialog via `/api/chatters`
+  (55-member group / 1 self; marks 我; header 成员 N).
 - Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
-- Missing: copy as text/image, save to docs, mark unread, delete, remaining message-info details.
+- Missing: copy as image, save to docs, mark unread, delete, remaining message-info details.
 
 ## Media / files
 

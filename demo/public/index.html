@@ -56,7 +56,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button></div>
+    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="membersbtn" title="查看当前会话成员">成员</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -84,6 +84,17 @@
   <div id="todometa" style="color:#666;margin-bottom:6px"></div>
   <div id="todolist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('tododlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="memdlg" style="max-width:600px;padding:12px">
+  <div style="margin-bottom:8px">会话成员</div>
+  <div id="memmeta" style="color:#666;margin-bottom:6px"></div>
+  <div id="memlist" style="display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow:auto"></div>
+  <button onclick="document.getElementById('memdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="infodlg" style="max-width:760px;padding:12px">
+  <div style="margin-bottom:8px">消息详情</div>
+  <pre id="msginfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <button onclick="document.getElementById('infodlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="fwddlg" style="max-width:560px;padding:12px">
   <div style="margin-bottom:8px">转发到…</div>
@@ -248,6 +259,12 @@ function renderMessages(list) {
     const favb = document.createElement('button'); favb.className = 'favbtn'; favb.style.marginLeft = '4px';
     favb.textContent = favoriteByMessage[m.id] ? '取消收藏' : '收藏';
     favb.title = '加入/移出收藏'; favb.onclick = () => toggleFavorite(m); h.appendChild(favb);
+    const infob = document.createElement('button'); infob.textContent = '详情'; infob.style.marginLeft = '4px';
+    infob.title = '查看消息详情'; infob.onclick = () => showMessageInfo(m); h.appendChild(infob);
+    if (m.text) {
+      const cpb = document.createElement('button'); cpb.textContent = '复制'; cpb.style.marginLeft = '4px';
+      cpb.title = '复制消息文本'; cpb.onclick = () => copyMessageText(m); h.appendChild(cpb);
+    }
     if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
       const rrb = document.createElement('button'); rrb.textContent = '已读回执'; rrb.style.marginLeft = '4px';
       rrb.title = '查看这条消息的已读/未读人数'; rrb.onclick = () => showReadReceipt(m); h.appendChild(rrb);
@@ -401,6 +418,7 @@ $('#favoriteselected').onclick = favoriteSelected;
 $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
 $('#taskbtn').onclick = openTodos;
+$('#membersbtn').onclick = openMembers;
 $('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
@@ -736,6 +754,59 @@ async function openTodos() {
     }
   } catch (e) { box.textContent = '任务加载失败：' + e.message; }
 }
+async function openMembers() {
+  if (!currentChat) { alert('请先选择会话'); return; }
+  const box = $('#memlist'); box.textContent = '加载中…'; $('#memmeta').textContent = '';
+  const d = $('#memdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  try {
+    const j = await api('/api/chatters?chat_id=' + encodeURIComponent(currentChat));
+    const cs = (j.chatters || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN'));
+    $('#memmeta').textContent = '共 ' + cs.length + ' 位成员 · chat ' + currentChat;
+    box.innerHTML = '';
+    if (!cs.length) { box.textContent = '没有成员数据'; return; }
+    for (const c of cs) {
+      const div = document.createElement('div');
+      div.style.cssText = 'padding:4px 6px;border-bottom:1px solid #eef1f5';
+      div.textContent = (c.name || c.id) + (String(c.id) === String(currentUserId) ? '（我）' : '') + ' · ' + c.id + (c.type ? ' · ' + c.type : '');
+      box.appendChild(div);
+    }
+  } catch (e) { box.textContent = '成员加载失败：' + e.message; }
+}
+async function copyMessageText(m) {
+  const text = String(m.text == null ? (m.content || '') : m.text);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    $('#meta').textContent = '已复制消息 ' + m.id + ' 的文本';
+  } catch (e) { alert('复制失败：' + e.message); }
+}
+async function showMessageInfo(m) {
+  const lines = [];
+  lines.push('消息 ID: ' + (m.id || ''));
+  lines.push('会话 ID: ' + (currentChat || ''));
+  lines.push('类型/状态: ' + (m.type || '?') + (m.status ? ' · ' + m.status : ''));
+  lines.push('发送者: ' + (chatterNames[String(m.from_id)] || m.from_id || '') + ' (' + (m.from_id || '') + ')');
+  if (m.create_time) lines.push('发送时间: ' + new Date(Number(m.create_time) * 1000).toLocaleString());
+  lines.push('位置: ' + (m.position == null ? '' : m.position));
+  lines.push('thread_id: ' + (m.thread_id || '-'));
+  lines.push('root_id: ' + (m.root_id || '-'));
+  lines.push('parent_id: ' + (m.parent_id || '-'));
+  lines.push('回复数: ' + (Number(m.reply_count) || 0) + ' · 话题回复数: ' + (Number(m.thread_reply_count) || 0) + ' · 话题位置: ' + (Number(m.thread_position) || 0));
+  lines.push('编辑: ' + (m.is_edited ? '是' : '否') + ' · edit_version ' + (m.edit_version || 0) + (m.edit_time_ms ? ' · ' + new Date(Number(m.edit_time_ms)).toLocaleString() : ''));
+  if (m.text) lines.push('正文:\n' + (m.text.length > 4000 ? m.text.slice(0, 4000) + '\n… (truncated)' : m.text));
+  if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
+    try {
+      const j = await api('/api/read_state?chat_id=' + encodeURIComponent(currentChat) + '&message_id=' + encodeURIComponent(m.id));
+      const st = (j.read_states || {})[String(m.id)];
+      if (st) lines.push('已读: ' + st.read_count + ' · 未读: ' + st.unread_count);
+    } catch {}
+  }
+  $('#msginfo').textContent = lines.join('\n');
+  const d = $('#infodlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
 async function showReadReceipt(m) {
   try {
     const j = await api('/api/read_state?chat_id=' + encodeURIComponent(currentChat) + '&message_id=' + encodeURIComponent(m.id));
@@ -765,6 +836,7 @@ async function loadChatters(chatId) {
       chatterNames[String(c.id)] = c.name || c.id;
       const o = document.createElement('option'); o.value = c.id; o.textContent = c.name || c.id; sel.appendChild(o);
     }
+    const mb = $('#membersbtn'); if (mb) mb.textContent = '成员 ' + (j.chatters || []).length;
   } catch (e) { sel.innerHTML = '<option value="">@提及不可用</option>'; }
 }
 $('#search').onclick = async () => {

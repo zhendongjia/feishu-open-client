@@ -198,6 +198,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `{pairs:[{chatId,messageId}],needUsers:true}` → readStates map {readUserIds,unreadUserIds,readCount,
   unreadCount,lastUserReadInfo}. Verified own group message read=36/unread=17, self read=1/unread=0;
   other-user group message has empty readStates. UI 已读回执 button on own NORMAL messages; CLI read-state.
+- UI 详情 button opens #infodlg (message id/type/sender/time/thread/parent/reply/edit metadata; own
+  NORMAL message adds read/unread counts); 复制 button copies text via Clipboard API + fallback.
+  chatTabs 成员 N button opens #memdlg from `/api/chatters` (55-member group, 1 self in verification).
   Verified on a real unread chat: unread 1 → 0, readPosition 230 → 231 = lastMessagePosition.
 - The web UI shows the chat list and messages; message `content` is rendered as text (never as HTML).
 - UI "搜索" calls local `/api/search`; the adjacent "服务端搜索" button calls global
