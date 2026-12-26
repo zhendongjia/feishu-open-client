@@ -36,7 +36,7 @@ Known gaps to close before calling the client complete:
       Verified on 906-msg group: SYSTEM 63/63, CARD 1, MERGE_FORWARD 2, FOLDER 2, 0 placeholders.
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display; multi-emoji picker adds
       31 common types (THUMBSUP verified earlier; HEART add→count1→remove→0 verified 2026-12-27).
-      Custom/rare emoji and exact glyph parity still pending.
+      Chips use official emoji images; other emoji types and unicode-accurate select labels pending.
 - [x] Calendar event continuation beyond FIRST_SCREEN: CALENDAR_VERSION cursor from
       `serverEventMaxVersion` → 25 pages, 2414 unique events, complete; /api/calendar_events?all=1,
       CLI calendar-events --all; evidence calendar-full-sync-success.json.

@@ -67,6 +67,40 @@ const REACTION_EMOJI = {
   PARTY: '🎉', ROSE: '🌹', BEER: '🍺', POOP: '💩', GIFT: '🎁', CAKE: '🎂', BOMB: '💣',
   SKULL: '💀', HEARTBROKEN: '💔', SALUTE: '🫡', FIREWORKS: '🎆', REDPACKET: '🧧',
 };
+// Official reaction images from the Feishu emoji table (emojis-introduce.md); all 31 URLs HEAD 200.
+const REACTION_IMAGE = {
+  THUMBSUP: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_thumbsup_v2.png',
+  OK: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_ok_v2.png',
+  HEART: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_heart.png',
+  APPLAUSE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_applaud_v2.png',
+  CLAP: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_clap.png',
+  MUSCLE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_fighton_v2.png',
+  FISTBUMP: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_fistbump_v2.png',
+  HIGHFIVE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_highfive_v2.png',
+  THANKS: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_thanks_v2.png',
+  HUG: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_hug.png',
+  SMILE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_smile.png',
+  LAUGH: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_laugh.png',
+  LOL: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_lol.png',
+  LOVE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_love.png',
+  WINK: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_wink.png',
+  CRY: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_cry.png',
+  SOB: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_sob.png',
+  SHOCKED: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_shocked.png',
+  THINKING: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_thinking.png',
+  PARTY: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_party.png',
+  ROSE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_rose.png',
+  BEER: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_beer.png',
+  POOP: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_poop.png',
+  GIFT: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_gift_v3.png',
+  CAKE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_cake_v2.png',
+  BOMB: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_bomb.png',
+  SKULL: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_skull.png',
+  HEARTBROKEN: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_heartbroken.png',
+  SALUTE: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_salute_v2.png',
+  FIREWORKS: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_fireworks_v2.png',
+  REDPACKET: 'https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_redpacket_v2.png',
+};
 
 function previewText(m) {
   let b = m && (m.text != null ? m.text : m.content);
@@ -233,7 +267,11 @@ function applyReactions() {
     const row = document.createElement('span'); row.className = 'rx';
     for (const r of rs) {
       const b = document.createElement('button');
-      b.textContent = reactionEmoji(r.type) + ' ' + r.count;
+      if (REACTION_IMAGE[r.type]) {
+        const im = document.createElement('img'); im.src = REACTION_IMAGE[r.type]; im.alt = reactionEmoji(r.type);
+        im.width = 16; im.height = 16; im.loading = 'lazy'; im.style.cssText = 'vertical-align:-3px';
+        b.appendChild(im); b.appendChild(document.createTextNode(' ' + r.count));
+      } else b.textContent = reactionEmoji(r.type) + ' ' + r.count;
       b.title = (reactionMine(r) ? '点击移除你的反应' : '点击添加反应') + ' (' + r.type + ')';
       b.style.marginLeft = '4px';
       b.onclick = () => toggleReaction(el.dataset.id, r.type);

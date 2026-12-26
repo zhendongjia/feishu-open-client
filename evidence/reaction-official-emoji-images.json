@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-27",
+  "source": "https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/reference/im-v1/message-reaction/emojis-introduce.md",
+  "finding": "Official emoji table lists 182 emoji_type → reaction image URLs; 31 reaction types in our picker have official images. CDN (sf3-ttcdn-tos.pstatp.com) reachable from test host; all 31 stripped-query URLs HEAD 200.",
+  "implementation": "UI REACTION_IMAGE map for 31 types; reaction chips render 16px <img> + count; alt/fallback unicode emoji remains; select options keep unicode approximations.",
+  "verification": {"mapped_type_count": 31, "head_200": 31, "head_bad": 0, "ui_syntax": "OK"},
+  "notes": "The official table has 182 type/image pairs; remaining ~151 types are not in the picker yet. A sample official image: https://sf3-ttcdn-tos.pstatp.com/obj/lark-reaction-cn/emoji_thumbsup_v2.png (9477 bytes, image/png, HTTP 200)."
+}

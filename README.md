@@ -29,7 +29,7 @@ The IM core loop works end-to-end against the authorized test account:
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
 - Calendar list/events + full sync (`?all=1`: 25 pages, 2414 unique events), personal profile,
-  reactions read + multi-emoji picker (31 types;
+  reactions read + multi-emoji picker (31 types, official emoji images for chips;
   THUMBSUP and HEART add→remove verified)
 - Chat avatars via `/api/avatar?key=...` (uses `avatar.key` on the reachable s1-imfile CDN;
   the pstatp URL is not needed)
@@ -139,7 +139,7 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   surfaced, but full thread drill-down and edit-history views are not implemented yet. Rare
   message types are still approximate. POST HTML is readable text and MEDIA shows a video summary.
 - `/api/calendar_events` defaults to FIRST_SCREEN; use `all=1` for full CALENDAR_VERSION sync
-  (verified 2414 unique events / 25 pages). Reaction picker covers 31 common types (custom/rare
-  emoji still pending).
+  (verified 2414 unique events / 25 pages). Reaction picker covers 31 common types with official
+  emoji images for chips; other emoji types are not yet in the picker.
 - Emacs client has no media rendering.
 - Full client packaging, a longer multi-day trial, and plugins are next.
