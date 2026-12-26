@@ -233,10 +233,21 @@ const server = http.createServer(async (req, res) => {
       if (!client) return json(res, 401, { error: 'no session' });
       if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
       const body = await readJson(req);
-      if (!body.message_id || !body.chat_id) return json(res, 400, { error: 'message_id and chat_id required' });
-      const out = await client.putFavorite(body.message_id, body.chat_id);
-      const ids = (out.ids || []).map(String);
-      return json(res, 200, { ok: true, favorite_ids: ids, favorite_id: ids[0] || '' });
+      let ids = Array.isArray(body.message_ids) ? body.message_ids.map(String) : [];
+      if (body.message_id) ids = [...new Set([...ids, String(body.message_id)])];
+      if (!body.chat_id || !ids.length) return json(res, 400, { error: 'chat_id and message_id/message_ids required' });
+      if (ids.length > 50) return json(res, 400, { error: 'at most 50 messages per favorite' });
+      const merge = body.merge === true || ids.length > 1;
+      let favIds;
+      if (merge) {
+        const out = await client.putMergeFavorite(ids, body.chat_id, body.origin_merge_forward_id || '');
+        favIds = out.id ? [String(out.id)] : [];
+        if (!favIds.length) return json(res, 502, { ok: false, error: 'merge favorite did not return an id' });
+      } else {
+        const out = await client.putFavorite(ids[0], body.chat_id);
+        favIds = (out.ids || []).map(String);
+      }
+      return json(res, 200, { ok: true, merge, favorite_ids: favIds, favorite_id: favIds[0] || '', message_ids: ids });
     }
     if (u.pathname === '/api/unfavorite') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

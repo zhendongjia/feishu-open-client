@@ -47,7 +47,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   profile [userId]
   favorites [--count N]
-  favorite <chatId> <messageId>
+  favorite <chatId> <messageId...> [--merge]
   unfavorite <favoriteId...>
   reactions <messageId...> | --chat <chatId>
   pins <chatId> [--limit N]
@@ -128,9 +128,11 @@ session's auth.allowSend=true. image/file write only when an output path is give
     return;
   }
   if (cmd === 'favorite') {
-    const chatId = rest[0], messageId = rest[1];
-    if (!chatId || !messageId) throw new Error('chatId and messageId required');
-    out(await api('POST', '/api/favorite', { chat_id: chatId, message_id: messageId }));
+    const chatId = rest.shift(); let merge = false;
+    const mi = rest.indexOf('--merge'); if (mi >= 0) { merge = true; rest.splice(mi, 1); }
+    if (!chatId || !rest.length) throw new Error('chatId and messageId(s) required');
+    if (rest.length > 1 || merge) out(await api('POST', '/api/favorite', { chat_id: chatId, message_ids: rest, merge: true }));
+    else out(await api('POST', '/api/favorite', { chat_id: chatId, message_id: rest[0] }));
     return;
   }
   if (cmd === 'unfavorite') {

@@ -674,3 +674,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第42轮：桌面日历模块 UI。用既有 /api/calendars (3 calendars) 和 /api/calendar_events 首屏 (primary 17 events, require_more=true; start/end epoch秒字符串)。新增 header 日历按钮 + #caldlg 弹窗：#calpick 选日历 → fillCalendarEvents 重载；按 start 排序；显示时间/摘要/type/status/event_id；提示首屏还有更多。未用 all=1（25s全量仍 API/CLI）。14测试+UI语法OK；evidence calendar-agenda-ui.json。早期 headless Chrome dump-dom 空输出，DOM交互未截图验证。
 
+
+第43轮：收藏合并闭环。PUT_MERGE_MESSAGE_FAVORITE(504) favorite.PutMergeFavoriteRequest{messageIds,chatId,originMergeForwardId}→{id}；实测 2→3→2，收藏 id 7723673516339383599，type MERGEMESSAGE（content decode=entities.Message type MERGE_FORWARD）。新增 Multipipe putMergeFavorite、/api/favorite 支持 message_ids+merge、UI 收藏选中N（多选合并）、CLI favorite 多个 messageId/--merge。14测试+语法OK；evidence merge-favorite-success.json。另尝试通讯录：PULL_CONTACTS(37) 400、旧 department 80/81 400、PULL_VISIBLE_DEPARTMENT_STRUCTURE(1104013) 即使真实deptId+tenantId也502 → 暂未接入。
+

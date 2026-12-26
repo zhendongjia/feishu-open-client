@@ -290,6 +290,11 @@ class MultipipeClient {
   async deleteFavorites(favoriteIds) {
     return await this.call(502, 'favorite.DeleteFavoriteRequest', { ids: (favoriteIds || []).map(String) });
   }
+  async putMergeFavorite(messageIds, chatId, originMergeForwardId = '') {
+    return await this.call(504, 'favorite.PutMergeFavoriteRequest', {
+      messageIds: (messageIds || []).map(String), chatId: String(chatId), originMergeForwardId: String(originMergeForwardId || ''),
+    });
+  }
 
   /** 1000050 LIST_CALENDAR_LIST — first non-IM module extension. */
   async listCalendars() {

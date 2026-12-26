@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-27",
+  "feature": "merge-favorite multiple messages (desktop 收藏最后一块)",
+  "command": 504,
+  "request": "favorite.PutMergeFavoriteRequest {messageIds:[id1,id2], chatId, originMergeForwardId:''}",
+  "response": "{id: favoriteId}",
+  "flow": {
+    "chat_id": "7219294446960836612",
+    "message_ids": ["7723656154324143326", "7723656197470965033"],
+    "before_count": 2,
+    "merge_favorite": {"http": 200, "favorite_id": "7723673516339383599", "merge": true},
+    "after_count": 3,
+    "new_type": "MERGEMESSAGE",
+    "new_has_message": true,
+    "decoded_content": "entities.Message type MERGE_FORWARD (contentLen 2472; favorite contentLen 2740)",
+    "unfavorite": {"http": 200},
+    "final_count": 2,
+    "new_gone": true
+  },
+  "api": "POST /api/favorite now accepts {chat_id,message_ids[],merge:true}; single-message mode unchanged",
+  "ui": "chatTabs 收藏选中 N button (multi-select) -> merged favorite; message header 收藏/取消收藏, favorites dialog 取消收藏",
+  "cli": "favorite <chatId> <messageId...> [--merge]",
+  "notes": "manual favorite = 500; merge favorite = 504; remove = 502. No test favorite remains (count restored 2).",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

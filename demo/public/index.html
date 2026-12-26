@@ -55,7 +55,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button></div>
+    <div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -385,6 +385,7 @@ $('#tab_messages').onclick = () => switchChatTab('messages');
 $('#tab_files').onclick = () => switchChatTab('files');
 $('#tab_docs').onclick = () => switchChatTab('docs');
 $('#forwardselected').onclick = () => openForwardDialog([...selectedMessageIds]);
+$('#favoriteselected').onclick = favoriteSelected;
 $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
 $('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
@@ -516,6 +517,8 @@ function updateForwardSelectedButton() {
   b.textContent = n ? '转发选中 ' + n : '转发选中';
   b.disabled = !n;
   b.title = n ? '转发 ' + n + ' 条选中消息' : '先勾选要转发的消息';
+  const fb = $('#favoriteselected');
+  if (fb) { fb.textContent = n ? '收藏选中 ' + n : '收藏选中'; fb.disabled = !n; fb.title = n ? '将 ' + n + ' 条消息合并收藏' : '先勾选要收藏的消息'; }
 }
 function openForwardDialog(ids) {
   const uniq = [...new Set((ids || []).map(String))];
@@ -623,6 +626,18 @@ async function toggleFavorite(m) {
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     await loadFavoriteState();
   } catch (e) { alert('收藏操作失败：' + e.message); }
+}
+async function favoriteSelected() {
+  const ids = [...selectedMessageIds]; if (!ids.length) return;
+  try {
+    const body = ids.length === 1 ? { chat_id: currentChat, message_id: ids[0], merge: false }
+      : { chat_id: currentChat, message_ids: ids, merge: true };
+    const r = await fetch('/api/favorite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await loadFavoriteState();
+    selectedMessageIds.clear(); updateForwardSelectedButton();
+  } catch (e) { alert('收藏选中失败：' + e.message); }
 }
 function calendarEventTime(ev) {
   const st = Number(ev.start); if (!st) return String(ev.start || '');

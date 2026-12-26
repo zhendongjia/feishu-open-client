@@ -17,7 +17,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 视频会议 | ⬜ | not started |
 | 云文档 | ⬜ | docs/drive not started |
 | 通讯录 | 🟡 | chatters/profile/chats only; no address book UI |
-| 收藏 | 🟡 | list via PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502) + decoded summaries; UI 收藏 dialog + message toggle / CLI; merge favorite pending |
+| 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | ⬜ | not started |
 | 任务 | ⬜ | not started |
 | 多维表格 | ⬜ | not started |

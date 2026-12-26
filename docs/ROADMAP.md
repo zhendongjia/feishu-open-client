@@ -145,3 +145,5 @@
 - 第41轮: 收藏写闭环 PUT_FAVORITE(500)/REMOVE_FAVORITE(502)，API/UI/CLI；2→3→2实测；evidence favorite-write-success.json。
 
 - 第42轮: 日历议程 UI（3日历选择/首屏17事件/时间排序）+ header 日历弹窗；evidence calendar-agenda-ui.json。
+
+- 第43轮: 合并收藏 PUT_MERGE_MESSAGE_FAVORITE(504)；UI 收藏选中、CLI；2→3→2实测；evidence merge-favorite-success.json。
