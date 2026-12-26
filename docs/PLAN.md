@@ -1,0 +1,49 @@
+# Revised plan (user direction, round 1)
+
+User direction: finish all missing features first; make an **open-source complete client**; put the
+code on GitHub; trial it for several days until it is solid; only then build plugins.
+
+## Gate 0 — Protocol completeness
+
+Known gaps to close before calling the client complete:
+
+- [ ] Server-side message search (search.v2 via `lark_sdk_invoke_v2` / bridge or another route;
+      current search is local full-history filtering)
+- [ ] Image upload + IMAGE send (existing ImageV2 key rejected by PUT_MESSAGE; gateway upload
+      commands 1070014/31 returned `command not found`)
+- [ ] File upload + FILE send
+- [ ] Avatar fetch/render (avatar urls use p*.pstatp.com which did not resolve in the test env)
+- [ ] Message coverage: CARD, complex POST, thread fields, edited/deleted states, replies etc.
+- [ ] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display
+- [ ] Calendar event continuation beyond FIRST_SCREEN
+- [ ] Push reconnect/resume and coverage of other push commands besides PUSH_MESSAGES
+- [ ] Login: expiry handling, logout, refresh, multiple accounts
+
+## Gate 1 — Complete open-source client
+
+- [ ] Stable login screen + session persistence (never commit credentials)
+- [ ] Chat list / unread / search / filters
+- [ ] Message timeline with full type rendering, images, files, links
+- [ ] Compose: text, @ picker, reply, mention, recall, reactions, attachments
+- [ ] Read/unread UX, notifications, error/retry states
+- [ ] Contacts/profile, calendar, settings
+- [ ] Desktop shell/packaging (after the Node + local web UI is stable)
+- [ ] Tests, docs, CI, release notes, license/security check
+
+## Gate 2 — GitHub release
+
+- [x] Clean repository skeleton + local initial commit (`d8dbdbb`)
+- [ ] Confirm GitHub owner/repo + public visibility + license with user
+- [ ] Authenticate GitHub CLI and push; add topics/description
+- [ ] Confirm no credentials / chat text in tracked files
+- [ ] Publish first pre-release
+
+## Gate 3 — Multi-day trial
+
+- [ ] Use daily for several days; record issues in a local trial log
+- [ ] Fix regressions; rerun smoke + SSE tests
+- [ ] Ask user to confirm before calling it stable
+
+## Gate 4 — Plugins
+
+- [ ] Only after trial sign-off: define plugin API / extension points
