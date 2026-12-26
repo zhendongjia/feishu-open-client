@@ -127,3 +127,5 @@
 `n- 第31轮: thread drilldown API/UI/CLI（21 replies→22 members）；evidence thread-drilldown-success.json。
 `n- 第32轮: EditMessageRequest cmd900010 wired (/api/edit/UI/CLI)；管理员禁止编辑(400)；无edit history协议；14 tests。evidence edit-message-admin-blocked.json。
 `n- 第33轮: desktop shell (npm run desktop/desktop.cmd, app窗口生命周期实测)；README编码修复；evidence desktop-shell-success.json。
+
+- 第34轮: GitHub Actions CI enabled & passing（run 51982438187）；v0.1.0-alpha.4 released.
