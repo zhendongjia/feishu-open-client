@@ -5,6 +5,7 @@ black-box protocol research. **Unofficial / pre-alpha** — for personal experim
 study only.
 
 > GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
+> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.2>
 
 ## Current status
 
@@ -20,6 +21,8 @@ The IM core loop works end-to-end against the authorized test account:
 - **Local image/file upload** via cookie `POST .../uni_api/upload/file` → new image_key/file_key;
   UI file picker (`上传并发送`) and CLI `upload-image` / `upload-file`; verified upload→send
   IMAGE (pos 291) and FILE (pos 292)
+- Optional `download_cookie` fallback when a QR web session hits tenant file-download policy 403
+  (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
 - Local full-history search + server-side message search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`, message entity type 5; global or chat-scoped)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
