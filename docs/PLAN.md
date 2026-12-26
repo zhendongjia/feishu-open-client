@@ -24,7 +24,8 @@ Known gaps to close before calling the client complete:
       Verified self positions 284 and 285; /api/send_file + UI 再次发送文件.
 - [ ] File upload from a local file / obtaining a brand-new file_key
 - [ ] Avatar fetch/render (avatar urls use p*.pstatp.com which did not resolve in the test env)
-- [ ] Message coverage: CARD, complex POST, thread fields, edited/deleted states, replies etc.
+- [ ] Message coverage: CARD, thread fields, edited states etc. (POST HTML→readable text and
+      MEDIA video text now handled; self sample types: IMAGE121/TEXT135/FILE26/MEDIA1/POST5/DIAGNOSE1)
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display (THUMBSUP toggle;
       arbitrary emoji picker pending)
 - [ ] Calendar event continuation beyond FIRST_SCREEN

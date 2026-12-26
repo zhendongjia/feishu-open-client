@@ -32,17 +32,34 @@ function textFromRichText(rt) {
   return (rt.elementIds || []).map(id => walk(id, new Set())).join('');
 }
 
+function htmlToText(html) {
+  if (!html) return '';
+  return String(html)
+    .replace(/<figure[\s\S]*?<\/figure>/gi, m => (/<img\b/i.test(m) ? '[图片]\n' : ''))
+    .replace(/<img\b[^>]*>/gi, '[图片]\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<(p|div|li|h[1-6])\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&#39;|&apos;/gi, "'").replace(/&quot;/gi, '"')
+    .replace(/\n{3,}/g, '\n\n').replace(/^[ \t]+/gm, '').trim();
+}
+
 function decodeMessageContent(m) {
   const type = m && m.type ? String(m.type) : 'UNKNOWN';
   if (!m || !m.content) return { type, decoded: null, text: '' };
   const typeName = CONTENT_TYPES[type];
-  if (!typeName) return { type, decoded: null, text: '' };
+  if (!typeName) return { type, decoded: null, text: '[' + type + ']' };
   let decoded;
   try { decoded = decode(typeName, Buffer.from(m.content, 'base64'), serverRoot); } catch { return { type, decoded: null, text: '' }; }
   let text = '';
   let media = null;
   if (type === 'TEXT') text = decoded.text || textFromRichText(decoded.richText) || '';
-  else if (type === 'POST') text = decoded.title || decoded.text || textFromRichText(decoded.richText) || '';
+  else if (type === 'POST') {
+    const body = decoded.text ? htmlToText(decoded.text) : (textFromRichText(decoded.richText) || '');
+    text = [decoded.title || '', body].filter(Boolean).join('\n');
+  }
   else if (type === 'IMAGE') {
     const v = decoded.imageV2 || {};
     let a = {};
@@ -53,9 +70,16 @@ function decodeMessageContent(m) {
     media = { kind: 'file', key: decoded.key || '', name: decoded.name || '', size: Number(decoded.size || 0), mime: decoded.mime || '' };
     text = '[文件] ' + (decoded.name || '') + (decoded.size ? ' (' + decoded.size + ' bytes)' : '');
   }
+  else if (type === 'MEDIA') {
+    const sec = Math.round(Number(decoded.duration || 0) / 1000);
+    media = { kind: 'media', key: decoded.key || '', name: decoded.name || '', size: Number(decoded.size || 0),
+      mime: decoded.mime || '', duration_ms: Number(decoded.duration || 0) };
+    text = '[视频] ' + (decoded.name || '') + (sec ? ' (' + sec + 's)' : '') + (decoded.size ? ' · ' + decoded.size + ' bytes' : '');
+  }
+  else if (type === 'DIAGNOSE') text = '[诊断信息]';
   else if (type === 'VIDEO_CHAT') text = '[视频会议] ' + (decoded.meetingCard && decoded.meetingCard.topic || '');
   else text = '[' + type + ']';
   return { type, decoded, text, media };
 }
 
-module.exports = { CONTENT_TYPES, textFromRichText, decodeMessageContent };
+module.exports = { CONTENT_TYPES, textFromRichText, htmlToText, decodeMessageContent };

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "goal": "explain FILE download HTTP 403 after QR web login",
+  "hypothesis": "QR login cookies lack sl_session, causing file-download 403",
+  "tests": [
+    {"test": "FILE download with full desktop cookie (session+session_list+sl_session)", "result": "HTTP 200 (content downloaded; helper then intentionally refused via maxBytes=1)"},
+    {"test": "FILE download with desktop cookie minus sl_session", "result": "HTTP 200 as well (same intentional maxBytes); sl_session not required for the request"},
+    {"test": "POST https://internal-api-lark-api.feishu.cn/accounts/csrf?_t=... with cookie minus sl_session", "result": "HTTP 200 code=0; Set-Cookie names passport_web_did,passport_trace_id,QXV0aHpDb250ZXh0,swp_csrf_token,t_beda37 (NO sl_session)"}
+  ],
+  "conclusion": "sl_session hypothesis rejected. 403/321001 still unexplained; likely web-login context/admin policy, not missing sl_session. Known limitation recorded."
+}

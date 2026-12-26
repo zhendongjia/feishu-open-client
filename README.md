@@ -112,7 +112,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - QR **web** login succeeded end-to-end (UI scan → enter_app → 164 chats → Frontier connected),
   but original FILE download then returned HTTP 403 admin policy while the desktop-cookie session
   had passed; session-type download permissions need a diff.
-- Some complex message types (CARD / rich POST) are rendered approximately.
+- Some complex message types (CARD / thread / edited) are rendered approximately; POST HTML is
+  now converted to readable text and MEDIA shows a video summary.
 - Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.
 - Emacs client has no media rendering.
 - Full client packaging, a longer multi-day trial, and plugins are next.

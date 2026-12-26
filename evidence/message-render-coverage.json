@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-26",
+  "sample": "self chat 289 messages",
+  "type_counts": {"IMAGE": 121, "TEXT": 135, "FILE": 26, "MEDIA": 1, "POST": 5, "DIAGNOSE": 1},
+  "empty_text_before_fix": ["DIAGNOSE (empty content)", "TEXT x3 (two DELETED, one no-content)"],
+  "changes": [
+    "POST: decoded.text is HTML (<p>/<figure><img>); added htmlToText + title/body join; image blocks become [图片] with line breaks. 5/5 POST now readable (e.g. 234→9 chars for an image-only post; 870→766 typical).",
+    "MEDIA: [视频] name (duration seconds) · size; media kind media with key/name/size/mime/duration_ms (no inline preview in this sample).",
+    "unknown content types (no schema) now get '['+type+']' text fallback; DIAGNOSE content is empty in sample so remains empty."
+  ],
+  "test": "HTML helper: '<p>你好</p><figure><img ...></figure><p>世界 &amp; hi</p>' -> '你好\\n[图片]\\n\\n世界 & hi'"
+}
