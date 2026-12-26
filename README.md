@@ -119,8 +119,10 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - QR **web** login succeeded end-to-end (UI/ADB scan → enter_app → 164 chats → Frontier connected),
   but original FILE download returns HTTP 403 / 321001 `NO_AUTHORITY_FROM_POLICY` while the
   desktop-cookie session works. Tested full/minimal cookie variants, `/accounts/csrf`, adding
-  `sl_session`, and messenger redirect URI — all still 403; likely tenant admin policy, use
-  desktop cookie for file download.
+  `sl_session`, and messenger redirect URI — all still 403; likely tenant admin policy.
+  **Workaround implemented:** add optional top-level `download_cookie` (desktop cookie) to
+  `session.local.json` (or `FEISHU_DOWNLOAD_COOKIE`); `/api/file` retries with it on 403.
+  Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
 - Some complex message types (CARD / thread / edited) are rendered approximately; POST HTML is
   now converted to readable text and MEDIA shows a video summary.
 - Calendar events are FIRST_SCREEN only; reaction UI only has a THUMBSUP quick toggle.

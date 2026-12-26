@@ -16,9 +16,11 @@ const QRLOGIN = require('./qrlogin-core.cjs');
 const PORT = Number(process.env.PORT || 3377);
 const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
 let client = null;
+let downloadCookie = process.env.FEISHU_DOWNLOAD_COOKIE || null;
 if (fs.existsSync(sessionFile)) {
   const s = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
   client = new MultipipeClient({ cookie: s.cookie, auth: s.auth || {} });
+  downloadCookie = s.download_cookie || s.downloadCookie || downloadCookie;
 }
 
 let frontier = null;
@@ -104,7 +106,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (u.pathname === '/' || u.pathname === '/index.html') return sendFile(res, path.join(publicDir, 'index.html'));
-    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected) });
+    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected), download_fallback_configured: !!downloadCookie });
     if (u.pathname === '/api/login/qr/init' && req.method === 'POST') {
       loginFlow = await QRLOGIN.initQrLogin();
       const qr_data_url = await QRLOGIN.qrDataUrl(loginFlow.token);
@@ -124,7 +126,11 @@ const server = http.createServer(async (req, res) => {
         delete auth.allowSend;
         const cookie = QRLOGIN.cookieHeader(loginFlow.cookies);
         client = new MultipipeClient({ cookie, auth });
-        try { fs.writeFileSync(sessionFile, JSON.stringify({ cookie, auth })); } catch {}
+        try {
+          const sess = { cookie, auth };
+          if (downloadCookie) sess.download_cookie = downloadCookie;
+          fs.writeFileSync(sessionFile, JSON.stringify(sess));
+        } catch {}
         loginFlow = null;
         if (frontier) { try { frontier.close(); } catch {} }
         sseBroadcast({ type: 'logged_in', at: Date.now(), user_id: auth.userId });
@@ -273,9 +279,18 @@ const server = http.createServer(async (req, res) => {
       const hist = await client.readChatHistory(chatId);
       const m = hist.messages[messageId];
       if (!m || m.type !== 'FILE') return json(res, 404, { error: 'file message not found' });
-      const f = await downloadFileMessage(m, { cookie: client.cookie });
+      let f; let usedFallback = false;
+      try {
+        f = await downloadFileMessage(m, { cookie: client.cookie });
+      } catch (e) {
+        if (downloadCookie && downloadCookie !== client.cookie && /HTTP 403/.test(e.message)) {
+          f = await downloadFileMessage(m, { cookie: downloadCookie });
+          usedFallback = true;
+        } else throw e;
+      }
       res.writeHead(200, {
         'content-type': f.mime, 'content-length': f.buffer.length, 'cache-control': 'no-store',
+        ...(usedFallback ? { 'x-feishu-download-fallback': 'download_cookie' } : {}),
         'content-disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(f.name || (messageId + '.bin')),
       });
       return res.end(f.buffer);

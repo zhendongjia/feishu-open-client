@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-27",
+  "finding": "Optional desktop-cookie download fallback works for QR web sessions that receive 403/321001.",
+  "primary_session": {"type": "QR web", "cookie_names": ["passport_web_did", "passport_trace_id", "session", "session_list", "login_recently"], "file_download": "HTTP 403 / 321001 NO_AUTHORITY_FROM_POLICY (verified in prior runs)"},
+  "fallback": {"session_field": "download_cookie", "env_var": "FEISHU_DOWNLOAD_COOKIE", "cookie_names": ["session", "session_list", "sl_session"]},
+  "verification": {
+    "status_after_restart": {"loggedIn": true, "download_fallback_configured": true},
+    "endpoint": "GET /api/file?chat_id=7219294446960836612&message_id=7231883539615105027",
+    "http": 200,
+    "fallback_header": "x-feishu-download-fallback: download_cookie",
+    "bytes": 27631588,
+    "content_type": "application/zip",
+    "magic": "504b0304",
+    "sha256_prefix": "27adfcb275df865f"
+  },
+  "implementation": "demo/server.cjs reads session.download_cookie (or FEISHU_DOWNLOAD_COOKIE), retries /api/file with it only on HTTP 403; status exposes download_fallback_configured. QR login preserves download_cookie when rewriting session."
+}

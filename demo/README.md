@@ -72,8 +72,9 @@ The flow was also automated over wireless ADB (Lark `com.larksuite.suite`: + →
 QR → 授权登录), with phone Wi-Fi disabled and Tailscale adb (`100.64.33.14:5555`) still working.
 QR redirect_uri is now `https://www.feishu.cn/messenger/` (same result as open platform redirect).
 Caveat: with the QR **web** session the original FILE download returns HTTP 403 / 321001 admin
-policy; tested cookie variants, csrf, added sl_session and redirect — still 403. Desktop-cookie
-session passes 14/14 smoke; use it for file download. QR smoke was 13/14.
+policy; tested cookie variants, csrf, added sl_session and redirect — still 403. Optional
+`download_cookie` fallback (see `/api/file` below) now makes QR sessions download successfully
+(HTTP 200, verified); desktop-cookie-only session still passes 14/14 smoke.
 
 ## CLI (generic tool adapter)
 
@@ -188,6 +189,11 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `internal-api-lark-file.feishu.cn/uni_api/download/file?data=<JSON>` where
   `data = {src:{scene_type:1,im_ext:{chat_id:"0"},entity_id:<messageId>},ext:{},file_key:<key>}`.
   `ext` must be `{}`; UI has a 下载文件 link (verified a 27,631,588-byte ZIP).
+  QR web sessions can get 403/321001 from tenant admin policy. Optional top-level
+  `download_cookie` in `session.local.json` (or `FEISHU_DOWNLOAD_COOKIE`) is used to retry only that
+  download; response then has `x-feishu-download-fallback: download_cookie`. Verified:
+  27,631,588 bytes, `application/zip`, sha256 prefix `27adfcb275df865f`. `/api/status` exposes
+  `download_fallback_configured`.
 - `GET /api/position?chat_id=...`: lightweight poll (64) returning `lastMessagePosition` and
   `newMessageCount`. UI 自动刷新 polls every 5s and reloads the current chat full history when the
   position increases. This is the polling fallback; real push is `/api/events` below.
