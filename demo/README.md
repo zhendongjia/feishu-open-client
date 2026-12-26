@@ -151,6 +151,8 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/events`: SSE push bridge. On first subscribe the server connects to
   `wss://msg-frontier.feishu.cn/ws/v2` (ticket + access_key + 8.12 query params) and streams
   `push_messages` events; the UI uses EventSource and reloads the open chat when its id arrives.
+  FrontierClient ACKs every packet with a sid (`cmd=1` in frame.Frame); without this the same
+  push was retransmitted 4 times, with ACK only once.
 - `GET /api/calendars`: first non-IM extension; gateway `LIST_CALENDAR_LIST(1000050)` returns
   calendars (id/summary/type/role/timezone/colors). Verified 3 calendars.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`

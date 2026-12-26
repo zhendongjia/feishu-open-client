@@ -27,6 +27,8 @@ Known gaps to close before calling the client complete:
 - [x] Reaction write (`PUT_REACTION` / `DELETE_REACTION`) and UI display (THUMBSUP toggle;
       arbitrary emoji picker pending)
 - [ ] Calendar event continuation beyond FIRST_SCREEN
+- [x] Frontier push ACK via `improto.Packet{cmd:1,sid,payloadType:1}`: duplicate `PUSH_MESSAGES`
+      retransmission went 4 → 1 after ACK (verified direct and via FrontierClient).
 - [ ] Push reconnect/resume and coverage of other push commands besides PUSH_MESSAGES
 - [ ] Login: expiry handling, logout, refresh, multiple accounts
 

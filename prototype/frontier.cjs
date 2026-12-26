@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const EventEmitter = require('node:events');
 const WebSocket = require('ws');
-const { decode, serverRoot } = require('./codec.cjs');
+const { encode, decode, serverRoot } = require('./codec.cjs');
 
 const WEB_APP_KEY = '5f45da0e6c7a17dcba80494ef0ab9b21';
 const ACCESS_KEY_SALT = 'f8a69f1719916z';
@@ -78,6 +78,7 @@ class FrontierClient extends EventEmitter {
       const frame = decode('frame.Frame', buf, serverRoot);
       const packet = decode('improto.Packet', Buffer.from(frame.payload || '', 'base64'), serverRoot);
       const cmd = String(packet.cmd);
+      if (packet.sid) this._sendAck(packet.sid);
       this.emit('packet', { cmd, packet, frame });
       if (cmd === 'PUSH_MESSAGES' || cmd === 6) {
         const req = decode('messages.PushMessagesRequest', Buffer.from(packet.payload || '', 'base64'), serverRoot);
@@ -89,6 +90,20 @@ class FrontierClient extends EventEmitter {
   }
 
   close() { try { if (this.ws) this.ws.close(); } catch {} this.closed = true; }
+
+  /** Ack a server push (cmd=1) so Frontier does not retransmit the same packet. */
+  _sendAck(sid) {
+    try {
+      const now = Date.now();
+      const packet = encode('improto.Packet', { cmd: 1, sid, payloadType: 1 }, serverRoot);
+      const frame = encode('frame.Frame', {
+        seqid: String(now), logid: String(now), service: 1, method: 1,
+        headers: [{ key: 'x-request-time', value: `${now}000` }],
+        payloadType: 'pb', payload: packet,
+      }, serverRoot);
+      this.ws.send(frame);
+    } catch {}
+  }
 }
 
 module.exports = { FrontierClient, parseCookie };

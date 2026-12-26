@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-26",
+  "finding": "Without ACK the same PUSH_MESSAGES was retransmitted 4 times; after sending cmd=1 ack (improto.Packet {cmd:1, sid, payloadType:1}) inside frame.Frame, only 1 push arrived.",
+  "manual_ack_test": {"message_id": "7723607366633016502", "position": 286, "push_frames": 1, "acked": 1},
+  "frontier_client_ack_test": {"message_id": "7723607494819319070", "position": 287, "push_events": 1, "acks": "sent automatically for packets with sid", "has_sent_id": true},
+  "implementation": "prototype/frontier.cjs _sendAck(sid); called in _onData whenever packet.sid exists"
+}

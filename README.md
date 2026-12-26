@@ -20,6 +20,7 @@ The IM core loop works end-to-end against the authorized test account:
 - Local full-history search + server-side message search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`, message entity type 5; global or chat-scoped)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
+  (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
 - Calendar list/events, personal profile, reactions read + THUMBSUP add/remove
 - CLI and a thin Emacs client over the same local HTTP API
 
@@ -70,7 +71,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   reference plugin calls it `thumbnailKey`)
 - File: send `PUT_MESSAGE(5)` type FILE with existing `Content.fileKey` + `fileName` (verified)
 - File original: `internal-api-lark-file.feishu.cn/uni_api/download/file?data=...`
-- Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key → `PUSH_MESSAGES(6)`
+- Push: `wss://msg-frontier.feishu.cn/ws/v2` with passport ticket + access_key → `PUSH_MESSAGES(6)`;
+  ack via `improto.Packet{cmd:1,sid,payloadType:1}` in a `frame.Frame`
 - Extras: `LIST_CALENDAR_LIST(1000050)`, `LIST_CALENDAR_EVENTS(1010048)` (FIRST_SCREEN),
   `PULL_USER_PROFILE(5017)`, `PULL_REACTIONS(24)`
 
@@ -82,6 +84,7 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - `read-transition-success.json` — unread 1→0, readPosition 230→231
 - `qr-login-success.json` — QR scan → enter_app → gateway works
 - `frontier-push-success.json` — WS + SSE `push_messages` contained the sent message id
+- `frontier-push-ack-success.json` — ACK reduces repeated pushes (4 → 1)
 - `smoke-test-success.json` — 14 passed / 0 failed (before SSE addition; SSE has its own live test)
 
 ## Security / responsible use
