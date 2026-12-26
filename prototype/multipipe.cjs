@@ -254,8 +254,14 @@ class MultipipeClient {
       results.push({ message_id: id, type: wireField(rf, 2) ? Number(wireField(rf, 2).value) : null,
         title: wireText(rf, 3), summary: wireText(rf, 4), chat_id: chat, sender_id: sender });
     }
-    return { results, total: wireField(header, 3) ? Number(wireField(header, 3).value) : results.length,
-      has_more: !!(wireField(header, 4) && wireField(header, 4).value), raw_size: body.length };
+    let extras = {};
+    try { extras = JSON.parse(wireText(header, 5) || '{}'); } catch {}
+    const total = extras.total !== undefined ? Number(extras.total) : (wireField(header, 3) ? Number(wireField(header, 3).value) : results.length);
+    const hasMore = extras.HasMore !== undefined ? !!extras.HasMore : !!(wireField(header, 4) && wireField(header, 4).value);
+    return { results, total, has_more: hasMore,
+      offset: extras.offset !== undefined ? Number(extras.offset) : 0,
+      size: extras.size !== undefined ? Number(extras.size) : results.length,
+      raw_size: body.length };
   }
 
   /** 25 PUT_REACTION; returns { count }. */

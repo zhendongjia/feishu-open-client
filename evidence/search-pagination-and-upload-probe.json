@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "search_pagination": {
+    "header_extras_json": {"size": 15, "offset": 15, "total": 100, "HasMore": true, "token_field_present": false},
+    "tried": ["same searchSession + sessionSeqId 1,2,3 (identical first 15 results)", "header.paginationToken='15'", "header.paginationToken='16'", "header.paginationToken=base64 of {offset:15}", "header.paginationToken=last_returned_message_id", "header.paginationToken=last_returned_timestamp", "pageSize 50/100 (still 15)"],
+    "result": "global remains first page only; chat-scoped query was exhaustive (7/7). No pagination token decoded yet."
+  },
+  "upload_route_probe": {
+    "attempt": "cmd=2017 + media.v1.UploadImageRequest (clientRoot) with tiny PNG",
+    "result": "HTTP 400 'command: 1 not found' - cmd 2017 is not in improto.Command, gets coerced to ACK/1",
+    "other_upload_commands": ["UPLOAD_IMAGE=1070014 (command not found)", "PUT_IMAGE=31 (command not found)"],
+    "conclusion": "no gateway upload route; local-file upload still requires another path (Official API app credentials or web endpoint discovery)"
+  }
+}
