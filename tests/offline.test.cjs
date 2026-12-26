@@ -47,6 +47,55 @@ test('POST HTML becomes readable with [图片] blocks', () => {
   assert.ok(!out.includes('<p>'));
 });
 
+test('SYSTEM content interpolates template values', () => {
+  const content = encode('entities.SystemContent', {
+    messageTemplate: '{user} invited {target}',
+    contents: { user: 'Alice', target: 'Bob' },
+  }, serverRoot).toString('base64');
+  assert.equal(decodeMessageContent({ type: 'SYSTEM', content }).text, '[系统] Alice invited Bob');
+});
+
+test('CARD content extracts header and jsonCard text', () => {
+  const jsonCard = JSON.stringify({ body: { elements: [{
+    tag: 'div',
+    property: { text: { tag: 'markdown', property: { elements: [
+      { tag: 'plain_text', property: { content: 'Build succeeded' } },
+    ] } } },
+  }] } });
+  const content = encode('entities.CardContent', {
+    cardHeader: { title: 'Card title' }, jsonCard, richtext: { elements: {} },
+  }, serverRoot).toString('base64');
+  const text = decodeMessageContent({ type: 'CARD', content }).text;
+  assert.ok(text.startsWith('[卡片] Card title'));
+  assert.ok(text.includes('Build succeeded'));
+});
+
+test('MERGE_FORWARD summarises nested messages', () => {
+  const nested = (s) => encode('entities.TextContent', { text: s }, serverRoot);
+  const content = encode('entities.MergeForwardContent', {
+    messages: [
+      { id: 'm1', type: 'TEXT', content: nested('nested hello') },
+      { id: 'm2', type: 'TEXT', content: nested('second line') },
+    ],
+  }, serverRoot).toString('base64');
+  assert.equal(decodeMessageContent({ type: 'MERGE_FORWARD', content }).text,
+    '[合并转发] 2 条消息\nnested hello\nsecond line');
+});
+
+test('FOLDER decodes as FileContent name and size', () => {
+  const content = encode('entities.FileContent', { key: 'k', name: 'rrlog', size: 1234, mime: 'application/x-tar' }, serverRoot).toString('base64');
+  const d = decodeMessageContent({ type: 'FOLDER', content });
+  assert.equal(d.text, '[文件夹] rrlog (1234 bytes)');
+  assert.equal(d.media.kind, 'folder');
+  assert.equal(d.media.name, 'rrlog');
+});
+
+test('DIAGNOSE and SHARE_CALENDAR_EVENT get readable text', () => {
+  assert.equal(decodeMessageContent({ type: 'DIAGNOSE', content: '' }).text, '[诊断信息]');
+  const content = encode('entities.ShareCalendarEventContent', { calendarEvent: { summary: 'Planning' }, attendeesCount: 2 }, serverRoot).toString('base64');
+  assert.equal(decodeMessageContent({ type: 'SHARE_CALENDAR_EVENT', content }).text, '[共享日程] Planning');
+});
+
 test('unknown content type gets a placeholder rather than throwing', () => {
   const d = decodeMessageContent({ type: 'MYSTERY', content: 'AA==' });
   assert.equal(d.text, '[MYSTERY]');

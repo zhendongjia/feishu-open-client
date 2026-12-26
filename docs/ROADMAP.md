@@ -122,3 +122,4 @@
 `n- 第25轮: SYSTEM/CARD/MERGE_FORWARD/FOLDER复杂消息可读摘要；906条样本placeholder=0；evidence complex-message-decode.json。
 `n- 第26轮: thread/reply/edit元数据 API+UI badge；145/906 reply_count>0,616 threadIds；evidence thread-edit-metadata.json。
 `n- 第27轮: 31 reaction类型官方emoji图（全部HEAD200）；evidence reaction-official-emoji-images.json。
+`n- 第28轮: offline tests 8→13（SYSTEM/CARD/MERGE_FORWARD/FOLDER/SHARE/DIAGNOSE合成fixture）。

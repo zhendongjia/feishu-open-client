@@ -60,7 +60,7 @@ node demo/qrlogin.cjs clean                # remove QR tokens/png
 node demo/server.cjs                       # http://127.0.0.1:3377
 # If no session is loaded, the page shows a 扫码登录 panel (QR login from the UI).
 node demo/cli.cjs help
-node tests/offline.test.cjs                 # 7 credential-free tests (or: npm test)
+node tests/offline.test.cjs                 # 13 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 ```
 
