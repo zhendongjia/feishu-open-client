@@ -6,7 +6,7 @@
   "code_commit": "1cf8a95800061c2f49a2eb3f46e932523b79a373",
   "main_commit": "da86c6a1eac80ccb65c46bdad69f795c32e822f1",
   "results": {
-    "ui_smoke": "67/67 passed (after chat mark-unread followup)",
+    "ui_smoke": "69/69 passed (after doc comments read followup)",
     "readonly_smoke_test": "14/14 passed (this session, session auth.allowSend=false)",
     "readonly_smoke_alpha5": "25/25 passed (this session)",
     "offline_tests": 14,

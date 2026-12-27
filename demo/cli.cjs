@@ -63,6 +63,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   docs-history [--count N]
   doc-content <token> [--max-pages N]
   doc-rename <token> <new title...>
+  doc-comments <token>
   docs-tree
   drive-root
   mail-overview
@@ -316,6 +317,18 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log(`doc-rename: ${j.title} (token=${j.token})`);
     return;
   }
+  if (cmd === 'doc-comments') {
+    const token = rest[0] || ''; if (!token) throw new Error('token required');
+    const j = await api('GET', '/api/doc_comments?token=' + encodeURIComponent(token));
+    if (JSON_MODE) return out(j);
+    console.log(`doc-comments: total=${j.counts.total} whole=${j.counts.whole} part=${j.counts.part} finish=${j.counts.finish}`);
+    for (const c of j.comments || []) {
+      console.log(`${c.comment_id} finished=${c.finish} type=${c.comment_type} msgs=${(c.messages || []).length}`);
+      for (const m of c.messages || []) console.log(`  ${m.user_name || m.user_id}: ${String(m.content || '').replace(/\s+/g, ' ').slice(0, 500)}`);
+    }
+    return;
+  }
+
   if (cmd === 'drive-root') {
     const j = await api('GET', '/api/drive_root');
     if (JSON_MODE) return out(j);

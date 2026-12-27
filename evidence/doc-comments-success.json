@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud doc comments read via /space/api/comment/commentid/all + /space/api/comment/batch",
+  "discovery": "docx bundle fetchInitData POST /api/comment/all/ with obj_type/token/biz_type gave 400 Parameter Error (obj_type 22). CDP capture of a real docx page showed the working path: POST /space/api/comment/commentid/all?obj_type=22&token=<obj_token>&comment_type_list=0&comment_type_list=1&need_comment_relations=true (empty body, docx Referer), then for non-empty partCommentIDs: POST /space/api/comment/batch form-urlencoded {obj_type:22, token, comment_ids:..., need_msg_box_version:true, need_reply:true, need_reaction:true, no_need_comment_relations:false}.",
+  "schema": "commentid/all data: {entities, wholeCommentIDs, partCommentIDs, finishCommentIDs, shouldDowngrade, version}. comment/batch data: {comments:{<id>:{bind_status,comment_id,comment_list,comment_type,create_timestamp,delete_flag,extra,finish,finish_timestamp,finish_user_name,is_whole,position,quote,update_timestamp,user_id,version}}, entities:{obj_meta,users}, relations, version}. comment_list[]: avatar_url, comment_id, content, create_time, create_timestamp, delete_flag, extra{image_list}, modify, name, reply_id, reply_uuid, uid, update_time, update_timestamp, user_id.",
+  "verified": {
+    "commented_doc": "软件项目管理 docs_history WIKI token RoJFwQ1a9ixwIekZ5W7cBsF4nVc / obj token GzUzdlwzuoul0kxmwGbc8wqNnjb: commentid/all whole0 part5 finish0 total5; comment/batch returns 5 comments, each 1 message; content lengths 64-72; images 0",
+    "sample_empty_doc": "wiki J9uMwn1afivBTLkEC4Qc6uWDnSd → obj DNF…; comment counts all 0",
+    "obj_token_direct": "GzUzd… direct works (no wiki resolve)",
+    "wiki_resolve": "docs_history WIKI token resolves via m_get_node (obj_type from node, default22) and returns same 5 comments"
+  },
+  "api": "GET /api/doc_comments?token=<obj_token|wiki_token> → {ok,token,requested_token,resolved_from,counts:{whole,part,finish,total},comments:[{comment_id,comment_type,is_whole,finish,finish_user_name,create_timestamp,update_timestamp,user_id,quote,position,messages:[{comment_id,reply_id,user_id,user_name,content,create_timestamp,image_list_count}]}]}; no credentials/content recorded.",
+  "ui": "doccontentdlg adds #doccommentsbtn 查看评论 + #doccommentsout; openDocContent clears output; clicking loads /api/doc_comments and renders '评论 N（whole/part/finish）' plus messages. UI smoke verifies 评论 5 / part 5 for 软件项目管理.",
+  "cli": "doc-comments <token>; prints counts line then comment lines with user/content (content is user-triggered local output, not persisted).",
+  "ui_smoke": "69/69 passed; adds cloud doc comments button present + cloud doc comments loaded via UI (评论 5 / part 5)",
+  "limits": "read-only comments only; no comment add/update/reply implemented. comment_list treated as message list (replies included if returned by comment/batch). Comment text not copied to evidence/repo.",
+  "cleanup": "TRASH0/INBOX testhits0 after UI smoke cleanup"
+}

@@ -371,3 +371,5 @@
 - 第154轮: 发布 v0.1.0-alpha.24（markread清feed mark；smoke67）；evidence release-alpha24-success.json。
 
 - 第155轮: 文档评论 comment/all probe 400/429；evidence doc-comment-api-probe.json。
+
+- 第156轮: 云文档评论读取（commentid/all + comment/batch → /api/doc_comments + UI/CLI；5条验证；smoke69）；evidence doc-comments-success.json。

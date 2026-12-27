@@ -9,5 +9,7 @@
   ],
   "not_known": "correct extra parameter or CSRF/header for comment/all; no request captured from a live comment-enabled docx page. No comment data or counts obtained.",
   "state_changes": "none — all probes read-only; no comments added/updated; no doc changes",
-  "next_idea": "load official docx page with CDP and capture comment/all network request/response (like bitable DOM probe); or inspect comment init API from actual page"
+  "next_idea": "load official docx page with CDP and capture comment/all network request/response (like bitable DOM probe); or inspect comment init API from actual page",
+  "resolved_by": "doc-comments-success.json",
+  "resolution": "CDP capture showed working commentid/all + comment/batch path; old /api/comment/all/ probe 400 remains a dead end."
 }

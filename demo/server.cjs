@@ -891,6 +891,40 @@ const server = http.createServer(async (req, res) => {
       await webPostJson('/space/api/doc.v2/update_title', { token: objToken, obj_type: 22, title });
       return json(res, 200, { ok: true, token: objToken, requested_token: input, resolved_from: resolvedFrom, title });
     }
+    if (u.pathname === '/api/doc_comments') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const input = String(u.searchParams.get('token') || '').trim();
+      if (!input) return json(res, 400, { error: 'token required' });
+      let objToken = input, resolvedFrom = '', objType = 22;
+      try {
+        const mm = await webGetJson('/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=' + encodeURIComponent(input));
+        const node = (mm.data || {})[input];
+        if (node && node.obj_token) { objToken = String(node.obj_token); objType = Number(node.obj_type || 22); resolvedFrom = 'wiki_token'; }
+      } catch {}
+      const common = { cookie: client.cookie, accept: 'application/json', referer: WEB_BASE + '/docx/' + encodeURIComponent(objToken) };
+      const idr = await fetch(WEB_BASE + '/space/api/comment/commentid/all?obj_type=' + objType + '&token=' + encodeURIComponent(objToken) + '&comment_type_list=0&comment_type_list=1&need_comment_relations=true', { method: 'POST', headers: common, signal: AbortSignal.timeout(25000) });
+      let idj; try { idj = await idr.json(); } catch { throw new Error('commentid non-json HTTP ' + idr.status); }
+      if (idj.code !== 0) throw new Error('commentid code ' + idj.code + ': ' + (idj.msg || ''));
+      const d = idj.data || {};
+      const whole = (d.wholeCommentIDs || []).map(String), part = (d.partCommentIDs || []).map(String), finish = (d.finishCommentIDs || []).map(String);
+      const ids = [...new Set([...whole, ...part, ...finish])];
+      const counts = { whole: whole.length, part: part.length, finish: finish.length, total: ids.length };
+      if (!ids.length) return json(res, 200, { ok: true, token: objToken, requested_token: input, resolved_from: resolvedFrom, counts, comments: [] });
+      const form = new URLSearchParams(); form.append('obj_type', String(objType)); form.append('token', objToken);
+      for (const id of ids) form.append('comment_ids', id);
+      for (const [k, v] of [['need_msg_box_version', 'true'], ['need_reply', 'true'], ['need_reaction', 'true'], ['no_need_comment_relations', 'false']]) form.append(k, v);
+      const br = await fetch(WEB_BASE + '/space/api/comment/batch', { method: 'POST', headers: { ...common, 'content-type': 'application/x-www-form-urlencoded' }, body: form.toString(), signal: AbortSignal.timeout(25000) });
+      let bj; try { bj = await br.json(); } catch { throw new Error('comment batch non-json HTTP ' + br.status); }
+      if (bj.code !== 0) throw new Error('comment batch code ' + bj.code + ': ' + (bj.msg || ''));
+      const cmap = (bj.data || {}).comments || {};
+      const comments = ids.map(id => {
+        const c = cmap[id]; if (!c) return { comment_id: id, missing: true };
+        const messages = (c.comment_list || []).map(m => ({ comment_id: String(m.comment_id || ''), reply_id: String(m.reply_id || ''), user_id: String(m.user_id || ''), user_name: m.name || '', content: String(m.content || ''), create_timestamp: Number(m.create_timestamp || 0), image_list_count: (m.extra && Array.isArray(m.extra.image_list)) ? m.extra.image_list.length : 0 }));
+        return { comment_id: String(c.comment_id || id), comment_type: Number(c.comment_type || 0), is_whole: !!c.is_whole, finish: !!c.finish, finish_user_name: c.finish_user_name || '', create_timestamp: Number(c.create_timestamp || 0), update_timestamp: Number(c.update_timestamp || 0), user_id: String(c.user_id || ''), quote: String(c.quote || ''), position: c.position || '', messages };
+      });
+      return json(res, 200, { ok: true, token: objToken, requested_token: input, resolved_from: resolvedFrom, counts, comments });
+    }
+
     if (u.pathname === '/api/todos') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 100)));
