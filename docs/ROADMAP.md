@@ -333,3 +333,5 @@
 - 第135轮: 豆包 2561 web headers 仍 not found；只读 smoke 加 allowSend preflight（防误写；mute 已还原）；readonly 后 14/14、25/25；evidence readonly-smoke-preflight-success.json。
 
 - 第136轮: 发布 v0.1.0-alpha.19（只读 smoke preflight；14/25 回归通过）；evidence release-alpha19-success.json。
+
+- 第137轮: 服务台 entry via 13002 PutOncallChat；/api/oncall_enter；UI #oncallenterbtn；CLI oncall-enter；smoke64；evidence oncall-entry-success.json。

@@ -202,6 +202,7 @@
   <pre id="oncalldesc" style="white-space:pre-wrap;max-height:24vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <div id="oncallmeta" style="color:#666;font-size:12px;margin-top:8px"></div>
   <pre id="oncallhours" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit"></pre>
+  <div style="margin-top:8px"><button id="oncallenterbtn">进入服务台</button> <span id="oncallentermeta" style="color:#666"></span></div>
   <button onclick="document.getElementById('oncalldlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="bitabledlg" style="max-width:1180px;padding:12px">
@@ -662,6 +663,7 @@ $('#mailcomposebtn').onclick = openMailCompose;
 $('#mailemptytrashbtn').onclick = emptyMailTrashFromUI;
 $('#mailcsend').onclick = sendMailFromUI;
 $('#doccrenamebtn').onclick = () => renameDocFromUI($('#doccrenamebtn').dataset.token, $('#docctitle').textContent);
+$('#oncallenterbtn').onclick = enterOncallFromUI;
 $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
@@ -1740,7 +1742,16 @@ function showOncallDetail(c) {
   if (c.name_pinyin) meta.push('拼音: ' + c.name_pinyin);
   $('#oncallmeta').textContent = meta.join(' · ');
   $('#oncallhours').textContent = ranges.length ? '服务时间（businessHoursPeriodsMs）:\n' + ranges.join('\n') : '服务时间: 未返回';
+  $('#oncallenterbtn').dataset.id = c.id || ''; $('#oncallentermeta').textContent = '';
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+async function enterOncallFromUI() {
+  const id = $('#oncallenterbtn').dataset.id || ''; if (!id) return;
+  const m = $('#oncallentermeta'); m.textContent = '进入中…';
+  try {
+    const j = await post('/api/oncall_enter', { id });
+    m.textContent = '已进入：' + (j.chat_title || '') + ' · ' + (j.chat_id || '');
+  } catch (e) { m.textContent = '进入失败：' + e.message; }
 }
 function contactRow(c, tag) {
   const row = document.createElement('div');

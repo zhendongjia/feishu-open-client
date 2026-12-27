@@ -365,6 +365,10 @@ class MultipipeClient {
   async pullOncallsByIds(ids) {
     return await this.call(13008, 'oncall.PullOncallsByIDsRequest', { ids: (ids || []).map(String) });
   }
+  async putOncallChat(oncallId) {
+    const uid = String((this.auth && this.auth.userId) || '');
+    return await this.call(13002, 'oncall.PutOncallChatRequest', { userId: uid, oncallId: String(oncallId || '') });
+  }
 
   async pullVchatHistory({ maxNum = 20 } = {}) {
     return await this.call(89208, 'videochat_tab.GetVCTabHistoryListRequest', { maxNum, timeZone: 'Asia/Shanghai', supportCal: true, filter: 'NONE' });

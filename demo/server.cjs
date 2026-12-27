@@ -464,6 +464,19 @@ const server = http.createServer(async (req, res) => {
         report_location: !!x.reportLocation, icon_tags: (x.iconTags || []).map(Number),
         business_hours_periods_ms: (x.businessHoursPeriodsMs || []).map(v => Number(v)), has_i18n: !!x.i18nInf } });
     }
+    if (u.pathname === '/api/oncall_enter') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const id = String(body.id || body.oncall_id || '').trim();
+      if (!id) return json(res, 400, { error: 'oncall id required' });
+      const out = await client.putOncallChat(id);
+      const chatId = String(out.chatId || '');
+      let chatTitle = '';
+      if (chatId) { try { const d = Object.values(await client.pullChatsByIds([chatId]))[0] || {}; chatTitle = d.name || ''; } catch {} }
+      return json(res, 200, { ok: true, oncall_id: id, chat_id: chatId, chat_title: chatTitle });
+    }
     if (u.pathname === '/api/vchat_history') {
       if (!client) return json(res, 401, { error: 'no session' });
       const maxNum = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));

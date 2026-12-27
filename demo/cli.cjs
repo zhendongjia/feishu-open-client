@@ -78,6 +78,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   bots [filter]
   oncalls
   oncall-detail <id>
+  oncall-enter <id>
   bitables
   bitable-tables <token>
   bitable-records <token> <tableId> [--view ID] [--limit N] [--offset N]
@@ -460,6 +461,13 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log(c.description || '');
     const arr = (c.business_hours_periods_ms || []).map(Number);
     for (let i = 0; i + 1 < arr.length; i += 2) console.log('hours: ' + new Date(arr[i]).toLocaleString() + ' -> ' + new Date(arr[i + 1]).toLocaleString());
+    return;
+  }
+  if (cmd === 'oncall-enter') {
+    const id = rest[0] || ''; if (!id) throw new Error('id required');
+    const j = await api('POST', '/api/oncall_enter', { id });
+    if (JSON_MODE) return out(j);
+    console.log(`oncall-enter: ${j.chat_title || ''}  chat=${j.chat_id}`);
     return;
   }
   if (cmd === 'bitables') {

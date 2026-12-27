@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "service desk entry via 13002 oncall.PutOncallChatRequest",
+  "protocol": "13002 PutOncallChatRequest {userId:<self>, oncallId} → PutOncallChatResponse {chatId}. Repeated call returns the same chatId (idempotent/open-or-create).",
+  "verified": {
+    "oncall": "石头百事通 id 7169849166310129666",
+    "call": "13002 {userId:7160308069220499460, oncallId:7169849166310129666} → chatId 7295990999992696836",
+    "chat_info": "title jiazhendong's 石头百事通, type GROUP, member_count 2, owner_id 7169849166310129666, description same as oncall; read_position 15, last_message_position 16; no message sent by us.",
+    "cli": "oncall-enter 7169849166310129666 → jiazhendong's 石头百事通 chat=7295990999992696836 (second call same id)",
+    "empty_body": "POST /api/oncall_enter {} → 400"
+  },
+  "api": "POST /api/oncall_enter {id,oncall_id?} (allowSend) → {ok,oncall_id,chat_id,chat_title}; calls 13002 then pullChatsByIds for title.",
+  "ui": "服务台详情 dialog #oncalldlg now has #oncallenterbtn 进入服务台 + #oncallentermeta; click → /api/oncall_enter → shows '已进入：<chat_title> · <chat_id>'. UI smoke only checks button presence (does not click).",
+  "cli": "oncall-enter <id>",
+  "ui_smoke": "64 passed, 0 failed; adds read-only check oncall enter button present",
+  "limits": "Entry currently opens/reuses the service-desk chat and reports chat_id/title; it does not switch the main chat view to that chat automatically. One service-desk chat with 石头百事通 now exists (2 members). No message sent.",
+  "cleanup": "TRASH 0; INBOX self-test hits 0 after smoke cleanup"
+}

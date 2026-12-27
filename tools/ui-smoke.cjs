@@ -290,6 +290,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
 ﻿  const oncallClick = await evalVal("(()=>{const d=document.querySelector('#oncalllist > div'); if(!d)return 'no-row'; d.click(); return 'clicked';})()");
   await waitFor("document.querySelector('#oncalldlg').open && document.querySelector('#oncallhours').textContent.includes('服务时间')", 10000);
   ok('oncall detail dialog loads', oncallClick === 'clicked' && await evalVal("document.querySelector('#oncalldlg').open && document.querySelector('#oncallhours').textContent.includes('服务时间') && document.querySelector('#oncalltitle').textContent.length > 0"));
+  ok('oncall enter button present', await evalVal("!!document.querySelector('#oncallenterbtn') && String(document.querySelector('#oncallenterbtn').dataset.id || '').length > 0"));
   await evalVal("document.querySelector('#oncalldlg').close(); true");
   await waitFor("document.querySelector('#navorder').textContent.includes('豆包工作') && document.querySelector('#navorder').textContent.includes('多维表格')", 10000);
   ok('nav app localized names loaded', await evalVal("document.querySelector('#navorder').textContent.includes('豆包工作') && document.querySelector('#navorder').textContent.includes('多维表格')"));
