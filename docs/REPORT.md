@@ -797,3 +797,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第82轮（用户「都允许」后恢复目标）：CUA 打开豆包工作成功——在飞书窗口 invoke 消息列表「豆包工作」入口→新 TabItem 豆包工作→载入（新工作任务/工作台/AI 同事/自动任务/插件·技能/资料库/置顶/项目/设置；搜索类目含豆包工作；ahalet://doubao-chat/... 深链）。直接 web 仍 blocked（passport_access_token v10无法解，www/feishu-main匿名壳）。
 云文档密级：CDP 打开 wiki 页→点设置密级→选 L2-内部→确定→toast「文档密级已设置为“L2 - 内部”」。实际接口 POST /space/api/sec_label/update/v2/ form-urlencoded（token,type=3,sec_label_id=7520247722214752257,change_reason=）；旧 /update/ JSON 400。重载显示 L2；headless 仍「当前登录账号异常」+加载中；桌面全局搜索该文档可读知识问答内容（未落盘）。evidence: cua-doubao-work-success.json, webcontent-doc-security-label-success.json；parity豆包⬜→🟡、云文档更新。
 
+
+第83轮：搜索知识问答 gateway probe。search.asar 找到 knowledge_ai.v1 命令映射 50800/50801/50803/50805/50806/50807（50807=GetSearchDoubaoAnswer）；本地 server descriptors 没有该 type→no such type。手工 protobuf：cmd 50807 被 protobufjs enum 转成 ACK=1→400 command:1 not found；command 字段11=50807 仍命令1；raw cmd varint=50807→400 command:50807 not found。结论：/im/gateway/ 不服务 knowledge_ai，需其它 RPC/gateway 或新 descriptor。桌面搜索知识问答仍可读。evidence knowledge-ai-gateway-probe.json；README 加注；no content stored。
+

@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "feature": "knowledge_ai search-QA gateway command discovery",
+  "commands_found": {
+    "50800": "knowledge_ai.v1.PreFetchResourcesRequest",
+    "50801": "knowledge_ai.v1.GetKnowledgeAIBadgeCountRequest",
+    "50803": "knowledge_ai.v1.GetSpecialKnowledgeAiTopicListIndexRequest",
+    "50805": "knowledge_ai.v1.GetIdentityProfileRequest",
+    "50806": "knowledge_ai.v1.GetOnboardWikiMarketRecommendRequest",
+    "50807": "knowledge_ai.v1.GetSearchDoubaoAnswerRequest"
+  },
+  "source": "search.asar command map + GET_SEARCH_DOUBAO_ANSWER export (also appears in other asars' shared command maps)",
+  "attempts": [
+    "MultipipeClient.call(50807,'knowledge_ai.v1.GetSearchDoubaoAnswerRequest', ...) → 'no such type' (local server descriptors lack knowledge_ai)",
+    "manual Packet with cmd:50807 (protobufjs unknown enum value collapsed to ACK=1) → HTTP 400 'command: 1 not found'",
+    "manual Packet command field 11=50807 → still HTTP 400 'command: 1 not found' (gateway reads cmd field)",
+    "manual raw Packet with cmd field varint forced to 50807 → HTTP 400 'command: 50807 not found'"
+  ],
+  "conclusion": "/im/gateway/ (improto transport used by our client) does not serve knowledge_ai commands. Desktop global search QA can show doc answers via the app, but no programmatic HTTP/improto route is verified yet.",
+  "no_content_stored": true,
+  "next": "find the RPC endpoint/transport used by the search app for knowledge_ai or obtain an updated server descriptor"
+}

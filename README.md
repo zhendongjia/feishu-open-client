@@ -97,6 +97,8 @@ The IM core loop works end-to-end against the authorized test account:
   (form-urlencoded; labels from `/space/api/sec_label/visible/`); the desktop global search now
   shows its 知识问答 content. The headless page still reports 当前登录账号异常 and `/docx/pages/client_vars`
   rejects token params (4000002), so a direct body API is not yet extracted. Links still open docs.
+  Search QA command `knowledge_ai.v1.GetSearchDoubaoAnswer` (50807) exists in search.asar but
+  `/im/gateway/` answers `command: 50807 not found`; it uses another RPC route (probe recorded).
   **云盘根目录**: `/space/api/explorer/v2/share/folder/list` → 21 shared folders (all empty via
   folder/children) and `/space/api/explorer/v3/my_space/obj/?...last_label` → 124 my files over 3 pages;
   `/api/drive_root`, dialog button (145 links), CLI `drive-root`.
