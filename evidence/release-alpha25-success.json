@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.25",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.25",
+  "is_prerelease": true,
+  "target_commit": "1055f64f9bd9a522df861b3ee6ab079f5899e816",
+  "commits_since_alpha24": 3,
+  "commits": [
+    "1055f64 feat: cloud doc comments read via commentid/all + comment/batch (API/UI/CLI), UI smoke 69",
+    "9f7d162 docs: doc comment API probe (400/429) and gap notes",
+    "aafabad release: v0.1.0-alpha.24 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52109683087",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "1055f64f9bd9a522df861b3ee6ab079f5899e816",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52109683087"
+  },
+  "secret_scan": {
+    "files": 211,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "cloud doc comments read via commentid/all + comment/batch; /api/doc_comments",
+    "UI doc dialog 查看评论 (#doccommentsbtn), CLI doc-comments",
+    "verified 软件项目管理 5 part comments; UI smoke 69/69"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "69/69",
+    "notes_file": ".tools/feishu-recon/release-alpha25-notes.md"
+  },
+  "published_at": "2026-12-27T12:38:29Z",
+  "readme_latest_link_updated": true
+}
