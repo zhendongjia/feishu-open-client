@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.24",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.24",
+  "is_prerelease": true,
+  "target_commit": "3f496dddd7c52b011087eaf8e4ce2a712ecb0da8",
+  "commits_since_alpha23": 2,
+  "commits": [
+    "3f496dd fix: /api/read clears feed-level mark unread; document verification",
+    "303e27d release: v0.1.0-alpha.23 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52108284025",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "3f496dddd7c52b011087eaf8e4ce2a712ecb0da8",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52108284025"
+  },
+  "secret_scan": {
+    "files": 207,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "/api/read now clears feed-level markAsUnread via 1045 false and returns feed_unread_cleared",
+    "verified mark true → read → feed_unread 0",
+    "1046 PATCH_FEED_CARD_PIN returned 403 (no state change)"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "67/67",
+    "notes_file": ".tools/feishu-recon/release-alpha24-notes.md"
+  },
+  "published_at": "2026-12-27T12:26:40Z",
+  "readme_latest_link_updated": true
+}

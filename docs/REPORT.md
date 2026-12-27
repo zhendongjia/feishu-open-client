@@ -974,3 +974,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第152轮：发布 v0.1.0-alpha.23（target 9ff049a, pre-release, published 2026-12-27T12:23:28Z），含 feed-level mark unread (1045/1000) + UI smoke67；evidence release-alpha23-success.json；CI 52107908266 success。
 
 第153轮：修复 mark unread 生命周期——实测40 markChatRead 不清 feed mark，改为 /api/read 成功后再 patchFeedCardUnread(chat_id,false) 并返回 feed_unread_cleared（clear_feed_mark!==false）。E2E：mark true→feed_unread1→/api/read200 clearedtrue max307→feed_unread0。UI #markread 后 loadChats 会同步清掉标记。evidence chat-mark-unread-success更新；README/handoff更新。
+
+第154轮：发布 v0.1.0-alpha.24（target 3f496dd, pre-release, published 2026-12-27T12:26:40Z），含 /api/read 清 feed mark 生命周期修复；evidence release-alpha24-success.json；CI 52108284025 success。
