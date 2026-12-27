@@ -50,6 +50,10 @@ const BASE = `http://127.0.0.1:${PORT}`;
     if (!sent.message_id) throw new Error('send failed');
     const ev = await nextMatching(e => e.type === 'push_messages' && (e.messages || []).some(m => m.id === sent.message_id), 25000);
     console.log('PUSH AFTER RECONNECT CONFIRMED', JSON.stringify(ev.messages.find(m => m.id === sent.message_id)));
+    try {
+      const rr = await fetch(BASE + '/api/recall', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message_id: sent.message_id }) });
+      console.log('recall cleanup', rr.status, await rr.text());
+    } catch (e) { console.error('recall cleanup failed:', e.message); process.exitCode = 1; }
     ac.abort();
   } catch (e) { console.error('RECONNECT TEST ERROR', e.stack || e.message); process.exitCode = 1; }
   finally { try { server.kill(); } catch {} }

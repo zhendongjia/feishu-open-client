@@ -53,6 +53,10 @@ const BASE = `http://127.0.0.1:${PORT}`;
     if (!sent.message_id) throw new Error('send failed');
     const ev = await readUntil(e => e.type === 'push_messages' && (e.messages || []).some(m => m.id === sent.message_id), 25000);
     console.log('PUSH CONFIRMED:', JSON.stringify(ev.messages.find(m => m.id === sent.message_id)));
+    try {
+      const rr = await fetch(BASE + '/api/recall', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message_id: sent.message_id }) });
+      console.log('recall cleanup', rr.status, await rr.text());
+    } catch (e) { console.error('recall cleanup failed:', e.message); process.exitCode = 1; }
     ac.abort();
     process.exitCode = 0;
   } catch (e) { console.error('SSE TEST ERROR', e.stack || e.message); process.exitCode = 1; }

@@ -13,7 +13,13 @@
     "secret_scan": "PASS 202 files, 0 findings",
     "trash": 0,
     "inbox_self_test_hits": 0,
-    "ci": ["52103033583"]
+    "ci": [
+      "52103033583"
+    ],
+    "sse_push": "passed pos 304; manual recall → DELETED",
+    "sse_reconnect": "passed pos 305; manual recall → DELETED",
+    "sse_auto_recall_fix": "test-sse/test-sse-reconnect now recall after push; rerun → recall cleanup 200, positions 306/307 DELETED",
+    "self_chat_state": "count 308; last3 305:DELETED,306:DELETED,307:DELETED; chats160 muted3"
   },
   "checked_feature_snapshot": "mail send/empty trash, task edit, calendar description, doc mode7 content+46/46 markdown tables, DOCX rename, service desk detail/entry, instant meeting create/leave/join URL, search/contacts/workbench/bitable read",
   "notes": "Final-build multi-day trial started (alpha.20). Old TRIAL Day1/Day2 were pre-feature builds; original Day3 remains blank. Day2/Day3 of this final build and explicit user confirmation are still pending; plugins not started. No credentials/content recorded.",

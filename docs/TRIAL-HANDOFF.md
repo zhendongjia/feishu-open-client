@@ -11,14 +11,14 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   - `npm start` → http://127.0.0.1:3377
   - headless UI regression: `npm run ui-smoke` (64 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both preflight-refuse if `auth.allowSend===true`; use a read-only session
-  - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs`
+  - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs` (both auto-recall the test message)
 
 ## Last automated results (2026-12-27; Day 3 NOT claimed)
 
 - UI smoke **64/64** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only session, preflight guard active)
 - 14 offline tests; secret-scan PASS (200 files, 0 findings)
-- SSE push previously confirmed (pos 302); Frontier reconnect verified (pos 303); test messages recalled
+- SSE push **pos 304**, Frontier reconnect **pos 305** (alpha.20); after auto-recall fix rerun 306/307 both DELETED; test scripts now auto-recall after push
 - TRASH 0; INBOX self-test hits 0
 - Fresh audit evidence: `final-build-audit-alpha20.json`
 

@@ -341,3 +341,5 @@
 - 第139轮: 最终构建 alpha.20 审计/交接校正；final-build-audit-alpha20.json；parity 即时会议行更新。
 
 - 第140轮: 最终构建 alpha.20 试用 Day1（readonly smoke 14/14+25/25；UI64；evidence trial-final-build-day1-alpha20.json）；Day2/3 pending。
+
+- 第141轮: Trial Day1 SSE/reconnect 测试通过；SSE 脚本加自动 recall（306/307 DELETED）。
