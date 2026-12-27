@@ -812,3 +812,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第87轮：日历月视图（只读 UI）。全量 1010048 同步实测 2414 events/25 pages/complete/2.56MB/27.7s，2026-12 UTC桶79事件。Calendar dialog 加 #calmonthbtn 按月视图→get /api/calendar_events?all=1&limit=100&max_pages=30（JS calMonthState缓存）；#calmonth 7列周一起网格（.calcell，每天≤3事件 HH:mm/全天+summary，+N更多），事件点击复用 showCalendarEventDetail；#calprev/#calnext 切月，title/meta 更新；切换日历重置缓存。UI smoke 加 calendar month view loaded→22/22 PASS；14 tests/语法OK；evidence calendar-month-success.json；README/demo/TRIAL/parity更新。
 
+
+第88轮：发布 v0.1.0-alpha.9（alpha.8 后7提交）。Notes: mail full text HTML→text 1938（1000→full）、calendar month view（all sync 2414/25页/28s网格）、nav 11 本地化名/17 locale + nav-order CLI、CUA 豆包工作 tab 访问、文档密级 update/v2 协议（一个副本 L2-内部）、knowledge_ai 50807 probe。target 30be966；CI 52051207288 success；secret-scan 153 files 0 findings；UI smoke22；14 tests；README latest alpha.9。仍：Day3试用/确认未满足、plugins未开始；豆包 API/文档正文 API/写功能 pending。
+

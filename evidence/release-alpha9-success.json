@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.9",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.9",
+  "is_prerelease": true,
+  "target_commit": "30be966574f1e7901efd227ac93397b955fd4ec5",
+  "commits_since_alpha8": 7,
+  "ci": {"run": "52051207288", "status": "completed", "conclusion": "success", "headSha": "30be966574f1e7901efd227ac93397b955fd4ec5", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52051207288"},
+  "secret_scan": {"files": 153, "binarySkipped": 2, "trackedSensitive": 0, "historySensitive": 0, "findings": 0, "result": "PASS"},
+  "highlights": ["mail full HTML→text (1000→1938), UI expand, mail-read --full", "calendar month view (2414 all-sync, 7-col grid, prev/next, event detail)", "localized navigation names 11 apps/17 locales + nav-order CLI", "CUA access to Doubao Work tab (user-authorized)", "document security label update/v2 protocol; one copy set L2 - 内部", "knowledge_ai 50807 gateway probe"],
+  "verification": {"offline_tests": 14, "ui_smoke": "22/22", "notes_file": ".tools/feishu-recon/release-alpha9-notes.md"},
+  "readme_latest_link_updated": true
+}

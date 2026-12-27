@@ -235,3 +235,5 @@
 - 第86轮: 修复导航本地化名（17-locale map→name/names; UI chips, CLI nav-order, UI smoke21; evidence correction）。
 
 - 第87轮: 日历月视图（on-demand all=1 全量同步、7列网格、prev/next、点击详情、缓存）；UI smoke22；evidence calendar-month-success.json。
+
+- 第88轮: 发布 v0.1.0-alpha.9（mail fulltext/月视图/nav名/CUA豆包/密级协议）；CI 52051207288 success；evidence release-alpha9-success.json。
