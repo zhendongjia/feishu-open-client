@@ -347,3 +347,5 @@
 - 第142轮: README Known gaps 补 alpha.20 剩余项；TRIAL known gaps 项打勾；trial继续。
 
 - 第143轮: oncall entry 自动切主聊天视图 switchMainToChat；UI smoke65；evidence updated。
+
+- 第144轮: 发布 v0.1.0-alpha.21（oncall auto-switch；smoke65）；evidence release-alpha21-success.json。

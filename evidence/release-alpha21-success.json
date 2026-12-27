@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.21",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.21",
+  "is_prerelease": true,
+  "target_commit": "aa653e5d1c6e0d6ce8549a5869e3a25a70386cf9",
+  "commits_since_alpha20": 6,
+  "commits": [
+    "aa653e5 feat: service desk entry auto-switches main chat view; UI smoke 65",
+    "dd50e57 docs: README known gaps after alpha.20; tick trial known-gaps criterion",
+    "4403ed0 fix: SSE tests auto-recall sent message; trial Day1 SSE evidence",
+    "5d69f07 docs: final-build trial Day 1 (alpha.20) record",
+    "da86c6a docs: final alpha.20 build audit; refresh stale handoff and parity",
+    "aabb620 release: v0.1.0-alpha.20 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52104553043",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "aa653e5d1c6e0d6ce8549a5869e3a25a70386cf9",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52104553043"
+  },
+  "secret_scan": {
+    "files": 204,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "service desk entry auto-switches main message view via switchMainToChat",
+    "UI smoke 65/65 adds oncall entry switches main chat",
+    "SSE tests now auto-recall; final-build trial Day1 + README known gaps refresh included"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "65/65",
+    "notes_file": ".tools/feishu-recon/release-alpha21-notes.md"
+  },
+  "published_at": "2026-12-27T11:54:21Z",
+  "readme_latest_link_updated": true
+}

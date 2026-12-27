@@ -1,11 +1,11 @@
-# Trial handoff — latest build v0.1.0-alpha.20
+# Trial handoff — latest build v0.1.0-alpha.21
 
 Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2/3 + explicit confirmation pending.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.20>
-- Target commit: `1cf8a95800061c2f49a2eb3f46e932523b79a373` (see `evidence/release-alpha20-success.json`)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.21>
+- Target commit: `aa653e5d1c6e0d6ce8549a5869e3a25a70386cf9` (see `evidence/release-alpha21-success.json`; alpha.21 adds oncall auto-switch)
 - Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
@@ -13,7 +13,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both preflight-refuse if `auth.allowSend===true`; use a read-only session
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs` (both auto-recall the test message)
 
-## Last automated results (2026-12-27; Day 3 NOT claimed)
+## Last automated results (2026-12-27; final-build Trial Day 1 recorded on alpha.20; Day 3 NOT claimed)
 
 - UI smoke **65/65** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only session, preflight guard active)
