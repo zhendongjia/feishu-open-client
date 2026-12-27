@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.27",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.27",
+  "is_prerelease": true,
+  "target_commit": "cbdd756c5a27c0f936b1cb56c224a0752fff04d6",
+  "commits_since_alpha26": 2,
+  "commits": [
+    "cbdd756 feat: sticker image download via /api/image + UI preview; resilient UI smoke",
+    "89d1989 release: v0.1.0-alpha.26 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52112751949",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "cbdd756c5a27c0f936b1cb56c224a0752fff04d6",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52112751949"
+  },
+  "secret_scan": {
+    "files": 215,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "sticker image download via StickerContent.key → /api/image 200 image/png 147234B",
+    "UI sticker <img> preview; /api/image accepts STICKER",
+    "UI smoke resilience for stale docs_history candidates; re-run 69/69"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "69/69",
+    "notes_file": ".tools/feishu-recon/release-alpha27-notes.md"
+  },
+  "published_at": "2026-12-27T13:04:54Z",
+  "readme_latest_link_updated": true
+}

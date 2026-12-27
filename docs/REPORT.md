@@ -996,3 +996,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第163轮：发布 v0.1.0-alpha.26（target dcc7b95, pre-release, published 2026-12-27T12:58:17Z），含 STICKER 解码；evidence release-alpha26-success.json；CI 52111958666 success。
 
 第164轮：STICKER 图片下载+UI预览。downloadStickerMessage用StickerContent.key直接GET static-resource/image/<key> (s1/s3 200 image/png147234); /api/image 接受STICKER→200 image/png；UI media.kind sticker 渲染<img maxWidth200>。UI smoke 首跑失败于docs_history首个WIKI失效(doc_content4000003 not found)→加容错：遍历前8个WIKI直到doc_content成功、comments检查通用`评论 `；重跑69/69 PASS。evidence sticker-decode-success更新；清理TRASH0/INBOX0。
+
+第165轮：发布 v0.1.0-alpha.27（target cbdd756, pre-release, published 2026-12-27T13:04:54Z），含 STICKER 图片下载+UI预览+smoke容错；evidence release-alpha27-success.json；CI 52112751949 success。

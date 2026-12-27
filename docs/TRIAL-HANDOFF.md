@@ -1,11 +1,11 @@
-# Trial handoff — latest build v0.1.0-alpha.26
+# Trial handoff — latest build v0.1.0-alpha.27
 
 Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2/3 + explicit confirmation pending.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.26>
-- Target commit: `dcc7b95ae64085b0ad019cd530426165dae2975e` (see `evidence/release-alpha26-success.json`; alpha.26: STICKER decode)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.27>
+- Target commit: `cbdd756c5a27c0f936b1cb56c224a0752fff04d6` (see `evidence/release-alpha27-success.json`; alpha.27: STICKER image + UI smoke resilience)
 - Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
