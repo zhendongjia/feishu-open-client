@@ -9,5 +9,7 @@
   ],
   "result": "not persisted via calendarweb WebCalendarEvent.description in this test; no description feature claimed",
   "action": "all description code/UI/CLI changes reverted with git restore; no code changed in this round",
-  "cleanup": "test events deleted; calendar 17 events, 0 test; todo 81, 0 test"
+  "cleanup": "test events deleted; calendar 17 events, 0 test; todo 81, 0 test",
+  "superseded_by": "calendar-description-success.json",
+  "correction": "Description IS persisted: 1010048 list does not return it, 1002006 MGetEventsWithIds (events is a MAP) returns WebCalendarEvent.description."
 }

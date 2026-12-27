@@ -108,6 +108,7 @@
     <button id="calnewbtn">新建事件</button> <span id="calnewmeta" style="color:#666"></span>
     <button id="caleditcancel" style="display:none">取消编辑</button>
   </div>
+  <textarea id="calnewdesc" rows="2" placeholder="事件描述（可留空）" style="width:100%;box-sizing:border-box;margin-bottom:6px"></textarea>
   <div id="calmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="callist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <div style="margin-top:8px;border-top:1px solid #e5e7eb;padding-top:6px">
@@ -120,6 +121,10 @@
 <dialog id="calevdlg" style="max-width:680px;padding:12px">
   <div style="margin-bottom:8px">日程详情</div>
   <pre id="calevinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <div id="caldescbox" style="display:none;margin-top:8px;border-top:1px solid #e5e7eb;padding-top:6px">
+    <div style="font-weight:600">描述</div>
+    <pre id="caldesc" style="white-space:pre-wrap;font-family:inherit;margin:0"></pre>
+  </div>
   <div id="caljoin" style="margin-top:6px"></div>
   <div id="calrsvp" style="margin-top:6px;display:none">
     <button onclick="rsvpCalendarEvent('ACCEPT')">接受</button>
@@ -1069,6 +1074,7 @@ async function openVchatDetail(hx) {
   } catch (e) { $('#vchatdetail').textContent = '会议历史详情加载失败：' + e.message; }
 }
 let calDetailEvent = null;
+let currentCalDesc = '';
 const CAL_SELF_STATUS_LABELS = { ATTENDEE_STATUS_NEEDS_ACTION: '待回复', ATTENDEE_STATUS_ACCEPT: '已接受', ATTENDEE_STATUS_TENTATIVE: '暂定', ATTENDEE_STATUS_DECLINE: '已拒绝', ATTENDEE_STATUS_REMOVED: '已移除' };
 const CAL_REPLY_LABELS = { ACCEPT: '已接受', TENTATIVE: '暂定', DECLINE: '已拒绝' };
 function showCalendarEventDetail(ev) {
@@ -1093,6 +1099,12 @@ function showCalendarEventDetail(ev) {
     for (const a of ev.attendee_preview) lines.push(' - ' + (a.is_organizer ? '[组织者] ' : '') + (a.name || '(无名)') + (a.is_optional ? '（可选）' : '') + ' · ' + a.status + (a.email ? ' · ' + a.email : ''));
   }
   $('#calevinfo').textContent = lines.join('\n');
+  $('#caldescbox').style.display = 'none'; $('#caldesc').textContent = ''; currentCalDesc = '';
+  if (ev.ref_id) api('/api/calendar_event_detail?ref_id=' + encodeURIComponent(ev.ref_id)).then(j => {
+    if (calDetailEvent !== ev) return;
+    currentCalDesc = j.description || '';
+    if (currentCalDesc) { $('#caldescbox').style.display = ''; $('#caldesc').textContent = currentCalDesc; }
+  }).catch(() => {});
   const join = $('#caljoin'); join.innerHTML = '';
   if (ev.meeting_url) {
     const a = document.createElement('a'); a.href = ev.meeting_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -1167,12 +1179,14 @@ function resetCalendarEdit() {
   const b = $('#calnewbtn'); if (b) b.textContent = '新建事件';
   const c = $('#caleditcancel'); if (c) c.style.display = 'none';
   const a = $('#calnewallday'); if (a) a.checked = false;
+  const d = $('#calnewdesc'); if (d) d.value = '';
 }
 function beginCalendarEdit(ev) {
   calEditingEvent = { calendar_id: ev.calendar_id, key: ev.unique_key, original_time: Number(ev.original_time || 0) };
   const sd = new Date(Number(ev.start) * 1000), ed = new Date(Number(ev.end) * 1000);
   const pd = n => String(n).padStart(2, '0');
   $('#calnewtitle').value = ev.summary || '';
+  $('#calnewdesc').value = ev.description || currentCalDesc || '';
   $('#calnewallday').checked = !!ev.is_all_day;
   $('#calnewdate').value = sd.getFullYear() + '-' + pd(sd.getMonth() + 1) + '-' + pd(sd.getDate());
   if (ev.is_all_day) { $('#calnewstart').value = '00:00'; $('#calnewend').value = '23:59'; }
@@ -1183,6 +1197,7 @@ function beginCalendarEdit(ev) {
 }
 async function createCalendarEventFromForm() {
   const box = $('#calnewmeta'), summary = $('#calnewtitle').value.trim();
+  const description = $('#calnewdesc').value.trim();
   const allDay = $('#calnewallday').checked;
   const date = $('#calnewdate').value, sv = $('#calnewstart').value, ev = $('#calnewend').value;
   if (!summary) { box.textContent = '请输入标题'; return; }
@@ -1194,7 +1209,7 @@ async function createCalendarEventFromForm() {
   if (calEditingEvent) {
     box.textContent = '保存中…';
     try {
-      const j = await post('/api/calendar_event_update', { ...calEditingEvent, summary, start, end, is_all_day: allDay });
+      const j = await post('/api/calendar_event_update', { ...calEditingEvent, summary, start, end, is_all_day: allDay, description });
       box.textContent = '已更新：' + j.key;
       resetCalendarEdit(); calMonthState.key = ''; calMonthState.all = null;
       await fillCalendarEvents($('#calpick').value);
@@ -1203,10 +1218,10 @@ async function createCalendarEventFromForm() {
   }
   box.textContent = '创建中…';
   try {
-    const j = await post('/api/calendar_event_create', { summary, start, end, calendar_id: $('#calpick').value, is_all_day: allDay });
+    const j = await post('/api/calendar_event_create', { summary, start, end, calendar_id: $('#calpick').value, is_all_day: allDay, description });
     if (j.event) {
       box.textContent = '已创建：' + j.event.unique_key;
-      $('#calnewtitle').value = ''; $('#calnewallday').checked = false; calMonthState.key = ''; calMonthState.all = null;
+      $('#calnewtitle').value = ''; $('#calnewallday').checked = false; $('#calnewdesc').value = ''; calMonthState.key = ''; calMonthState.all = null;
       await fillCalendarEvents($('#calpick').value);
     } else box.textContent = '创建请求已发送';
   } catch (e) { box.textContent = '创建失败：' + e.message; }

@@ -1132,6 +1132,17 @@ const server = http.createServer(async (req, res) => {
         unique_count: out.unique_count, max_pages_reached: out.max_pages_reached });
       return json(res, 200, body);
     }
+    if (u.pathname === '/api/calendar_event_detail') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const refId = String(u.searchParams.get('ref_id') || u.searchParams.get('id') || '');
+      if (!refId) return json(res, 400, { error: 'ref_id required' });
+      const out = await client.call(1002006, 'calendarweb.MGetEventsWithIdsRequest', { ids: [refId] });
+      const ev = (out.events && out.events[refId]) || (out.events && Object.values(out.events)[0]) || null;
+      if (!ev) return json(res, 404, { error: 'event not found' });
+      return json(res, 200, { ref_id: refId, calendar_id: ev.calendarId || '', summary: ev.summary || '',
+        description: ev.description || '', docs_description: ev.docsDescription || '',
+        start: ev.startTime || '', end: ev.endTime || '', status: ev.status || '', rrule: ev.rrule || '' });
+    }
     if (u.pathname === '/api/calendar_event_create') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

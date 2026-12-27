@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar event description: persisted/read via 1002006 MGetEventsWithIds (map), edit UI + detail display",
+  "finding": "Earlier probe concluded description was not persisted because it only checked 1010048 listCalendarEvents; that list event lacks description. calendarweb.MGetEventsWithIds (1002006) response.events is a MAP keyed by event id (not an array) and returns WebCalendarEvent.description. Creating with WebCalendarEvent.description persists; 1002004 update description also persists.",
+  "verified": {
+    "api": "POST /api/calendar_event_create {summary,start,end,description:'描述第一版'} → list hit.ref_id → GET /api/calendar_event_detail?ref_id= → description '描述第一版'; POST /api/calendar_event_update {description:'描述第二版'} → detail '描述第二版'; event deleted",
+    "ui": "calendar form #calnewdesc; create passes description; detail showCalendarEventDetail async loads /api/calendar_event_detail and shows #caldescbox/#caldesc; beginCalendarEdit prefills #calnewdesc from current description; update sends description; after update detail returns second text",
+    "ui_smoke": "57 passed, 0 failed; new checks: calendar description create via UI, calendar description shown in detail, calendar description update via UI"
+  },
+  "api": ["GET /api/calendar_event_detail?ref_id= → {description,docs_description,summary,start,end,status,rrule}"],
+  "cleanup": "all description test events deleted through UI smoke cleanup; no test events left; old calendar-description-probe.json superseded by this record"
+}
