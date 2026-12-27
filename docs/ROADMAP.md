@@ -255,3 +255,5 @@
 - 第96轮: 1050032 TODO_RICH_SUMMARY commit 成功（1050007）但不在 1050006 DEFAULT列表，UI不生效 → revert；evidence todo-richsummary-probe.json。
 
 - 第97轮: InputTask.source MESSENGER 被强制 TODO；GetTaskCenter 1050400 返回 7 containers/8 views；evidence todo-edit-source-probe.json。
+
+- 第98轮: 任务编辑最后一轮 probe（1050100 拒 DOCX、task center 无 items）→ blocked；evidence todo-edit-blocked-followup.json。

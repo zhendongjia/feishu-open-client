@@ -842,3 +842,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第97轮：任务编辑后续 probe。1) InputTask.source='MESSENGER' 创建→server 强制返回 source:TODO，仍不在 1050006 DEFAULT列表（81条），1050100仍 500 source TODO not allowed；删除清理。2) 1050400 GetTaskCenterRequest {} → 200，7 containers (含 OWNED_TASKS)/8 views/2 sections/20 fields, 26483 bytes，是另一个数据面（未验证创建任务是否在其中）。不改真实任务。evidence todo-edit-source-probe.json；无代码 change。
 
+
+第98轮：任务编辑最后一轮 probe：1) 1050100 对现有 COMPLETED DOCX任务也 500 'cannot update todo, source DOCX is not allowed'（未修改，summaryOriginal=true，list81不变）；2) 1050400 GetTaskCenter dataCategories[1..4] → taskContainerSections1、items undefined，无 task items（task center不是任务列表）。加上之前1050032 TODO_RICH_SUMMARY只能在1050007可见、创建TODO不在DEFAULT、InputTask.source被强制TODO、1050103 ops500 → 任务编辑当前无可见可发布路径。证据 todo-edit-blocked-followup.json；无代码变更；cleanup session。
+

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-27",
+  "feature": "task edit final follow-up probes (round 83)",
+  "attempts": [
+    {
+      "attempt": "1050100 UpdateTodoRequest on one existing COMPLETED task from 1050006 DEFAULT (source DOCX, summary len 19)",
+      "result": "HTTP 500 'cannot update todo, source DOCX is not allowed' (so not only source TODO is rejected); no change occurred; summaryOriginal=true, same guid, list 81 unchanged",
+      "safety": "read original via 1050007, would have restored if changed; failure happened before mutation"
+    },
+    {
+      "attempt": "1050400 GetTaskCenterRequest with dataCategories=[1,2,3,4]",
+      "result": "JSON 29043 bytes; containers 7, views 8, sections 2, fields 20, agents 1, taskContainerSectionData.taskContainerSections 1, items undefined; no task items returned",
+      "implication": "task center categories only cover containers/sections/section_refs/task_members; it is not a task list that exposes our created TODO-source task"
+    }
+  ],
+  "prior": [
+    "1050032 TODO_RICH_SUMMARY commit works on created TODO-source via 1050007; but created TODO tasks are absent from 1050006 DEFAULT",
+    "InputTask.source=MESSENGER was forced to TODO",
+    "1050100 rejects source TODO and DOCX; 1050103 ops 500"
+  ],
+  "conclusion": "No shippable, visible task-edit path found. All test todos cleaned; DEFAULT list 81 items, 0 test; calendar 17, 0 test.",
+  "unmodified_code": true
+}
