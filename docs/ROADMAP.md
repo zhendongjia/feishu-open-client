@@ -211,3 +211,5 @@
 - 第74轮: 邮件正文 3665 /api/mail_message / mail detail dialog / CLI mail-read；UI smoke16；evidence mail-body-success.json。
 
 - 第75轮: 1060015 left nav 11 keys → /api/navigation_order + 工作台左侧导航 chips；evidence navigation-order-success.json。
+
+- 第76轮: webcontent transport→多维表格只读（15 bases/7 tables/97 fields/27 views/15212 records, 50 per page）；UI/CLI；UI smoke17；evidence webcontent-bitable-success.json。

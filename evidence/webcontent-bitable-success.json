@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-27",
+  "feature": "多维表格 read-only module via embedded webcontent transport (not improto gateway)",
+  "transport": "web cookie from desktop session (session.cookie) -> https://roborock.feishu.cn web APIs; web_base=WEB_BASE/default-roborock; no gateway command for bitable list",
+  "protocols": {
+    "recent_list": "GET /space/api/explorer/recent/list/?obj_type=8&length=20&last_label=<cursor> (data.node_list tokens + data.entities.nodes map; has_more/last_label paging)",
+    "base_page": "GET /base/<token> -> window.baseFirstBlockInfo = Object({id,name,...})",
+    "table_list": "GET /space/api/bitable/<token>/ssr_data?table=<firstId>&lang=zh&os=windows -> data.html has data-block-id + bitable-table-list-item-name pairs",
+    "schema": "POST /space/api/bitable/<token>/tablesv3/ {tableIDList:[...],tablePartitionFlagList:[0],tablePartitionForNoRankFlagList:[],encodingProtocol:{compression:1,serialization:0}} -> data[tableId] gzip-base64 -> {meta,views,viewMap,fieldMap,...}",
+    "records": "GET /space/api/v1/bitable/<token>/records?tableID=<tid>&viewID=<vid>&limit=50&offset=0 -> data.records gzip-base64 -> {tableRecordNum, recordMap:{recId:{fieldId:{value}}}, groupList:[{recordIDList}], rankInfo, ...}",
+    "meta": "GET /space/api/meta/?type=8&token=<token> -> title/owner_user_name/owner_id/...",
+    "cdp_discovery": "headless Chrome CDP network trace (with injected web cookie) identified ssr_data/tablesv3/clientvars/datasource/list etc.; tablesv3 and clientvars bodies are gzip-b64; temp debug files not committed"
+  },
+  "verified": {
+    "list_count": 15,
+    "list_pages": 5,
+    "detail_Bdv": {"title_len": 9, "owner_len": 3, "tables": 7, "table_names_count": 7, "first_table_id_len": 19},
+    "records_tbl3UN": {"fields": 97, "views": 27, "total_count": 15212, "returned_first_page": 50, "has_more": true, "offset2_returned": 2, "view_switch_ok": true},
+    "other_table_samples": {"tbl4CHE": "10929 records, fields 45, 1 view", "tblSV": "83 records, fields 18", "tblZZ": "fields 9"}
+  },
+  "api": ["GET /api/bitable_list", "GET /api/bitable_detail?token=", "GET /api/bitable_records?token=&table_id=&view_id=&limit=&offset="],
+  "ui": "header 多维表格 dialog: recent list -> detail with table tabs (7) -> view select -> read-only grid (50/page, prev/next, 97 fields); all textContent",
+  "cli": ["bitables", "bitable-tables <token>", "bitable-records <token> <tableId> [--view] [--limit] [--offset]"],
+  "limitations": "read-only; no edits. Some individual view filters may return API errors (UI shows load failure). Table meta.name is empty from tablesv3; names come from ssr_data. A generic base whose first table is a form (e.g. 收集表) yields no sidebar blocks -> fallback single table. Web APIs use tenant web host roborock.feishu.cn; cookie must be supplied from desktop session; not the gateway protocol.",
+  "ui_smoke": "17/17 passed (bitable list + table grid loaded; dynamic chat counts after data changed 164→161)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

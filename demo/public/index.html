@@ -50,6 +50,7 @@
   <button id="mailbtn" title="桌面邮箱模块">邮箱</button>
   <button id="contactsbtn" title="桌面通讯录模块">通讯录</button>
   <button id="workbenchbtn" title="桌面工作台模块">工作台</button>
+  <button id="bitablebtn" title="桌面多维表格模块（只读）">多维表格</button>
 </header>
 <div id="login">
   <h3>登录飞书</h3>
@@ -146,6 +147,25 @@
   <div id="oncalllist" style="max-height:20vh;overflow:auto"></div>
   <button onclick="document.getElementById('workdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="bitabledlg" style="max-width:1180px;padding:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <div style="font-weight:600">多维表格（只读）</div>
+    <button id="btback" style="display:none">返回列表</button>
+  </div>
+  <div id="btmeta" style="color:#666;margin-bottom:6px"></div>
+  <div id="btlist" style="display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto"></div>
+  <div id="btdetail" style="display:none">
+    <div id="bttitle" style="font-weight:600"></div>
+    <div id="bttables" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+      <label>视图: <select id="btdview"></select></label>
+      <span id="btstats" style="color:#666"></span>
+      <button id="btprev">上一页</button><button id="btnext">下一页</button><span id="btpage" style="color:#666"></span>
+    </div>
+    <div id="btgrid" style="overflow:auto;max-height:42vh;border:1px solid #d8dde6;border-radius:6px"></div>
+  </div>
+  <button onclick="document.getElementById('bitabledlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="contactsdlg" style="max-width:820px;padding:12px">
   <div style="margin-bottom:8px">通讯录</div>
   <div id="contactsmeta" style="color:#666;margin-bottom:6px"></div>
@@ -225,6 +245,7 @@ let botChatIds = new Set();
 let currentMemberList = [];
 let mailState = { kind: 'label', id: 'INBOX', unread: false, items: [], next_before: 0, has_more: false };
 let workState = { bots: [] };
+let btState = { items: [], title: '', token: '', tableId: '', viewId: '', offset: 0, total: 0, fields: [], views: [] };
 const CHAT_FILTERS = [
   ['all', '全部'], ['unread', '未读'], ['mention', '@我'], ['p2p', '单聊'], ['group', '群组'],
   ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'], ['bot', '机器人'],
@@ -541,6 +562,11 @@ $('#docbtn').onclick = openDocsHistory;
 $('#mailbtn').onclick = openMail;
 $('#contactsbtn').onclick = openContacts;
 $('#workbenchbtn').onclick = openWorkbench;
+$('#bitablebtn').onclick = openBitables;
+$('#btback').onclick = () => showBitableList();
+$('#btdview').onchange = () => { if (btState.tableId) loadBitableRecords(btState.tableId, $('#btdview').value, 0); };
+$('#btprev').onclick = () => { if (btState.tableId) loadBitableRecords(btState.tableId, btState.viewId, Math.max(0, btState.offset - 50)); };
+$('#btnext').onclick = () => { if (btState.tableId) loadBitableRecords(btState.tableId, btState.viewId, btState.offset + 50); };
 $('#botfilter').oninput = () => { if ($('#workdlg').open) renderBotList(); };
 $('#mailrefresh').onclick = () => loadMailList(true);
 $('#mailunread').onchange = () => loadMailList(true);
@@ -1220,6 +1246,87 @@ function renderBotList() {
     div.textContent = (b.name || b.id) + (b.description ? ' · ' + b.description : '');
     box.appendChild(div);
   }
+}
+function renderBitableList() {
+  const box = $('#btlist'); box.innerHTML = '';
+  if (!btState.items.length) { box.textContent = '暂无多维表格'; return; }
+  for (const it of btState.items) {
+    const div = document.createElement('div'); div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;cursor:pointer';
+    div.onclick = () => openBitableDetail(it.token, it.name);
+    const t = document.createElement('div'); t.style.fontWeight = '600'; t.textContent = it.name || it.token;
+    const m = document.createElement('div'); m.style.cssText = 'font-size:12px;color:#888';
+    m.textContent = (it.is_starred ? '★ ' : '') + (it.is_pinned ? '置顶 · ' : '') + 'edited ' + (it.edit_time ? new Date(it.edit_time * 1000).toLocaleString() : '-') + ' · token ' + it.token;
+    div.appendChild(t); div.appendChild(m); box.appendChild(div);
+  }
+}
+async function openBitables() {
+  const dlg = $('#bitabledlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  $('#btmeta').textContent = '加载中…'; $('#btlist').textContent = ''; $('#btdetail').style.display = 'none'; $('#btback').style.display = 'none';
+  try { const j = await api('/api/bitable_list'); btState.items = j.items || [];
+    $('#btmeta').textContent = '最近多维表格 ' + j.count + ' 个'; renderBitableList(); }
+  catch (e) { $('#btmeta').textContent = '多维表格加载失败：' + e.message; }
+}
+function showBitableList() {
+  $('#btdetail').style.display = 'none'; $('#btlist').style.display = 'flex'; $('#btback').style.display = 'none';
+  $('#btmeta').textContent = '最近多维表格 ' + btState.items.length + ' 个';
+}
+async function openBitableDetail(token, name) {
+  btState.token = token; btState.tableId = ''; btState.viewId = ''; btState.offset = 0;
+  $('#btlist').style.display = 'none'; $('#btback').style.display = ''; $('#btdetail').style.display = 'block';
+  $('#bttitle').textContent = name || token; $('#bttables').textContent = '加载中…';
+  $('#btstats').textContent = ''; $('#btgrid').textContent = ''; $('#btmeta').textContent = '正在读取表结构…';
+  try {
+    const d = await api('/api/bitable_detail?token=' + encodeURIComponent(token));
+    btState.title = d.title || name || token; btState.tables = d.tables || [];
+    $('#bttitle').textContent = btState.title + ' · ' + btState.tables.length + ' 张表';
+    renderBitableTabs();
+    if (btState.tables.length) await loadBitableRecords(btState.tables[0].id, null, 0);
+    else $('#btgrid').textContent = '没有表';
+  } catch (e) { $('#btmeta').textContent = '多维表格详情失败：' + e.message; }
+}
+function renderBitableTabs() {
+  const bar = $('#bttables'); bar.innerHTML = '';
+  for (const t of btState.tables) {
+    const b = document.createElement('button'); b.textContent = t.name || t.id; b.dataset.id = t.id;
+    b.onclick = () => loadBitableRecords(t.id, null, 0); bar.appendChild(b);
+  }
+}
+async function loadBitableRecords(tableId, viewId, offset) {
+  btState.tableId = tableId; btState.offset = offset || 0;
+  for (const b of document.querySelectorAll('#bttables button')) b.style.fontWeight = b.dataset.id === tableId ? '700' : '400';
+  $('#btstats').textContent = '加载中…'; $('#btgrid').textContent = '';
+  try {
+    let q = '/api/bitable_records?token=' + encodeURIComponent(btState.token) + '&table_id=' + encodeURIComponent(tableId) + '&limit=50&offset=' + btState.offset;
+    if (viewId) q += '&view_id=' + encodeURIComponent(viewId);
+    const j = await api(q); btState.viewId = j.view_id; btState.fields = j.fields || []; btState.views = j.views || []; btState.total = j.total_count || 0;
+    const sel = $('#btdview'); sel.innerHTML = '';
+    for (const v of btState.views) { const o = document.createElement('option'); o.value = v.id; o.textContent = v.name || v.id; sel.appendChild(o); }
+    sel.value = j.view_id || '';
+    $('#btstats').textContent = '总 ' + j.total_count + ' 条 · 字段 ' + (j.fields || []).length + ' · 视图 ' + (j.view_name || '-') +
+      ' · 显示 ' + (j.returned ? (j.offset + 1) + '–' + (j.offset + j.returned) : '0');
+    $('#btpage').textContent = '第 ' + (Math.floor(j.offset / 50) + 1) + ' 页';
+    $('#btprev').disabled = j.offset <= 0; $('#btnext').disabled = !j.has_more;
+    renderBitableGrid(j);
+  } catch (e) { $('#btstats').textContent = '加载失败：' + e.message; }
+}
+function renderBitableGrid(j) {
+  const box = $('#btgrid'); box.innerHTML = '';
+  if (!j.rows || !j.rows.length) { box.textContent = '没有记录'; return; }
+  const table = document.createElement('table'); table.style.cssText = 'border-collapse:collapse;font-size:12px';
+  const thead = document.createElement('thead'); const htr = document.createElement('tr');
+  const hs = document.createElement('th'); hs.textContent = '#'; hs.style.cssText = 'border:1px solid #e5e7eb;padding:3px 5px;font-weight:600'; htr.appendChild(hs);
+  for (const f of j.fields) { const th = document.createElement('th'); th.textContent = f.name || f.id; th.title = f.id || ''; th.style.cssText = 'border:1px solid #e5e7eb;padding:3px 5px;font-weight:600;white-space:nowrap'; htr.appendChild(th); }
+  thead.appendChild(htr); table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  j.rows.forEach((r, ri) => {
+    const tr = document.createElement('tr');
+    const idx = document.createElement('td'); idx.textContent = String((j.offset || 0) + ri + 1); idx.style.cssText = 'border:1px solid #e5e7eb;padding:2px 5px;color:#888'; tr.appendChild(idx);
+    for (const c of r.cells || []) { const td = document.createElement('td'); const tx = String(c == null ? '' : c);
+      td.textContent = tx.length > 200 ? tx.slice(0, 200) + '…' : tx; td.title = tx.slice(0, 500);
+      td.style.cssText = 'border:1px solid #e5e7eb;padding:2px 5px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis'; tr.appendChild(td); }
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody); box.appendChild(table);
 }
 async function openWorkbench() {
   const dlg = $('#workdlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');

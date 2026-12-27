@@ -107,6 +107,9 @@ node demo/cli.cjs oncalls
 node demo/cli.cjs vchat-history [--limit 20]
 node demo/cli.cjs vchat-detail <historyId>
 node demo/cli.cjs vchat-missed
+node demo/cli.cjs bitables
+node demo/cli.cjs bitable-tables <token>
+node demo/cli.cjs bitable-records <token> <tableId> [--view ID] [--limit N] [--offset N]
 node demo/cli.cjs todo-create <text...>
 node demo/cli.cjs todo-complete <guid>
 node demo/cli.cjs todo-delete <guid>
@@ -181,6 +184,13 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   Header 工作台 dialog; CLI workbench / bots / oncalls.
   `GET /api/navigation_order`: 1060015 → 11 app keys (conversation/appCenter/mail/videochat/doubao/
   todo/calendar/space/contact/favorite/bitable), openMode SWITCH_MODE; 左侧导航 chips.
+- **多维表格 (webcontent transport)**: with web cookie against `https://roborock.feishu.cn`,
+  `GET /api/bitable_list` = `/space/api/explorer/recent/list/?obj_type=8` paged via last_label → 15 bases.
+  `GET /api/bitable_detail?token=` = `/base/<token>` baseFirstBlockInfo + `/space/api/bitable/<token>/ssr_data?table=...`
+  → 7 table IDs/names (data-block-id + bitable-table-list-item-name). `GET /api/bitable_records?token=&table_id=&view_id=&limit=&offset=`
+  = POST `/space/api/bitable/<token>/tablesv3/` (gzip schema: 97 fields/27 views) + GET
+  `/space/api/v1/bitable/<token>/records?...` (gzip-b64 recordMap; 15212 total, 50/page).
+  Header 多维表格 dialog; CLI bitables / bitable-tables / bitable-records.
 - `GET /api/vchat_history?limit=20`: 89208 → 20 records (MEET14/CALL6, has_more true);
   `GET /api/vchat_detail?history_id=`: 89209 → infos1 + 9-digit meetingNumber (meetingUrl empty);
   `GET /api/vchat_missed`: 89206 → total 721 / confirmed 720. 会议 dialog adds history rows + #vchatdlg.

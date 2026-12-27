@@ -88,14 +88,16 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await waitFor("document.readyState === 'complete'", 20000);
   await waitFor("document.querySelector('#status').textContent.includes('session loaded')", 20000);
   await waitFor("document.querySelectorAll('#chatfilters button').length === 9", 30000);
-  await waitFor("document.querySelectorAll('#chatlist > div').length === 164", 30000);
+  await waitFor("document.querySelectorAll('#chatlist > div').length > 1 && !document.querySelector('#chatlist').textContent.includes('加载中')", 30000);
 
   const filters = await evalVal("[...document.querySelectorAll('#chatfilters button')].map(b=>b.textContent.trim())");
+  const chatRows = await evalVal("document.querySelectorAll('#chatlist > div').length");
+  const allMatch = String(filters[0] || '').match(/(\d+)\s*$/); const allTotal = allMatch ? Number(allMatch[1]) : 0;
   ok('filter count=9', filters.length === 9, filters.join(' | '));
-  ok('filter 全部 164', filters[0] === '全部 164', filters[0]);
-  ok('filter 机器人 4', filters.includes('机器人 4'), filters.filter(x => x.includes('机器人')).join(','));
-  ok('filter @我 4', filters.includes('@我 4'), filters.filter(x => x.includes('@我')).join(','));
-  ok('chat rows 164', (await evalVal("document.querySelectorAll('#chatlist > div').length")) === 164);
+  ok('filter 全部 matches rows', allTotal === chatRows && chatRows > 0, filters[0] + ' rows=' + chatRows);
+  ok('filter 机器人 present', filters.some(x => x.startsWith('机器人 ')), filters.filter(x => x.includes('机器人')).join(','));
+  ok('filter @我 present', filters.some(x => x.startsWith('@我 ')), filters.filter(x => x.includes('@我')).join(','));
+  ok('chat rows counted', chatRows === allTotal && chatRows > 0, 'rows=' + chatRows);
 
   await click('#chatlist > div');
   await waitFor("document.querySelectorAll('#messages .msg').length > 0", 60000);
@@ -127,6 +129,11 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#workbenchbtn'); await waitFor("document.querySelector('#workdlg').open && document.querySelector('#workmeta').textContent.includes('工作台入口 17') && document.querySelectorAll('#botlist > div').length > 50", 30000);
   ok('workbench widgets/bots/oncalls loaded', (await evalVal("document.querySelectorAll('#botlist > div').length > 50 && document.querySelector('#oncalllist').textContent.includes('置顶') && document.querySelectorAll('#navorder > span').length >= 5")));
   await closeDialog('#workdlg');
+  await click('#bitablebtn'); await waitFor("document.querySelector('#bitabledlg').open && document.querySelectorAll('#btlist > div').length > 0", 60000);
+  await click('#btlist > div');
+  await waitFor("document.querySelector('#btdetail').style.display !== 'none' && document.querySelectorAll('#btgrid tbody tr').length > 0 && document.querySelectorAll('#bttables button').length > 0", 60000);
+  ok('bitable list + table grid loaded', await evalVal("document.querySelectorAll('#btgrid tbody tr').length > 0 && document.querySelectorAll('#bttables button').length > 0"));
+  await closeDialog('#bitabledlg');
   await click('#membersbtn'); await waitFor("document.querySelector('#memdlg').open && document.querySelectorAll('#memlist > div').length > 0", 20000);
   await evalVal("document.querySelector('#memfilter').value='__no_such_member__'; document.querySelector('#memfilter').dispatchEvent(new Event('input')); true");
   ok('member filter empty result', (await evalVal("document.querySelector('#memlist').textContent")).includes('无匹配成员'));

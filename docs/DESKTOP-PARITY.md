@@ -20,7 +20,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | 🟡 | 1103804 widgets 17 (4/7/6) with appLink + 1060015 left nav 11 keys; 工作台 dialog + CLI; nav app names empty (keys only) |
 | 任务 | 🟡 | list 1050006 + create 1050030 + complete 1050103 + delete 1050101 (disposable E2E); UI 新建/完成/删除, CLI todo-*; uncomplete all ops → 500; edit pending |
-| 多维表格 | ⬜ | gateway enum has no bitable read-only list (only 451 export side-effect); needs embedded webcontent transport research |
+| 多维表格 | 🟡 | **webcontent transport** (web cookie): recent 15 bases → 7 tables / schema fields / views / 50-row paged grid; `/api/bitable_*`, header 多维表格 dialog, CLI bitable-*; edits pending |
 | 日程会议 | 🟡 | agenda dialog + clickable event detail (attendees/organizer/17 vchat meeting links + meetingNo); create/edit/RSVP pending |
 | 即时会议 | 🟡 | 89208 history 20 (14 MEET/6 CALL), 89209 detail (meetingNumber9), 89206 missed 721/720; shown in 会议 dialog + CLI; create/join pending |
 | 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |

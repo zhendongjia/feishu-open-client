@@ -6,6 +6,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { MultipipeClient } = require('../prototype/multipipe.cjs');
 const { decodeMessageContent } = require('../prototype/content.cjs');
 const { decode, serverRoot } = require('../prototype/codec.cjs');
@@ -86,6 +87,43 @@ async function readJson(req, limit = 100000) {
   for await (const c of req) { s += c; if (s.length > limit) throw new Error('request body too large'); }
   if (!s) return {};
   try { return JSON.parse(s); } catch { throw new Error('invalid json'); }
+}
+const WEB_BASE = process.env.FEISHU_WEB_BASE || 'https://roborock.feishu.cn';
+async function webGet(rel, accept = 'application/json') {
+  if (!client || !client.cookie) throw new Error('no session web cookie');
+  return await fetch(WEB_BASE + rel, { headers: { cookie: client.cookie, accept, referer: WEB_BASE + '/' }, signal: AbortSignal.timeout(25000) });
+}
+async function webGetJson(rel) {
+  const r = await webGet(rel);
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch { throw new Error('web non-json HTTP ' + r.status); }
+  if (j && j.code !== undefined && j.code !== 0) throw new Error('web code ' + j.code + ': ' + (j.msg || ''));
+  return j;
+}
+async function webPostJson(rel, body) {
+  if (!client || !client.cookie) throw new Error('no session web cookie');
+  const r = await fetch(WEB_BASE + rel, { method: 'POST', headers: { cookie: client.cookie, accept: 'application/json',
+    'content-type': 'application/json', referer: WEB_BASE + '/' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) });
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch { throw new Error('web non-json HTTP ' + r.status); }
+  if (j && j.code !== undefined && j.code !== 0) throw new Error('web code ' + j.code + ': ' + (j.msg || ''));
+  return j;
+}
+function decodeGzipB64(s) {
+  if (typeof s !== 'string' || !s) return s;
+  try { return JSON.parse(zlib.gunzipSync(Buffer.from(s, 'base64')).toString('utf8')); }
+  catch (e) { try { return JSON.parse(s); } catch { throw new Error('gzip-b64 decode failed: ' + e.message); } }
+}
+function bitableCellText(v) {
+  if (v == null) return '';
+  if (typeof v === 'string') return v.length > 500 ? v.slice(0, 500) + '…' : v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (Array.isArray(v)) return v.map(bitableCellText).filter(Boolean).join(', ');
+  if (typeof v === 'object') {
+    for (const k of ['text', 'name', 'enName', 'value', 'link', 'url']) if (v[k] != null) return bitableCellText(v[k]);
+    return JSON.stringify(v).slice(0, 300);
+  }
+  return String(v);
 }
 function messageForApi(m) {
   const dec = decodeMessageContent(m);
@@ -265,6 +303,81 @@ const server = http.createServer(async (req, res) => {
         announcement: d.announcement ? { content: d.announcement.content || '', update_time: d.announcement.updateTime || '',
           last_editor_id: String(d.announcement.lastEditorId || ''), doc_url: d.announcement.docUrl || '',
           enable_opendoc: !!d.announcement.enableOpendoc } : null });
+    }
+    if (u.pathname === '/api/bitable_list') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      let last = '', pages = 0, items = [], seen = new Set();
+      for (; pages < 8; pages++) {
+        const rel = '/space/api/explorer/recent/list/?obj_type=8&length=20' + (last ? '&last_label=' + encodeURIComponent(last) : '');
+        const out = await webGetJson(rel); const d = out.data || {};
+        const nl = d.node_list || [], nodes = (d.entities || {}).nodes || {};
+        for (const t of nl) { if (seen.has(t)) continue; seen.add(t); const n = nodes[t]; if (!n) continue;
+          items.push({ token: t, name: n.name || '', type: n.type || 0, url: n.url || (WEB_BASE + '/base/' + t),
+            owner_id: String(n.owner_id || ''), create_time: Number(n.create_time || 0), edit_time: Number(n.edit_time || 0),
+            open_time: Number(n.open_time || 0), is_starred: !!n.is_stared, is_pinned: !!n.is_pined }); }
+        if (!d.has_more || !d.last_label || d.last_label === last) break;
+        last = d.last_label;
+      }
+      return json(res, 200, { count: items.length, pages: pages + 1, items });
+    }
+    if (u.pathname === '/api/bitable_detail') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const token = u.searchParams.get('token') || '';
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(token)) return json(res, 400, { error: 'token required' });
+      const hr = await webGet('/base/' + encodeURIComponent(token), 'text/html');
+      if (!hr.ok) return json(res, 502, { error: 'base page HTTP ' + hr.status });
+      const html = await hr.text();
+      let first = null; const fm = html.match(/window\.baseFirstBlockInfo\s*=\s*Object\((\{.*?\})\);/);
+      if (fm) { try { first = JSON.parse(fm[1]); } catch {} }
+      if (!first || !first.id) return json(res, 502, { error: 'baseFirstBlockInfo not found' });
+      let tables = [], seenT = new Set();
+      try {
+        const ssr = await webGetJson('/space/api/bitable/' + encodeURIComponent(token) + '/ssr_data?table=' + encodeURIComponent(first.id) + '&lang=zh&os=windows');
+        const sh = (ssr.data && ssr.data.html) || '';
+        const re = /data-block-id="(tbl[^"]+)"/g; let mm;
+        while ((mm = re.exec(sh))) {
+          const id = mm[1]; if (seenT.has(id)) continue; seenT.add(id);
+          const seg = sh.slice(mm.index, mm.index + 2000);
+          const nm = seg.match(/bitable-table-list-item-name[^>]*>([^<]+)</);
+          let name = nm ? nm[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>') : '';
+          if (name) tables.push({ id, name });
+        }
+      } catch {}
+      if (!tables.length) tables = [{ id: first.id, name: first.name || '' }];
+      let meta = {}; try { meta = (await webGetJson('/space/api/meta/?type=8&token=' + encodeURIComponent(token))).data || {}; } catch {}
+      return json(res, 200, { token, title: meta.title || first.name || '', owner_name: meta.owner_user_name || '',
+        owner_id: String(meta.owner_id || ''), first_table_id: first.id, tables });
+    }
+    if (u.pathname === '/api/bitable_records') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const token = u.searchParams.get('token') || '', tableId = u.searchParams.get('table_id') || '';
+      const viewIdReq = u.searchParams.get('view_id') || '';
+      const limit = Math.max(1, Math.min(200, Number(u.searchParams.get('limit') || 50)));
+      const offset = Math.max(0, Number(u.searchParams.get('offset') || 0));
+      if (!token || !tableId) return json(res, 400, { error: 'token and table_id required' });
+      const payload = { tableIDList: [tableId], tablePartitionFlagList: [0], tablePartitionForNoRankFlagList: [],
+        encodingProtocol: { compression: 1, serialization: 0 } };
+      const tv = await webPostJson('/space/api/bitable/' + encodeURIComponent(token) + '/tablesv3/', payload);
+      const raw = (tv.data || {})[tableId]; if (!raw) return json(res, 404, { error: 'table schema not found' });
+      const schema = decodeGzipB64(raw);
+      const viewMap = schema.viewMap || {}, fieldMap = schema.fieldMap || {};
+      const chosen = (viewIdReq && viewMap[viewIdReq]) ? viewIdReq : (Object.keys(viewMap)[0] || '');
+      const vobj = viewMap[chosen] || {};
+      const vfields = (vobj.property && Array.isArray(vobj.property.fields)) ? vobj.property.fields : [];
+      const fieldIds = [...new Set([...vfields, ...Object.keys(fieldMap)])].filter(id => fieldMap[id]);
+      const fields = fieldIds.map(id => ({ id, name: fieldMap[id].name || id, type: fieldMap[id].type || 0 }));
+      const views = Object.values(viewMap).map(v => ({ id: v.id || '', name: v.name || '', type: v.type || 0 }));
+      let qs = 'tableID=' + encodeURIComponent(tableId) + '&limit=' + limit + '&offset=' + offset + '&viewID=' + encodeURIComponent(chosen);
+      const rec = await webGetJson('/space/api/v1/bitable/' + encodeURIComponent(token) + '/records?' + qs);
+      const dec = (rec.data && rec.data.records) ? decodeGzipB64(rec.data.records) : {};
+      const rmap = dec.recordMap || {}, orderRaw = [];
+      for (const g of dec.groupList || []) if (Array.isArray(g.recordIDList)) orderRaw.push(...g.recordIDList);
+      let order = [...new Set(orderRaw.length ? orderRaw : Object.keys(rmap))].filter(id => rmap[id]);
+      const rows = order.slice(0, limit).map(id => { const r = rmap[id] || {};
+        return { id, cells: fields.map(f => bitableCellText(r[f.id] && r[f.id].value)) }; });
+      const total = Number(dec.tableRecordNum || 0);
+      return json(res, 200, { token, table_id: tableId, view_id: chosen, view_name: vobj.name || '', views, fields,
+        total_count: total, returned: rows.length, offset, has_more: offset + rows.length < total, rows });
     }
     if (u.pathname === '/api/navigation_order') {
       if (!client) return json(res, 401, { error: 'no session' });

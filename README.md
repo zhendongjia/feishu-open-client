@@ -105,6 +105,10 @@ The IM core loop works end-to-end against the authorized test account:
 - **会议历史 / 未接来电 (read-only)**: `89208` → 20 records (14 MEET + 6 CALL, has_more),
   `89209` → meetingNumber + detail, `89206` → missed 721 / confirmed 720; 会议 dialog appends history
   section + #vchatdlg; `/api/vchat_history|vchat_detail|vchat_missed`, CLI `vchat-*`.
+- **多维表格 (read-only, webcontent transport)**: web cookie → `/space/api/explorer/recent/list/?obj_type=8`
+  15 bases; base HTML → ssr_data tables (7); tablesv3 schema (97 fields / 27 views for the first table);
+  gzip-b64 records API (15212 total, 50/page grid). `/api/bitable_list|bitable_detail|bitable_records`,
+  header 多维表格 dialog, CLI `bitables|bitable-tables|bitable-records`.
 - **Chat info + group announcement**: `/api/chat_info` (Chat.description + announcement content/
   updateTime/docUrl); chat list 📢 marker, chatTabs 会话信息 dialog, CLI `chat-info`. Verified
   164 chats: 120 announcements (18 with text, 7 descriptions); sample text announcement length 1172.
@@ -137,7 +141,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (16 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (17 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

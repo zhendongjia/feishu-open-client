@@ -60,6 +60,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   workbench
   bots [filter]
   oncalls
+  bitables
+  bitable-tables <token>
+  bitable-records <token> <tableId> [--view ID] [--limit N] [--offset N]
   vchat-history [--limit 20]
   vchat-detail <historyId>
   vchat-missed
@@ -265,6 +268,33 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log('oncalls: ' + j.count + ' top=' + (j.top_oncalls || []).length);
     for (const c of j.top_oncalls || []) console.log('top  ' + c.name + '  ' + (c.description || ''));
     for (const c of j.oncalls || []) console.log('  ' + c.name + '  ' + (c.description || ''));
+    return;
+  }
+  if (cmd === 'bitables') {
+    const j = await api('GET', '/api/bitable_list');
+    if (JSON_MODE) return out(j);
+    console.log('bitables: ' + j.count);
+    for (const b of j.items || []) console.log(`${(b.name || '(unnamed)').slice(0, 80)}  ${b.token}  edited ${b.edit_time ? new Date(b.edit_time * 1000).toLocaleString() : '-'}`);
+    return;
+  }
+  if (cmd === 'bitable-tables') {
+    const token = rest[0]; if (!token) throw new Error('token required');
+    const j = await api('GET', '/api/bitable_detail?token=' + encodeURIComponent(token));
+    if (JSON_MODE) return out(j);
+    console.log(`bitable-tables: ${j.title || ''} (${(j.tables || []).length})`);
+    for (const t of j.tables || []) console.log(`${t.name || '(unnamed)'}  ${t.id}`);
+    return;
+  }
+  if (cmd === 'bitable-records') {
+    const token = rest[0], tableId = rest[1]; if (!token || !tableId) throw new Error('token and tableId required');
+    const view = takeFlag('--view', ''); const limit = takeFlag('--limit', '50'); const offset = takeFlag('--offset', '0');
+    let qs = 'token=' + encodeURIComponent(token) + '&table_id=' + encodeURIComponent(tableId) + '&limit=' + encodeURIComponent(limit) + '&offset=' + encodeURIComponent(offset);
+    if (view) qs += '&view_id=' + encodeURIComponent(view);
+    const j = await api('GET', '/api/bitable_records?' + qs);
+    if (JSON_MODE) return out(j);
+    console.log(`bitable-records: total=${j.total_count} returned=${j.returned} fields=${(j.fields || []).length} views=${(j.views || []).length} view=${j.view_name || j.view_id}`);
+    console.log((j.fields || []).slice(0, 15).map(f => f.name).join(' | '));
+    for (const r of (j.rows || []).slice(0, 5)) console.log(r.cells.slice(0, 15).join(' | ').slice(0, 400));
     return;
   }
   if (cmd === 'vchat-history') {

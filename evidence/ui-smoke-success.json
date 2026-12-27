@@ -4,11 +4,11 @@
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
   "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 16, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "result": {"passed": 17, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
   "checks": [
     "status loaded session",
-    "filters = 9: 全部 164 | 未读 84 | @我 4 | 单聊 44 | 群组 120 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
-    "chat rows = 164",
+    "filters = 9 (dynamic): 全部 161 | 未读 84 | @我 5 | 单聊 43 | 群组 118 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
+    "chat rows equals 全部 count (161); filter labels for 机器人/@我 present (not hard-coded)",
     "first chat messages load",
     "chatTabs 9 buttons incl 消息/文件/云文档",
     "mute button present",
@@ -18,11 +18,12 @@
     "mail detail body loaded (#maildetaildlg)",
     "contacts dialog org + personal loaded (负责人 + 个人联系人 5)",
     "workbench widgets 17 / bots >50 / oncalls 置顶 loaded",
+    "bitable list (15) + table grid loaded (#btgrid rows, #bttables buttons)",
     "favorites dialog opens with items", "calendar dialog opens with events", "task dialog opens with items",
     "cloud docs dialog opens with docs", "member dialog opens with members",
     "member filter no-match shows 无匹配成员", "chat info dialog opens"
   ],
   "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
-  "note": "16-check suite passed after raising #messages wait to 60s; first chat /api/messages returned 1315 messages in 4.85s on this session. Earlier 20s timeout flake was traced to message-load latency, not a render error; diagnostic state logging retained in catch"
+  "note": "17-check suite passed with dynamic chat-count assertions (data changed 164→161 chats, 未读 84, @我5, 单聊43, 群组118). #messages wait is 60s because first chat can hold 1315 messages. One earlier 20s timeout flake was message-load latency, not render error; diagnostic state logging retained in catch"
 }

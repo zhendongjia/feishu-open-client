@@ -775,3 +775,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第75轮：接入1060015 left nav v3。PullNavigationOrderV3Request {platform:'NAV_PC',version:''}→count11, version68, openMode均SWITCH_MODE；keys: conversation/appCenter/mail/videochat/doubao/todo/calendar/space/contact/favorite/bitable（name/displayName空）。新增 Multipipe pullNavigationOrderV3、GET /api/navigation_order；工作台 dialog加“左侧导航”chips（已知中文映射）；meta加左侧导航11。UI smoke 16/16 PASS且workbench断言加navorder≥5。14 tests+语法OK；evidence navigation-order-success.json。
 
+
+第76轮：专项 webcontent transport 首个模块——多维表格只读。用 session.cookie 走 roborock.feishu.cn web API（CDP网络跟踪发现）：recent/list?obj_type=8 last_label 分页 5 页→15 bases；base HTML baseFirstBlockInfo→ssr_data（data-block-id+table name）→7 tables；tablesv3 POST→gzip schema（fieldMap/views）；v1/bitable records limit/offset→gzip-b64 recordMap。验证 first table 97 fields/27 views/15212 records/50行页；offset2返回2；切换“配件”view成功；另有10929/83条表。新增 web helpers、/api/bitable_list|detail|records、header 多维表格 dialog（列表→表切换→视图→只读 grid→上下页）、CLI bitables/bitable-tables/bitable-records。UI smoke动态化chat count（164→161）并加bitable→17/17 PASS。14 tests/语法OK；evidence webcontent-bitable-success.json；ui-smoke evidence17；parity 多维表格→🟡。
+
