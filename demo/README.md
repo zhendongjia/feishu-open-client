@@ -357,6 +357,13 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   Add `all=1` to use `filterType=CALENDAR_VERSION` + `clientEventMaxVersion` cursor (100/page until
   `requireMore=false`; dedupe by `uniqueKey|originalTime`): verified 25 pages, 2414 raw=unique,
   `complete=true`, ~24.9s. Response includes `pages/raw_count/unique_count/complete`.
+- `POST /api/calendar_event_create` {summary,start,end[,calendar_id,timezone,description,is_all_day,is_free]}:
+  gateway `WEB_CREATE_EVENT(1002003)` `calendarweb.CreateEventRequest {event:WebCalendarEvent}`.
+  Must set organizerCalendarId=creatorCalendarId=calendarId (else 500 invalid organizerCalendarId).
+  Response empty → re-list 1010048 to return unique_key/original_time/event_id. Verified 17→18→17.
+  `POST /api/calendar_event_delete` {calendar_id,key[,original_time]} → `WEB_DELETE_EVENT(1002005)`.
+  UI calendar form (`#calnewtitle|#calnewdate|#calnewstart|#calnewend|#calnewbtn`) + detail
+  `#caldelbtn` (confirm). CLI `calendar-create` / `calendar-delete`; all writes need allowSend.
 - `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.

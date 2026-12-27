@@ -815,3 +815,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第88轮：发布 v0.1.0-alpha.9（alpha.8 后7提交）。Notes: mail full text HTML→text 1938（1000→full）、calendar month view（all sync 2414/25页/28s网格）、nav 11 本地化名/17 locale + nav-order CLI、CUA 豆包工作 tab 访问、文档密级 update/v2 协议（一个副本 L2-内部）、knowledge_ai 50807 probe。target 30be966；CI 52051207288 success；secret-scan 153 files 0 findings；UI smoke22；14 tests；README latest alpha.9。仍：Day3试用/确认未满足、plugins未开始；豆包 API/文档正文 API/写功能 pending。
 
+
+第89轮：写功能第一项——日历事件创建/删除。发现 calendarweb 路径：WEB_CREATE_EVENT(1002003) CreateEventRequest{event:WebCalendarEvent}，必须 organizerCalendarId=creatorCalendarId=calendarId（否则 500 invalid organizerCalendarId）；CreateEventResponse 空→再 list 1010048 取 uniqueKey/originalTime/eventId。WEB_DELETE_EVENT(1002005) DeleteEventRequest{calendarId,key,originalTime} 成功。Server 新 POST /api/calendar_event_create|calendar_event_delete（allowSend门）；UI 表单(#calnewtitle/date/start/end/#calnewbtn)+详情 #caldelbtn(confirm)+刷新；CLI calendar-create(--start-epoch/--end-epoch)/calendar-delete；multipipe wrappers。验证：API 17→18→17、CLI create/delete、UI smoke 25/25（create via UI + delete via UI + cleanup），0 leftover。evidence calendar-write-success.json；docs updated；14 tests/语法OK。
+

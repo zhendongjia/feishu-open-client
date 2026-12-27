@@ -237,3 +237,5 @@
 - 第87轮: 日历月视图（on-demand all=1 全量同步、7列网格、prev/next、点击详情、缓存）；UI smoke22；evidence calendar-month-success.json。
 
 - 第88轮: 发布 v0.1.0-alpha.9（mail fulltext/月视图/nav名/CUA豆包/密级协议）；CI 52051207288 success；evidence release-alpha9-success.json。
+
+- 第89轮: 写功能-日历 create/delete（1002003/1002005，server API/UI表单+删除/CLI/multipipe）；UI smoke25；evidence calendar-write-success.json。

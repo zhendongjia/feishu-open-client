@@ -415,6 +415,19 @@ class MultipipeClient {
     });
   }
 
+  // WEB_CREATE_EVENT (1002003) / WEB_DELETE_EVENT (1002005): calendarweb path.
+  // Verified E2E on primary calendar: needs organizerCalendarId=creatorCalendarId=calendarId.
+  async createWebCalendarEvent(event) {
+    return await this.call(1002003, 'calendarweb.CreateEventRequest', { event });
+  }
+  async deleteWebCalendarEvent({ calendarId, key, originalTime = 0, span = 0, instanceStartTime = 0, notificationType = 0 } = {}) {
+    return await this.call(1002005, 'calendarweb.DeleteEventRequest', {
+      calendarId: String(calendarId), key: String(key), originalTime: Number(originalTime) || 0,
+      span: Number(span) || 0, instanceStartTime: Number(instanceStartTime) || 0,
+      notificationType: Number(notificationType) || 0,
+    });
+  }
+
   /**
    * 1010048 full event sync. FIRST_SCREEN only gives the first screen and returns
    * requireMore=true + serverEventMaxVersion; CALENDAR_VERSION with clientEventMaxVersion=0

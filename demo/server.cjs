@@ -985,6 +985,50 @@ const server = http.createServer(async (req, res) => {
         unique_count: out.unique_count, max_pages_reached: out.max_pages_reached });
       return json(res, 200, body);
     }
+    if (u.pathname === '/api/calendar_event_create') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const summary = String(body.summary || '').trim();
+      const start = Math.floor(Number(body.start)), end = Math.floor(Number(body.end));
+      if (!summary || summary.length > 200) return json(res, 400, { error: 'summary required (1..200 chars)' });
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start <= 0 || end <= start) {
+        return json(res, 400, { error: 'start/end epoch seconds required (end>start)' });
+      }
+      let calendarId = String(body.calendar_id || '');
+      if (!calendarId) {
+        const cs = await client.listCalendars();
+        const primary = (cs.calendars || []).find(c => c.isPrimary) || (cs.calendars || [])[0];
+        if (!primary) return json(res, 404, { error: 'no calendar' });
+        calendarId = String(primary.id);
+      }
+      const tz = String(body.timezone || 'Asia/Shanghai');
+      const event = { calendarId, organizerCalendarId: calendarId, creatorCalendarId: calendarId,
+        summary, startTime: start, endTime: end, startTimezone: tz, endTimezone: tz,
+        isAllDay: !!body.is_all_day, isFree: !!body.is_free };
+      if (body.description) event.description = String(body.description).slice(0, 2000);
+      await client.createWebCalendarEvent(event);
+      const out = await client.listCalendarEvents(calendarId, { limit: 100 });
+      const match = (out.calendarEvents || []).find(e => { const b = e.basicEvent || {};
+        return String(b.summary || '') === summary && Number(b.start) === start; });
+      if (!match) return json(res, 200, { ok: true, calendar_id: calendarId, created: false, note: 'created but not found in first screen' });
+      const b = match.basicEvent || {};
+      return json(res, 200, { ok: true, calendar_id: calendarId, event: { calendar_id: match.calendarId || calendarId,
+        unique_key: match.uniqueKey || b.uniqueKey || '', original_time: String(match.originalTime || 0),
+        event_id: b.eventId || '', summary: b.summary || summary, start: String(b.start || start), end: String(b.end || end) } });
+    }
+    if (u.pathname === '/api/calendar_event_delete') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const calendarId = String(body.calendar_id || ''), key = String(body.key || body.unique_key || '');
+      if (!calendarId || !key) return json(res, 400, { error: 'calendar_id and key required' });
+      await client.deleteWebCalendarEvent({ calendarId, key, originalTime: Number(body.original_time || 0),
+        span: Number(body.span || 0), instanceStartTime: Number(body.instance_start_time || 0), notificationType: Number(body.notification_type || 0) });
+      return json(res, 200, { ok: true, calendar_id: calendarId, key });
+    }
     if (u.pathname === '/api/profile') {
       if (!client) return json(res, 401, { error: 'no session' });
       const selfId = String((client.auth && client.auth.userId) || '');

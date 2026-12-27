@@ -112,6 +112,14 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#calmonthbtn');
   await waitFor("document.querySelector('#calmonthmeta').textContent.includes('个事件') && document.querySelectorAll('#calmonth .calcell').length >= 28", 60000);
   ok('calendar month view loaded', await evalVal("document.querySelectorAll('#calmonth .calcell').length >= 28 && document.querySelector('#calmonthtitle').textContent.includes('年')"));
+  await evalVal("(()=>{document.querySelector('#calnewtitle').value='UI写功能自测（可删）';document.querySelector('#calnewdate').value='2026-12-29';document.querySelector('#calnewstart').value='09:15';document.querySelector('#calnewend').value='09:30';document.querySelector('#calnewbtn').click();return true;})()");
+  await waitFor("document.querySelector('#calnewmeta').textContent.startsWith('已创建：')", 30000);
+  const calCreatedKey = String(await evalVal("document.querySelector('#calnewmeta').textContent.replace('已创建：','')"));
+  ok('calendar create via UI', calCreatedKey.length > 10);
+  const calDelState = await evalVal(`(async()=>{const cid=document.querySelector('#calpick').value;const j=await api('/api/calendar_events?calendar_id='+encodeURIComponent(cid)+'&limit=100');const ev=(j.events||[]).find(e=>String(e.unique_key)===${JSON.stringify(calCreatedKey)});if(!ev)return 'no-event';window.confirm=()=>true;showCalendarEventDetail(ev);document.querySelector('#caldelbtn').click();for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));if(document.querySelector('#caldelmeta').textContent==='已删除')return 'deleted';}return document.querySelector('#caldelmeta').textContent;})()`);
+  ok('calendar delete via UI', calDelState === 'deleted');
+  const calLeft = await evalVal("api('/api/calendar_events?limit=100').then(j=>(j.events||[]).filter(e=>e.summary==='UI写功能自测（可删）').length)");
+  ok('calendar delete cleanup', calLeft === 0);
   await closeDialog('#caldlg');
   await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000);
   await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);

@@ -45,6 +45,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   chats
   calendars
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
+  calendar-create <summary> --start-epoch N --end-epoch N [--calendar ID] [--description text] [--all-day]
+  calendar-delete <calendarId> <key> [--original-time N]
   profile [userId]
   favorites [--count N]
   todos [--count N]
@@ -135,6 +137,30 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`calendar ${j.calendar_id}: ${j.count} events (require_more=${j.require_more}${all ? ', complete=' + j.complete + ', pages=' + j.pages + ', raw=' + j.raw_count : ''})`);
     for (const e of j.events) console.log(`${e.start}  ${e.end}  ${e.is_all_day ? 'all-day' : 'timed'}  ${e.summary}  (${e.event_id})`);
+    return;
+  }
+  if (cmd === 'calendar-create') {
+    let allDay = false; const ai = rest.indexOf('--all-day'); if (ai >= 0) { allDay = true; rest.splice(ai, 1); }
+    const startEpoch = takeFlag('--start-epoch', ''), endEpoch = takeFlag('--end-epoch', '');
+    const cid = takeFlag('--calendar', ''), desc = takeFlag('--description', '');
+    const summary = rest.join(' ').trim();
+    if (!summary) throw new Error('summary required');
+    if (!startEpoch || !endEpoch) throw new Error('--start-epoch and --end-epoch required');
+    const body = { summary, start: Number(startEpoch), end: Number(endEpoch) };
+    if (cid) body.calendar_id = cid; if (desc) body.description = desc; if (allDay) body.is_all_day = true;
+    const j = await api('POST', '/api/calendar_event_create', body);
+    if (JSON_MODE) return out(j);
+    if (j.event) console.log(`calendar-create: ${j.event.unique_key}  ${j.event.summary}  ${j.event.start}-${j.event.end}  cal=${j.event.calendar_id}`);
+    else console.log('calendar-create: ok, event not found in first screen');
+    return;
+  }
+  if (cmd === 'calendar-delete') {
+    const originalTime = takeFlag('--original-time', '0');
+    const calendarId = rest[0] || '', key = rest[1] || '';
+    if (!calendarId || !key) throw new Error('calendarId and key required');
+    const j = await api('POST', '/api/calendar_event_delete', { calendar_id: calendarId, key, original_time: Number(originalTime) || 0 });
+    if (JSON_MODE) return out(j);
+    console.log(`calendar-delete: ${j.calendar_id} ${j.key} ok=${!!j.ok}`);
     return;
   }
   if (cmd === 'profile') {

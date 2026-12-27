@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar event create + delete (write) via calendarweb gateway",
+  "protocol": {
+    "create": "1002003 WEB_CREATE_EVENT → calendarweb.CreateEventRequest { event: WebCalendarEvent }",
+    "delete": "1002005 WEB_DELETE_EVENT → calendarweb.DeleteEventRequest { calendarId, key, originalTime, span?, instanceStartTime?, notificationType? }",
+    "required_create_fields": "calendarId + organizerCalendarId + creatorCalendarId (all = primary calendar id), summary, startTime/endTime epoch seconds, startTimezone/endTimezone Asia/Shanghai, isAllDay, isFree",
+    "error_found": "with only calendarId, gateway returns 500 'invalid organizerCalendarId'; adding organizerCalendarId/creatorCalendarId fixed it",
+    "response": "calendarweb.CreateEventResponse has no fields; verify via 1010048 listCalendarEvents (FIRST_SCREEN limit 100) and read uniqueKey/originalTime/basicEvent.eventId",
+    "delete_verified": "DeleteEventRequest with {calendarId,key:uniqueKey,originalTime:0} succeeded; before 17 → afterCreate 18 → afterDelete 17"
+  },
+  "api": {
+    "create": "POST /api/calendar_event_create {summary,start,end[,calendar_id,timezone,description,is_all_day,is_free]} → {ok,calendar_id,event:{unique_key,original_time,event_id,summary,start,end}}",
+    "delete": "POST /api/calendar_event_delete {calendar_id,key[,original_time,span,instance_start_time,notification_type]} → {ok,calendar_id,key}",
+    "gate": "requires auth.allowSend=true (403 otherwise)"
+  },
+  "ui": {
+    "form": "#caldlg new row: #calnewtitle, #calnewdate (default tomorrow), #calnewstart 09:00, #calnewend 09:30, #calnewbtn, #calnewmeta",
+    "create": "date+time converted with local timezone to epoch seconds → POST create → refresh list, clear month cache",
+    "delete": "detail #caldelbtn (confirm) → POST delete with ev.calendar_id/unique_key/original_time → 已删除 → refresh list; month cache invalidated"
+  },
+  "cli": ["calendar-create <summary> --start-epoch N --end-epoch N [--calendar ID] [--description text] [--all-day]", "calendar-delete <calendarId> <key> [--original-time N]"],
+  "verification": {
+    "api_e2e": "before=17, create=200, afterCreate=18 matches=1, delete=200, afterDelete=17 left=0",
+    "ui_smoke": "25/25 passed (calendar create via UI + calendar delete via UI + calendar delete cleanup)",
+    "cli_e2e": "calendar-create → uuid key; calendar-delete → ok=true; leftover test events 0 total 17",
+    "tests": "14 offline tests passed; UI/server/cli/prototype syntax OK"
+  },
+  "limitations": "only non-recurring events and default (single) span tested; update/edit/RSVP/move not yet; UI delete handler was exercised via detail dialog with mocked confirm; all tested events deleted.",
+  "side_effects": "all test events deleted; final event count 17 matches original"
+}
