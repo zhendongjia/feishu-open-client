@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.12",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.12",
+  "is_prerelease": true,
+  "target_commit": "3a3956408803f9f1aaccc0eca0ad7c6881f03645",
+  "commits_since_alpha11": 3,
+  "ci": {"run": "52078500851", "status": "completed", "conclusion": "success", "headSha": "3a3956408803f9f1aaccc0eca0ad7c6881f03645", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52078500851"},
+  "secret_scan": {"files": 177, "binarySkipped": 2, "trackedSensitive": 0, "historySensitive": 0, "findings": 0, "result": "PASS"},
+  "highlights": [
+    "task uncomplete: 1050103 isCompleted:false without todoOperationType + assigneeIds:[self] → NOT_STARTED",
+    "/api/todo_complete {guid,completed:false}; CLI todo-uncomplete; UI completed row 标记未完成",
+    "UI smoke 50/50; disposable todo lifecycle create→complete→uncomplete→delete cleaned"
+  ],
+  "verification": {"offline_tests": 14, "ui_smoke": "50/50", "notes_file": ".tools/feishu-recon/release-alpha12-notes.md"},
+  "readme_latest_link_updated": true
+}

@@ -291,3 +291,5 @@
 - 第114轮: 发布 v0.1.0-alpha.11（target 8409606，CI 52077721528 success，5 commits since alpha.10）；evidence release-alpha11-success.json。
 
 - 第115轮: 任务 uncomplete 解开（1050103 省略 todoOperationType + assigneeIds:[self]）；API/CLI/UI + smoke50；evidence todo-uncomplete-success.json。
+
+- 第116轮: 发布 v0.1.0-alpha.12（task uncomplete + smoke50）；docs/TRIAL-HANDOFF.md；evidence release-alpha12-success.json。

@@ -895,3 +895,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第115轮：解开任务 uncomplete。新发现：1050103 isCompleted:false 必须省略 todoOperationType 并带 assigneeIds:[self]（INCOMPLETE/RESTORE_SELF/RESTORE_ASSIGNEE/UPDATE 均500；省略后 NOT_STARTED, completedMilliTime=0）；COMPLETE_SELF 完成后同样有效。改 setTodoComplete(false) 走该方案；/api/todo_complete 支持 completed:false；CLI todo-uncomplete；UI completed 行加 标记未完成 (uncompleteTodo)。API E2E: create→complete→uncomplete NOT_STARTED；CLI todo-complete→todo-uncomplete OK；disposable cleaned。新建 todo 不在 1050006 DEFAULT/COMPLETED 列表，所以 UI smoke 仅只读断言 81 条 completed 行显示 标记未完成（未点击用户任务）；smoke50/50。evidence todo-uncomplete-success.json；old todo evidence updated。
 
+
+第116轮：发布 v0.1.0-alpha.12（target 3a39564，CI 52078500851 success，alpha.11...alpha.12 3 commits）含 todo uncomplete 修复 + smoke50；新增 docs/TRIAL-HANDOFF.md 说明 trial build/自动结果/待用户实际试用确认/已知 blockers；evidence release-alpha12-success.json。
