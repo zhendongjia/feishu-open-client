@@ -305,3 +305,5 @@
 - 第121轮: 豆包工作 transport 再探（feed.v1 2561 gateway not found; cookie v10 无法解; 无CDP）；仍 blocked；evidence doubao-work-feed-probe.json。
 
 - 第122轮: 发布 v0.1.0-alpha.13（mail send/task edit/calendar desc/doc content；smoke59）；release-alpha13-success.json；handoff alpha13。
+
+- 第123轮: 邮件清空 TRASH transport 探针（online mail JS、x-command gateway、3635 not found、selectAll gate）；TRASH 11 不变；evidence mail-selectall-transport-probe.json。

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "scope": "try permanent empty of own TRASH (11 self-test mails only) via online mail web app / 3635 MailSelectAllRequest",
+  "trash_before": {"count": 11, "testhits": 11, "non_test": 0},
+  "findings": {
+    "online_mail_assets": "https://roborock.feishu.cn/mail loads separate online JS from lf-package-cn.feishucdn.com/obj/feishu-static/lark/mail/online/static/js/ (not only desktop mail.asar).",
+    "web_gateway_transport": "online mail older command transport: POST https://internal-api-lark-api.feishu.cn/im/gateway/ with x-source:web, x-command:<cmd>, x-command-version (default '2.7.0'), x-web-version (appVersion 3.41.1), X-AppID, content-type application/x-protobuf and Packet {cmd: int32 field3, payloadType field2, payload field5, cid field6}.",
+    "mail_select_all_3635": "enum exists (email.client.v1.MailSelectAllRequest 9 fields: labelId, search, maxTimestamp, excludeThreadIds, addLabelIds, removeLabelIds, isUnread, moveToFolder, reportType). Request fields from UI handler: labelId='TRASH', maxTimestamp=now+1, addLabelIds=['PERMANENT_DELETE'], removeLabelIds=[], isUnread=false. /im/gateway with normal/desktop headers and also web-style headers => HTTP400 'command: 3635 not found' after registering cmd 3635 in improto.Command enum so packet bytes encode 3635. (Without enum registration cmd becomes 1 => 'command: 1 not found'.)",
+    "empty_trash_ui": "online mail thread list only renders 全部清空 when Object(H.b)('selectAll') gate is true (chunk 353). In headless Chrome with feishu cookies, after clicking sidebar 已删除: 11 test mail threads listed, no 全部清空 button; hovering label via CDP mouseMoved and larger viewport 1440x900 both did not show it. So UI path could not be triggered.",
+    "mail_web_larkapi": "window.LarkAPI undefined; window._sdk only {downloadLog, inject}; no iframes; the desktop callSdkApi bridge is not available in headless Chrome."
+  },
+  "result": "No permanent deletion executed; TRASH remains 11 (all self-test mails). The online mail's MAIL_SELECT_ALL dispatcher/transport remains unknown (likely client command bridge, not the older /im/gateway x-command path).",
+  "cleanup": "read-only UI/DOM probes; no mail state changed; Chrome profiles killed; session/cookies removed after commit."
+}
