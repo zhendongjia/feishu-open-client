@@ -349,3 +349,5 @@
 - 第143轮: oncall entry 自动切主聊天视图 switchMainToChat；UI smoke65；evidence updated。
 
 - 第144轮: 发布 v0.1.0-alpha.21（oncall auto-switch；smoke65）；evidence release-alpha21-success.json。
+
+- 第145轮: TRIAL 旧 secret count 120→204；文档一致性。

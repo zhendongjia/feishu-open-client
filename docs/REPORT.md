@@ -956,3 +956,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第143轮：服务台 entry 自动切主消息视图。UI switchMainToChat(chatId): currentChat=id, chatFilter=all, loadChats, highlight matching row if any, loadMessages(chatId); enterOncallFromUI 成功关闭 dialogs并调用。UI smoke 加 `oncall entry switches main chat`（动态比较 before/after currentChat + #meta含新id + 消息加载 + oncalldlg关）→65/65 passed。首次oncall是 IT Support chat 7538727867912503300 (44 msgs)；service-desk chat 不在 /api/chats(160) 所以侧栏无row/highlight（消息视图正常切换）→注明限制。清理 smoke后 TRASH0/INBOX testhits0。evidence oncall-entry-success/final audit/trial day1 updated; docs 64→65。
 
 第144轮：发布 v0.1.0-alpha.21（target aa653e5, pre-release, published 2026-12-27T11:54:21Z），含服务台 entry 自动切主消息视图 + UI smoke65；evidence release-alpha21-success.json；CI 52104553043 success。
+
+第145轮：文档一致性清理——TRIAL secret-scan 的旧计数120改为204（当前），Day1记录标注202 at Day1/current204。未改功能。
