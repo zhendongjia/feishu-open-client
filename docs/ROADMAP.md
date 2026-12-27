@@ -375,3 +375,5 @@
 - 第156轮: 云文档评论读取（commentid/all + comment/batch → /api/doc_comments + UI/CLI；5条验证；smoke69）；evidence doc-comments-success.json。
 
 - 第157轮: 发布 v0.1.0-alpha.25（云文档评论读取；smoke69）；evidence release-alpha25-success.json。
+
+- 第158轮: Sheets 读取 probe（client_vars/first_block 400；sub_block prefix check；intellect_headers200）；evidence sheet-api-probe.json。
