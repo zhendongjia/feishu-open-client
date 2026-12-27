@@ -103,7 +103,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 - [ ] 3 consecutive daily trial logs with no blocker/major unresolved issue
 - [x] smoke + SSE + SSE reconnect tests pass on the trial build (alpha.20: UI64, read-only14/25, SSE304/reconnect305 + rerun306/307 recalled)
 - [x] known gaps documented in README (server search pagination, upload, avatars, Doubao transport, block/bitable edits)
-- [x] no credentials / chat text in tracked files — `npm run secret-scan` PASS (204 files,
+- [x] no credentials / chat text in tracked files — `npm run secret-scan` PASS (205 files,
   0 findings, 0 sensitive tracked/history paths; cookie names are field names/examples only);
   evidence `credential-hygiene-audit.json`. No private chat excerpts in tracked files (manual).
 - [ ] user explicitly confirms the trial looks good
@@ -112,6 +112,6 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 
 Started 2026-12-27 on the feature-complete build. Old Day 1/Day 2 rows above were pre-feature builds; original Day 3 remains blank.
 
-- **Final-build Day 1 — 2026-12-27 — commit da86c6a (alpha.20 target 1cf8a95)**: UI smoke **65/65**; read-only smoke-test **14/14**; smoke-alpha5 **25/25**; 14 offline tests; secret-scan PASS (202 files at Day1; current 204); **SSE pos304 + reconnect pos305 pass** (manual recall); after auto-recall fix rerun pos306/307 recall 200→DELETED; TRASH 0 / INBOX self-test hits 0; CI 52103033583 success. Checked: mail send/empty trash, task edit, calendar description, cloud doc mode7 content + 46/46 markdown tables + DOCX rename, service desk detail/entry, instant meeting create/leave/join URL. Evidence: `trial-final-build-day1-alpha20.json`.
+- **Final-build Day 1 — 2026-12-27 — commit da86c6a (alpha.20 target 1cf8a95)**: UI smoke **65/65**; read-only smoke-test **14/14**; smoke-alpha5 **25/25**; 14 offline tests; secret-scan PASS (202 files at Day1; current 205); **SSE pos304 + reconnect pos305 pass** (manual recall); after auto-recall fix rerun pos306/307 recall 200→DELETED; TRASH 0 / INBOX self-test hits 0; CI 52103033583 success. Checked: mail send/empty trash, task edit, calendar description, cloud doc mode7 content + 46/46 markdown tables + DOCX rename, service desk detail/entry, instant meeting create/leave/join URL. Evidence: `trial-final-build-day1-alpha20.json`.
 - **Final-build Day 2**: pending.
 - **Final-build Day 3**: pending. Explicit user confirmation still required before plugins.
