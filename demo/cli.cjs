@@ -48,6 +48,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   profile [userId]
   favorites [--count N]
   todos [--count N]
+  todo-create <text...>
+  todo-complete <guid>
+  todo-delete <guid>
   docs-history [--count N]
   mail-overview
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
@@ -296,6 +299,27 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const done = (j.todos || []).filter(t => t.completed).length;
     console.log(`todos: ${j.count} (completed ${done}, has_more=${j.has_more})`);
     for (const t of j.todos || []) console.log(`${t.completed ? '✓' : '○'} ${String(t.summary || '').replace(/\s+/g, ' ').slice(0, 120)}  ${t.guid}`);
+    return;
+  }
+  if (cmd === 'todo-create') {
+    const text = rest.join(' ').trim(); if (!text) throw new Error('text required');
+    const j = await api('POST', '/api/todo_create', { text });
+    if (JSON_MODE) return out(j);
+    console.log('todo-create: ' + (j.guid || '') + '  ' + (j.summary || ''));
+    return;
+  }
+  if (cmd === 'todo-complete') {
+    const guid = rest[0]; if (!guid) throw new Error('guid required');
+    const j = await api('POST', '/api/todo_complete', { guid });
+    if (JSON_MODE) return out(j);
+    console.log(`todo-complete: ${j.guid} completed=${j.completed} (${j.task_status || ''})`);
+    return;
+  }
+  if (cmd === 'todo-delete') {
+    const guid = rest[0]; if (!guid) throw new Error('guid required');
+    const j = await api('POST', '/api/todo_delete', { guid });
+    if (JSON_MODE) return out(j);
+    console.log('todo-delete: ' + j.guid);
     return;
   }
   if (cmd === 'reactions') {

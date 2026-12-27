@@ -106,6 +106,9 @@ node demo/cli.cjs oncalls
 node demo/cli.cjs vchat-history [--limit 20]
 node demo/cli.cjs vchat-detail <historyId>
 node demo/cli.cjs vchat-missed
+node demo/cli.cjs todo-create <text...>
+node demo/cli.cjs todo-complete <guid>
+node demo/cli.cjs todo-delete <guid>
 node demo/cli.cjs chat-info <chatId>
 node demo/cli.cjs chat-mute <chatId> on|off
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
@@ -175,6 +178,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/vchat_history?limit=20`: 89208 → 20 records (MEET14/CALL6, has_more true);
   `GET /api/vchat_detail?history_id=`: 89209 → infos1 + 9-digit meetingNumber (meetingUrl empty);
   `GET /api/vchat_missed`: 89206 → total 721 / confirmed 720. 会议 dialog adds history rows + #vchatdlg.
+- `POST /api/todo_create {text}`, `/api/todo_complete {guid}`, `/api/todo_delete {guid}`
+  (allowSend): 1050030 create (self assignee, USER_COMPLETE) → 1050103 COMPLETE → 1050101 delete,
+  verified with disposable todo (guid ...242432b3..., now deleted); uncomplete ops 500.
+  UI 任务 dialog new input/完成/删除; CLI todo-*.
 - `GET /api/chat_info?chat_id=`: Chat.description + announcement {content,updateTime,lastEditorId,
   docUrl,enableOpendoc}, readPosition,lastMessagePosition,ownerId,memberCount,chatMode. `/api/chats`
   adds description/has_announcement. Verified 164 chats: 120 has_announcement (18 non-empty text,

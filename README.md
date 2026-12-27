@@ -83,8 +83,10 @@ The IM core loop works end-to-end against the authorized test account:
   `entities.Message`; add `PUT_FAVORITE(500)` / remove `REMOVE_FAVORITE(502)` / merge
   `PUT_MERGE_MESSAGE_FAVORITE(504)` verified count 2→3→2; `/api/favorites|favorite|unfavorite`,
   UI 收藏 dialog + per-message toggle + multi-select 收藏选中, CLI `favorites|favorite|unfavorite`.
-- **任务 module (read-only)**: `GET_TODO_ITEMS(1050006)` → 81 todos (all completed, due 32);
-  `/api/todos`, header 任务 dialog, CLI `todos`; single page `has_more=true`, pagination unclear.
+- **任务 module**: `GET_TODO_ITEMS(1050006)` → 81 todos (all completed, due 32) plus write actions
+  create 1050030 / complete 1050103 / delete 1050101 (disposable E2E; uncomplete rejected 500);
+  `/api/todos|todo_create|todo_complete|todo_delete`, header 任务 dialog (new/complete/delete), CLI
+  `todos|todo-create|todo-complete|todo-delete`.
 - **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
   (WIKI17/SHEET2/DOCX1, https links); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,

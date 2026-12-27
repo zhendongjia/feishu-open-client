@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "feature": "task write actions: create task, mark complete, delete (disposable todos only)",
+  "protocols": {
+    "create": "1050030 todo.CreateTaskRequest {tasks:[InputTask{richSummary:{OriginText}, assignees:[{memberId:self,type:'USER'}], mode:'USER_COMPLETE', startOnCreate:false}]} → {success:true,tasks[1],ownedTasksContainerRef}",
+    "complete": "1050103 todo.UpdateTodoCompleteStatusRequest {todoGuid,isCompleted:true,todoOperationType:'COMPLETE'} → todo.taskStatus=COMPLETED, completedMilliTime set",
+    "delete": "1050101 todo.DeleteTodosRequest {todoGuids:[guid]} → deletedMilliTime set; 1050007 after delete shows deleted time and OriginText cleared"
+  },
+  "verified": {
+    "api_lifecycle": {"guid": "242432b3-8c9b-4194-b298-8aeec4af79f4", "create_200": true, "afterCreate": {"taskStatus": "NOT_STARTED"}, "complete_200": true, "afterComplete": {"taskStatus": "COMPLETED", "completed_time": 1798334677000}, "delete_200": true, "afterDelete": {"deletedMilliTime": "1798334678"}},
+    "other_disposable_todos": ["687665de-f84d-4af8-9856-fb6423d13052 (deleted)", "9dff0c59-7620-489a-b2e3-df0a881f17f6 (deleted)"],
+    "residue": "the very first diagnostic todo was created before guid capture, without assignees; it does not appear in 1050006 DEFAULT/COMPLETED pages or lastId pagination, remains completed with empty summary (benign); its guid is not recoverable from available list APIs"
+  },
+  "failed_uncomplete": "1050103 isCompleted:false with todoOperationType INCOMPLETE, RESTORE_SELF, CANCEL, UPDATE all returned HTTP 500; completedMilliTime remained set. No uncomplete UI is exposed.",
+  "api": ["POST /api/todo_create {text} (allowSend)", "POST /api/todo_complete {guid} (allowSend)", "POST /api/todo_delete {guid} (allowSend)"],
+  "ui": "任务 dialog: new-task input + 新建任务; incomplete tasks get 标记完成; every task has 删除 (confirm); /api/todos summary falls back to richSummary.OriginText",
+  "cli": ["todo-create <text...>", "todo-complete <guid>", "todo-delete <guid>"],
+  "read_only_existing_todos": "81 existing todos untouched",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

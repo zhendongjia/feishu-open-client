@@ -197,3 +197,5 @@
 - 第67轮: 工作台 17 widgets + 机器人96 + 服务台6/2 → /api/workbench|bots|oncalls, UI/CLI；evidence workbench-bots-oncalls-success.json。
 
 - 第68轮: 89208会议历史20(14MEET/6CALL)+89209详情+89206未接721 → /api/vchat_*、UI/CLI；evidence vchat-history-success.json。
+
+- 第69轮: 任务写 1050030创建/1050103完成/1050101删除 + UI/CLI；uncomplete 500；evidence todo-write-success.json。

@@ -19,7 +19,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 通讯录 | 🟡 | 84 org tree: 1 dept, 7 users + leader = 8; 5008 personal contacts 5; header 通讯录 dialog + 资料卡; CLI contacts; profile/member list as before |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | 🟡 | 1103804 widgets 17 (nav4/workplace7/quick6) with appLink; header 工作台 dialog + CLI workbench; 1060015 nav order not wired |
-| 任务 | 🟡 | read-only todo list via GET_TODO_ITEMS(1050006), 81 returned (all completed, due 32); UI 任务 dialog / CLI; create/complete/edit pending |
+| 任务 | 🟡 | list 1050006 + create 1050030 + complete 1050103 + delete 1050101 (disposable E2E); UI 新建/完成/删除, CLI todo-*; uncomplete all ops → 500; edit pending |
 | 多维表格 | ⬜ | gateway enum has no bitable read-only list (only 451 export side-effect); needs embedded webcontent transport research |
 | 日程会议 | 🟡 | agenda dialog + clickable event detail (attendees/organizer/17 vchat meeting links + meetingNo); create/edit/RSVP pending |
 | 即时会议 | 🟡 | 89208 history 20 (14 MEET/6 CALL), 89209 detail (meetingNumber9), 89206 missed 721/720; shown in 会议 dialog + CLI; create/join pending |

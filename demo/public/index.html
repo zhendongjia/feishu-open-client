@@ -109,6 +109,7 @@
 </dialog>
 <dialog id="tododlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">任务</div>
+  <div style="display:flex;gap:6px;margin-bottom:6px"><input id="todonew" placeholder="新建任务文本…" style="flex:1"><button id="todocreate">新建任务</button></div>
   <div id="todometa" style="color:#666;margin-bottom:6px"></div>
   <div id="todolist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('tododlg').close()" style="margin-top:8px">关闭</button>
@@ -525,6 +526,7 @@ $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
 $('#meetbtn').onclick = openMeetings;
 $('#taskbtn').onclick = openTodos;
+$('#todocreate').onclick = createTodo;
 $('#docbtn').onclick = openDocsHistory;
 $('#mailbtn').onclick = openMail;
 $('#contactsbtn').onclick = openContacts;
@@ -967,6 +969,34 @@ function todoDate(v) {
   const n = Number(v); if (!n) return '';
   return new Date(n < 1e12 ? n * 1000 : n).toLocaleString();
 }
+async function createTodo() {
+  const inp = $('#todonew'); const text = String(inp.value || '').trim();
+  if (!text) { alert('请输入任务内容'); return; }
+  try {
+    const r = await fetch('/api/todo_create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    inp.value = ''; await openTodos();
+  } catch (e) { alert('新建任务失败：' + e.message); }
+}
+async function completeTodo(t) {
+  if (!confirm('将任务标记为已完成？\n' + (t.summary || t.guid))) return;
+  try {
+    const r = await fetch('/api/todo_complete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ guid: t.guid }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await openTodos();
+  } catch (e) { alert('完成任务失败：' + e.message); }
+}
+async function deleteTodo(t) {
+  if (!confirm('删除任务？\n' + (t.summary || t.guid))) return;
+  try {
+    const r = await fetch('/api/todo_delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ guid: t.guid }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await openTodos();
+  } catch (e) { alert('删除任务失败：' + e.message); }
+}
 async function openTodos() {
   const box = $('#todolist'); box.textContent = '加载中…'; $('#todometa').textContent = '';
   const d = $('#tododlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
@@ -985,7 +1015,12 @@ async function openTodos() {
         + (t.start_time ? ' · 开始 ' + todoDate(t.start_time) : '');
       const sm = document.createElement('div'); sm.textContent = t.summary || '(无标题)';
       const gd = document.createElement('div'); gd.style.cssText = 'font-size:12px;color:#888'; gd.textContent = 'guid ' + t.guid;
-      div.appendChild(st); div.appendChild(sm); div.appendChild(gd); box.appendChild(div);
+      div.appendChild(st); div.appendChild(sm); div.appendChild(gd);
+      const ops = document.createElement('div'); ops.style.cssText = 'margin-top:4px;display:flex;gap:6px';
+      if (!t.completed) { const cb = document.createElement('button'); cb.textContent = '标记完成'; cb.onclick = () => completeTodo(t); ops.appendChild(cb); }
+      const db = document.createElement('button'); db.textContent = '删除'; db.title = '删除这条任务'; db.onclick = () => deleteTodo(t); ops.appendChild(db);
+      if (ops.childNodes.length) div.appendChild(ops);
+      box.appendChild(div);
     }
   } catch (e) { box.textContent = '任务加载失败：' + e.message; }
 }

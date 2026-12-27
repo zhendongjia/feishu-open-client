@@ -302,6 +302,21 @@ class MultipipeClient {
     return await this.call(89209, 'videochat_tab.GetVCTabMeetingDetailRequest', { historyId: String(historyId || ''), timeZone: 'Asia/Shanghai', queryType: 'History_ID', source: 'UNKNOWN' });
   }
   async pullVchatMissed() { return await this.call(89206, 'videochat_tab.GetVCTabTotalMissedCallRequest', {}); }
+
+  async createTodoTask(text) {
+    const txt = String(text || '');
+    const uid = String((this.auth && this.auth.userId) || '');
+    const task = { richSummary: { OriginText: txt }, mode: 'USER_COMPLETE', startOnCreate: false };
+    if (uid) task.assignees = [{ memberId: uid, type: 'USER' }];
+    return await this.call(1050030, 'todo.CreateTaskRequest', { tasks: [task] });
+  }
+  async setTodoComplete(guid, isCompleted = true) {
+    return await this.call(1050103, 'todo.UpdateTodoCompleteStatusRequest', {
+      todoGuid: String(guid || ''), isCompleted: !!isCompleted, todoOperationType: isCompleted ? 'COMPLETE' : 'INCOMPLETE',
+    });
+  }
+  async deleteTodos(guids) { return await this.call(1050101, 'todo.DeleteTodosRequest', { todoGuids: (guids || []).map(String) }); }
+  async getTodosByGuids(guids) { return await this.call(1050007, 'todo.MGetTodoByGuidRequest', { guids: (guids || []).map(String) }); }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

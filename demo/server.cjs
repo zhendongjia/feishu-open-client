@@ -413,13 +413,47 @@ const server = http.createServer(async (req, res) => {
       const out = await client.getTodoItems({ count, itemType: 'DEFAULT', enableUserComplete: true });
       const todos = (out.items || []).map(it => {
         const t = it.todo || {};
-        return { guid: t.guid || '', category: it.category || '', summary: t.summary || '',
+        return { guid: t.guid || '', category: it.category || '', summary: t.summary || (t.richSummary && t.richSummary.OriginText) || '',
+          origin_text: (t.richSummary && t.richSummary.OriginText) || '',
           completed: Number(t.completedMilliTime || 0) > 0, completed_time: Number(t.completedMilliTime || 0),
           due_time: Number(t.dueTime || 0), start_time: Number(t.startTime || 0),
           create_time: Number(t.createMilliTime || 0), update_time: Number(t.updateMilliTime || 0),
           is_not_mine: !!t.isNotMine, complete_mode: t.completeMode || '' };
       });
       return json(res, 200, { count: todos.length, has_more: !!out.hasMore, todos });
+    }
+    if (u.pathname === '/api/todo_create') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const text = String(body.text || '').trim();
+      if (!text || text.length > 500) return json(res, 400, { error: 'text required (1..500 chars)' });
+      const out = await client.createTodoTask(text);
+      if (!out.success) return json(res, 502, { error: 'create failed', failReasons: out.failReasons || [] });
+      const t = (out.tasks || [])[0] || {};
+      return json(res, 200, { ok: true, guid: t.guid || '', summary: t.summary || (t.richSummary && t.richSummary.OriginText) || text,
+        completed: Number(t.completedMilliTime || 0) > 0 });
+    }
+    if (u.pathname === '/api/todo_complete') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.guid) return json(res, 400, { error: 'guid required' });
+      const out = await client.setTodoComplete(body.guid, true);
+      const t = out.todo || {};
+      return json(res, 200, { ok: true, guid: t.guid || body.guid, completed: Number(t.completedMilliTime || 0) > 0,
+        completed_time: Number(t.completedMilliTime || 0), task_status: t.taskStatus || '' });
+    }
+    if (u.pathname === '/api/todo_delete') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      if (!body.guid) return json(res, 400, { error: 'guid required' });
+      await client.deleteTodos([body.guid]);
+      return json(res, 200, { ok: true, guid: body.guid });
     }
     if (u.pathname === '/api/favorites') {
       if (!client) return json(res, 401, { error: 'no session' });
