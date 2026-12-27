@@ -781,3 +781,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第77轮：webcontent transport 第二个模块——云文档知识库目录树。CDP drive/home 网络跟踪发现 wiki APIs；`wiki/v2/space/my_library/get/?init_if_none=false` 返回 space_name(19) + space_id + root_token(27)；`wiki/v2/tree/get_info?space_id=...` → root_list23/nodes25/child_map只有root→23，全leaf（1层）；node title/url/wiki_token/obj_token/has_child。新增 /api/docs_tree 与 UI云文档 dialog 自动加载知识库目录（docstreemeta + 23个title链接）和CLI docs-tree。实测 API root_count23/count23/flat23、firstTitleLen27、url https；UI smoke 18/18 PASS（+cloud docs tree loaded）；14 tests/语法OK；evidence webcontent-docs-tree-success.json；parity云文档更新。explorer/root、folder/children无token返回空，folder tree仍未找到根token；shared spaces未枚举。
 
+
+第78轮：云盘根目录（webcontent）。CDP 点「云盘」→/drive/me/ 得 APIs：share/folder/list hidden=0→21 folders(所有21个 folder/children 均0)，hidden=1→0；v3/my_space/obj length50+last_label 3页→50+50+24=124 unique (total124)；my_space/folder→0。新增 /api/drive_root（folders21/objects124, links145, 1.8s）；云文档 dialog加「云盘根目录」按钮/列表；CLI drive-root。UI smoke加 cloud drive root loaded→19/19 PASS；14 tests/语法OK。evidence webcontent-drive-root-success.json；parity云文档更新（无嵌套 folder，editing pending）。
+

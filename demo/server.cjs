@@ -528,6 +528,29 @@ const server = http.createServer(async (req, res) => {
       const out = await client.mailThreadCount({ labelId: label, folderId: folder, isUnread: unread });
       return json(res, 200, { label, folder, unread, count: Number(out.count || 0) });
     }
+    if (u.pathname === '/api/drive_root') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      let folders = [], fSeen = new Set(), last = '';
+      for (let p = 0; p < 6; p++) {
+        const rel = '/space/api/explorer/v2/share/folder/list/?asc=0&rank=3&hidden=0&length=50' + (last ? '&last_label=' + encodeURIComponent(last) : '');
+        const j = await webGetJson(rel), d = j.data || {}, nodes = (d.entities || {}).nodes || {};
+        for (const t of d.node_list || []) { if (fSeen.has(t)) continue; fSeen.add(t); const n = nodes[t] || {};
+          folders.push({ token: String(n.obj_token || t), name: n.name || '', type: n.type || 0,
+            url: n.url || (WEB_BASE + '/drive/folder/' + t), owner_id: String(n.owner_id || ''),
+            share_time: Number(n.share_time || 0), edit_time: Number(n.edit_time || 0) }); }
+        if (!d.has_more || !d.last_label || d.last_label === last) break; last = d.last_label;
+      }
+      let objects = [], oSeen = new Set(); last = '';
+      for (let p = 0; p < 20; p++) {
+        let q = 'asc=0&rank=3&thumbnail_width=1028&thumbnail_height=1028&thumbnail_policy=4&thumbnail_mode=0&length=50' + (last ? '&last_label=' + encodeURIComponent(last) : '');
+        const j = await webGetJson('/space/api/explorer/v3/my_space/obj/?' + q), d = j.data || {}, nodes = (d.entities || {}).nodes || {};
+        for (const t of d.node_list || []) { if (oSeen.has(t)) continue; oSeen.add(t); const n = nodes[t] || {};
+          objects.push({ token: String(n.obj_token || t), name: n.name || '', type: n.type || 0, url: n.url || '',
+            edit_time: Number(n.edit_time || 0), owner_id: String(n.owner_id || ''), has_child: !!n.has_child }); }
+        if (!d.has_more || !d.last_label || d.last_label === last) break; last = d.last_label;
+      }
+      return json(res, 200, { folders, objects, counts: { folders: folders.length, objects: objects.length } });
+    }
     if (u.pathname === '/api/docs_tree') {
       if (!client) return json(res, 401, { error: 'no session' });
       const lib = await webGetJson('/space/api/wiki/v2/space/my_library/get/?init_if_none=false');

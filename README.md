@@ -93,6 +93,9 @@ The IM core loop works end-to-end against the authorized test account:
   (20/20); **webcontent wiki directory tree**: `/space/api/wiki/v2/space/my_library/get` +
   `wiki/v2/tree/get_info` → 23 roots / 23 nodes, `/api/docs_tree`, dialog auto-loads clickable tree,
   CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
+  **云盘根目录**: `/space/api/explorer/v2/share/folder/list` → 21 shared folders (all empty via
+  folder/children) and `/space/api/explorer/v3/my_space/obj/?...last_label` → 124 my files over 3 pages;
+  `/api/drive_root`, dialog button (145 links), CLI `drive-root`.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`), header 邮箱 dialog (labels/只看未读/加载更多,
@@ -143,7 +146,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (18 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (19 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

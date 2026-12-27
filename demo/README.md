@@ -97,6 +97,7 @@ node demo/cli.cjs favorite <chatId> <messageId...> [--merge] | unfavorite <favor
 node demo/cli.cjs todos [--count N]
 node demo/cli.cjs docs-history [--count N]
 node demo/cli.cjs docs-tree
+node demo/cli.cjs drive-root
 node demo/cli.cjs mail-overview
 node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
 node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
@@ -175,6 +176,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   → space_id/root_token; `/space/api/wiki/v2/tree/get_info/?space_id=...` → root_list23 / nodes25 /
   child_map (1 level) / 23 leaf nodes; dialog auto-loads 23 clickable title links (`docstreemeta`),
   CLI docs-tree. Personal wiki library only this session.
+- `GET /api/drive_root`: `/space/api/explorer/v2/share/folder/list` → 21 shared folders;
+  `/space/api/explorer/v3/my_space/obj/?...&length=50&last_label=...` → 124 my files (3 pages 50+50+24);
+  `my_space/folder` 0; `folder/children` for all 21 shared folders 0. 145 links; CLI drive-root.
 - `GET /api/mail_overview`: 3605 labels/systemLabels 12 + userFolders 5 + unread map; 3667 sync status
   (INBOX unread 822 threads, 913 messages). `GET /api/mail_list?label=INBOX&unread=1&limit=20&before=ms`:
   3604 thread meta (page cursor OLDER_THAN) + one 3791 summary batch; no body fetched; verified 2-page

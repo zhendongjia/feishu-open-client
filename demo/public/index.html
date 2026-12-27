@@ -199,6 +199,8 @@
   <div style="margin-top:8px;border-top:1px solid #e5e7eb;padding-top:6px">
     <button id="docstreebtn">知识库目录</button> <span id="docstreemeta" style="color:#666"></span>
     <div id="docstree" style="margin-top:6px;max-height:30vh;overflow:auto"></div>
+    <div style="margin-top:6px"><button id="driverootbtn">云盘根目录</button> <span id="driverootmeta" style="color:#666"></span></div>
+    <div id="driveroot" style="margin-top:6px;max-height:30vh;overflow:auto"></div>
   </div>
   <button onclick="document.getElementById('docsdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
@@ -564,6 +566,7 @@ $('#taskbtn').onclick = openTodos;
 $('#todocreate').onclick = createTodo;
 $('#docbtn').onclick = openDocsHistory;
 $('#docstreebtn').onclick = loadDocsTree;
+$('#driverootbtn').onclick = loadDriveRoot;
 $('#mailbtn').onclick = openMail;
 $('#contactsbtn').onclick = openContacts;
 $('#workbenchbtn').onclick = openWorkbench;
@@ -1495,6 +1498,31 @@ async function loadDocsTree() {
     for (const n of j.tree || []) renderDocTreeNode(n, 0, box);
     if (!(j.tree || []).length) box.textContent = '暂无目录';
   } catch (e) { box.textContent = '知识库目录加载失败：' + e.message; }
+}
+async function loadDriveRoot() {
+  const box = $('#driveroot'); box.textContent = '加载中…'; $('#driverootmeta').textContent = '';
+  try {
+    const j = await api('/api/drive_root'); const c = j.counts || {};
+    $('#driverootmeta').textContent = '共享文件夹 ' + (c.folders || 0) + ' · 我的文件 ' + (c.objects || 0);
+    box.innerHTML = '';
+    const fh = document.createElement('div'); fh.style.cssText = 'font-weight:600;margin-top:4px'; fh.textContent = '共享文件夹 (' + (j.folders || []).length + ')'; box.appendChild(fh);
+    for (const f of j.folders || []) {
+      const row = document.createElement('div'); row.style.cssText = 'padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      if (f.url) { const a = document.createElement('a'); a.href = f.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '📁 ' + (f.name || f.token); row.appendChild(a); }
+      else row.textContent = '📁 ' + (f.name || f.token);
+      box.appendChild(row);
+    }
+    const oh = document.createElement('div'); oh.style.cssText = 'font-weight:600;margin-top:8px'; oh.textContent = '我的文件 (' + (j.objects || []).length + ')'; box.appendChild(oh);
+    const typeNames = { 3: '表格', 8: '多维表格', 12: '文件', 16: '知识库', 22: '文档' };
+    for (const o of j.objects || []) {
+      const row = document.createElement('div'); row.style.cssText = 'padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      const tg = document.createElement('span'); tg.style.cssText = 'color:#888;font-size:12px'; tg.textContent = (typeNames[o.type] || ('type ' + o.type)) + ' · '; row.appendChild(tg);
+      if (o.url) { const a = document.createElement('a'); a.href = o.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = o.name || o.token; row.appendChild(a); }
+      else row.appendChild(document.createTextNode(o.name || o.token));
+      box.appendChild(row);
+    }
+    if (!(j.folders || []).length && !(j.objects || []).length) box.textContent = '云盘为空';
+  } catch (e) { box.textContent = '云盘根目录加载失败：' + e.message; }
 }
 async function showUserProfile(userId) {
   try {

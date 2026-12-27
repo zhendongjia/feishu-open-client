@@ -117,6 +117,9 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000);
   await waitFor("document.querySelector('#docstreemeta').textContent.includes('节点') && document.querySelectorAll('#docstree a').length >= 10", 30000);
   ok('cloud docs tree loaded', await evalVal("document.querySelectorAll('#docstree a').length >= 10"));
+  await click('#driverootbtn');
+  await waitFor("document.querySelector('#driverootmeta').textContent.includes('共享文件夹') && document.querySelectorAll('#driveroot a').length >= 20", 60000);
+  ok('cloud drive root loaded', await evalVal("document.querySelector('#driverootmeta').textContent.includes('共享文件夹 21') && document.querySelectorAll('#driveroot a').length >= 20"));
   await closeDialog('#docsdlg');
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
   ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));

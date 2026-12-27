@@ -53,6 +53,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todo-delete <guid>
   docs-history [--count N]
   docs-tree
+  drive-root
   mail-overview
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
@@ -198,6 +199,16 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log(`docs-tree: ${j.space_name || ''} · ${j.root_count} roots / ${j.count} nodes`);
     const walk = (arr, d = 0) => { for (const n of arr || []) { console.log('  '.repeat(d) + (n.title || n.wiki_token) + '  ' + (n.url || '')); if (n.children) walk(n.children, d + 1); } };
     walk(j.tree || []);
+    return;
+  }
+  if (cmd === 'drive-root') {
+    const j = await api('GET', '/api/drive_root');
+    if (JSON_MODE) return out(j);
+    const c = j.counts || {};
+    console.log(`drive-root: folders=${c.folders || 0} objects=${c.objects || 0}`);
+    for (const f of (j.folders || []).slice(0, 30)) console.log('folder  ' + (f.name || f.token) + '  ' + f.url);
+    for (const o of (j.objects || []).slice(0, 30)) console.log('file    ' + (o.name || o.token) + '  type=' + o.type + '  ' + o.url);
+    if ((j.objects || []).length > 30) console.log('... ' + ((j.objects || []).length - 30) + ' more objects (use --json)');
     return;
   }
   if (cmd === 'mail-overview') {

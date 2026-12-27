@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "云盘根目录 (shared folders + my-space objects) via webcontent transport",
+  "protocols": {
+    "share_folders": "GET /space/api/explorer/v2/share/folder/list/?asc=0&rank=3&hidden=0&length=50 → 21 folders; hidden=1 → 0; nodes type 0, obj_token 27, url https://.../drive/folder/<token>",
+    "my_objects": "GET /space/api/explorer/v3/my_space/obj/?asc=0&rank=3&thumbnail_width=1028&thumbnail_height=1028&thumbnail_policy=4&thumbnail_mode=0&length=50 → total 124; 3 pages 50+50+24 via last_label; 124 unique",
+    "my_folders": "GET /space/api/explorer/v3/my_space/folder/?asc=0&rank=3&thumbnail_mode=0&length=50 → 0 nodes",
+    "folder_children": "GET /space/api/explorer/folder/children/?...&token=<folderToken> returns 0 nodes for all 21 shared folders (checked 21/21); explorer/root → data {}",
+    "route": "drive/home → click 云盘 → https://roborock.feishu.cn/drive/me/ (CDP)"
+  },
+  "verified": {"folders": 21, "objects": 124, "object_pages": 3, "unique_objects": 124, "links_with_url": 145, "api_ms": 1803, "cli_lines": 53, "types_seen_sample": "22(docx) first"},
+  "api": "GET /api/drive_root → {folders:[{token,name,type,url,owner_id,share_time,edit_time}], objects:[{token,name,type,url,edit_time,owner_id,has_child}], counts:{folders,objects}}",
+  "ui": "云文档 dialog adds 云盘根目录 button → 共享文件夹 (21) + 我的文件 (124) rows with clickable links (Type labels for 3/8/12/16/22)",
+  "cli": "drive-root",
+  "limitations": "Root listing only, no nested folder expansion (all 21 shared folders returned empty from folder/children; my_space/folder is 0). Personal files are 124 objects; no folder hierarchy known. Editing pending.",
+  "ui_smoke": "19/19 passed (cloud drive root loaded)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}
