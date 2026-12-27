@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "probe": "Slides/Mindnote read interface probe",
+  "docs_tree_scan": "SLIDES nodes 0; MINDNOTE nodes 1: title '111', obj_token BPjKbGeGTmRqccn1kP7c0drPnne, obj_type 11",
+  "attempts": [
+    "GET /space/api/mindnote/v2/client_vars?id=<token> → 400 {code:2,msg:'Parameter Error'}",
+    "same token=<token> → 400",
+    "id=<token>&mode=1 → 400",
+    "id=<token>&transform_to_obj=true → 400",
+    "token=<token>&mode=1 → 400"
+  ],
+  "not_known": "correct query params (maybe block_id/initial block token, like sheet); no data obtained",
+  "state_changes": "none (read-only probes)",
+  "next": "CDP-open the mindnote page and capture actual mindnote API request params (same method that solved doc comments)"
+}
