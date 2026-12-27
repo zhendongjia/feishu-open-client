@@ -253,6 +253,11 @@ class MultipipeClient {
   async removeMessagesFromUser(messageIds) {
     return await this.call(1200, 'messages.RemoveMessagesFromUserRequest', { messageIds: (messageIds || []).map(String) });
   }
+  async deriveMessagesToDoc(chatId, messageIds, { userTimeZone = 'Asia/Shanghai' } = {}) {
+    return await this.call(900045, 'messages.DeriveMessagesToDocRequest', {
+      userTimeZone: String(userTimeZone || 'Asia/Shanghai'), chatId: String(chatId), messageIds: (messageIds || []).map(String),
+    });
+  }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

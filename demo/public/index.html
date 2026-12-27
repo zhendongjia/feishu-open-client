@@ -127,6 +127,12 @@
   <div id="docslist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('docsdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="doclinkdlg" style="max-width:620px;padding:12px">
+  <div style="margin-bottom:8px">云文档</div>
+  <div id="doclinkinfo" style="margin-bottom:6px"></div>
+  <div id="doclink" style="word-break:break-all"></div>
+  <button onclick="document.getElementById('doclinkdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="chatdlg" style="max-width:700px;padding:12px">
   <div style="margin-bottom:8px">会话信息</div>
   <pre id="chatinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
@@ -314,6 +320,8 @@ function renderMessages(list) {
       cpb.title = '复制消息文本'; cpb.onclick = () => copyMessageText(m); h.appendChild(cpb);
     }
     if (m.status === 'NORMAL') {
+      const docb = document.createElement('button'); docb.textContent = '存文档'; docb.title = '保存为云文档'; docb.style.marginLeft = '4px';
+      docb.onclick = () => saveMessageToDoc(m); h.appendChild(docb);
       const delb = document.createElement('button'); delb.textContent = '删除'; delb.title = '从我的消息列表删除（仅自己）'; delb.style.marginLeft = '4px';
       delb.onclick = () => removeMessageForMe(m); h.appendChild(delb);
     }
@@ -960,6 +968,21 @@ async function removeMessageForMe(m) {
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     if (currentThreadId) await openThread(currentThreadId); else await loadMessages(currentChat);
   } catch (e) { alert('删除失败：' + e.message); }
+}
+async function saveMessageToDoc(m) {
+  if (!confirm('把这条消息保存为云文档？')) return;
+  try {
+    const tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai') : 'Asia/Shanghai';
+    const r = await fetch('/api/derive_doc', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: currentChat, message_id: m.id, user_timezone: tz }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('#doclinkinfo').textContent = '已保存为云文档' + (j.doc_title ? ' · ' + j.doc_title : '');
+    const box = $('#doclink'); box.innerHTML = '';
+    const a = document.createElement('a'); a.href = j.doc_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = j.doc_url;
+    box.appendChild(a);
+    const d = $('#doclinkdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  } catch (e) { alert('保存云文档失败：' + e.message); }
 }
 function currentChatRow() {
   return allChatRows.find(x => String(x.chat_id) === String(currentChat)) || null;

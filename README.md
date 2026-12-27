@@ -65,6 +65,8 @@ The IM core loop works end-to-end against the authorized test account:
   Multi-select 复制选中 copies selected message text; member dialog has a name/id filter.
 - **Delete for me**: `REMOVE_MESSAGES_FROM_USER(1200)` marks message `isRemoved=true` (status
   stays NORMAL, content empty); `/api/remove_message`, UI 删除(仅我), CLI `delete`.
+- **Save message as cloud doc**: `DERIVE_MESSAGE_TO_DOC(900045)` → docUrl/documentToken;
+  `/api/derive_doc`, UI 存文档 + link dialog, CLI `derive-doc`; one self-test doc created.
 - Message editing wired via `messages.EditMessageRequest` (cmd **900010**), `POST /api/edit`,
   UI 编辑 button (own TEXT) and CLI `edit`; the gateway accepts the command but the test tenant
   rejects: `管理员已设置不允许编辑消息`, so live edit success is not verified.

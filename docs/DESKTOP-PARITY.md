@@ -64,8 +64,10 @@ and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回
   (55-member group / 1 self; marks 我; header 成员 N); 资料 profile card from messages and member rows.
 - Delete for me: REMOVE_MESSAGES_FROM_USER(1200) → isRemoved=true/content empty; `/api/remove_message`,
   UI 删除（仅自己）, CLI delete; messages expose is_removed/is_no_trace_removed.
+- Save message as doc: DERIVE_MESSAGE_TO_DOC(900045) → docUrl/documentToken; `/api/derive_doc`,
+  UI 存文档 + link dialog, CLI derive-doc; one self-test doc created (no doc-delete command found).
 - Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
-- Missing: copy as image, save to docs, mark unread, remaining message-info details; no-trace / group-admin delete pending.
+- Missing: copy as image, mark unread, remaining message-info details; no-trace / group-admin delete pending.
 
 ## Media / files
 

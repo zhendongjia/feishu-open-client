@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-27",
+  "feature": "save message as cloud doc (DERIVE_MESSAGE_TO_DOC 900045)",
+  "command": 900045,
+  "request": "messages.DeriveMessagesToDocRequest {userTimeZone:'Asia/Shanghai', chatId:'7219294446960836612', messageIds:['7723656154324143326']}",
+  "result": {"http": 200, "docUrl_length": 59, "docUrl_scheme": "https", "docUrl_host": "roborock.feishu.cn", "documentToken_length": 27, "deriveMessageIds": 1, "restrictedMessageIds": 0, "docTitle": ""},
+  "api": "POST /api/derive_doc {chat_id,message_id|message_ids[],user_timezone?} (allowSend) -> {ok,doc_url,doc_title,document_token,derived_message_ids,restricted_message_ids}",
+  "ui": "NORMAL message 存文档 button (confirm) -> /api/derive_doc -> #doclinkdlg with clickable https link",
+  "cli": "derive-doc <chatId> <messageId...>",
+  "notes": "one harmless self-test message was saved to a cloud doc; no doc-delete command found in the enum, so the generated doc remains (test message is non-sensitive). /api/derive_doc with empty body returns 400 (no extra doc).",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

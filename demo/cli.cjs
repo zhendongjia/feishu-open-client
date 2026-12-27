@@ -73,6 +73,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   upload-file <localFile> [--name N] [--mime M]
   recall <messageId>
   delete <messageId>
+  derive-doc <chatId> <messageId...>
   edit <messageId> <newText...>
   read <chatId>
   read-state <chatId> <messageId>
@@ -344,6 +345,11 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'delete') {
     const id = rest[0]; if (!id) throw new Error('messageId required');
     out(await api('POST', '/api/remove_message', { message_id: id })); return;
+  }
+  if (cmd === 'derive-doc') {
+    const chatId = rest.shift();
+    if (!chatId || !rest.length) throw new Error('chatId and messageId(s) required');
+    out(await api('POST', '/api/derive_doc', { chat_id: chatId, message_ids: rest, user_timezone: 'Asia/Shanghai' })); return;
   }
   if (cmd === 'edit') {
     const id = rest.shift(); const text = rest.join(' ');

@@ -187,3 +187,5 @@
 - 第62轮: tools/ui-smoke.cjs headless Chrome CDP UI regression 10/10；npm run ui-smoke；evidence ui-smoke-success.json。
 
 - 第63轮: 删除仅自己 REMOVE_MESSAGES_FROM_USER(1200) /api/remove_message / UI / CLI；is_removed；NoTrace97→400；evidence remove-for-user-success.json。
+
+- 第64轮: DERIVE_MESSAGE_TO_DOC(900045) 存文档 UI/API/CLI；1条self测试doc；evidence derive-doc-success.json。

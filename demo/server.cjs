@@ -738,6 +738,18 @@ const server = http.createServer(async (req, res) => {
       const out = await client.recallMessage(body.message_id);
       return json(res, 200, { ok: true, message_id: body.message_id, result: out.message || '' });
     }
+    if (u.pathname === '/api/derive_doc') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      let ids = Array.isArray(body.message_ids) ? body.message_ids.map(String) : [];
+      if (body.message_id) ids = [...new Set([...ids, String(body.message_id)])];
+      if (!body.chat_id || !ids.length) return json(res, 400, { error: 'chat_id and message_id/message_ids required' });
+      const out = await client.deriveMessagesToDoc(body.chat_id, ids, { userTimeZone: body.user_timezone || 'Asia/Shanghai' });
+      return json(res, 200, { ok: true, doc_url: out.docUrl || '', doc_title: out.docTitle || '', document_token: out.documentToken || '',
+        derived_message_ids: (out.deriveMessageIds || []).map(String), restricted_message_ids: (out.restrictedMessageIds || []).map(String) });
+    }
     if (u.pathname === '/api/remove_message') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
       if (!client) return json(res, 401, { error: 'no session' });

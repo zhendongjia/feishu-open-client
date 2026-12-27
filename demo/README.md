@@ -215,6 +215,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `POST /api/remove_message` `{message_id|message_ids[]}`: `REMOVE_MESSAGES_FROM_USER(1200)` delete
   for me. Verified message `isRemoved=true`, content empty, status NORMAL; /api/messages exposes
   is_removed/is_no_trace_removed; UI 删除仅我 confirm; CLI delete. Recall is separate.
+- `POST /api/derive_doc` `{chat_id,message_id|message_ids[],user_timezone?}`:
+  `DERIVE_MESSAGE_TO_DOC(900045)` → docUrl(59), documentToken(27), deriveMessageIds1. UI 存文档 button
+  → #doclinkdlg; CLI derive-doc. One harmless self-test doc created (no doc-delete command found).
 - `POST /api/read` `{chat_id}`: mark chat read via `PUT_READ_MESSAGES(40)` up to metadata `lastMessagePosition`.
 - `GET /api/read_state?chat_id=&message_id=|message_ids=`: `messages.PullMessageReadStateRequest(12)`
   `{pairs:[{chatId,messageId}],needUsers:true}` → readStates map {readUserIds,unreadUserIds,readCount,

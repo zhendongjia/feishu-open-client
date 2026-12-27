@@ -739,3 +739,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 
 第63轮：删除消息（仅自己）。REMOVE_MESSAGES_FROM_USER(1200) {messageIds:[id]}。发 self 测试消息7723782638074350774 pos301→remove200→readChatHistory仍有行但isRemoved=true,contentLen0,status NORMAL（recall调用后仍 NORMAL/isRemoved true）。新增 Multipipe removeMessagesFromUser；/api/messages暴露 is_removed/is_no_trace_removed；POST /api/remove_message（allowSend）；UI NORMAL消息「删除」按钮（confirm 仅自己）并 renderMessages 跳过 is_removed；CLI delete。试 NoTrace 97→400不可用。14测试+语法OK；evidence remove-for-user-success.json。另已派3个只读协议侦察子任务（mail/contacts-workbench/tasks-docs）。
+
+第64轮：保存消息为云文档。DERIVE_MESSAGE_TO_DOC(900045) messages.DeriveMessagesToDocRequest{userTimeZone:Asia/Shanghai,chatId,messageIds} → docUrl(59字https roborock), documentToken(27), deriveMessageIds1, restricted0。新增 Multipipe deriveMessagesToDoc、POST /api/derive_doc、UI NORMAL消息「存文档」按钮(confirm→#doclinkdlg link)、CLI derive-doc。空body→400未建额外文档；没有找到doc删除命令，已创建1条self测试文档保留。14测试+语法OK；evidence derive-doc-success.json。
+
