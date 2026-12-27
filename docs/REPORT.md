@@ -848,3 +848,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第99轮：恢复写功能，用户新授权允许用本人账号做任何不影响他人的事。1) CUA 用官方桌面 邮箱→写邮件 成功发一封给自己（主题 Feishu Open Client 邮件 UI 自测（可删）），toast 发送成功；3604 在 INBOX+SENT 都找到（thread 489063de）。2) 找到邮件状态写协议 3505 mails.UpdateMailStatusRequest：threadBizId only（同时message+thread → entity_id multiple values），old/new MailStatus{isRead,isSpam,isArchived,isDeleted} 从 labelIds 推（UNREAD/SPAM/ARCHIVED/TRASH）。3) 实现 multipipe.updateMailThreadStatus、server mail_list status + POST /api/mail_status、UI 每封邮件 标为已读/未读 + 删除；API E2E 全通（TRASH→restore INBOX→isRead true/unread false→isRead false/unread true→delete→TRASH）。4) 升级 UI smoke 28/28（mail row actions present）。5) CUA 已删除→清空全部→已清空，TRASH count0；无测试邮件残留。evidence mail-write-success.json；文档更新。注：demo 自己发信仍未实现（3510 gateway command not found），CUA 仅验证官方 UI。
 
+
+第100轮：1) 邮件发送协议继续追：全局扫 26 个 asar，`CREATE_OUTGOING_MAIL` 只出现在各 bundle 的 enum 表；`CreateOutgoingMailRequest` 仅 main-window.asar 的 schema 定义（无调用），mail.asar 内 3510 只有 enum、无调用上下文 → 3510 是死路径。真实发送 endpoint 未找到；CUA 官方 UI 发送已验证且清理。2) UI smoke 增加真实点击测试：第一封 INBOX 邮件 read-toggle label 匹配 → 点击 → API list unread 翻转 → 再点 → 恢复原状态；31/31 passed（原28）。evidene/ui-smoke-success 与 mail-write-success 更新；README/TRIAL/parity 计数 31。3) 未改功能代码，仅 test+docs。
+

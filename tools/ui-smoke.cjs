@@ -145,6 +145,15 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
   ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));
   ok('mail row actions present', await evalVal("(()=>{const bs=[...document.querySelectorAll('#maillist > div button')];return bs.some(b=>/标为已读|标为未读/.test(b.textContent))&&bs.some(b=>b.textContent==='删除');})()"));
+  const mailBefore = (await (await fetch(BASE + '/api/mail_list?label=INBOX&limit=1')).json()).threads[0];
+  const mailWasUnread = !!mailBefore.unread;
+  ok('mail read toggle label matches state', await evalVal("document.querySelector('#maillist > div button').textContent===" + JSON.stringify(mailWasUnread ? '标为已读' : '标为未读')));
+  await evalVal("document.querySelector('#maillist > div button').click(); true");
+  await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && t.unread===" + (!mailWasUnread) + ";})", 20000);
+  ok('mail read toggle via UI', true);
+  await evalVal("document.querySelector('#maillist > div button').click(); true");
+  await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && t.unread===" + mailWasUnread + ";})", 20000);
+  ok('mail read state restored via UI', true);
   await click('#maillist > div');
   await waitFor("document.querySelector('#maildetaildlg').open && document.querySelector('#maildbody').textContent.length > 0 && !document.querySelector('#maildbody').textContent.includes('加载正文中')", 30000);
   const mailBodyState = await evalVal("document.querySelector('#maildbody').textContent");

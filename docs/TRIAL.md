@@ -42,7 +42,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   - members 55 / announcement docUrl / reaction detail userIds / thread protocol
   - `/api/chat_mute` and `/api/favorite` returned **403** with read-only session (write guard OK)
 - Evidence: `evidence/alpha5-regression-success.json`. Session/cookies cleaned; VSS=0.
-- **UI runtime smoke** (same day): `npm run ui-smoke` → **28 passed, 0 failed** with headless
+- **UI runtime smoke** (same day): `npm run ui-smoke` → **31 passed, 0 failed** with headless
   Chrome via CDP: 9 dynamic filters / 9 tabs / 11 dialogs incl mail detail, contacts, workbench,
   bitable list→grid, cloud docs knowledge-base tree + cloud drive root, mail full HTML text, nav localized names, calendar month view + all-day/create/update/delete via UI, history meeting section / copy-as-image button /
   member filter / 0 page exceptions /
@@ -50,7 +50,8 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 - **Mail status write** (same day): `3505 mails.UpdateMailStatusRequest` (`threadBizId` only, old/new `MailStatus`
   from labels) → `POST /api/mail_status` + mail-row 标为已读/未读/删除. API E2E: TRASH→restore→read→unread→delete.
   CUA also sent a self-addressed email from the official 邮箱→写邮件 UI (toast 发送成功, found in INBOX+SENT),
-  then emptied 已删除 (已清空). Evidence: `evidence/mail-write-success.json`.
+  then emptied 已删除 (已清空). UI smoke also clicks 标为已读/未读 on the first INBOX thread and clicks again to
+  restore its original unread state (31/31). Evidence: `evidence/mail-write-success.json`, `ui-smoke-success.json`.
 - Day 3, SSE/reconnect re-check, and user confirmation remain pending before plugins.
 
 ## Issue template

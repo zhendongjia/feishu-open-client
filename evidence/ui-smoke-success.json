@@ -4,7 +4,7 @@
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
   "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 28, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "result": {"passed": 31, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
   "checks": [
     "status loaded session",
     "filters = 9 (dynamic): 全部 161 | 未读 83 | @我 4 | 单聊 43 | 群组 118 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
@@ -22,6 +22,9 @@
     "calendar delete cleanup (page re-check summary left = 0)",
     "mail dialog list loaded (未读线程 badge + 收件人 rows)",
     "mail row actions present (每封邮件 标为已读/标为未读 + 删除 buttons; UI click flow covered separately by /api/mail_status E2E)",
+    "mail read toggle label matches state (first INBOX thread)",
+    "mail read toggle via UI (click → status unread flips in API list)",
+    "mail read state restored via UI (click again → unread returns to original)",
     "mail detail body loaded (#maildetaildlg)",
     "mail full HTML text loaded (#maildfull → #maildbody 1938 chars)",
     "contacts dialog org + personal loaded (负责人 + 个人联系人 5)",
@@ -34,5 +37,5 @@
   ],
   "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
-  "note": "28-check suite passed with dynamic chat-count assertions (data changed 164→161 chats; unread 84→83, @我 5→4 on latest run, 单聊43, 群组118). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created events. New mail row action check asserts button presence; mail status transitions were verified via /api/mail_status API E2E (see mail-write-success.json). One earlier message-load timeout occurred and was resolved by a retry. One earlier 20s timeout flake was message-load latency, not render error; diagnostic state logging retained in catch"
+  "note": "31-check suite passed with dynamic chat-count assertions (data changed 164→161 chats; unread 84→83, @我 5→4 on latest run, 单聊43, 群组118). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created events. Mail read-toggle UI smoke flips the first INBOX thread read/unread via real button clicks and clicks again to restore its original state. One earlier message-load timeout occurred and was resolved by a retry. One earlier 20s timeout flake was message-load latency, not render error; diagnostic state logging retained in catch"
 }
