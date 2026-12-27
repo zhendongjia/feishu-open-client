@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar all-day event create/update via UI + API",
+  "protocol": {
+    "create": "calendarweb.CreateEventRequest WebCalendarEvent isAllDay=true; server normalizes start to local midnight and end to next-day midnight (observed start=1798675200 end=1798761600 for requested 06:00-06:30)",
+    "update": "1002004 WebCalendarEvent isAllDay=false toggles back",
+    "api_fix": "POST /api/calendar_event_create matching changed from (summary && start==start) to (summary && (start==start || body.is_all_day && b.isAllDay)); otherwise all-day create returned created:false because start normalized"
+  },
+  "ui": {
+    "control": "#calnewallday checkbox in calendar form; sent as is_all_day in create and update",
+    "edit": "beginCalendarEdit sets checkbox from ev.is_all_day; all-day prefill uses 00:00-23:59 on event's local start date",
+    "reset": "successful create/update clears checkbox (resetCalendarEdit)"
+  },
+  "verification": {
+    "api_e2e": "create 200 event return start=1798675200 end=1798761600; list is_all_day true; update is_all_day false → list false; delete → 0 leftover, total 17",
+    "ui_smoke": "27/27 passed incl calendar all-day create via UI; counts drifted (未读 84→83, @我 5→4) and dynamic assertions passed"
+  },
+  "cleanup": "all test events deleted: calendar 17 test 0; todo 81 test 0",
+  "tests": "14 offline tests passed; UI/server syntax OK"
+}

@@ -362,12 +362,14 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   Must set organizerCalendarId=creatorCalendarId=calendarId (else 500 invalid organizerCalendarId).
   Response empty → re-list 1010048 to return unique_key/original_time/event_id. Verified 17→18→17.
   `POST /api/calendar_event_delete` {calendar_id,key[,original_time]} → `WEB_DELETE_EVENT(1002005)`.
-  UI calendar form (`#calnewtitle|#calnewdate|#calnewstart|#calnewend|#calnewbtn`) + detail
+  UI calendar form (`#calnewtitle|#calnewdate|#calnewstart|#calnewend|#calnewallday|#calnewbtn`) + detail
   `#caldelbtn` (confirm). CLI `calendar-create` / `calendar-delete`; all writes need allowSend.
   `POST /api/calendar_event_update` {calendar_id,key[,summary,start,end]} → `WEB_UPDATE_EVENT(1002004)`:
   **WebCalendarEvent.id must be calendarEventRef.id, not basicEvent.eventId** (else 500 "can not get
   originalEvent by id"); `/api/calendar_events` now also returns `ref_id`. UI detail `#caleditbtn`
   prefills the form + 保存修改 / 取消编辑; CLI `calendar-update`; span=THIS_EVENT(1). Verified 17→18→17.
+  All-day via `#calnewallday` → is_all_day; server normalizes start to local midnight / end next midnight;
+  create match uses summary + (start or isAllDay). Verified create true→list true→update false→delete.
 - `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.

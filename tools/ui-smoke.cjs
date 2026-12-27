@@ -112,6 +112,11 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#calmonthbtn');
   await waitFor("document.querySelector('#calmonthmeta').textContent.includes('个事件') && document.querySelectorAll('#calmonth .calcell').length >= 28", 60000);
   ok('calendar month view loaded', await evalVal("document.querySelectorAll('#calmonth .calcell').length >= 28 && document.querySelector('#calmonthtitle').textContent.includes('年')"));
+  await evalVal("(()=>{document.querySelector('#calnewtitle').value='UI全天自测（可删）';document.querySelector('#calnewdate').value='2026-12-30';document.querySelector('#calnewstart').value='09:15';document.querySelector('#calnewend').value='09:30';document.querySelector('#calnewallday').checked=true;document.querySelector('#calnewbtn').click();return true;})()");
+  await waitFor("document.querySelector('#calnewmeta').textContent.startsWith('已创建：')", 30000);
+  const calAllDayKey = String(await evalVal("document.querySelector('#calnewmeta').textContent.replace('已创建：','')"));
+  ok('calendar all-day create via UI', await evalVal("api('/api/calendar_events?limit=100').then(j=>(j.events||[]).some(e=>e.unique_key===" + JSON.stringify(calAllDayKey) + " && e.is_all_day===true))") === true);
+  await evalVal("post('/api/calendar_event_delete',{calendar_id:document.querySelector('#calpick').value,key:" + JSON.stringify(calAllDayKey) + ",original_time:0}).then(j=>!!j.ok)");
   await evalVal("(()=>{document.querySelector('#calnewtitle').value='UI写功能自测（可删）';document.querySelector('#calnewdate').value='2026-12-29';document.querySelector('#calnewstart').value='09:15';document.querySelector('#calnewend').value='09:30';document.querySelector('#calnewbtn').click();return true;})()");
   await waitFor("document.querySelector('#calnewmeta').textContent.startsWith('已创建：')", 30000);
   const calCreatedKey = String(await evalVal("document.querySelector('#calnewmeta').textContent.replace('已创建：','')"));

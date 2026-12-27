@@ -249,3 +249,5 @@
 - 第93轮: 任务编辑 backup 路径 1050032 commit TODO_SUMMARY 不支持；evidence 更新。
 
 - 第94轮: 日历 description 写入未持久化，改动已 revert；evidence calendar-description-probe.json。
+
+- 第95轮: 日历全天事件 checkbox + create match 修复（isAllDay 规范化）；UI smoke27；evidence calendar-allday-success.json。

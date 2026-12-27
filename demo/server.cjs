@@ -1012,7 +1012,8 @@ const server = http.createServer(async (req, res) => {
       await client.createWebCalendarEvent(event);
       const out = await client.listCalendarEvents(calendarId, { limit: 100 });
       const match = (out.calendarEvents || []).find(e => { const b = e.basicEvent || {};
-        return String(b.summary || '') === summary && Number(b.start) === start; });
+        return String(b.summary || '') === summary &&
+          (Number(b.start) === start || (!!body.is_all_day && !!b.isAllDay)); });
       if (!match) return json(res, 200, { ok: true, calendar_id: calendarId, created: false, note: 'created but not found in first screen' });
       const b = match.basicEvent || {};
       return json(res, 200, { ok: true, calendar_id: calendarId, event: { calendar_id: match.calendarId || calendarId,

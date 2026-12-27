@@ -833,3 +833,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第94轮：日历 description 写探测（小改动尝试）。createWebCalendarEvent WebCalendarEvent.description + /api/calendar_event_update description 都返回 200 但 list 1010048 无 description；raw JSON 递归只有 summary 子串「描述检查」假阳性；CalendarBasicEvent 无 description 字段（entities.CalendarEvent.description=30 未返回）。结论未持久化，撤回 server/UI/CLI 的 description 改动（git restore），不发布未验证功能。evidence calendar-description-probe.json；无 retained code change。测试事件全删（calendar17/test0,todo81/test0）。
 
+
+第95轮：日历全天事件。发现 create is_all_day=true 后 server 把 start 规范化为本地 00:00、end 次日 00:00（1798675200→1798761600），原 summary+start 匹配返回 created:false（事件其实已建）。修 create 匹配（summary+start 或 is_all_day&&isAllDay）；UI 加 #calnewallday checkbox（create/update body is_all_day；编辑回填全天用 00:00–23:59；reset 清 checkbox）；验证 API create→list true→update false→delete；UI smoke 27/27（新增 calendar all-day create via UI）；未读83/@我4 动态。evidence calendar-allday-success.json；docs updated。0 leftover。
+
