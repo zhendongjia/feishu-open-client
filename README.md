@@ -124,7 +124,8 @@ The IM core loop works end-to-end against the authorized test account:
   a global asar scan shows the 3510 enum/schema has no call site (dead path; mail app has a `https://${mailNodeApiDomain}/mail/api` helper).
   Cookie-authenticated mail web loads via Chrome CDP; its 173-command `email.client.v1` table includes `MailSendDraft=3609`,
   `MailCreateDraft=3606`, `MailUpdateDraft=3607` (clientRoot Draft 30 fields), but adding mail gateway headers still resolves
-  old numeric commands (3609 → nil params; 3606 → label parse error) → v2 mail send transport still unknown.
+  old numeric commands (3609 → nil params; 3606 → label parse error). CDP hooks on fetch/XHR/WebSocket saw no page
+  transport for send (only 3507/3664/3662 draft/sync gw calls; no 3609, no worker) → likely an Electron/native bridge.
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.

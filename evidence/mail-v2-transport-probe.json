@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "scope": "mail v2 (email.client.v1) send transport investigation via Chrome CDP hooks",
+  "observations": {
+    "mail_web_globals": "window.__domains = {api:'internal-api-lark-api.feishu.cn'}; window.mailModules keys ThreadList,MultiAccount,Label,ThreadInfo,Time,ThreadAction,Draft,Undo,GmailClient,GmailMigration,Migration; window.mailStore redux store; window.callApi = async()=>{}",
+    "page_html_config": "no mailNodeApiDomain / mail/api / mailapi in /mail HTML (7051 bytes)",
+    "console_logs": "no mailNodeApiDomain/callNodeHttpApi logs captured; only CORS warnings and tea config warnings",
+    "cdp_targets": "page https://roborock.feishu.cn/mail + browser_ui + extension service_workers; no dedicated worker, navigator.serviceWorker.controller=false",
+    "hooks": "injected wrappers on window.fetch, XMLHttpRequest.prototype.open/send, WebSocket.prototype.send before clicking send",
+    "hooked_send_result": "after 发送成功: fetch internal-api-lark-api.feishu.cn/im/gateway (3507 MAIL_ADD_CHANGE draft, 3664, 3507), mcs-bd telemetry, slardar xhr, cond_access ping. No 3609 / email.client.v1 request in fetch, XHR, WebSocket, or CDP Network; no worker target",
+    "inference": "new mail send (MAIL_SEND_DRAFT=3609 email.client.v1.MailSendDraftRequest) is not invoked via page HTTP; likely Electron/native bridge (slardar logs call it native-api)"
+  },
+  "cleanup": "third CDP test mail subject 'Feishu Open Client webmail CDP 抓包自测3（可删）': 3505 isDeleted=true -> TRASH; after app restart 已删除 showed it, 清空全部→清空→已清空; TRASH count 0; 重要邮件 736; no test mail left",
+  "leftover_test_mails": "0",
+  "code_changed": false
+}

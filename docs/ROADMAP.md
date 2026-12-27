@@ -265,3 +265,5 @@
 - 第101轮: mail 3510 死在 enum/schema 无调用；发现 /mail/api + mailNodeApiDomain 线索；CDP 9222 被客户端屏蔽 → 无监听；evidence mail-send-route-probe.json。
 
 - 第102轮: Chrome+cookie加载mail web成功；CDP网络看到3507/3664/3662无3609；发现email.client.v1 173命令 MailSendDraft=3609等；带mail headers直调仍按old枚举解析；evidence mail-send-v2-probe.json。
+
+- 第103轮: CDP hooks(fetch/xhr/ws)+targets 证明 v2 mail send 无 page transport（无3609/worker）→ 疑似 native bridge；清理第3封测试邮件TRASH0；evidence mail-v2-transport-probe.json。

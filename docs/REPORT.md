@@ -857,3 +857,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第102轮：用 Chrome+cookie 加载 mail web 成功（title 飞书邮箱），CDP DOM 写邮件发送成功（2封自测，toast 发送成功）。Network 看到 send 后只有 3507 MAIL_ADD_CHANGE(DRAFT)+3664+3662，无 3609 → 新 mail send 不在 page fetch。发现 clientRoot(pb.desc) 有 email.client.v1 新协议 173 命令：MailSendDraft=3609/MailCreateDraft=3606/MailUpdateDraft=3607，Draft 30字段。尝试带 mail headers 直接 gateway：3609→400 nil params、3606→400 parse label failed、3613→200 ACK空，都对应 old 枚举（3609旧GET_STRANGER...，3606旧GET_MAIL_MESSAGE_META，3613旧MAIL_REPORT_USER_ACTION）→ headers未切换新namespace。2封测试邮件已3505→TRASH→UI清空→TRASH0；chrome temp清理。evidence mail-send-v2-probe.json；README补充；无代码变更。
 
+
+第103轮：继续 email.client.v1 传输。1) mail web globals: __domains 只有 api=internal-api-lark-api；mailModules(Draft等)/mailStore redux；callApi async noop；HTML无 mailNodeApiDomain。2) CDP console/log 无 callNodeHttpApi/mailNode 日志；targets 无 dedicated worker，无 SW controller。3) 注入 window.fetch / XHR / WebSocket.send hooks 后点击发送：只捕获 gateway 3507/3664/3507 (fetch)、mcs stats、slardar xhr、cond access ping；无3609、无 xhr/ws、无 worker → 新邮件发送不在 page HTTP，疑似 native bridge（slardar native-api）。4) 清掉第三封 CDP 测试邮件 抓包自测3：3505→TRASH；重启 Feishu 后列表同步；已删除显示它→清空全部→已清空；TRASH count0，重要邮件736。evidence mail-v2-transport-probe.json。无代码变更。
+
