@@ -87,6 +87,9 @@ node demo/cli.cjs chats
 node demo/cli.cjs calendars
 node demo/cli.cjs calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
 node demo/cli.cjs calendar-rsvp <calendarId> <key> <accept|tentative|decline> [--original-time N]
+node demo/cli.cjs calendar-new <summary> [--description text] [--timezone TZ]
+node demo/cli.cjs calendar-delete-calendar <calendarId>
+node demo/cli.cjs calendar-move <calendarId> <key> <destinationCalendarId> [--original-time N]
 node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20

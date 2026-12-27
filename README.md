@@ -32,13 +32,16 @@ The IM core loop works end-to-end against the authorized test account:
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
-- Calendar list/events + full sync (`?all=1`: 25 pages, 2414 unique events) + **UI 日历 agenda
+- Calendar list/events + full sync (`?all=1`: 25 pages; 2083 active events after filtering deleted tombstones, raw 2467) + **UI 日历 agenda
   dialog** (3 calendars picker; first-screen 17 events; require_more hint; click an event for
   attendees/status counts/organizer/meeting link; **月视图**: on-demand full sync → 7-col
   Monday-first grid + prev/next month; **新建/编辑/删除事件**（含全天 `is_all_day`）: calendarweb 1002003/1002004/1002005,
   form + prefill-edit + confirm-delete, CLI `calendar-create|calendar-update|calendar-delete|calendar-rsvp`; **RSVP**: 1020002
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
-  `add_self_attendee` on create (plain self event without attendees → 400)) + **UI 会议 view** (header 会议 → 3 calendars,
+  `add_self_attendee` on create (plain self event without attendees → 400); **create/delete calendar** via
+  `/api/calendar_create|calendar_delete` (1001004 needs creatorUserId; 1001005 sets isDeleted) and **move event**
+  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`;
+  `/api/calendars` filters isDeleted) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
   THUMBSUP and HEART add→remove verified)

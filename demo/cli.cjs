@@ -49,6 +49,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-delete <calendarId> <key> [--original-time N]
   calendar-update <calendarId> <key> [--summary text] [--start-epoch N] [--end-epoch N] [--original-time N]
   calendar-rsvp <calendarId> <key> <accept|tentative|decline> [--original-time N]
+  calendar-new <summary> [--description text] [--timezone TZ]
+  calendar-delete-calendar <calendarId>
+  calendar-move <calendarId> <key> <destinationCalendarId> [--original-time N]
   profile [userId]
   favorites [--count N]
   todos [--count N]
@@ -187,6 +190,36 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('POST', '/api/calendar_rsvp', { calendar_id: calendarId, key, original_time: Number(ot) || 0, reply_type: reply });
     if (JSON_MODE) return out(j);
     console.log(`calendar-rsvp: ${j.key} reply=${j.reply_type} self=${j.self_attendee_status || ''}`);
+    return;
+  }
+  if (cmd === 'calendar-new') {
+    const description = takeFlag('--description', ''), timezone = takeFlag('--timezone', 'Asia/Shanghai');
+    const summary = rest.join(' ').trim();
+    if (!summary) throw new Error('summary required');
+    const body = { summary };
+    if (description) body.description = description;
+    if (timezone) body.timezone = timezone;
+    const j = await api('POST', '/api/calendar_create', body);
+    if (JSON_MODE) return out(j);
+    if (j.created) console.log(`calendar-new: ${j.calendar.id}  ${j.calendar.summary}`);
+    else console.log(`calendar-new: ${j.note || 'created but not found in list yet'}`);
+    return;
+  }
+  if (cmd === 'calendar-delete-calendar') {
+    const calendarId = rest[0] || '';
+    if (!calendarId) throw new Error('calendarId required');
+    const j = await api('POST', '/api/calendar_delete', { calendar_id: calendarId });
+    if (JSON_MODE) return out(j);
+    console.log(`calendar-delete-calendar: ${j.calendar_id} ok=${!!j.ok}`);
+    return;
+  }
+  if (cmd === 'calendar-move') {
+    const ot = takeFlag('--original-time', '0');
+    const calendarId = rest[0] || '', key = rest[1] || '', dest = rest[2] || '';
+    if (!calendarId || !key || !dest) throw new Error('calendarId, key and destinationCalendarId required');
+    const j = await api('POST', '/api/calendar_event_move', { calendar_id: calendarId, key, destination_calendar_id: dest, original_time: Number(ot) || 0 });
+    if (JSON_MODE) return out(j);
+    console.log(`calendar-move: ${j.key} -> ${j.destination_calendar_id} ok=${!!j.ok}`);
     return;
   }
   if (cmd === 'profile') {

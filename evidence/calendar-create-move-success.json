@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-27",
+  "features": [
+    "create custom calendar via 1001004 WEB_CREATE_CALENDAR",
+    "delete calendar via 1001005 WEB_DELETE_CALENDAR",
+    "move calendar event to another owned calendar via 1010044 SwitchEventCalendarRequest"
+  ],
+  "create_calendar": {
+    "protocol": "calendarweb.CreateCalendarRequest {calendar: WebCalendar{creatorUserId, summary, description, defaultTimezone, type:OTHER, selfAccessRole:OWNER, defaultAccessRole:OWNER}}",
+    "gotcha": "without creatorUserId → 500 'invalid creator calendar id'; response is empty {}, new id found by re-listing calendars",
+    "result": "created OWNER calendar (id ending 743753); /api/calendars count 3→4; after delete 3",
+    "cleanup": "1001005 DeleteCalendarRequest {calendarId} → listCalendars shows isDeleted:true; server now filters isDeleted from /api/calendars"
+  },
+  "move_event": {
+    "protocol": "calendarevents.SwitchEventCalendarRequest {calendarId, uid, originalTime, destinationCalendarId, needsRemoveOriginalOrganizer:false}",
+    "uid": "uniqueKey works; previous permission denied was because OTHER destination calendars were read-only; our new OWNER calendar accepts the move",
+    "result": "event moved: primary list hasMoved false, destination list count1 hasMoved true; destination event delete then succeeds",
+    "api": "POST /api/calendar_event_move {calendar_id,key,destination_calendar_id,original_time}",
+    "cli": "calendar-move <calendarId> <key> <destinationCalendarId> [--original-time N]"
+  },
+  "other_api_cli": ["POST /api/calendar_create {summary,description?,timezone?}", "POST /api/calendar_delete {calendar_id}", "CLI calendar-new <summary> [--description text] [--timezone TZ]", "CLI calendar-delete-calendar <calendarId>"],
+  "tombstone_filter": {
+    "problem": "/api/calendar_events?all=1 is a version sync and includes deleted tombstones (basicEvent.isDeleted true), which could show in month view",
+    "fix": "server filters isDeleted events; mapping adds is_deleted",
+    "measure": "all=1 count 2083 active / raw 2467 (complete true), first screen 17, testLeft 0"
+  },
+  "notes": "events created 8 days ahead are not in LIST FIRST_SCREEN (create API may return created:false note; they are present in all=1 sync). No UI added for calendar create/move; API+CLI only.",
+  "cleanup": "test calendars soft-deleted (isDeleted true, filtered); test events deleted; calendar API count 3; first-screen 17; all active 2083 tombstones filtered"
+}

@@ -275,3 +275,5 @@
 - 第106轮: CLI mail-status / calendar-rsvp；新增 mail_thread_meta(3662) 解析旧状态；evidence cli-mail-calendar-actions.json。
 
 - 第107轮: 邮件归档/取消归档 3505 isArchived + UI按钮 + CLI mail-status archive|unarchive；ui-smoke41；evidence mail-archive-success.json。
+
+- 第108轮: 日历新建1001004/删除1001005/移动1010044（uid=uniqueKey, writable dest）；API/CLI + tombstone filter（active2083/raw2467）；UI smoke 选小chat 后41/41。

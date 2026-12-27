@@ -957,16 +957,58 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/calendars') {
       if (!client) return json(res, 401, { error: 'no session' });
       const out = await client.listCalendars();
-      const calendars = (out.calendars || []).map(c => ({
+  const calendars = (out.calendars || []).filter(c => !c.isDeleted).map(c => ({
         id: c.id, summary: c.summary || '', description: c.description || '',
         type: c.type || '', access_role: c.accessRole || '', default_role: c.defaultRole || '',
         is_primary: !!c.isPrimary, is_default: !!c.isDefault, is_visible: !!c.isVisible,
         timezone: c.defaultTimezone || '', foreground_color: c.foregroundColor || '',
         background_color: c.backgroundColor || '', create_time: c.createTime || '', update_time: c.updateTime || '',
       }));
-      return json(res, 200, { count: calendars.length, calendars });
+  return json(res, 200, { count: calendars.length, calendars });
+  }
+  if (u.pathname === '/api/calendar_create') {
+    if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+    if (!client) return json(res, 401, { error: 'no session' });
+    if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+    const body = await readJson(req);
+    const summary = String(body.summary || '').trim();
+    if (!summary || summary.length > 100) return json(res, 400, { error: 'summary required (1..100 chars)' });
+    const cal = { creatorUserId: String(client.auth.userId || ''), summary, description: String(body.description || '').slice(0, 1000),
+      defaultTimezone: String(body.timezone || 'Asia/Shanghai'), type: 'OTHER', selfAccessRole: 'OWNER', defaultAccessRole: 'OWNER' };
+    await client.call(1001004, 'calendarweb.CreateCalendarRequest', { calendar: cal });
+    let found = null, out = null;
+    for (let i = 0; i < 4 && !found; i++) {
+      try { out = await client.listCalendars(); } catch (e) { await new Promise(r => setTimeout(r, 600)); continue; }
+      found = (out.calendars || []).find(c => String(c.summary || '') === summary && !c.isDeleted &&
+        String(c.creatorUserId || '') === String(client.auth.userId || ''));
     }
-    if (u.pathname === '/api/calendar_events') {
+    if (!found) return json(res, 200, { ok: true, created: false, note: 'calendar create sent; not found in list yet' });
+    return json(res, 200, { ok: true, created: true, calendar: { id: found.id, summary: found.summary || summary, description: found.description || '',
+      type: found.type || '', access_role: found.accessRole || '', default_role: found.defaultRole || '' } });
+  }
+  if (u.pathname === '/api/calendar_delete') {
+    if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+    if (!client) return json(res, 401, { error: 'no session' });
+    if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+    const body = await readJson(req);
+    const calendarId = String(body.calendar_id || '');
+    if (!calendarId) return json(res, 400, { error: 'calendar_id required' });
+    await client.call(1001005, 'calendarweb.DeleteCalendarRequest', { calendarId });
+    return json(res, 200, { ok: true, calendar_id: calendarId });
+  }
+  if (u.pathname === '/api/calendar_event_move') {
+    if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+    if (!client) return json(res, 401, { error: 'no session' });
+    if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+    const body = await readJson(req);
+    const calendarId = String(body.calendar_id || ''), key = String(body.key || body.unique_key || ''), dest = String(body.destination_calendar_id || '');
+    if (!calendarId || !key || !dest) return json(res, 400, { error: 'calendar_id, key and destination_calendar_id required' });
+    if (calendarId === dest) return json(res, 400, { error: 'destination calendar is the same' });
+    await client.call(1010044, 'calendarevents.SwitchEventCalendarRequest', { calendarId, uid: key,
+      originalTime: Number(body.original_time || 0), destinationCalendarId: dest, needsRemoveOriginalOrganizer: false });
+    return json(res, 200, { ok: true, calendar_id: calendarId, key, destination_calendar_id: dest });
+  }
+  if (u.pathname === '/api/calendar_events') {
       if (!client) return json(res, 401, { error: 'no session' });
       let calendarId = u.searchParams.get('calendar_id');
       if (!calendarId) {
@@ -983,7 +1025,7 @@ const server = http.createServer(async (req, res) => {
         : await client.listCalendarEvents(calendarId, { limit });
       const vchatByUnique = new Map((out.vchats || []).map(v => [String(v.uniqueId), v]));
       const meetingById = new Map((out.meetings || []).map(m => [String(m.id), m]));
-      const events = (out.calendarEvents || []).map(ev => {
+      const events = (out.calendarEvents || []).filter(ev => !(ev.basicEvent && ev.basicEvent.isDeleted)).map(ev => {
         const b = ev.basicEvent || {};
         const att = ev.attendees || [];
         const stCounts = {};
@@ -995,7 +1037,7 @@ const server = http.createServer(async (req, res) => {
           calendar_id: ev.calendarId || calendarId, event_id: b.eventId || ev.uniqueKey || '',
           unique_key: ev.uniqueKey || '', ref_id: (ev.calendarEventRef && ev.calendarEventRef.id) || '',
           summary: b.summary || '', start: b.start || '', end: b.end || '',
-          is_all_day: !!b.isAllDay, status: b.status || '', type: ev.type || '',
+          is_all_day: !!b.isAllDay, is_deleted: !!b.isDeleted, status: b.status || '', type: ev.type || '',
           original_time: String(ev.originalTime || ''),
           self_attendee_status: String((ev.calendarEventRef && ev.calendarEventRef.selfAttendeeStatus) || b.selfAttendeeStatus || ''),
           attendee_count: att.length, attendee_status_counts: stCounts,

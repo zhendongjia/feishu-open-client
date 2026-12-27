@@ -61,6 +61,12 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 - **Mail archive / unarchive** (same day): 3505 `isArchived:true` → labels UNREAD,ARCHIVED,IMPORTANT (leaves INBOX),
   `isArchived:false` restores UNREAD,INBOX,IMPORTANT exactly. UI 归档/取消归档 + CLI `mail-status archive|unarchive`;
   UI smoke 41 includes archive via UI / unarchive button / unarchive via UI. Evidence: `evidence/mail-archive-success.json`.
+- **Calendar create/move** (same day): 1001004 `calendarweb.CreateCalendarRequest` requires `creatorUserId` (else 500
+  invalid creator calendar id) and returns empty (find new id by list); 1001005 soft-deletes (`isDeleted:true`).
+  1010044 `SwitchEventCalendarRequest` with **uid=uniqueKey** works when destination is writable (new OWNER calendar;
+  previously permission denied on read-only OTHER calendars). `/api/calendar_create|calendar_delete|calendar_event_move`
+  + CLI `calendar-new|calendar-delete-calendar|calendar-move`. `/api/calendars` now filters isDeleted; `/api/calendar_events`
+  filters tombstones (all=1: 2083 active / 2467 raw, complete). Evidence: `evidence/calendar-create-move-success.json`.
 - Day 3, SSE/reconnect re-check, and user confirmation remain pending before plugins.
 
 ## Issue template
