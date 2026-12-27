@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-27",
+  "feature": "server-side universal search categories (contacts/groups/docs/apps) via UNIVERSAL_SEARCH 11021 entityItems",
+  "protocol": {
+    "request": "search.v2.UniversalSearchRequest header.searchContext.entityItems[].type = search.v2.SearchEntityType",
+    "types": {"user": 1, "bot": 2, "group_chat": 3, "message": 5, "doc": 6, "wiki": 7, "app": 8, "oncall": 9, "thread": 10, "department": 13, "mail_contact": 21},
+    "finding": "WIKI (7) is the working docs/knowledge-base category (e.g. 周报 63, 会议纪要 196); DOC (6) returned 0 for all probed queries"
+  },
+  "api": "GET /api/search_server?q=...&types=user|group_chat|wiki|app|all (default unchanged: message type 5). Results add id + category; type remains numeric. 'all' = 1,2,3,5,6,7,8,9,10,13,21.",
+  "measured": [
+    {"types": "user", "q": "贾", "total": 21, "category": "user"},
+    {"types": "group_chat", "q": "群", "total": 192, "category": "group_chat"},
+    {"types": "wiki", "q": "周报", "total": 63, "category": "wiki"},
+    {"types": "app", "q": "多维表格", "total": 68, "category": "app"},
+    {"types": "all", "q": "贾", "total": 900, "categories": ["user", "group_chat"]},
+    {"types": "message", "q": "会议", "total": 100, "category": "message"}
+  ],
+  "cli": "search-server <query> --types user|group_chat|wiki|app|all; prints category/id/title/summary",
+  "ui": "#searchscope select (消息/联系人/群聊/文档/应用/全部) → /api/search_server?types=...; results display [category]; non-message scope first page only (no chat open button)",
+  "ui_smoke": "49 passed, 0 failed; new checks: server search scope user via UI, server search scope wiki via UI, server search scope app via UI",
+  "calendar_list_retry": "1000050 listCalendars transient 400 after calendar writes caused UI flow flakes; added server-level listCalendarsRetry (5 tries on 400, 600ms) at /api/calendars and default-primary lookups; UI smoke then 49/49",
+  "cleanup": "read-only searches only; no messages sent; session removed after"
+}

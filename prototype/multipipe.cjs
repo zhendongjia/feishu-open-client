@@ -28,6 +28,11 @@ function readWireFields(buffer) {
 }
 function wireField(fields, n) { return fields.find(x => x.field === n); }
 function wireText(fields, n) { const f = wireField(fields, n); return f && f.bytes ? f.bytes.toString('utf8') : ''; }
+// search.v2.SearchEntityType (11021 UniversalSearchRequest entityItems[].type)
+const SEARCH_ENTITY_NAMES = { 1: 'user', 2: 'bot', 3: 'group_chat', 4: 'crypto_p2p_chat', 5: 'message', 6: 'doc',
+  7: 'wiki', 8: 'app', 9: 'oncall', 10: 'thread', 11: 'qa_card', 12: 'url', 13: 'department', 14: 'pano',
+  15: 'slash_command', 16: 'section', 18: 'resource', 19: 'customization', 20: 'facility', 21: 'mail_contact',
+  22: 'chameleon', 23: 'banner' };
 
 function calendarEventKey(ev) {
   const b = (ev && ev.basicEvent) || {};
@@ -518,7 +523,7 @@ class MultipipeClient {
    * has_more=false / no new results / maxPages. next_end_time lets callers
    * fetch the next manually.
    */
-  async searchMessages(query, { chatId = null, pageSize = 20, fetchAll = false, maxPages = 12, endTime = null } = {}) {
+  async searchMessages(query, { chatId = null, pageSize = 20, fetchAll = false, maxPages = 12, endTime = null, entityTypes = [5] } = {}) {
     if (!query || !String(query).trim()) throw new Error('query is required');
     const seen = new Set(); const results = [];
     let pages = 0, total = 0, hasMore = false, offset = 0, size = 0, rawBytes = 0;
@@ -531,7 +536,8 @@ class MultipipeClient {
       const req = { header: {
         searchSession: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()),
         sessionSeqId: 1, query: String(query), pageSize: Number(pageSize) || 20,
-        searchContext: { tagName: 'SEARCH_IN_CHAT_SCENE', sourceKey: 'messenger', commonFilter, entityItems: [{ type: 5 }] },
+        searchContext: { tagName: 'SEARCH_IN_CHAT_SCENE', sourceKey: 'messenger', commonFilter,
+          entityItems: (Array.isArray(entityTypes) && entityTypes.length ? entityTypes : [5]).map(t => ({ type: Number(t) })) },
       } };
       const payload = encode('search.v2.UniversalSearchRequest', req, clientRoot);
       const packet = encode('improto.Packet', { cmd: 11021, payloadType: 1, payload, cid: rid }, serverRoot);
@@ -552,7 +558,8 @@ class MultipipeClient {
           const m5 = wireField(readWireFields(metaWrap.bytes), 5);
           if (m5 && m5.bytes) { const mf = readWireFields(m5.bytes); chat = wireText(mf, 6); sender = wireText(mf, 8); }
         }
-        page.push({ message_id: id, type: wireField(rf, 2) ? Number(wireField(rf, 2).value) : null,
+        const entType = wireField(rf, 2) ? Number(wireField(rf, 2).value) : null;
+        page.push({ id, message_id: id, type: entType, category: SEARCH_ENTITY_NAMES[entType] || '',
           title: wireText(rf, 3), summary: wireText(rf, 4), chat_id: chat, sender_id: sender });
       }
       let extras = {};

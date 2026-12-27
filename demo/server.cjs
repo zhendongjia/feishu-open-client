@@ -31,6 +31,14 @@ let frontierConnecting = null;
 let frontierReconnectTimer = null;
 let loginFlow = null;
 const sseClients = new Set();
+async function listCalendarsRetry(c = client, tries = 5) {
+  let lastErr = null;
+  for (let i = 0; i < tries; i++) {
+    try { return await c.listCalendars(); }
+    catch (e) { lastErr = e; if (e.status !== 400 || i === tries - 1) throw e; await new Promise(r => setTimeout(r, 600)); }
+  }
+  throw lastErr;
+}
 function sseSend(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch {} }
 function sseBroadcast(obj) { for (const r of sseClients) sseSend(r, obj); }
 function publicPushMessages(map) {
@@ -896,8 +904,26 @@ const server = http.createServer(async (req, res) => {
       const all = ['1', 'true', 'yes'].includes(String(u.searchParams.get('all') || '').toLowerCase());
       const maxPages = Math.max(1, Math.min(30, Number(u.searchParams.get('max_pages') || 12)));
       const endTime = u.searchParams.get('end_time') ? Number(u.searchParams.get('end_time')) : null;
-      const out = await client.searchMessages(q, { chatId, pageSize: limit, fetchAll: all, maxPages, endTime });
-      return json(res, 200, { query: q, chat_id: chatId, ...out });
+      const typeNames = { message: 5, messages: 5, user: 1, users: 1, contact: 1, contacts: 1, bot: 2, bots: 2,
+        group_chat: 3, group: 3, groups: 3, doc: 6, docs: 6, wiki: 7, app: 8, apps: 8, oncall: 9, thread: 10,
+        department: 13, mail_contact: 21 };
+      const typesRaw = String(u.searchParams.get('types') || '').trim();
+      let entityTypes = null;
+      if (typesRaw) {
+        const names = typesRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        const picked = [];
+        for (const n of names) {
+          if (n === 'all' || n === '*') picked.push(1, 2, 3, 5, 6, 7, 8, 9, 10, 13, 21);
+          else if (typeNames[n]) picked.push(typeNames[n]);
+          else if (/^\d+$/.test(n) && Number(n) > 0) picked.push(Number(n));
+          else return json(res, 400, { error: 'unknown search type: ' + n });
+        }
+        entityTypes = [...new Set(picked)];
+        if (!entityTypes.length) return json(res, 400, { error: 'types required' });
+      }
+      const out = await client.searchMessages(q, { chatId, pageSize: limit, fetchAll: all, maxPages, endTime,
+        ...(entityTypes ? { entityTypes } : {}) });
+      return json(res, 200, { query: q, chat_id: chatId, ...(entityTypes ? { entity_types: entityTypes } : {}), ...out });
     }
     if (u.pathname === '/api/chatters') {
       if (!client) return json(res, 401, { error: 'no session' });
@@ -956,7 +982,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/calendars') {
       if (!client) return json(res, 401, { error: 'no session' });
-      const out = await client.listCalendars();
+      const out = await listCalendarsRetry();
   const calendars = (out.calendars || []).filter(c => !c.isDeleted).map(c => ({
         id: c.id, summary: c.summary || '', description: c.description || '',
         type: c.type || '', access_role: c.accessRole || '', default_role: c.defaultRole || '',
@@ -1012,7 +1038,7 @@ const server = http.createServer(async (req, res) => {
       if (!client) return json(res, 401, { error: 'no session' });
       let calendarId = u.searchParams.get('calendar_id');
       if (!calendarId) {
-        const cs = await client.listCalendars();
+        const cs = await listCalendarsRetry();
         const primary = (cs.calendars || []).find(c => c.isPrimary) || (cs.calendars || [])[0];
         if (!primary) return json(res, 404, { error: 'no calendar' });
         calendarId = primary.id;
@@ -1070,7 +1096,7 @@ const server = http.createServer(async (req, res) => {
       }
       let calendarId = String(body.calendar_id || '');
       if (!calendarId) {
-        const cs = await client.listCalendars();
+        const cs = await listCalendarsRetry();
         const primary = (cs.calendars || []).find(c => c.isPrimary) || (cs.calendars || [])[0];
         if (!primary) return json(res, 404, { error: 'no calendar' });
         calendarId = String(primary.id);

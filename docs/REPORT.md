@@ -887,3 +887,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第112轮：日历UI补齐新建/删除。calendar dialog 新增 #calnewcalbtn/#caldelcalbtn/#calcalmeta；reloadCalendarPicker helper 供 openCalendar/create/delete 复用（dataset.primary 标记主日历，主日历禁删）；createCalendarUI prompt→/api/calendar_create→刷新选择器→fill events；deleteCalendarUI confirm→/api/calendar_delete→回主日历。UI smoke 加2项→46/46 passed（create via UI/delete via UI）。首跑在直接 evalVal /api/calendars 遇 transient 400（cmd1000050）→ 加4次 catch/retry，先用1001005清掉遗留 UI新建日历自测，再跑通过。docs 44→46；evidence calendar-ui-create-delete-success.json；ui-smoke-success updated。
 
+
+第113轮：服务端搜索补齐 universal categories。11021 UniversalSearchRequest entityItems: USER1/GROUP_CHAT3/WIKI7/APP8 (DOC6=0; WIKI7 是实际文档) 都工作；加 /api/search_server?types=...（默认 message=5 兼容；all 含1,2,3,5,6,7,8,9,10,13,21）；结果加 id/category；CLI search-server --types；UI #searchscope select + 类别显示。probe: user21/group192/wiki63/app68/all900/message100。UI smoke +3 →49/49。修1000050 listCalendars 400 burst：server listCalendarsRetry 5次（/api/calendars + 2 default-primary lookups），reloadCalendarPicker加4次retry；解决 calendar create/delete→meeting dialog 连环 flake。清理 leftover。evidence search-universal-success.json；docs 49。
+

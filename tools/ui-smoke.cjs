@@ -268,6 +268,17 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await evalVal("document.querySelector('#memfilter').value='__no_such_member__'; document.querySelector('#memfilter').dispatchEvent(new Event('input')); true");
   ok('member filter empty result', (await evalVal("document.querySelector('#memlist').textContent")).includes('无匹配成员'));
   await closeDialog('#memdlg');
+  const serverSearchUi = async (scope, q, label) => {
+    await evalVal(`(()=>{document.querySelector('#q').value=${JSON.stringify(q)};document.querySelector('#searchscope').value=${JSON.stringify(scope)};document.querySelector('#searchserver').click();return true;})()`);
+    await waitFor(`document.querySelector('#meta').textContent.includes('服务端搜索[${label}]') && !document.querySelector('#messages').textContent.includes('正在服务端搜索')`, 20000);
+    return await evalVal("document.querySelector('#messages').textContent");
+  };
+  const srUser = await serverSearchUi('user', '贾', '联系人');
+  ok('server search scope user via UI', srUser.includes('[user]') && srUser.length > 20);
+  const srWiki = await serverSearchUi('wiki', '周报', '文档');
+  ok('server search scope wiki via UI', srWiki.includes('[wiki]') && srWiki.length > 20);
+  const srApp = await serverSearchUi('app', '多维表格', '应用');
+  ok('server search scope app via UI', srApp.includes('[app]') && srApp.length > 20);
   await click('#chatinfobtn'); await waitFor("document.querySelector('#chatdlg').open && document.querySelector('#chatinfo').textContent.length > 20", 20000); await closeDialog('#chatdlg');
 
   ok('no uncaught exceptions', exceptions.length === 0, exceptions.slice(0, 3).join(' | '));
@@ -280,6 +291,8 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   if (consoleErrors.length) console.error('console errors:', consoleErrors.slice(0, 5).join(' | '));
   try { console.error('messages state:', await evalVal("document.querySelector('#messages').textContent.slice(0, 300)")); } catch {}
   try { console.error('meta state:', await evalVal("document.querySelector('#meta').textContent")); } catch {}
+  try { console.error('calnewmeta state:', await evalVal("document.querySelector('#calnewmeta').textContent")); } catch {}
+  try { console.error('calcalmeta state:', await evalVal("document.querySelector('#calcalmeta').textContent")); } catch {}
   process.exitCode = 1;
 }).finally(() => {
   try { if (ws) ws.close(); } catch {}

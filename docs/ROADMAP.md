@@ -285,3 +285,5 @@
 - 第111轮: alpha.10 automated recheck: smoke14/14, alpha5 25/25, SSE push pos302, reconnect pos303, recall cleanup; Day3/user confirmation pending。
 
 - 第112轮: 日历 dialog 新建/删除日历 UI + reloadCalendarPicker；smoke46；evidence calendar-ui-create-delete-success.json。
+
+- 第113轮: universal search categories (USER1/GROUP3/WIKI7/APP8) API/CLI/UI；smoke49；listCalendarsRetry 治1000050 400 burst；evidence search-universal-success.json。

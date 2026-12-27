@@ -38,6 +38,14 @@
   <input id="q" placeholder="搜索当前会话">
   <button id="search">搜索</button>
   <button id="searchserver">服务端搜索</button>
+  <select id="searchscope" title="服务端搜索范围">
+    <option value="message">消息</option>
+    <option value="user">联系人</option>
+    <option value="group_chat">群聊</option>
+    <option value="wiki">文档</option>
+    <option value="app">应用</option>
+    <option value="all">全部</option>
+  </select>
   <button id="markread">标为已读</button>
   <button id="autorefresh">自动刷新：关</button>
   <button id="refresh">刷新会话</button>
@@ -1205,7 +1213,13 @@ async function openCalendar() {
   } catch (e) { $('#callist').textContent = '日历加载失败：' + e.message; }
 }
 async function reloadCalendarPicker(preferId) {
-  const cs = await api('/api/calendars'); const calendars = cs.calendars || [];
+  let cs = null, lastErr = null;
+  for (let i = 0; i < 4 && !cs; i++) {
+    try { cs = await api('/api/calendars'); }
+    catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 700)); }
+  }
+  if (!cs) throw lastErr || new Error('calendars unavailable');
+  const calendars = cs.calendars || [];
   const sel = $('#calpick'); const wanted = String(preferId || '');
   sel.innerHTML = '';
   for (const c of calendars) {
@@ -1921,14 +1935,16 @@ $('#searchserver').onclick = async () => {
   if (!q) { $('#meta').textContent = '请输入搜索词'; return; }
   $('#messages').textContent = '正在服务端搜索…';
   try {
-    const j = await api('/api/search_server?q=' + encodeURIComponent(q) + '&all=1');
-    $('#meta').textContent = '服务端搜索「' + q + '」：' + j.results.length + ' 条' + (j.total ? '（total ' + j.total + '，has_more=' + j.has_more + '，pages=' + (j.pages || 1) + '）' : '');
+    const scope = $('#searchscope').value;
+    const scopeLabel = $('#searchscope').selectedOptions[0] ? $('#searchscope').selectedOptions[0].textContent : scope;
+    const j = await api('/api/search_server?q=' + encodeURIComponent(q) + '&types=' + encodeURIComponent(scope) + (scope === 'message' ? '&all=1' : ''));
+    $('#meta').textContent = '服务端搜索[' + scopeLabel + ']「' + q + '」：' + j.results.length + ' 条' + (j.total ? '（total ' + j.total + '，has_more=' + j.has_more + '，pages=' + (j.pages || 1) + '）' : '');
     $('#messages').innerHTML = '';
     if (!j.results.length) { $('#messages').textContent = '没有结果'; return; }
     for (const r of j.results) {
       const div = document.createElement('div'); div.className = 'msg';
       const h = document.createElement('div'); h.className = 'h'; h.textContent = (r.title || '') + ' · ' + (r.message_id || '');
-      const b = document.createElement('div'); b.textContent = String(r.summary || '').replace(/<[^>]*>/g, '');
+      const b = document.createElement('div'); b.textContent = (r.category ? '[' + r.category + '] ' : '') + String(r.summary || '').replace(/<[^>]*>/g, '');
       div.appendChild(h); div.appendChild(b);
       if (r.chat_id) {
         const ob = document.createElement('button'); ob.textContent = '打开会话';
