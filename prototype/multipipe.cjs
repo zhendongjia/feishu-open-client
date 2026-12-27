@@ -427,6 +427,13 @@ class MultipipeClient {
       notificationType: Number(notificationType) || 0,
     });
   }
+  // WEB_UPDATE_EVENT (1002004). event.id must be calendarEventRef.id (not basicEvent.eventId).
+  async updateWebCalendarEvent(event, { span = 1, instanceStartTime = 0, notificationType = 0 } = {}) {
+    return await this.call(1002004, 'calendarweb.UpdateEventRequest', {
+      event, span: Number(span) || 0, instanceStartTime: Number(instanceStartTime) || 0,
+      notificationType: Number(notificationType) || 0,
+    });
+  }
 
   /**
    * 1010048 full event sync. FIRST_SCREEN only gives the first screen and returns

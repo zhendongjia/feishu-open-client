@@ -92,6 +92,7 @@
     <input id="calnewstart" type="time" value="09:00">
     <input id="calnewend" type="time" value="09:30">
     <button id="calnewbtn">新建事件</button> <span id="calnewmeta" style="color:#666"></span>
+    <button id="caleditcancel" style="display:none">取消编辑</button>
   </div>
   <div id="calmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="callist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
@@ -107,6 +108,7 @@
   <pre id="calevinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <div id="caljoin" style="margin-top:6px"></div>
   <button id="caldelbtn" style="margin-top:6px;display:none">删除事件</button> <span id="caldelmeta" style="color:#666"></span>
+  <button id="caleditbtn" style="margin-top:6px;display:none">编辑事件</button>
   <button onclick="document.getElementById('calevdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="meetdlg" style="max-width:760px;padding:12px">
@@ -598,8 +600,9 @@ $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
 $('#mutebtn').onclick = toggleChatMute;
-$('#calpick').onchange = () => { resetCalendarMonth(); fillCalendarEvents($('#calpick').value); };
+$('#calpick').onchange = () => { resetCalendarMonth(); resetCalendarEdit(); fillCalendarEvents($('#calpick').value); };
 $('#calnewbtn').onclick = createCalendarEventFromForm;
+$('#caleditcancel').onclick = resetCalendarEdit;
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
@@ -1067,7 +1070,28 @@ function showCalendarEventDetail(ev) {
       if ($('#caldlg').open) await fillCalendarEvents($('#calpick').value);
     } catch (e) { $('#caldelmeta').textContent = '删除失败：' + e.message; }
   };
+  const eb = $('#caleditbtn');
+  eb.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
+  eb.onclick = () => beginCalendarEdit(ev);
   const d = $('#calevdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+let calEditingEvent = null;
+function resetCalendarEdit() {
+  calEditingEvent = null;
+  const b = $('#calnewbtn'); if (b) b.textContent = '新建事件';
+  const c = $('#caleditcancel'); if (c) c.style.display = 'none';
+}
+function beginCalendarEdit(ev) {
+  calEditingEvent = { calendar_id: ev.calendar_id, key: ev.unique_key, original_time: Number(ev.original_time || 0) };
+  const sd = new Date(Number(ev.start) * 1000), ed = new Date(Number(ev.end) * 1000);
+  const pd = n => String(n).padStart(2, '0');
+  $('#calnewtitle').value = ev.summary || '';
+  $('#calnewdate').value = sd.getFullYear() + '-' + pd(sd.getMonth() + 1) + '-' + pd(sd.getDate());
+  $('#calnewstart').value = pd(sd.getHours()) + ':' + pd(sd.getMinutes());
+  $('#calnewend').value = pd(ed.getHours()) + ':' + pd(ed.getMinutes());
+  $('#calnewbtn').textContent = '保存修改'; $('#caleditcancel').style.display = '';
+  $('#calnewmeta').textContent = '正在编辑：' + (ev.summary || '') ;
+  const d = $('#calevdlg'); if (d.open) d.close();
 }
 async function createCalendarEventFromForm() {
   const box = $('#calnewmeta'), summary = $('#calnewtitle').value.trim();
@@ -1078,6 +1102,16 @@ async function createCalendarEventFromForm() {
   const start = Math.floor(new Date(parts[0], parts[1] - 1, parts[2], stp[0], stp[1], 0).getTime() / 1000);
   const end = Math.floor(new Date(parts[0], parts[1] - 1, parts[2], enp[0], enp[1], 0).getTime() / 1000);
   if (!(start > 0 && end > start)) { box.textContent = '结束时间需晚于开始时间'; return; }
+  if (calEditingEvent) {
+    box.textContent = '保存中…';
+    try {
+      const j = await post('/api/calendar_event_update', { ...calEditingEvent, summary, start, end });
+      box.textContent = '已更新：' + j.key;
+      resetCalendarEdit(); calMonthState.key = ''; calMonthState.all = null;
+      await fillCalendarEvents($('#calpick').value);
+    } catch (e) { box.textContent = '保存失败：' + e.message; }
+    return;
+  }
   box.textContent = '创建中…';
   try {
     const j = await post('/api/calendar_event_create', { summary, start, end, calendar_id: $('#calpick').value });
@@ -1094,6 +1128,7 @@ async function openCalendar() {
   if (!$('#calnewdate').value) { const dt = new Date(); dt.setDate(dt.getDate() + 1);
     $('#calnewdate').value = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
   $('#calnewmeta').textContent = '';
+  resetCalendarEdit();
   try {
     const cs = await api('/api/calendars'); const calendars = cs.calendars || [];
     const sel = $('#calpick'); sel.innerHTML = '';

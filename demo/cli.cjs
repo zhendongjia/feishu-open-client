@@ -47,6 +47,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
   calendar-create <summary> --start-epoch N --end-epoch N [--calendar ID] [--description text] [--all-day]
   calendar-delete <calendarId> <key> [--original-time N]
+  calendar-update <calendarId> <key> [--summary text] [--start-epoch N] [--end-epoch N] [--original-time N]
   profile [userId]
   favorites [--count N]
   todos [--count N]
@@ -161,6 +162,20 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('POST', '/api/calendar_event_delete', { calendar_id: calendarId, key, original_time: Number(originalTime) || 0 });
     if (JSON_MODE) return out(j);
     console.log(`calendar-delete: ${j.calendar_id} ${j.key} ok=${!!j.ok}`);
+    return;
+  }
+  if (cmd === 'calendar-update') {
+    const summary = takeFlag('--summary', ''), st = takeFlag('--start-epoch', ''), en = takeFlag('--end-epoch', '');
+    const ot = takeFlag('--original-time', '0');
+    const calendarId = rest[0] || '', key = rest[1] || '';
+    if (!calendarId || !key) throw new Error('calendarId and key required');
+    const body = { calendar_id: calendarId, key, original_time: Number(ot) || 0 };
+    if (summary) body.summary = summary;
+    if (st) body.start = Number(st);
+    if (en) body.end = Number(en);
+    const j = await api('POST', '/api/calendar_event_update', body);
+    if (JSON_MODE) return out(j);
+    console.log(`calendar-update: ${j.key}  ${j.summary}  ${j.start}-${j.end}  ok=${!!j.ok}`);
     return;
   }
   if (cmd === 'profile') {

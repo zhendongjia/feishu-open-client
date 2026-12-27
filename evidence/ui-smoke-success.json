@@ -4,7 +4,7 @@
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
   "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 25, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "result": {"passed": 26, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
   "checks": [
     "status loaded session",
     "filters = 9 (dynamic): 全部 161 | 未读 84 | @我 5 | 单聊 43 | 群组 118 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
@@ -16,6 +16,7 @@
     "meeting dialog includes 历史会议 section",
     "calendar month view loaded (.calcell >= 28, full sync)",
     "calendar create via UI (#calnewtitle/#calnewdate/#calnewstart/#calnewend/#calnewbtn → 已创建：<key>)",
+    "calendar update via UI (#caleditbtn prefill → 保存修改 → 已更新 → list reflects new summary/time)",
     "calendar delete via UI (#caldelbtn with mocked confirm → 已删除)",
     "calendar delete cleanup (page re-check summary left = 0)",
     "mail dialog list loaded (未读线程 badge + 收件人 rows)",
@@ -31,5 +32,5 @@
   ],
   "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
-  "note": "25-check suite passed with dynamic chat-count assertions (data changed 164→161 chats, 未读 84, @我5, 单聊43, 群组118). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created event. One earlier 20s timeout flake was message-load latency, not render error; diagnostic state logging retained in catch"
+  "note": "26-check suite passed with dynamic chat-count assertions (data changed 164→161 chats, 未读 84, @我5, 单聊43, 群组118). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created event. One earlier message-load timeout occurred and was resolved by a retry. One earlier 20s timeout flake was message-load latency, not render error; diagnostic state logging retained in catch"
 }

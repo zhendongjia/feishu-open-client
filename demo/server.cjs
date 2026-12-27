@@ -965,7 +965,8 @@ const server = http.createServer(async (req, res) => {
         const mt = meetingById.get(String(ev.meetingId)) || null;
         return {
           calendar_id: ev.calendarId || calendarId, event_id: b.eventId || ev.uniqueKey || '',
-          unique_key: ev.uniqueKey || '', summary: b.summary || '', start: b.start || '', end: b.end || '',
+          unique_key: ev.uniqueKey || '', ref_id: (ev.calendarEventRef && ev.calendarEventRef.id) || '',
+          summary: b.summary || '', start: b.start || '', end: b.end || '',
           is_all_day: !!b.isAllDay, status: b.status || '', type: ev.type || '',
           original_time: String(ev.originalTime || ''),
           attendee_count: att.length, attendee_status_counts: stCounts,
@@ -1028,6 +1029,34 @@ const server = http.createServer(async (req, res) => {
       await client.deleteWebCalendarEvent({ calendarId, key, originalTime: Number(body.original_time || 0),
         span: Number(body.span || 0), instanceStartTime: Number(body.instance_start_time || 0), notificationType: Number(body.notification_type || 0) });
       return json(res, 200, { ok: true, calendar_id: calendarId, key });
+    }
+    if (u.pathname === '/api/calendar_event_update') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const calendarId = String(body.calendar_id || ''), key = String(body.key || body.unique_key || '');
+      if (!calendarId || !key) return json(res, 400, { error: 'calendar_id and key required' });
+      const out = await client.listCalendarEvents(calendarId, { limit: 100 });
+      const e = (out.calendarEvents || []).find(x => String(x.uniqueKey || '') === key);
+      if (!e) return json(res, 404, { error: 'event not found in first screen' });
+      const b = e.basicEvent || {};
+      const summary = body.summary !== undefined ? String(body.summary).trim() : String(b.summary || '');
+      const start = body.start !== undefined ? Math.floor(Number(body.start)) : Number(b.start || 0);
+      const end = body.end !== undefined ? Math.floor(Number(body.end)) : Number(b.end || 0);
+      if (!summary || summary.length > 200) return json(res, 400, { error: 'summary required (1..200 chars)' });
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start <= 0 || end <= start) {
+        return json(res, 400, { error: 'start/end epoch seconds invalid (end>start)' });
+      }
+      const refId = (e.calendarEventRef && e.calendarEventRef.id) || '';
+      if (!refId) return json(res, 502, { error: 'calendarEventRef.id missing' });
+      const tz = String(body.timezone || b.startTimezone || 'Asia/Shanghai');
+      const event = { calendarId, organizerCalendarId: calendarId, creatorCalendarId: calendarId, id: refId,
+        key: e.uniqueKey || key, originalTime: Number(e.originalTime || 0), summary, startTime: start, endTime: end,
+        startTimezone: tz, endTimezone: tz, isAllDay: body.is_all_day !== undefined ? !!body.is_all_day : !!b.isAllDay, isFree: false };
+      if (body.description !== undefined) event.description = String(body.description).slice(0, 2000);
+      await client.updateWebCalendarEvent(event, { span: Number(body.span || 1), notificationType: Number(body.notification_type || 0) });
+      return json(res, 200, { ok: true, calendar_id: calendarId, key: event.key, summary, start: String(start), end: String(end), ref_id: refId });
     }
     if (u.pathname === '/api/profile') {
       if (!client) return json(res, 401, { error: 'no session' });

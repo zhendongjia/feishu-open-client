@@ -364,6 +364,10 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   `POST /api/calendar_event_delete` {calendar_id,key[,original_time]} → `WEB_DELETE_EVENT(1002005)`.
   UI calendar form (`#calnewtitle|#calnewdate|#calnewstart|#calnewend|#calnewbtn`) + detail
   `#caldelbtn` (confirm). CLI `calendar-create` / `calendar-delete`; all writes need allowSend.
+  `POST /api/calendar_event_update` {calendar_id,key[,summary,start,end]} → `WEB_UPDATE_EVENT(1002004)`:
+  **WebCalendarEvent.id must be calendarEventRef.id, not basicEvent.eventId** (else 500 "can not get
+  originalEvent by id"); `/api/calendar_events` now also returns `ref_id`. UI detail `#caleditbtn`
+  prefills the form + 保存修改 / 取消编辑; CLI `calendar-update`; span=THIS_EVENT(1). Verified 17→18→17.
 - `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.

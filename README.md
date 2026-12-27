@@ -35,8 +35,8 @@ The IM core loop works end-to-end against the authorized test account:
 - Calendar list/events + full sync (`?all=1`: 25 pages, 2414 unique events) + **UI 日历 agenda
   dialog** (3 calendars picker; first-screen 17 events; require_more hint; click an event for
   attendees/status counts/organizer/meeting link; **月视图**: on-demand full sync → 7-col
-  Monday-first grid + prev/next month; **新建/删除事件**: calendarweb 1002003/1002005,
-  form + confirm-delete, CLI `calendar-create|calendar-delete`) + **UI 会议 view** (header 会议 → 3 calendars,
+  Monday-first grid + prev/next month; **新建/编辑/删除事件**: calendarweb 1002003/1002004/1002005,
+  form + prefill-edit + confirm-delete, CLI `calendar-create|calendar-update|calendar-delete`) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
   THUMBSUP and HEART add→remove verified)
@@ -161,7 +161,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (25 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (26 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

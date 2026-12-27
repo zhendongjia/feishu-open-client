@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar event update (title/time) via calendarweb gateway",
+  "protocol": "1002004 WEB_UPDATE_EVENT → calendarweb.UpdateEventRequest {event: WebCalendarEvent, span:1, notificationType:0}",
+  "critical_finding": "WebCalendarEvent.id must be calendarEventRef.id, NOT basicEvent.eventId (they are different ids, both 19 chars). With basicEvent.eventId the gateway returned 500 'can not get originalEvent by id before update web event'. Using calendarEventRef.id succeeded.",
+  "request_build": "start from 1010048 list event: calendarId/organizerCalendarId/creatorCalendarId, calendarEventRef.id, uniqueKey→key, originalTime, summary/start/end→startTime/endTime (epoch sec), timezone Asia/Shanghai, isAllDay, isFree:false",
+  "api": "POST /api/calendar_event_update {calendar_id,key[,summary,start,end,original_time,description,is_all_day,notification_type,span]} → {ok,calendar_id,key,summary,start,end,ref_id}; requires allowSend; looks up list event by unique_key (first screen 100) and uses calendarEventRef.id",
+  "events_api_change": "GET /api/calendar_events now also returns ref_id (calendarEventRef.id; verified len19)",
+  "ui": "detail #caleditbtn → prefill #calnewtitle/date/start/end + button 保存修改 + 取消编辑 (#caleditcancel); submit goes to update; success 已更新：<key>; resets form state; reset on open/calendar change",
+  "cli": "calendar-update <calendarId> <key> [--summary text] [--start-epoch N] [--end-epoch N] [--original-time N]",
+  "verification": {
+    "api_e2e": "before17, create200 keyLen36 after18 → update200 summary=API更新后 start=1798617900 end=1798619700 refLen19 → list verified → delete200 left0 total17",
+    "cli_e2e": "calendar-create → calendar-update ok=true → calendar-delete ok=true → leftover 0 total17",
+    "ui_smoke": "26/26 passed (calendar create via UI, calendar update via UI incl prefill, delete via UI, cleanup)"
+  },
+  "limitations": "tested only on simple self-created non-recurring events in first screen; not tested on invited/shared events with attendees (update payload is minimal — do not edit those yet); RSVP/move still pending; span only THIS_EVENT=1.",
+  "tests": "14 offline tests passed; UI/server/cli/prototype syntax OK"
+}

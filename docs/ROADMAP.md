@@ -239,3 +239,5 @@
 - 第88轮: 发布 v0.1.0-alpha.9（mail fulltext/月视图/nav名/CUA豆包/密级协议）；CI 52051207288 success；evidence release-alpha9-success.json。
 
 - 第89轮: 写功能-日历 create/delete（1002003/1002005，server API/UI表单+删除/CLI/multipipe）；UI smoke25；evidence calendar-write-success.json。
+
+- 第90轮: 日历事件更新（1002004，WebCalendarEvent.id=calendarEventRef.id）；API/CLI/UI edit；UI smoke26；evidence calendar-update-success.json。
