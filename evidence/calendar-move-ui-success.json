@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar move UI (#calmovepick / 移动 button) using existing /api/calendar_event_move",
+  "ui": "detail populates #calmovepick from /api/calendars excluding current calendar; #calmove button → moveCalendarEvent() → POST /api/calendar_event_move; #calmovemeta shows 已移动; invalidates month cache",
+  "ui_smoke": {
+    "result": "44 passed, 0 failed",
+    "new_checks": ["calendar move UI control present", "calendar move via UI -> destination calendar", "calendar move cleanup"],
+    "flow": "API creates OWNER test calendar + event, showCalendarEventDetail(event), wait #calmovepick options, select destination, click #calmove button, verify dest list contains event; delete event and calendar, verify calendar absent."
+  },
+  "cleanup": "test calendar and event removed; API calendar list no longer contains UI移动日历自测; previous UI smoke 41 still pass",
+  "note": "one transient server-side gateway HTTP400 cmd=1000050 (listCalendars) logged but retried/flow still passed. Smoke selects smallest chat to avoid message-load timeout."
+}

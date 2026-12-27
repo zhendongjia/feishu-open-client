@@ -875,3 +875,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第108轮：日历新写功能。1) 1001004 CreateCalendarRequest 需要 creatorUserId（否则500 invalid creator calendar id）；成功创建 OWNER OTHER 日历（summary API日历移动自测），/api/calendars 3→4；1001005 DeleteCalendarRequest → isDeleted:true；/api/calendars 过滤 isDeleted →3。2) 1010044 SwitchEventCalendarRequest uid=uniqueKey 移动事件到新 OWNER 日历成功（primary 消失 dest 出现）→历史 permission denied 只因 OTHER 只读；移后删除事件 OK。3) 新 API /api/calendar_create|calendar_delete|calendar_event_move + CLI calendar-new|calendar-delete-calendar|calendar-move；/api/calendar_events 过滤 basicEvent.isDeleted tombstones → all=1 2083 active / raw2467 (complete), first17. 4) UI smoke 开场 message-load 超时两次 → 改选渲染 N条<=200 的最小 chat → 41/41 passed after calendar filters. 5) 清理：calendar API 3，first17，all testLeft0，events 和日历均 clean。evidence calendar-create-move-success.json；docs。
 
+
+第109轮：日历移动UI。详情新增 #calmove 区域：从 /api/calendars 填充 #calmovepick（排除当前日历），点击 移动 → moveCalendarEvent() → /api/calendar_event_move → #calmovemeta 已移动 + 清月缓存。UI smoke 加3项：API 建 OWNER test calendar+event→show detail→等选项→选dest→click→dest list有event→删事件+日历→calendars 不含→cleanup；44/44 passed。docs 41→44，README/TRIAL/parity 更新；evidence calendar-move-ui-success.json + ui-smoke-success updated。有 transient gateway400 1000050 出现但流程重试通过。
+

@@ -40,7 +40,7 @@ The IM core loop works end-to-end against the authorized test account:
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
   `add_self_attendee` on create (plain self event without attendees → 400); **create/delete calendar** via
   `/api/calendar_create|calendar_delete` (1001004 needs creatorUserId; 1001005 sets isDeleted) and **move event**
-  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`;
+  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button (smoke 44);
   `/api/calendars` filters isDeleted) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
@@ -180,7 +180,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (41 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (44 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

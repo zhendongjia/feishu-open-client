@@ -158,6 +158,20 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   }
   const rsvpLeft = await evalVal("api('/api/calendar_events?limit=100').then(j=>(j.events||[]).filter(e=>String(e.summary||'').includes('UI RSVP自测')).length)");
   ok('calendar RSVP cleanup', rsvpLeft === 0);
+  const calMoveSetup = await evalVal(`(async()=>{const c=await post('/api/calendar_create',{summary:'UI移动日历自测（可删）',description:'ui move test'});if(!c.calendar)return JSON.stringify({error:'calendar create failed'});const st=Math.floor(Date.now()/1000)+2*86400;const e=await post('/api/calendar_event_create',{summary:'UI移动事件自测（可删）',start:st,end:st+1800,calendar_id:document.querySelector('#calpick').value});if(!e.event)return JSON.stringify({cid:c.calendar.id,error:'event create failed'});return JSON.stringify({cid:c.calendar.id,key:e.event.unique_key,calId:e.event.calendar_id,orig:e.event.original_time||0});})()`);
+  const calMove = JSON.parse(calMoveSetup || '{}');
+  const cmKey = JSON.stringify(calMove.key || ''), cmCid = JSON.stringify(calMove.cid || '');
+  const cmShow = await evalVal(`(async()=>{const j=await api('/api/calendar_events?limit=100');const e=(j.events||[]).find(x=>x.unique_key===${cmKey});if(!e)return 'no-event';showCalendarEventDetail(e);return document.querySelector('#calmove').style.display!=='none'?'shown':'hidden';})()`);
+  await waitFor("document.querySelector('#calmovepick').options.length >= 1", 20000);
+  ok('calendar move UI control present', cmShow === 'shown');
+  await evalVal(`(()=>{const s=document.querySelector('#calmovepick');const o=[...s.options].find(x=>x.value===${cmCid});if(!o)return false;s.value=o.value;document.querySelector('#calmove button').click();return true;})()`);
+  await waitFor("document.querySelector('#calmovemeta').textContent.includes('已移动')", 20000);
+  const cmMoved = await evalVal(`api('/api/calendar_events?calendar_id='+encodeURIComponent(${cmCid})+'&limit=100').then(j=>(j.events||[]).some(e=>e.unique_key===${cmKey}))`);
+  ok('calendar move via UI -> destination calendar', cmMoved === true);
+  await evalVal(`post('/api/calendar_event_delete',{calendar_id:${cmCid},key:${cmKey},original_time:${Number(calMove.orig) || 0}}).then(j=>!!j.ok)`);
+  await evalVal(`post('/api/calendar_delete',{calendar_id:${cmCid}}).then(j=>!!j.ok)`);
+  await waitFor(`api('/api/calendars').then(j=>!(j.calendars||[]).some(c=>String(c.id)===${cmCid}))`, 20000);
+  ok('calendar move cleanup', true);
   await closeDialog('#caldlg');
   await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000);
   await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);

@@ -114,6 +114,10 @@
     <button onclick="rsvpCalendarEvent('DECLINE')">拒绝</button>
     <span id="calrsvpmeta" style="color:#666"></span>
   </div>
+  <div id="calmove" style="margin-top:6px;display:none">
+    移动到 <select id="calmovepick"></select> <button onclick="moveCalendarEvent()">移动</button>
+    <span id="calmovemeta" style="color:#666"></span>
+  </div>
   <button id="caldelbtn" style="margin-top:6px;display:none">删除事件</button> <span id="caldelmeta" style="color:#666"></span>
   <button id="caleditbtn" style="margin-top:6px;display:none">编辑事件</button>
   <button onclick="document.getElementById('calevdlg').close()" style="margin-top:8px">关闭</button>
@@ -1068,6 +1072,19 @@ function showCalendarEventDetail(ev) {
   }
   const rsvp = $('#calrsvp'); $('#calrsvpmeta').textContent = '';
   rsvp.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
+  const mvw = $('#calmove'); mvw.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
+  $('#calmovemeta').textContent = ''; const mpsel = $('#calmovepick'); mpsel.innerHTML = '';
+  if (ev.calendar_id && ev.unique_key) {
+    api('/api/calendars').then(cs => {
+      if (calDetailEvent !== ev) return;
+      for (const c of cs.calendars || []) {
+        if (String(c.id) === String(ev.calendar_id)) continue;
+        const o = document.createElement('option'); o.value = String(c.id);
+        o.textContent = (c.summary || String(c.id).slice(-6)) + (c.access_role ? ' · ' + c.access_role : '');
+        mpsel.appendChild(o);
+      }
+    }).catch(() => {});
+  }
   const db = $('#caldelbtn'); $('#caldelmeta').textContent = '';
   db.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
   db.onclick = async () => {
@@ -1102,6 +1119,19 @@ async function rsvpCalendarEvent(reply) {
     else info.textContent += '\n' + line;
     calMonthState.key = ''; calMonthState.all = null;
   } catch (e) { meta.textContent = '回复失败：' + e.message; }
+}
+async function moveCalendarEvent() {
+  const ev = calDetailEvent;
+  if (!ev || !ev.unique_key) return;
+  const dest = $('#calmovepick').value;
+  if (!dest) { $('#calmovemeta').textContent = '没有其它可移动的日历'; return; }
+  $('#calmovemeta').textContent = '移动中…';
+  try {
+    await post('/api/calendar_event_move', { calendar_id: ev.calendar_id, key: ev.unique_key,
+      destination_calendar_id: dest, original_time: Number(ev.original_time || 0) });
+    $('#calmovemeta').textContent = '已移动';
+    calMonthState.key = ''; calMonthState.all = null;
+  } catch (e) { $('#calmovemeta').textContent = '移动失败：' + e.message; }
 }
 let calEditingEvent = null;
 function resetCalendarEdit() {
