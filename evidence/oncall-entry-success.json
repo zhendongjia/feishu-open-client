@@ -13,7 +13,7 @@
   "ui": "服务台详情 dialog #oncalldlg now has #oncallenterbtn 进入服务台 + #oncallentermeta; click → /api/oncall_enter → shows '已进入：<chat_title> · <chat_id>'. UI smoke only checks button presence (does not click).",
   "cli": "oncall-enter <id>",
   "ui_smoke": "65 passed, 0 failed; adds check oncall entry switches main chat",
-  "limits": "Auto-switch updates main message view; sidebar chat list does not contain service-desk chats (160 entries) so no highlighted row. No message sent. Two service desk chats touched: 石头百事通 7295990999992696836 and IT Support 7538727867912503300.",
+  "limits": "Auto-switch updates main message view and temporarily highlights a synthetic sidebar row; service-desk chat is not in /api/chats(160) so a later full loadChats reload may drop that synthetic row. No message sent. Service desk chats touched: 石头百事通 7295990999992696836 and IT Support 7538727867912503300.",
   "cleanup": "TRASH 0; INBOX self-test hits 0 after smoke cleanup",
-  "auto_switch": "Followup: enterOncallFromUI now closes dialogs and calls switchMainToChat(chatId): sets currentChat, chatFilter=all, loadChats, highlights matching row if present, loadMessages(chatId). UI smoke 65 passes with check oncall entry switches main chat; first oncall row is IT Support chat 7538727867912503300 (44 messages). Service-desk chat not in /api/chats 160 so sidebar has no matching row (message view still switches)."
+  "auto_switch": "Followup: enterOncallFromUI now closes dialogs and calls switchMainToChat(chatId): sets currentChat, chatFilter=all, loadChats, loadMessages(chatId); if no row, fetch /api/chat_info, synthesize a highlighted row in allChatRows (title/type/last_message_position), renderChatFilters+renderChatList, select it. UI smoke 65 passes with check oncall entry switches main chat; first oncall row is IT Support chat 7538727867912503300 (44 messages). Service-desk chat not in /api/chats 160 so sidebar has no matching row (message view still switches)."
 }

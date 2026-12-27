@@ -307,7 +307,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   found; OpenAPI needs a user_access_token).
 - **1050100** task edit path remains 500; title editing works via 1050032.
 - **Service desk entry** opens/reuses the chat via 13002 and now auto-switches the main message view through
-  `switchMainToChat` (UI smoke check `oncall entry switches main chat`). The service-desk chat is not in
-  `/api/chats` (160 entries), so the sidebar may not show a highlighted row even though the message view loads.
+  `switchMainToChat` (UI smoke check `oncall entry switches main chat`). If the service-desk chat is not in
+  `/api/chats` (160 entries), switchMainToChat synthesizes a temporary sidebar row from `/api/chat_info` and
+  highlights it; a later full loadChats reload may drop that synthetic row because the chat is not in the API list.
 - **Final-build multi-day trial** started 2026-12-27 (alpha.20 Day 1); Day 2/3 and explicit user
   confirmation remain pending, plugins not started.
