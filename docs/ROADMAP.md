@@ -381,3 +381,5 @@
 - 第159轮: 新 SHEET token Qdn2 CDP 仍加载中未捕获 client_vars；probe更新。
 
 - 第160轮: SLIDES无节点；MINDNOTE client_vars 400 probe；evidence mindnote-api-probe.json。
+
+- 第161轮: Mindnote CDP探针：无HTTP client_vars，疑似collab room/WS；probe更新。

@@ -988,3 +988,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第159轮：Sheets 继续——docs_history 两个较新 SHEET（Qdn2… BSC B1、M8a5… Crag）拿token；CDP开Qdn2 25s仍「加载中...」，仅见标题/Sheet1/只能阅读，未捕获 client_vars；无数据变化。evidence sheet-api-probe 更新 recent_sheet_cdp。
 
 第160轮：继续读接口——docs_tree中 SLIDES 0 个、MINDNOTE 1个（BPjK… obj_type11 标题111）；/space/api/mindnote/v2/client_vars 用 id/token/mode/transform_to_obj 等均400 code2；未获数据无状态变化。evidence mindnote-api-probe.json。
+
+第161轮：Mindnote CDP 探针。打开 wiki VPsZ…(111) 成功但只显示标题/breadcrumb；无 mindnote/client_vars/content HTTP 请求；只有 wiki tree/get_info, commentid/all(obj_type11), pandora_ws/ws_ticket, rce/messages COLLABROOM, room/watch, rce/heartbeat—内容可能走协同room/WS。无数据写；evidence mindnote-api-probe 更新cdp。
