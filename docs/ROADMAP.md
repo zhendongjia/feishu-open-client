@@ -233,3 +233,5 @@
 - 第85轮: 邮箱完整正文 HTML→text 1938 字（body_text_full）、UI 展开全文、CLI mail-read --full、UI smoke20；evidence mail-fullbody-success.json。
 
 - 第86轮: 修复导航本地化名（17-locale map→name/names; UI chips, CLI nav-order, UI smoke21; evidence correction）。
+
+- 第87轮: 日历月视图（on-demand all=1 全量同步、7列网格、prev/next、点击详情、缓存）；UI smoke22；evidence calendar-month-success.json。

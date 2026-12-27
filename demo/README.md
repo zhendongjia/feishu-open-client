@@ -349,6 +349,8 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   Verified 17 events all with attendees (1–91), 16 organizer names, locations 0. vchats (14) join
   by vchatUniqueId → all 17 events get 32-char https meeting_url + 9-char meetingNo (videoConfig
   alone had 1 URL); UI shows 会议号/加入会议 anchor.
+  Month view: `#calmonthbtn` fetches `all=1` (~28s, cached in JS), renders a 7-col Monday-first
+  `#calmonth` grid with up to 3 events/day, `#calprev|#calnext` shift months, rows open detail.
 - `GET /api/calendar_events[?calendar_id=...&limit=...]`: gateway `LIST_CALENDAR_EVENTS(1010048)`
   with `filterType=FIRST_SCREEN`; returns id/summary/start/end/is_all_day/status/type. Verified
  17 events on primary + 1 on another calendar; `require_more=true` means first-screen only.

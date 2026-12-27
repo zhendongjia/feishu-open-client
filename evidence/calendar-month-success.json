@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar month view (read-only, UI) using full 1010048 sync",
+  "data": {"events": 2414, "pages": 25, "complete": true, "response_bytes": 2557399, "sync_ms": 27708, "month_2026_12_events_utc_bucket": 79},
+  "ui": {
+    "entry": "日历 dialog #calmonthbtn 按月视图 (on demand so normal dialog stays fast)",
+    "on_load": "GET /api/calendar_events?calendar_id=<id>&all=1&limit=100&max_pages=30, cached in JS calMonthState for the dialog",
+    "grid": "#calmonth 7-column (Monday-first) month grid; .calcell >=28, day number + up to 3 events (HH:mm or 全天 + summary), +N 更多; event row click opens existing showCalendarEventDetail",
+    "navigation": "#calprev / #calnext shift month client-side; #calmonthtitle YYYY 年 M 月; #calmonthmeta = 月视图 · YYYY-MM · N 个事件（已同步 2414 条）",
+    "state_reset": "calendar select change resets month cache; loading text says 正在同步全部日历事件（可能需要约 30 秒）…"
+  },
+  "limitations": "Month view is read-only; full sync ~28s first time; month assignment by local start date (multi-day events appear on start day only); create/edit/RSVP still pending.",
+  "ui_smoke": "22/22 passed (calendar month view loaded)",
+  "tests": "14 offline tests passed; UI syntax OK"
+}

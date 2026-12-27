@@ -809,3 +809,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第86轮：修复左侧导航本地化名（旧证据误记 name empty）。Raw 1060015 appInfoList.name 是 17-locale map（zh_cn: 豆包工作/多维表格/消息/邮箱/云文档/通讯录/日历/收藏/视频会议/任务/工作台），之前 mapper 未带。1) server /api/navigation_order 增 name/names/icon（11/11 named）；2) UI nav chips 用 a.name 优先（title name·key）；3) 新 CLI nav-order（11行, 12 lines incl header）；4) 新 smoke check nav app localized names loaded→21/21 PASS；5) 修正 evidence/navigation-order-success.json（name_fields_empty:false, names_zh_cn 11, correction），TRIAL/README/demo/parity 更新；14 tests/语法OK。evidence file lengths: name map 256-366 chars, 17 locales。
 
+
+第87轮：日历月视图（只读 UI）。全量 1010048 同步实测 2414 events/25 pages/complete/2.56MB/27.7s，2026-12 UTC桶79事件。Calendar dialog 加 #calmonthbtn 按月视图→get /api/calendar_events?all=1&limit=100&max_pages=30（JS calMonthState缓存）；#calmonth 7列周一起网格（.calcell，每天≤3事件 HH:mm/全天+summary，+N更多），事件点击复用 showCalendarEventDetail；#calprev/#calnext 切月，title/meta 更新；切换日历重置缓存。UI smoke 加 calendar month view loaded→22/22 PASS；14 tests/语法OK；evidence calendar-month-success.json；README/demo/TRIAL/parity更新。
+

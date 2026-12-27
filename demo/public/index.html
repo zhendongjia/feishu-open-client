@@ -88,6 +88,11 @@
   <label style="display:block;margin-bottom:8px">日历：<select id="calpick"></select></label>
   <div id="calmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="callist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
+  <div style="margin-top:8px;border-top:1px solid #e5e7eb;padding-top:6px">
+    <button id="calmonthbtn" onclick="loadCalendarMonth()">按月视图</button> <span id="calmonthmeta" style="color:#666"></span>
+    <div style="margin-top:4px"><button id="calprev" onclick="shiftCalendarMonth(-1)">‹ 上月</button> <span id="calmonthtitle" style="font-weight:600"></span> <button id="calnext" onclick="shiftCalendarMonth(1)">下月 ›</button></div>
+    <div id="calmonth" style="margin-top:4px;font-size:12px"></div>
+  </div>
   <button onclick="document.getElementById('caldlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="calevdlg" style="max-width:680px;padding:12px">
@@ -585,7 +590,7 @@ $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
 $('#mutebtn').onclick = toggleChatMute;
-$('#calpick').onchange = () => fillCalendarEvents($('#calpick').value);
+$('#calpick').onchange = () => { resetCalendarMonth(); fillCalendarEvents($('#calpick').value); };
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
@@ -890,6 +895,62 @@ async function fillCalendarEvents(calendarId) {
       div.appendChild(t); div.appendChild(title); div.appendChild(meta); box.appendChild(div);
     }
   } catch (e) { box.textContent = '日历加载失败：' + e.message; }
+}
+let calMonthState = { key: '', all: null, month: new Date() };
+function resetCalendarMonth() {
+  calMonthState = { key: '', all: null, month: new Date() };
+  const box = $('#calmonth'); if (box) box.textContent = '';
+  const meta = $('#calmonthmeta'); if (meta) meta.textContent = '';
+  const title = $('#calmonthtitle'); if (title) title.textContent = '';
+}
+function shiftCalendarMonth(delta) {
+  const d = calMonthState.month;
+  calMonthState.month = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+  if (calMonthState.all) renderCalendarMonth();
+  else $('#calmonthmeta').textContent = '请先按月视图';
+}
+function renderCalendarMonth() {
+  const box = $('#calmonth'); if (!box) return;
+  const y = calMonthState.month.getFullYear(), m = calMonthState.month.getMonth();
+  const all = calMonthState.all || [];
+  const evs = [];
+  for (const ev of all) { const d = new Date(Number(ev.start) * 1000); if (d.getFullYear() === y && d.getMonth() === m) evs.push({ ev, d }); }
+  evs.sort((a, b) => Number(a.ev.start) - Number(b.ev.start));
+  const byDay = new Map();
+  for (const x of evs) { const k = x.d.getDate(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x.ev); }
+  box.innerHTML = ''; box.style.display = 'grid'; box.style.gridTemplateColumns = 'repeat(7,1fr)'; box.style.gap = '2px';
+  for (const w of ['一', '二', '三', '四', '五', '六', '日']) { const h = document.createElement('div'); h.style.cssText = 'text-align:center;color:#888'; h.textContent = w; box.appendChild(h); }
+  const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  for (let i = 0; i < off; i++) box.appendChild(document.createElement('div'));
+  for (let day = 1; day <= days; day++) {
+    const cell = document.createElement('div'); cell.className = 'calcell';
+    cell.style.cssText = 'border:1px solid #e5e7eb;border-radius:4px;min-height:54px;padding:2px;vertical-align:top;overflow:hidden';
+    const num = document.createElement('div'); num.style.cssText = 'font-weight:600;color:#555'; num.textContent = String(day); cell.appendChild(num);
+    const list = byDay.get(day) || [];
+    for (const ev of list.slice(0, 3)) {
+      const row = document.createElement('div'); row.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:#1a4fa0'; row.title = ev.summary || '';
+      const d0 = new Date(Number(ev.start) * 1000);
+      const hh = String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0');
+      row.textContent = (ev.is_all_day ? '全天' : hh) + ' ' + (ev.summary || '(无标题)');
+      row.onclick = () => showCalendarEventDetail(ev); cell.appendChild(row);
+    }
+    if (list.length > 3) { const more = document.createElement('div'); more.style.cssText = 'color:#888'; more.textContent = '+' + (list.length - 3) + ' 更多'; cell.appendChild(more); }
+    box.appendChild(cell);
+  }
+  $('#calmonthtitle').textContent = y + ' 年 ' + (m + 1) + ' 月';
+  $('#calmonthmeta').textContent = '月视图 · ' + y + '-' + String(m + 1).padStart(2, '0') + ' · ' + evs.length + ' 个事件（已同步 ' + all.length + ' 条）';
+}
+async function loadCalendarMonth() {
+  const sel = $('#calpick'), calId = sel.value; if (!calId) return;
+  const box = $('#calmonth'); const meta = $('#calmonthmeta');
+  if (calMonthState.key === calId && calMonthState.all) { renderCalendarMonth(); return; }
+  meta.textContent = '正在同步全部日历事件（可能需要约 30 秒）…';
+  try {
+    const j = await api('/api/calendar_events?calendar_id=' + encodeURIComponent(calId) + '&all=1&limit=100&max_pages=30');
+    calMonthState.key = calId; calMonthState.all = j.events || []; calMonthState.month = new Date();
+    if (!j.complete) meta.textContent = '同步可能不完整（' + calMonthState.all.length + ' 条）';
+    renderCalendarMonth();
+  } catch (e) { meta.textContent = '月视图加载失败：' + e.message; }
 }
 async function openMeetings() {
   const box = $('#meetlist'); box.textContent = '加载中…'; $('#meetmeta').textContent = '';

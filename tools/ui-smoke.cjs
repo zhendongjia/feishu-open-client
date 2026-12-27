@@ -108,7 +108,11 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('copy-as-image button present', await evalVal("[...document.querySelectorAll('#messages button')].some(b=>b.textContent==='复制图')"));
 
   await click('#favbtn'); await waitFor("document.querySelector('#favdlg').open && document.querySelectorAll('#favlist > div').length > 0"); await closeDialog('#favdlg');
-  await click('#calbtn'); await waitFor("document.querySelector('#caldlg').open && document.querySelectorAll('#callist > div').length > 0", 20000); await closeDialog('#caldlg');
+  await click('#calbtn'); await waitFor("document.querySelector('#caldlg').open && document.querySelectorAll('#callist > div').length > 0", 20000);
+  await click('#calmonthbtn');
+  await waitFor("document.querySelector('#calmonthmeta').textContent.includes('个事件') && document.querySelectorAll('#calmonth .calcell').length >= 28", 60000);
+  ok('calendar month view loaded', await evalVal("document.querySelectorAll('#calmonth .calcell').length >= 28 && document.querySelector('#calmonthtitle').textContent.includes('年')"));
+  await closeDialog('#caldlg');
   await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000);
   await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);
   ok('meeting dialog includes history section', (await evalVal("document.querySelector('#meetlist').textContent.includes('历史会议')")));
