@@ -1,35 +1,38 @@
-# Trial handoff — latest build v0.1.0-alpha.12
+# Trial handoff — latest build v0.1.0-alpha.13
 
-Status: **automated checks green; multi-day trial / explicit user confirmation still pending; plugins not started.**
+Status: latest public pre-release; automated checks green. Per user's instruction: **finish remaining features before trial**; plugins not started.
 
-## Trial build
+## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.12>
-- Target commit: `3a3956408803f9f1aaccc0eca0ad7c6881f03645` (see `evidence/release-alpha12-success.json`)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.13>
+- Target commit: `bc86e7128ea1ee6df247f0b8686f147e8a9be81b` (see `evidence/release-alpha13-success.json`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
-  - headless UI regression: `npm run ui-smoke` (50 checks, needs allowSend=true session)
-  - read-only regression: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25)
+  - headless UI regression: `npm run ui-smoke` (59 checks, needs allowSend=true session)
+  - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25)
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs`
 
-## Last automated results (2026-12-27, same day — Day 3 NOT claimed)
+## Last automated results (2026-12-27; Day 3 NOT claimed)
 
 - UI smoke **59/59** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only)
 - SSE push confirmed (pos 302); Frontier reconnect → push confirmed (pos 303); both test messages recalled
-- `evidence/trial-recheck-alpha10.json`; latest UI smoke includes:
-  calendars (write/RSVP/move/create/delete UI), mail status writes/restore/archive, server search categories
-  (user/group/wiki/app), tasks uncomplete button, plus earlier modules.
-- 14 offline tests; secret-scan PASS (177 files, 0 findings).
+- 14 offline tests; secret-scan PASS (183 files, 0 findings)
+- Alpha.13 includes: mail send (3507 draftSend), task title edit (1050032 TODO_RICH_SUMMARY),
+  calendar description (1002006 map), cloud doc body (client_vars block_map), plus all prior modules.
 
-## What is still needed from the user
+## What happens next
 
-1. Actually use the client for a few days (Day 3 is blank in `docs/TRIAL.md`; current clock is still 2026-12-27, so it cannot be claimed yet).
-2. Report issues with the template in `docs/TRIAL.md` (no credentials/chat正文 in reports).
-3. Explicit confirmation that the trial looks good → only then start the plugin phase.
+1. Finish the remaining feature gaps first (user asked not to start trial before features are complete):
+   Doubao Work API transport (CUA tab is the only working access today), cloud doc editing/table cell expansion, etc.
+2. After features are complete: multi-day trial (`docs/TRIAL.md`; Day 3 is still blank — current clock is 2026-12-27).
+3. Explicit user confirmation after trial → only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
 
-- Client-side mail send is now implemented via gateway 3507 `change.draftSend` (MailMessageFull) with `/api/mail_send`, UI 写邮件, CLI `mail-send`; UI smoke 59. 8 self-test mails remain in own TRASH (permanent empty still pending).
-- Task title edit now via 1050032 TODO_RICH_SUMMARY (1050100 still blocked); calendar description works via 1002006 map; cloud doc body works via client_vars (tables [表格]); 豆包工作 API still blocked.
-- Day 3 multi-day trial + explicit user confirmation pending.
+- **豆包工作**: desktop CUA opens the tab with existing login, but no API transport yet. feed.v1 `GetDoubaoWorkList(2561)`
+  is a client registry not `/im/gateway` (command not found); partition `.doubao.com passport_access_token` v10 fails both
+  Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
+- **Mail self-test residue**: UI smoke leaves test mails in own TRASH (10+ accumulated; permanent empty unresolved).
+- Calendar description fixed via 1002006; cloud doc body reads via client_vars, tables show `[表格]` (cell blocks not in block_map).
+- Task title edit works via 1050032; 1050100 still blocked. 81 completed todos preserved.

@@ -911,3 +911,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 
 第121轮：豆包工作再次 probes（未打通）。发现 feed.v1 GetDoubaoWorkList 2561 等 9 个命令在 client 注册表（api-commands.json），但不在 serverRoot improto.Command；gateway 2561 → command not found。partition Network/Cookies 24 行，.doubao.com passport_access_token v10 len130；主/iron Local State DPAPI keys 均 0/24 解密失败。Feishu 无 DevToolsActivePort/CDP；60804 只接 TCP 后 0 字节关闭。日志无 DoubaoWork 命中。CUA desktop tab 仍是唯一访问途径。无代码改动，evidence doubao-work-feed-probe.json；已清理残留 mail-CDP Chrome pid 9224 等。
+
+第122轮：发布 v0.1.0-alpha.13（target bc86e71, pre-release, published 2026-12-27T10:26:31Z）含 alpha.12 以来 5 个功能提交：mail send、task edit、calendar description、cloud doc content、doubao probe；notes 2480 chars。写 evidence release-alpha13-success.json；README latest link → alpha13；TRIAL-HANDOFF 重写为 alpha13、UI smoke 59/59、secret-scan 183 files、14 offline、待功能补齐后再 trial（用户指示）。CI 52094492606 success。

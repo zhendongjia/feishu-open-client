@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.13",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.13",
+  "is_prerelease": true,
+  "target_commit": "bc86e7128ea1ee6df247f0b8686f147e8a9be81b",
+  "commits_since_alpha12": 6,
+  "feature_commits": [
+    "a636d5f feat: mail send via 3507 MAIL_ADD_CHANGE draftSend (API/CLI/UI), smoke 53",
+    "264d629 feat: task title edit via 1050032 TODO_RICH_SUMMARY (API/UI/CLI), smoke 54",
+    "be66041 feat: calendar event description via 1002006 map, UI create/edit/detail, smoke 57",
+    "953957a feat: cloud doc content via client_vars block_map (API/UI/CLI), smoke 59",
+    "bc86e71 docs: record Doubao Work feed.v1/cookie/CDP probe (still blocked)"
+  ],
+  "ci": {"run": "52094492606", "status": "completed", "conclusion": "success", "headSha": "bc86e7128ea1ee6df247f0b8686f147e8a9be81b", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52094492606"},
+  "secret_scan": {"files": 183, "binarySkipped": 2, "trackedSensitive": 0, "historySensitive": 0, "findings": 0, "result": "PASS"},
+  "highlights": [
+    "mail send via gateway 3507 MAIL_ADD_CHANGE change.draftSend.draft; /api/mail_send; UI compose; CLI mail-send; mail_list 3791 chunked ids",
+    "task title edit via 1050032 UpdateTaskByCommits TODO_RICH_SUMMARY; /api/todo_update; UI edit; CLI todo-edit; richSummary display",
+    "calendar description via 1002006 MGetEventsWithIds map; /api/calendar_event_detail; UI calnewdesc/caldesc/prefill",
+    "cloud doc body via client_vars?id=<obj_token>&mode=1&limit=239&cursor; wiki m_get_node; /api/doc_content; UI content dialog; CLI doc-content; tables [表格]",
+    "UI smoke 59/59"
+  ],
+  "verification": {"offline_tests": 14, "ui_smoke": "59/59", "notes_file": ".tools/feishu-recon/release-alpha13-notes.md"},
+  "published_at": "2026-12-27T10:26:31Z",
+  "readme_latest_link_updated": true
+}
