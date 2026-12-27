@@ -760,3 +760,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第70轮：云文档 owner enrich。14015 docs.PullDocByURLsRequest {urls[]} → docs 是 url→Doc map（ownerName/ownerId/createTime/updateTime/docType/name）; /api/docs_history 给20 docs加owner_name/owner_id/create_time；实测20/20 ownerNamed/ownerIds/createTimes，类型仍 WIKI/SHEET/DOCX。UI云文档行显示作者；新增 Multipipe pullDocsByUrls；evidence docs-owner-enrich-success.json。14测试+语法OK。
 
+
+第71轮：扩展 UI smoke 覆盖本轮新模块。tools/ui-smoke.cjs 追加：会议 dialog 必须出现「历史会议」；邮箱弹窗未读badge+收件人行；通讯录 dialog 个人联系人5+负责人；工作台 dialog 工作台入口17+ bots>50+ 服务台置顶；共14个 ok。初次运行因 #messages .msg 超时（未复现），保留 catch 状态诊断；随后连续2次 14 passed 0 failed，0 page exceptions/console errors；chromeLeft/tempProfiles 0。更新 evidence ui-smoke-success.json、TRIAL、README 14 checks。
+

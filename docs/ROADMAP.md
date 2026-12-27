@@ -201,3 +201,5 @@
 - 第69轮: 任务写 1050030创建/1050103完成/1050101删除 + UI/CLI；uncomplete 500；evidence todo-write-success.json。
 
 - 第70轮: 14015 docs owner enrich 20/20；evidence docs-owner-enrich-success.json。
+
+- 第71轮: UI smoke 扩到14 checks（mail/contacts/workbench/history），连续2次14/14；evidence更新。

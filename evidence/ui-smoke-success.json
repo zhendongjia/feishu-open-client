@@ -1,23 +1,26 @@
 {
   "date": "2026-12-27",
-  "feature": "headless Chrome CDP UI runtime smoke",
+  "feature": "headless Chrome CDP UI runtime smoke (extended to current modules)",
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
-  "environment": "local server + headless Chrome 159 (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 10, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
+  "result": {"passed": 14, "failed": 0, "pageExceptions": 0, "consoleErrors": 0, "stable_consecutive_runs": 2},
   "checks": [
     "status loaded session",
-    "filters = 9: 全部 164 | 未读 85 | @我 4 | 单聊 44 | 群组 120 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
+    "filters = 9: 全部 164 | 未读 84 | @我 4 | 单聊 44 | 群组 120 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
     "chat rows = 164",
     "first chat messages load",
     "chatTabs 9 buttons incl 消息/文件/云文档",
     "mute button present",
-    "favorites dialog opens with items", "calendar dialog opens with events", "meeting dialog opens with events",
-    "task dialog opens with items", "cloud docs dialog opens with docs", "member dialog opens with members",
+    "meeting dialog includes 历史会议 section",
+    "mail dialog list loaded (未读线程 badge + 收件人 rows)",
+    "contacts dialog org + personal loaded (负责人 + 个人联系人 5)",
+    "workbench widgets 17 / bots >50 / oncalls 置顶 loaded",
+    "favorites dialog opens with items", "calendar dialog opens with events", "task dialog opens with items",
+    "cloud docs dialog opens with docs", "member dialog opens with members",
     "member filter no-match shows 无匹配成员", "chat info dialog opens"
   ],
-  "cleanup": "taskkill by launcher pid missed browser children; fixed by profile-based PowerShell kill + profile rm retry; final rerun verified chromeLeft=0 tempProfiles=0, server stopped, ports 38220/9223 closed",
-  "flakiness_fix": "member-load wait now expects text starting 成员 (works for <10 member chats); rerun 10/10",
-  "read_only": true,
-  "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified"
+  "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
+  "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
+  "note": "one initial run timed out waiting for #messages .msg after the module additions; two subsequent consecutive full runs passed 14/14 with no exceptions (flake could not be reproduced; diagnostic state logging retained in catch)"
 }

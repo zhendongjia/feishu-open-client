@@ -106,9 +106,21 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
 
   await click('#favbtn'); await waitFor("document.querySelector('#favdlg').open && document.querySelectorAll('#favlist > div').length > 0"); await closeDialog('#favdlg');
   await click('#calbtn'); await waitFor("document.querySelector('#caldlg').open && document.querySelectorAll('#callist > div').length > 0", 20000); await closeDialog('#caldlg');
-  await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000); await closeDialog('#meetdlg');
+  await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000);
+  await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);
+  ok('meeting dialog includes history section', (await evalVal("document.querySelector('#meetlist').textContent.includes('历史会议')")));
+  await closeDialog('#meetdlg');
   await click('#taskbtn'); await waitFor("document.querySelector('#tododlg').open && document.querySelectorAll('#todolist > div').length > 0", 20000); await closeDialog('#tododlg');
   await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000); await closeDialog('#docsdlg');
+  await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
+  ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));
+  await closeDialog('#maildlg');
+  await click('#contactsbtn'); await waitFor("document.querySelector('#contactsdlg').open && document.querySelector('#contactsmeta').textContent.includes('个人联系人 5')", 30000);
+  ok('contacts dialog org + personal loaded', (await evalVal("document.querySelector('#orglist').textContent.includes('负责人')")));
+  await closeDialog('#contactsdlg');
+  await click('#workbenchbtn'); await waitFor("document.querySelector('#workdlg').open && document.querySelector('#workmeta').textContent.includes('工作台入口 17') && document.querySelectorAll('#botlist > div').length > 50", 30000);
+  ok('workbench widgets/bots/oncalls loaded', (await evalVal("document.querySelectorAll('#botlist > div').length > 50 && document.querySelector('#oncalllist').textContent.includes('置顶')")));
+  await closeDialog('#workdlg');
   await click('#membersbtn'); await waitFor("document.querySelector('#memdlg').open && document.querySelectorAll('#memlist > div').length > 0", 20000);
   await evalVal("document.querySelector('#memfilter').value='__no_such_member__'; document.querySelector('#memfilter').dispatchEvent(new Event('input')); true");
   ok('member filter empty result', (await evalVal("document.querySelector('#memlist').textContent")).includes('无匹配成员'));
@@ -119,10 +131,12 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);
   if (fail) process.exitCode = 1;
-})().catch(e => {
+})().catch(async e => {
   console.error('ui-smoke error:', e.stack || e.message);
   if (exceptions.length) console.error('page exceptions:', exceptions.slice(0, 5).join(' | '));
   if (consoleErrors.length) console.error('console errors:', consoleErrors.slice(0, 5).join(' | '));
+  try { console.error('messages state:', await evalVal("document.querySelector('#messages').textContent.slice(0, 300)")); } catch {}
+  try { console.error('meta state:', await evalVal("document.querySelector('#meta').textContent")); } catch {}
   process.exitCode = 1;
 }).finally(() => {
   try { if (ws) ws.close(); } catch {}
