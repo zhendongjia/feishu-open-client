@@ -286,6 +286,14 @@ class MultipipeClient {
   async pullPersonalContacts({ count = 20, cursor = 0, inChatId = '' } = {}) {
     return await this.call(5008, 'chats.PullContactsRequest', { count, cursor, inChatId });
   }
+
+  async pullWidgetAppList() { return await this.call(1103804, 'retention.GetWidgetAppListRequest', {}); }
+  async pullBots({ offset = 0, count = 100, needBotInfo = true } = {}) {
+    return await this.call(38, 'bots.PullBotsRequest', { offset, count, needBotInfo: !!needBotInfo });
+  }
+  async pullOncalls({ count = 20, offset = 0 } = {}) {
+    return await this.call(13001, 'oncall.PullOncallsRequest', { count, offset });
+  }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

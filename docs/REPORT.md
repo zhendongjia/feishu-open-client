@@ -748,3 +748,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第66轮：通讯录模块。84 PullUnfoldDepartmentStructure {offset:0,count:20}→2 structures; own dept 5字名/users7/leader1独立=8人; hasMore false。5008 chats.PullContactsRequest {count:50,cursor:0,inChatId:''}→5联系人。新增 Multipipe 80/84/5008，GET /api/contacts_overview→departments1/users7/leaders1/personal5; header 通讯录 dialog (org+负责人/成员 row+个人联系人→点资料卡)、CLI contacts。14测试+语法OK；evidence contacts-directory-success.json；parity通讯录更新。
 
+
+第67轮：工作台+机器人+服务台（均只读）。1103804→17 widgets（navigations4/workplace7/quick_tools6，含appLink/key）；38 PULL_BOTS→96 bots hasMore false；13001 PULL_ONCALLS→6 oncalls+2 topOncalls hasMore false。新增 Multipipe pullWidgetAppList/pullBots/pullOncalls、GET /api/workbench|bots|oncalls、header 工作台 dialog（widget links、bot local filter、oncall top/all）、CLI workbench/bots/oncalls。14测试+语法OK；evidence workbench-bots-oncalls-success.json；parity 工作台/机器人/服务台⬜→🟡，多维表格/豆包标 gateway blocker。
+

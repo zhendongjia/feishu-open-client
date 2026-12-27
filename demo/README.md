@@ -99,6 +99,10 @@ node demo/cli.cjs docs-history [--count N]
 node demo/cli.cjs mail-overview
 node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
 node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
+node demo/cli.cjs contacts
+node demo/cli.cjs workbench
+node demo/cli.cjs bots [filter]
+node demo/cli.cjs oncalls
 node demo/cli.cjs chat-info <chatId>
 node demo/cli.cjs chat-mute <chatId> on|off
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
@@ -162,6 +166,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/contacts_overview`: 84 `department.PullUnfoldDepartmentStructureRequest` → 1 dept with
   7 users + separate leader (8 unique) + 5008 `chats.PullContactsRequest` → 5 personal contacts.
   UI 通讯录 dialog; CLI contacts.
+- `GET /api/workbench`: 1103804 widgets 17 (navigations4/workplace7/quick_tools6, appLink/key);
+  `GET /api/bots`: 38 PULL_BOTS 96 with filter; `GET /api/oncalls`: 13001 6 oncalls + 2 top.
+  Header 工作台 dialog; CLI workbench / bots / oncalls.
 - `GET /api/chat_info?chat_id=`: Chat.description + announcement {content,updateTime,lastEditorId,
   docUrl,enableOpendoc}, readPosition,lastMessagePosition,ownerId,memberCount,chatMode. `/api/chats`
   adds description/has_announcement. Verified 164 chats: 120 has_announcement (18 non-empty text,

@@ -93,6 +93,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
+- **工作台 / 机器人 / 服务台**: `1103804` → 17 widget entries (4 nav + 7 workplace + 6 quick tools)
+  with app links; `38 PULL_BOTS` → 96 bots with local filter; `13001 PULL_ONCALLS` → 6 + 2 pinned.
+  `/api/workbench|bots|oncalls`, header 工作台 dialog, CLI `workbench|bots|oncalls`.
 - **Chat info + group announcement**: `/api/chat_info` (Chat.description + announcement content/
   updateTime/docUrl); chat list 📢 marker, chatTabs 会话信息 dialog, CLI `chat-info`. Verified
   164 chats: 120 announcements (18 with text, 7 descriptions); sample text announcement length 1172.

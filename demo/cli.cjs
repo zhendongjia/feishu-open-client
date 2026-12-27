@@ -53,6 +53,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
   contacts
+  workbench
+  bots [filter]
+  oncalls
   chat-info <chatId>
   chat-mute <chatId> on|off
   favorite <chatId> <messageId...> [--merge]
@@ -222,6 +225,31 @@ session's auth.allowSend=true. image/file write only when an output path is give
       for (const u of dep.users || []) console.log(`  member  ${u.name || u.id}  ${u.id}`);
     }
     for (const c of j.contacts || []) console.log(`contact  ${c.name || c.user_id}  ${c.user_id}`);
+    return;
+  }
+  if (cmd === 'workbench') {
+    const j = await api('GET', '/api/workbench');
+    if (JSON_MODE) return out(j);
+    console.log('workbench: ' + j.total + ' widgets');
+    for (const [g, arr] of Object.entries(j.groups || {})) {
+      console.log('[' + g + '] ' + arr.length);
+      for (const x of arr) console.log('  ' + x.name + '  ' + x.key + '  ' + (x.app_link || ''));
+    }
+    return;
+  }
+  if (cmd === 'bots') {
+    const q = String(rest[0] || '').toLowerCase();
+    const j = await api('GET', '/api/bots'); if (JSON_MODE) return out(j);
+    const list = (j.bots || []).filter(x => !q || String(x.name || '').toLowerCase().includes(q) || String(x.description || '').toLowerCase().includes(q));
+    console.log('bots: ' + list.length + ' / ' + j.count);
+    for (const b of list) console.log(b.name + '  ' + b.id + (b.description ? '  ' + b.description : ''));
+    return;
+  }
+  if (cmd === 'oncalls') {
+    const j = await api('GET', '/api/oncalls'); if (JSON_MODE) return out(j);
+    console.log('oncalls: ' + j.count + ' top=' + (j.top_oncalls || []).length);
+    for (const c of j.top_oncalls || []) console.log('top  ' + c.name + '  ' + (c.description || ''));
+    for (const c of j.oncalls || []) console.log('  ' + c.name + '  ' + (c.description || ''));
     return;
   }
   if (cmd === 'reaction-users') {

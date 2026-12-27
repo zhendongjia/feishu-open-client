@@ -266,6 +266,33 @@ const server = http.createServer(async (req, res) => {
           last_editor_id: String(d.announcement.lastEditorId || ''), doc_url: d.announcement.docUrl || '',
           enable_opendoc: !!d.announcement.enableOpendoc } : null });
     }
+    if (u.pathname === '/api/workbench') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const out = await client.pullWidgetAppList(); const L = out.list || {};
+      const groups = {};
+      for (const g of ['navigations', 'workplace', 'quick_tools']) {
+        const raw = (L[g] && L[g].widgetAppList) ? L[g].widgetAppList : (Array.isArray(L[g]) ? L[g] : []);
+        groups[g] = raw.map(x => ({ name: x.name || '', icon: x.icon || '', color: x.color || '', resource: x.resource || '',
+          app_link: x.appLink || '', key: x.key || '' }));
+      }
+      const total = Object.values(groups).reduce((n, a) => n + a.length, 0);
+      return json(res, 200, { groups, total });
+    }
+    if (u.pathname === '/api/bots') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const out = await client.pullBots({ offset: 0, count: 100, needBotInfo: true });
+      const bots = (out.bots || []).map(b => ({ id: String(b.id || ''), name: b.name || '', type: b.type || '',
+        description: b.description || '', avatar: b.avatar || '', avatar_url: b.avatarUrl || '' }));
+      return json(res, 200, { count: bots.length, has_more: !!out.hasMore, bots });
+    }
+    if (u.pathname === '/api/oncalls') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const out = await client.pullOncalls({ count: 20, offset: 0 });
+      const mk = x => ({ id: String(x.id || ''), name: x.name || '', description: x.description || '',
+        avatar: x.avatar || '', avatar_url: x.avatarUrl || '', chat_id: String(x.chatId || '') });
+      return json(res, 200, { count: (out.oncalls || []).length, has_more: !!out.hasMore,
+        oncalls: (out.oncalls || []).map(mk), top_oncalls: (out.topOncalls || []).map(mk) });
+    }
     if (u.pathname === '/api/contacts_overview') {
       if (!client) return json(res, 401, { error: 'no session' });
       const [org, per] = await Promise.all([

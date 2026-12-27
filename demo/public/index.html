@@ -49,6 +49,7 @@
   <button id="docbtn" title="桌面云文档模块">云文档</button>
   <button id="mailbtn" title="桌面邮箱模块">邮箱</button>
   <button id="contactsbtn" title="桌面通讯录模块">通讯录</button>
+  <button id="workbenchbtn" title="桌面工作台模块">工作台</button>
 </header>
 <div id="login">
   <h3>登录飞书</h3>
@@ -123,6 +124,19 @@
   <pre id="profileinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <button onclick="document.getElementById('profiledlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="workdlg" style="max-width:920px;padding:12px">
+  <div style="margin-bottom:8px">工作台</div>
+  <div id="workmeta" style="color:#666;margin-bottom:6px"></div>
+  <div style="font-weight:600;margin-bottom:4px">快捷入口</div>
+  <div id="worknav" style="max-height:18vh;overflow:auto"></div>
+  <div style="font-weight:600;margin-bottom:4px">工作台应用</div>
+  <div id="workplace" style="max-height:22vh;overflow:auto"></div>
+  <div style="font-weight:600;margin-bottom:4px">机器人 <input id="botfilter" placeholder="筛选机器人…" style="font-weight:normal;margin-left:6px"></div>
+  <div id="botlist" style="max-height:30vh;overflow:auto"></div>
+  <div style="font-weight:600;margin-bottom:4px">服务台</div>
+  <div id="oncalllist" style="max-height:20vh;overflow:auto"></div>
+  <button onclick="document.getElementById('workdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="contactsdlg" style="max-width:820px;padding:12px">
   <div style="margin-bottom:8px">通讯录</div>
   <div id="contactsmeta" style="color:#666;margin-bottom:6px"></div>
@@ -195,6 +209,7 @@ let mentionCounts = {};
 let botChatIds = new Set();
 let currentMemberList = [];
 let mailState = { kind: 'label', id: 'INBOX', unread: false, items: [], next_before: 0, has_more: false };
+let workState = { bots: [] };
 const CHAT_FILTERS = [
   ['all', '全部'], ['unread', '未读'], ['mention', '@我'], ['p2p', '单聊'], ['group', '群组'],
   ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'], ['bot', '机器人'],
@@ -507,6 +522,8 @@ $('#taskbtn').onclick = openTodos;
 $('#docbtn').onclick = openDocsHistory;
 $('#mailbtn').onclick = openMail;
 $('#contactsbtn').onclick = openContacts;
+$('#workbenchbtn').onclick = openWorkbench;
+$('#botfilter').oninput = () => { if ($('#workdlg').open) renderBotList(); };
 $('#mailrefresh').onclick = () => loadMailList(true);
 $('#mailunread').onchange = () => loadMailList(true);
 $('#mailfolder').onchange = () => loadMailList(true);
@@ -1061,6 +1078,51 @@ async function openChatInfo() {
       a.textContent = '打开公告文档'; $('#chatlink').appendChild(a);
     }
   } catch (e) { pre.textContent = '会话信息加载失败：' + e.message; }
+}
+function workGroupRows(box, arr) {
+  box.innerHTML = '';
+  if (!arr || !arr.length) { box.textContent = '暂无'; return; }
+  for (const x of arr) {
+    const row = document.createElement('div'); row.style.cssText = 'padding:2px 4px';
+    if (x.app_link) {
+      const a = document.createElement('a'); a.href = x.app_link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = x.name || x.key || '入口'; row.appendChild(a);
+    } else { row.appendChild(document.createTextNode(x.name || x.key || '入口')); }
+    const k = document.createElement('span'); k.style.cssText = 'color:#888;font-size:12px';
+    k.textContent = ' · ' + (x.key || ''); row.appendChild(k); box.appendChild(row);
+  }
+}
+function renderBotList() {
+  const box = $('#botlist'); if (!box) return;
+  const q = String($('#botfilter').value || '').trim().toLowerCase();
+  const list = workState.bots.filter(b => !q || String(b.name || '').toLowerCase().includes(q) || String(b.description || '').toLowerCase().includes(q));
+  box.innerHTML = '';
+  if (!list.length) { box.textContent = '无匹配机器人'; return; }
+  for (const b of list) {
+    const div = document.createElement('div'); div.style.cssText = 'padding:2px 4px;border-bottom:1px solid #eef1f5'; div.title = b.id || '';
+    div.textContent = (b.name || b.id) + (b.description ? ' · ' + b.description : '');
+    box.appendChild(div);
+  }
+}
+async function openWorkbench() {
+  const dlg = $('#workdlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  $('#workmeta').textContent = '加载中…'; $('#worknav').textContent = ''; $('#workplace').textContent = ''; $('#botlist').textContent = ''; $('#oncalllist').textContent = '';
+  try {
+    const [w, b, o] = await Promise.all([api('/api/workbench'), api('/api/bots'), api('/api/oncalls')]);
+    const g = w.groups || {};
+    $('#workmeta').textContent = '工作台入口 ' + (w.total || 0) + '（快捷 ' + (g.quick_tools || []).length + ' · 导航 ' + (g.navigations || []).length + ' · 应用 ' + (g.workplace || []).length + '） · 机器人 ' + (b.count || 0) + ' · 服务台 ' + (o.count || 0);
+    workGroupRows($('#worknav'), [...(g.quick_tools || []), ...(g.navigations || [])]);
+    workGroupRows($('#workplace'), g.workplace || []);
+    workState.bots = b.bots || []; $('#botfilter').value = ''; renderBotList();
+    const box = $('#oncalllist'); box.innerHTML = '';
+    const seen = new Set(); const rows = [...(o.top_oncalls || []).map(x => ({ ...x, _top: true })), ...(o.oncalls || [])];
+    for (const c of rows) { if (!c.id || seen.has(c.id)) continue; seen.add(c.id);
+      const div = document.createElement('div'); div.style.cssText = 'padding:2px 4px;border-bottom:1px solid #eef1f5';
+      div.textContent = (c._top ? '置顶 ' : '') + (c.name || c.id) + (c.description ? ' · ' + c.description : '');
+      box.appendChild(div);
+    }
+    if (!seen.size) box.textContent = '暂无服务台';
+  } catch (e) { $('#workmeta').textContent = '工作台加载失败：' + e.message; }
 }
 function contactRow(c, tag) {
   const row = document.createElement('div');

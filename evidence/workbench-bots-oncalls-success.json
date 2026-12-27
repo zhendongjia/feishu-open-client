@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-27",
+  "feature": "工作台 widgets + full bot inventory + 服务台 oncall read-only module",
+  "protocols": {
+    "workbench": "1103804 retention.GetWidgetAppListRequest {} → list.{navigations,workplace,quick_tools} widgetAppList (name,icon,color,resource,appLink,key)",
+    "bots": "38 bots.PullBotsRequest {offset:0,count:100,needBotInfo:true} → {hasMore:false,bots[96]} (id,name,description,type,avatar...)",
+    "oncalls": "13001 oncall.PullOncallsRequest {count:20,offset:0} → {oncalls[6],topOncalls[2],hasMore:false}"
+  },
+  "verified": {
+    "workbench_total": 17, "navigations": 4, "workplace": 7, "quick_tools": 6, "sample_key": "calendar", "app_link_present": true,
+    "bots": 96, "bots_has_more": false, "bot0_name_len": 5, "bot0_desc_len": 22,
+    "oncalls": 6, "top_oncalls": 2, "oncalls_has_more": false, "top0_name_len": 10, "oncall0_desc_len": 30
+  },
+  "api": ["GET /api/workbench → {groups:{navigations,workplace,quick_tools},total}", "GET /api/bots → {count,has_more,bots}", "GET /api/oncalls → {count,has_more,oncalls,top_oncalls}"],
+  "ui": "header 工作台 dialog: widgets group links (appLink), bot list with local filter, service desk top+all; no separate bot/service buttons needed",
+  "cli": ["workbench", "bots [filter]", "oncalls"],
+  "blocked": "多维表格: no bitable gateway read-only list in improto.Command (only 451 export side-effect); 豆包工作: no global gateway list, 485 chat-scoped invalid; need embedded webcontent transport research. 1060015 navigation-order endpoint verified by scout but not wired.",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}
