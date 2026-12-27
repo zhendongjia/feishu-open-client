@@ -196,9 +196,9 @@ session's auth.allowSend=true. image/file write only when an output path is give
   if (cmd === 'docs-tree') {
     const j = await api('GET', '/api/docs_tree');
     if (JSON_MODE) return out(j);
-    console.log(`docs-tree: ${j.space_name || ''} · ${j.root_count} roots / ${j.count} nodes`);
+    console.log(`docs-tree: ${j.space_count || 0} spaces · ${j.root_count} roots / ${j.count} nodes`);
     const walk = (arr, d = 0) => { for (const n of arr || []) { console.log('  '.repeat(d) + (n.title || n.wiki_token) + '  ' + (n.url || '')); if (n.children) walk(n.children, d + 1); } };
-    walk(j.tree || []);
+    for (const sp of j.spaces || []) { console.log(`[${sp.space_name || sp.space_id}] ${sp.root_count} roots / ${sp.count} nodes`); walk(sp.tree || []); }
     return;
   }
   if (cmd === 'drive-root') {

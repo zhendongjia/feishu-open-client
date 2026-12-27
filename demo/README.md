@@ -172,10 +172,12 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   openTime/... Verified 20 docs (total20, hasMore=false; WIKI17/SHEET2/DOCX1), all https; UI 云文档
   dialog renders links; CLI docs-history.
   Enriched via 14015 `docs.PullDocByURLsRequest {urls}` (url→Doc map); 20/20 owner_name/owner_id/create_time.
-- `GET /api/docs_tree`: web cookie; `/space/api/wiki/v2/space/my_library/get/?init_if_none=false`
-  → space_id/root_token; `/space/api/wiki/v2/tree/get_info/?space_id=...` → root_list23 / nodes25 /
-  child_map (1 level) / 23 leaf nodes; dialog auto-loads 23 clickable title links (`docstreemeta`),
-  CLI docs-tree. Personal wiki library only this session.
+- `GET /api/docs_tree`: my_library (23 roots) + `/space/api/wiki/v2/space/get/?size=100&last_label=&pin_first=true`
+  (6 shared spaces, has_more false) → 7 spaces; each `/space/api/wiki/v2/tree/get_info/?space_id=...`
+  → root_count 92 / count 92 / node_count 106; dialog groups by space + 92 links; CLI docs-tree.
+- 豆包工作 probe: 1060015 nav key `doubao` (豆包工作, native, SWITCH_MODE); local bundle entry
+  `www.doubao.com/feishu-main`; `.doubao.com passport_access_token` in PartitionsV2 Cookies cannot be
+  decrypted with either Local State key (v10 AES-GCM); direct page same anonymous shell → blocked.
 - `GET /api/drive_root`: `/space/api/explorer/v2/share/folder/list` → 21 shared folders;
   `/space/api/explorer/v3/my_space/obj/?...&length=50&last_label=...` → 124 my files (3 pages 50+50+24);
   `my_space/folder` 0; `folder/children` for all 21 shared folders 0. 145 links; CLI drive-root.

@@ -217,3 +217,5 @@
 - 第77轮: webcontent wiki 目录树（my_library + tree/get_info；23 roots/23 leaf）→ /api/docs_tree、UI云文档dialog、CLI docs-tree；UI smoke18；evidence webcontent-docs-tree-success.json。
 
 - 第78轮: webcontent 云盘根（21 shared folders + 124 my objects）→ /api/drive_root、docs dialog 按钮、CLI drive-root；UI smoke19；evidence webcontent-drive-root-success.json。
+
+- 第79轮: docs_tree 多知识库 7 spaces/92 roots/92 nodes + CLI/UI分组；豆包工作 webcontent cookie auth blocker evidence；UI smoke19。

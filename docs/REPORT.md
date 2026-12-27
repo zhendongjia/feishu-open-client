@@ -784,3 +784,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第78轮：云盘根目录（webcontent）。CDP 点「云盘」→/drive/me/ 得 APIs：share/folder/list hidden=0→21 folders(所有21个 folder/children 均0)，hidden=1→0；v3/my_space/obj length50+last_label 3页→50+50+24=124 unique (total124)；my_space/folder→0。新增 /api/drive_root（folders21/objects124, links145, 1.8s）；云文档 dialog加「云盘根目录」按钮/列表；CLI drive-root。UI smoke加 cloud drive root loaded→19/19 PASS；14 tests/语法OK。evidence webcontent-drive-root-success.json；parity云文档更新（无嵌套 folder，editing pending）。
 
+
+第79轮：云文档多知识库目录 + 豆包工作侦察。发现 `/space/api/wiki/v2/space/get/?size=100&last_label=&pin_first=true`→6 shared spaces (has_more false)，加 my_library=7 spaces；各 tree/get_info → root_count 23+17+3+1+5+14+29=92、count92、node_count106、0 errors；/api/docs_tree 扩为 spaces 分组输出，UI 分组标题(7知识库92顶层92节点)92链接，CLI docs-tree100行；UI smoke19/19。豆包：1060015 key doubao/豆包工作 native SWITCH_MODE；本地 bundle入口 www.doubao.com/feishu-main；webview partition cookie .doubao.com/passport_access_token(v10 130B) 用 LarkShell与iron Local State key都解不开；带/不带Feishu cookie访问入口都是同17804匿名HTML → 记录 blocker (evidence webcontent-doubao-probe.json)。14tests+语法OK；evidence webcontent-docs-multispace-success.json；parity云文档更新/豆包blocked。
+

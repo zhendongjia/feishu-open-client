@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "豆包工作 webcontent reconnaissance — blocked on webview-only auth",
+  "found": {
+    "nav": "1060015 appInfoList key=doubao, name.zh_cn='豆包工作', appType=APP_TYPE_LARK_NATIVE, openMode=SWITCH_MODE, id len2; extra=[object Object] not URL",
+    "widgets": "1103804 17 widgets contain no doubao key (filter noise aside; no direct widget)",
+    "entry_urls_from_local_bundle": ["https://www.doubao.com/feishu-main", "https://www.doubao.com/feishu-general-agent-cot", "https://www.doubao.com/aha-browser-workbench", "https://www.doubao.com/aha-browser-tabs"],
+    "webview_cookie": "PartitionsV2/<uid>-cli_.../Network/Cookies contains .doubao.com / passport_access_token (encrypted_value length 130; v10)"
+  },
+  "attempts": {
+    "decrypt_partition_cookie": "AES-256-GCM v10 decrypt with LarkShell Local State key → 0/24 cookies; with LarkShell/iron/Local State key → doubao cookie failed 'Unsupported state or unable to authenticate data'",
+    "http_page": "GET https://www.doubao.com/feishu-main with feishu session cookie and anonymous both → 200 same 17804-char HTML shell; no login or content",
+    "cookie_scope": "session.cookie (profile_explorer) domains only feishu; no doubao cookies in main profile",
+    "doc": "third-party DoubaoWork PROTOCOL.md says web login uses phone/SMS cookie jar, not Feishu session"
+  },
+  "status": "BLOCKED / not implemented: standalone demo cannot access Feishu-webview-scoped Doubao passport token; directly opening entry requires login. Would need desktop CUA/webview bridge, or separate authorized Doubao login (not done). No user content read or stored.",
+  "gateway_note": "1060015 proves the app entry exists (豆包工作); gateway 485 remains chat-scoped invalid; no global gateway list."
+}

@@ -1493,10 +1493,15 @@ async function loadDocsTree() {
   const box = $('#docstree'); box.textContent = '加载中…'; $('#docstreemeta').textContent = '';
   try {
     const j = await api('/api/docs_tree');
-    $('#docstreemeta').textContent = (j.space_name || '知识库') + ' · ' + j.root_count + ' 顶层 · ' + j.count + ' 节点';
+    $('#docstreemeta').textContent = (j.space_count || 0) + ' 个知识库 · ' + j.root_count + ' 顶层 · ' + j.count + ' 节点';
     box.innerHTML = '';
-    for (const n of j.tree || []) renderDocTreeNode(n, 0, box);
-    if (!(j.tree || []).length) box.textContent = '暂无目录';
+    for (const sp of j.spaces || []) {
+      const h = document.createElement('div'); h.style.cssText = 'font-weight:600;margin-top:4px';
+      h.textContent = (sp.space_name || sp.space_id) + (sp.is_my_library ? '（我的文档库）' : '') + ' · ' + sp.root_count + ' 顶层 / ' + sp.count + ' 节点';
+      box.appendChild(h);
+      for (const n of sp.tree || []) renderDocTreeNode(n, 0, box);
+    }
+    if (!(j.spaces || []).length) box.textContent = '暂无目录';
   } catch (e) { box.textContent = '知识库目录加载失败：' + e.message; }
 }
 async function loadDriveRoot() {

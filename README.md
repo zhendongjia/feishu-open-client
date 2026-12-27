@@ -90,12 +90,18 @@ The IM core loop works end-to-end against the authorized test account:
   `todos|todo-create|todo-complete|todo-delete`.
 - **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
   (WIKI17/SHEET2/DOCX1, https links) + `PULL_DOC_BY_URLS(14015)` owner_name/owner_id/create_time
-  (20/20); **webcontent wiki directory tree**: `/space/api/wiki/v2/space/my_library/get` +
-  `wiki/v2/tree/get_info` → 23 roots / 23 nodes, `/api/docs_tree`, dialog auto-loads clickable tree,
-  CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
+  (20/20); **webcontent wiki directory tree**: my_library + `/wiki/v2/space/get` → **7 knowledge
+  bases / 92 roots / 92 nodes** via `wiki/v2/tree/get_info`; `/api/docs_tree`, dialog auto-loads
+  grouped clickable tree, CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
   **云盘根目录**: `/space/api/explorer/v2/share/folder/list` → 21 shared folders (all empty via
   folder/children) and `/space/api/explorer/v3/my_space/obj/?...last_label` → 124 my files over 3 pages;
   `/api/drive_root`, dialog button (145 links), CLI `drive-root`.
+
+- **豆包工作 (blocked on auth)**: nav key `doubao` / 「豆包工作」 exists; local webcontent entry
+  `www.doubao.com/feishu-main`; `.doubao.com/passport_access_token` lives in the webview partition
+  cookie DB but its v10 encryption does not decrypt with either LarkShell Local State key; direct
+  page fetch with/without Feishu cookie is the same anonymous shell. Needs desktop webview bridge/CUA
+  or separate authorized Doubao login; no Doubao content read.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`), header 邮箱 dialog (labels/只看未读/加载更多,

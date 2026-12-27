@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud docs multi-space knowledge-base directory tree",
+  "protocols": {
+    "spaces": "GET /space/api/wiki/v2/space/get/?size=100&last_label=&pin_first=true → data.spaces 6 shared spaces, has_more false; get_all_space → []",
+    "my_library": "GET /space/api/wiki/v2/space/my_library/get/?init_if_none=false (one extra personal library)",
+    "tree": "GET /space/api/wiki/v2/tree/get_info/?space_id=<id>&with_space=false&with_perm=false&expand_shortcut=true&need_shared=true&exclude_fields=5 for each",
+    "prior": "webcontent-docs-tree-success.json (single my_library 23 roots) — now superseded by multi-space"
+  },
+  "verified": {
+    "space_count": 7,
+    "root_count": 92,
+    "count": 92,
+    "node_count": 106,
+    "errors": 0,
+    "per_space": [{"mine": true, "roots": 23, "nodes": 25}, {"roots": 17, "nodes": 19}, {"roots": 3, "nodes": 5}, {"roots": 1, "nodes": 3}, {"roots": 5, "nodes": 7}, {"roots": 14, "nodes": 16}, {"roots": 29, "nodes": 31}],
+    "api_ms": 1862,
+    "cli_lines": 100
+  },
+  "api": "GET /api/docs_tree → {space_count,root_count,count,node_count,errors,spaces:[{space_id,space_name,root_token,is_my_library,root_count,node_count,count,tree}], plus my_library backward-compat fields}",
+  "ui": "云文档 dialog auto-loads all 7 knowledge bases grouped by space header (name + roots/nodes), 92 clickable titles; docstreemeta = '7 个知识库 · 92 顶层 · 92 节点'",
+  "cli": "docs-tree",
+  "limitations": "read-only; no folders outside wiki spaces; no editing; share/star list was empty earlier.",
+  "ui_smoke": "19/19 passed",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}
