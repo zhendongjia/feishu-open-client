@@ -927,3 +927,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第128轮：发布 v0.1.0-alpha.15（target fc081df, pre-release, published 2026-12-27T11:06:00Z），含永久清空 TRASH (isFromRpc:true + all messageBizIds) 与 UI smoke 62；TRASH 0；evidence release-alpha15-success.json；README latest link → alpha15；CI 52099076576 success。
 
 第129轮：即时会议 join URL。89301 videochat.GetMeetingURLInfoRequest{meetingIdStr} 成功（即使已结束）：7723930239710088422→meetingNo 732728349→https://vc.feishu.cn/j/732728349；7723931744919473450→769956064→URL；新 CLI create id 7723936155594689806 meeting_number 406059863 → https://vc.feishu.cn/j/406059863，leave 后 history MEETING_END。实现 multipipe getMeetingUrlInfo；/api/vchat_create 返回 meeting_url/password；UI createInstantMeeting append a#newmeetjoinurl 加入会议；CLI 打印 meeting_url。evidence vchat-meeting-url-success.json；docs updated（README/parity/TRIAL）。
+
+第130轮：发布 v0.1.0-alpha.16（target 791bd58, pre-release, published 2026-12-27T11:09:27Z），含即时会议 join URL via 89301（/api/vchat_create meeting_url、UI #newmeetjoinurl、CLI）；evidence release-alpha16-success.json；CI 52099478360 success。

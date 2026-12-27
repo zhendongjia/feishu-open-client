@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.16",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.16",
+  "is_prerelease": true,
+  "target_commit": "791bd587f044bb1c1035b6a50ea3687877225f42",
+  "commits_since_alpha15": 2,
+  "commits": [
+    "791bd58 feat: instant meeting join URL via 89301 GetMeetingURLInfo (API/UI/CLI)",
+    "bd15bcb release: v0.1.0-alpha.15 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52099478360",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "791bd587f044bb1c1035b6a50ea3687877225f42",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52099478360"
+  },
+  "secret_scan": {
+    "files": 192,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "instant meeting join URL via 89301 videochat.GetMeetingURLInfo (meetingIdStr → meetingNo/meetingUrl/topic/password)",
+    "/api/vchat_create returns meeting_url/password; UI #newmeetjoinurl link; CLI prints meeting_url",
+    "verified urls https://vc.feishu.cn/j/732728349, /769956064, /406059863"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "62/62",
+    "notes_file": ".tools/feishu-recon/release-alpha16-notes.md"
+  },
+  "published_at": "2026-12-27T11:09:27Z",
+  "readme_latest_link_updated": true
+}
