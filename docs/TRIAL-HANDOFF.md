@@ -1,11 +1,11 @@
-# Trial handoff — latest build v0.1.0-alpha.17
+# Trial handoff — latest build v0.1.0-alpha.18
 
 Status: latest public pre-release; automated checks green. Per user's instruction: **finish remaining features before trial**; plugins not started.
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.17>
-- Target commit: `af65bf27dfedf6800afb66273ba0b338872837af` (see `evidence/release-alpha17-success.json`)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.18>
+- Target commit: `69c6b08f85f6462c667377f5a8b28ceec87addf8` (see `evidence/release-alpha18-success.json`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
   - headless UI regression: `npm run ui-smoke` (63 checks, needs allowSend=true session)
@@ -18,7 +18,7 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only)
 - SSE push confirmed (pos 302); Frontier reconnect → push confirmed (pos 303); both test messages recalled
 - 14 offline tests; secret-scan PASS (183 files, 0 findings)
-- Alpha.17 includes: mail send (3507 draftSend), task title edit (1050032 TODO_RICH_SUMMARY),
+- Alpha.18 includes: mail send (3507 draftSend), task title edit (1050032 TODO_RICH_SUMMARY),
   calendar description (1002006 map), cloud doc body (client_vars block_map), plus all prior modules.
 
 ## What happens next

@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.18",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.18",
+  "is_prerelease": true,
+  "target_commit": "69c6b08f85f6462c667377f5a8b28ceec87addf8",
+  "commits_since_alpha17": 2,
+  "commits": [
+    "69c6b08 feat: DOCX title rename via doc.v2/update_title (API/UI/CLI), smoke 63",
+    "6e1ae56 release: v0.1.0-alpha.17 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52101693648",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "69c6b08f85f6462c667377f5a8b28ceec87addf8",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52101693648"
+  },
+  "secret_scan": {
+    "files": 196,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "DOCX title rename: POST /space/api/doc.v2/update_title {token:obj_token,obj_type:22,title}",
+    "/api/doc_title_update (wiki token -> m_get_node); UI #doccrenamebtn; CLI doc-rename",
+    "verified 知识问答 → temp title → restore; tree and client_vars titles synced; UI smoke 63/63"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "63/63",
+    "notes_file": ".tools/feishu-recon/release-alpha18-notes.md"
+  },
+  "published_at": "2026-12-27T11:29:01Z",
+  "readme_latest_link_updated": true
+}

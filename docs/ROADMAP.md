@@ -327,3 +327,5 @@
 - 第132轮: 发布 v0.1.0-alpha.17（云文档表格 mode7 展开；smoke62）；evidence release-alpha17-success.json。
 
 - 第133轮: DOCX 标题改名 doc.v2/update_title {token,obj_type:22,title}；/api/doc_title_update；UI #doccrenamebtn；CLI doc-rename；smoke63；evidence doc-title-edit-success.json。
+
+- 第134轮: 发布 v0.1.0-alpha.18（DOCX 标题改名；smoke63）；evidence release-alpha18-success.json。

@@ -934,3 +934,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第132轮：发布 v0.1.0-alpha.17（target af65bf2, pre-release, published 2026-12-27T11:22:44Z），含云文档表格 mode7 展开（46/46）、UI smoke 62；evidence release-alpha17-success.json；CI 52100986759 success。
 
 第133轮：云文档 DOCX 标题改名打通。POST /space/api/doc.v2/update_title 需 JSON {token:obj_token,obj_type:22,title}（缺 obj_type→400 Parameter Error）；wiki token 经 m_get_node→obj_token/obj_type。验证：my_library DOCX 知识问答（FChE…/UEvxd…）同标题200、临时名成功且 m_get_node 树 title 与 client_vars page title 都变、还原 知识问答 成功。实现 /api/doc_title_update（allowSend，m_get_node 解析，仅 obj_type22，title 1..200）；UI doccontentdlg #doccrenamebtn prompt→API 更新标题/提示；CLI doc-rename；UI smoke 63/63（新增 cloud doc rename button present）。清理 UI smoke 产生的 TRASH/INBOX 残留后 TRASH0/INBOX testhits0。evidence doc-title-edit-success.json；docs updated。
+
+第134轮：发布 v0.1.0-alpha.18（target 69c6b08, pre-release, published 2026-12-27T11:29:01Z），含 DOCX 标题改名与 UI smoke 63；evidence release-alpha18-success.json；CI 52101693648 success。
