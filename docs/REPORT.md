@@ -821,3 +821,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第90轮：写功能-日历事件更新（标题/时间）。核心发现：WebCalendarEvent.id 必须是 calendarEventRef.id（不是 basicEvent.eventId；两者不同19位）→ 否则 500 can not get originalEvent by id before update web event。1002004 WEB_UPDATE_EVENT + calendarweb.UpdateEventRequest{event,span:1,notificationType:0} 成功。改 /api/calendar_events 输出 ref_id；新增 POST /api/calendar_event_update（按 key 找首屏事件→用 ref_id构造→update）；CLI calendar-update；UI detail #caleditbtn→回填表单→保存修改/取消编辑→已更新。验证 API 17→18→update200→verify→delete→17；CLI create/update/delete ok；UI smoke26/26（含 calendar update via UI）。evidence calendar-update-success.json；14 tests/语法OK；0 leftover。
 
+
+第91轮：继续写功能探测三条路径，均有明确阻塞：1) 日历 RSVP 1020002 ReplyCalendarEventInvitationRequest 在自建事件上 TENTATIVE/ACCEPT 都 400 InvalidRequestParamErr；calendar.asar 有新 calendar.v1.OptimisticReplyCalendarEventInvitationRequest (3173) 但本 descriptors 没有 type/command；旧 API 可能仅适用于收到的邀请。2) 任务编辑：新建 NOT_STARTED todo→1050007→改 summary+richSummary.OriginText→1050100 500 'cannot update todo, source TODO is not allowed'（1050103 各操作之前也500）。3) 邮件发送：3510 CREATE_OUTGOING_MAIL CreateOutgoingMailRequest（自己→自己）→400 'command: 3510 not found' (读邮件命令3604/3605/3665可用，发送可能另走 gateway)。cleanup 确认 calendar17/0test、todo81/0test、未发邮件；无代码变更；evidence write-flow-probes-blocked.json；parity三行更新。
+

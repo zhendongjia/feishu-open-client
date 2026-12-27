@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-27",
+  "scope": "additional write-path probes after calendar create/update/delete",
+  "probes": [
+    {
+      "feature": "calendar RSVP",
+      "attempt": "1020002 calendarevents.ReplyCalendarEventInvitationRequest {calendarEventKey:{uniqueKey,calendarId,originalTime}, replyType:TENTATIVE|ACCEPT, scene:0} on a disposable self-created event",
+      "result": "HTTP 400 InvalidRequestParamErr for both TENTATIVE(3) and ACCEPT(1); self event calendarEventRef.selfAttendeeStatus stayed ATTENDEE_STATUS_ACCEPT",
+      "new_path_seen": "calendar.asar has calendar.v1.OptimisticReplyCalendarEventInvitationRequest (3173) and WithSpan (3195) but these types/command ids are absent from our captured descriptors; old 1020002 likely only applies to received invitations",
+      "cleanup": "test event deleted"
+    },
+    {
+      "feature": "task edit",
+      "attempt": "fresh 1050030 task (NOT_STARTED) → 1050007 Todo (source=TODO, summary empty, richSummary.OriginText set) → changed summary + richSummary.OriginText → 1050100 UpdateTodoRequest {todo}",
+      "result": "HTTP 500 'cannot update todo, source TODO is not allowed'; todo unchanged",
+      "prior": "1050103 UPDATE/INCOMPLETE/RESTORE_SELF/CANCEL all 500 earlier",
+      "cleanup": "test todo deleted (default list 81, 0 test todos)"
+    },
+    {
+      "feature": "mail send",
+      "attempt": "3510 CREATE_OUTGOING_MAIL mails.CreateOutgoingMailRequest {message: MailMessageFull(meta+content from/to self,subject,bodyPlaintext,bodyHtml), uuid}",
+      "result": "HTTP 400 'command: 3510 not found' on /im/gateway/ (mail read commands 3604/3605/3665 work on the same gateway)",
+      "implication": "mail send likely uses a different gateway/service route; no mail was sent",
+      "cleanup": "none needed (no send)"
+    }
+  ],
+  "leftovers": "calendar 17 events 0 test; todo default 81 items 0 test; no mail sent",
+  "unmodified": ["no code changes this round (probe only)"]
+}

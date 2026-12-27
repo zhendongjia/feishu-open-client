@@ -12,16 +12,16 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | Module | State | Notes |
 |---|---|---|
 | 消息 | ✅ | chat list, full history, search, send, upload, media, reactions, threads |
-| 邮箱 | 🟡 | read-only overview (12 labels/5 folders, 822/913), paged list 3604+3791, body 3665 plaintext 1000 + **HTML→text full 1938** (29085 HTML stripped locally), dialog 展开全文, CLI mail-read --full, UI smoke 22; send pending |
-| 日历 | 🟡 | API/CLI + full sync 2414; 日历 dialog + detail + **月视图** + **新建/编辑/删除事件**; gateway 1002003/1002004/1002005 (update needs calendarEventRef.id); CLI calendar-create|update|delete; UI smoke26; RSVP/move pending |
+| 邮箱 | 🟡 | read-only overview (12 labels/5 folders, 822/913), paged list 3604+3791, body 3665 plaintext 1000 + **HTML→text full 1938** (29085 HTML stripped locally), dialog 展开全文, CLI mail-read --full, UI smoke 26; send pending (3510 CREATE_OUTGOING_MAIL → command not found on /im/gateway) |
+| 日历 | 🟡 | API/CLI + full sync 2414; 日历 dialog + detail + **月视图** + **新建/编辑/删除事件**; gateway 1002003/1002004/1002005 (update needs calendarEventRef.id); CLI calendar-create|update|delete; UI smoke26; RSVP pending (1020002 400 on self-event; calendar.v1 3173 not in descriptors); move pending |
 | 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
 | 云文档 | 🟡 | recent docs 20 + owner 20/20 + **7 知识库/92 roots/92 nodes** + 云盘根 21 folders/124 objects; `/api/docs_tree|drive_root`, dialog, CLI; **one copy set L2 内部 via sec_label/update/v2; desktop search QA reads content; body API still blocked (headless 账号异常/client_vars invalid param)**; editing pending |
 | 通讯录 | 🟡 | 84 org tree: 1 dept, 7 users + leader = 8; 5008 personal contacts 5; header 通讯录 dialog + 资料卡; CLI contacts; profile/member list as before |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | 🟡 | 1103804 widgets 17 (4/7/6) with appLink + 1060015 left nav **11 localized names** (17-locale map; 豆包工作/多维表格/...); 工作台 dialog + CLI `workbench|nav-order`; nav links not returned |
-| 任务 | 🟡 | list 1050006 + create 1050030 + complete 1050103 + delete 1050101 (disposable E2E); UI 新建/完成/删除, CLI todo-*; uncomplete all ops → 500; edit pending |
+| 任务 | 🟡 | list 1050006 + create 1050030 + complete 1050103 + delete 1050101 (disposable E2E); UI 新建/完成/删除, CLI todo-*; uncomplete all ops → 500; edit blocked (1050100 500 source TODO not allowed) |
 | 多维表格 | 🟡 | **webcontent transport** (web cookie): recent 15 bases → 7 tables / schema fields / views / 50-row paged grid; `/api/bitable_*`, header 多维表格 dialog, CLI bitable-*; edits pending |
-| 日程会议 | 🟡 | agenda dialog + clickable event detail (attendees/organizer/17 vchat meeting links + meetingNo); create/edit/RSVP pending |
+| 日程会议 | 🟡 | agenda dialog + clickable event detail (attendees/organizer/17 vchat meeting links + meetingNo); create/edit/delete now in 日历 dialog; RSVP pending |
 | 即时会议 | 🟡 | 89208 history 20 (14 MEET/6 CALL), 89209 detail (meetingNumber9), 89206 missed 721/720; shown in 会议 dialog + CLI; create/join pending |
 | 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |
 | 机器人 | 🟡 | bot chat filter earlier (4); full inventory 38 PULL_BOTS 96 with local search in 工作台 dialog + CLI bots |
