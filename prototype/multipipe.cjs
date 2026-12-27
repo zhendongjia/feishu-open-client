@@ -327,9 +327,11 @@ class MultipipeClient {
     return await this.call(1050030, 'todo.CreateTaskRequest', { tasks: [task] });
   }
   async setTodoComplete(guid, isCompleted = true) {
-    return await this.call(1050103, 'todo.UpdateTodoCompleteStatusRequest', {
-      todoGuid: String(guid || ''), isCompleted: !!isCompleted, todoOperationType: isCompleted ? 'COMPLETE' : 'INCOMPLETE',
-    });
+    // Complete: todoOperationType COMPLETE. Uncomplete: omit todoOperationType (any op → 500) and pass assigneeIds=[self].
+    const req = { todoGuid: String(guid || ''), isCompleted: !!isCompleted };
+    if (isCompleted) req.todoOperationType = 'COMPLETE';
+    else { const uid = String((this.auth && this.auth.userId) || ''); if (uid) req.assigneeIds = [uid]; }
+    return await this.call(1050103, 'todo.UpdateTodoCompleteStatusRequest', req);
   }
   async deleteTodos(guids) { return await this.call(1050101, 'todo.DeleteTodosRequest', { todoGuids: (guids || []).map(String) }); }
   async getTodosByGuids(guids) { return await this.call(1050007, 'todo.MGetTodoByGuidRequest', { guids: (guids || []).map(String) }); }

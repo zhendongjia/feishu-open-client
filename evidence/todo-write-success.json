@@ -11,7 +11,7 @@
     "other_disposable_todos": ["687665de-f84d-4af8-9856-fb6423d13052 (deleted)", "9dff0c59-7620-489a-b2e3-df0a881f17f6 (deleted)"],
     "residue": "the very first diagnostic todo was created before guid capture, without assignees; it does not appear in 1050006 DEFAULT/COMPLETED pages or lastId pagination, remains completed with empty summary (benign); its guid is not recoverable from available list APIs"
   },
-  "failed_uncomplete": "1050103 isCompleted:false with todoOperationType INCOMPLETE, RESTORE_SELF, CANCEL, UPDATE all returned HTTP 500; completedMilliTime remained set. No uncomplete UI is exposed.",
+  "uncomplete_resolved": "1050103 isCompleted:false with todoOperationType INCOMPLETE, RESTORE_SELF, CANCEL, UPDATE all returned HTTP 500. Later resolved: OMIT todoOperationType and pass assigneeIds:[self] → NOT_STARTED, completedMilliTime 0; UI 标记未完成 added. See todo-uncomplete-success.json.",
   "api": ["POST /api/todo_create {text} (allowSend)", "POST /api/todo_complete {guid} (allowSend)", "POST /api/todo_delete {guid} (allowSend)"],
   "ui": "任务 dialog: new-task input + 新建任务; incomplete tasks get 标记完成; every task has 删除 (confirm); /api/todos summary falls back to richSummary.OriginText",
   "cli": ["todo-create <text...>", "todo-complete <guid>", "todo-delete <guid>"],

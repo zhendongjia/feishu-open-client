@@ -705,7 +705,8 @@ const server = http.createServer(async (req, res) => {
       if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
       const body = await readJson(req);
       if (!body.guid) return json(res, 400, { error: 'guid required' });
-      const out = await client.setTodoComplete(body.guid, true);
+      const wantComplete = body.completed === undefined ? (body.isCompleted === undefined ? true : !!body.isCompleted) : !!body.completed;
+      const out = await client.setTodoComplete(body.guid, wantComplete);
       const t = out.todo || {};
       return json(res, 200, { ok: true, guid: t.guid || body.guid, completed: Number(t.completedMilliTime || 0) > 0,
         completed_time: Number(t.completedMilliTime || 0), task_status: t.taskStatus || '' });

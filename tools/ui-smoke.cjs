@@ -190,7 +190,9 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);
   ok('meeting dialog includes history section', (await evalVal("document.querySelector('#meetlist').textContent.includes('历史会议')")));
   await closeDialog('#meetdlg');
-  await click('#taskbtn'); await waitFor("document.querySelector('#tododlg').open && document.querySelectorAll('#todolist > div').length > 0", 20000); await closeDialog('#tododlg');
+  await click('#taskbtn'); await waitFor("document.querySelector('#tododlg').open && document.querySelectorAll('#todolist > div').length > 0", 20000);
+  ok('todo completed rows show 标记未完成', await evalVal("[...document.querySelectorAll('#todolist button')].some(b=>b.textContent==='标记未完成')"));
+  await closeDialog('#tododlg');
   await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000);
   await waitFor("document.querySelector('#docstreemeta').textContent.includes('节点') && document.querySelectorAll('#docstree a').length >= 10", 30000);
   ok('cloud docs tree loaded', await evalVal("document.querySelectorAll('#docstree a').length >= 10"));

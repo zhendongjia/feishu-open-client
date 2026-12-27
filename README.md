@@ -29,7 +29,7 @@ The IM core loop works end-to-end against the authorized test account:
   (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
 - Local full-history search + server-side search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
-  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 49)
+  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 50)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
@@ -41,7 +41,7 @@ The IM core loop works end-to-end against the authorized test account:
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
   `add_self_attendee` on create (plain self event without attendees → 400); **create/delete calendar** via
   `/api/calendar_create|calendar_delete` (1001004 needs creatorUserId; 1001005 sets isDeleted) and **move event**
-  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons (smoke 49);
+  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons (smoke 50);
   `/api/calendars` filters isDeleted) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
@@ -93,9 +93,10 @@ The IM core loop works end-to-end against the authorized test account:
   `PUT_MERGE_MESSAGE_FAVORITE(504)` verified count 2→3→2; `/api/favorites|favorite|unfavorite`,
   UI 收藏 dialog + per-message toggle + multi-select 收藏选中, CLI `favorites|favorite|unfavorite`.
 - **任务 module**: `GET_TODO_ITEMS(1050006)` → 81 todos (all completed, due 32) plus write actions
-  create 1050030 / complete 1050103 / delete 1050101 (disposable E2E; uncomplete rejected 500);
-  `/api/todos|todo_create|todo_complete|todo_delete`, header 任务 dialog (new/complete/delete), CLI
-  `todos|todo-create|todo-complete|todo-delete`.
+  create 1050030 / complete 1050103 / **uncomplete 1050103** / delete 1050101 (disposable E2E);
+  uncomplete = isCompleted:false **without todoOperationType** + assigneeIds:[self] (any op enum → 500);
+  `/api/todos|todo_create|todo_complete|todo_delete` (`todo_complete` accepts completed:false), header 任务
+  dialog (新建/标记完成/标记未完成/删除), CLI `todos|todo-create|todo-complete|todo-uncomplete|todo-delete`.
 - **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
   (WIKI17/SHEET2/DOCX1, https links) + `PULL_DOC_BY_URLS(14015)` owner_name/owner_id/create_time
   (20/20); **webcontent wiki directory tree**: my_library + `/wiki/v2/space/get` → **7 knowledge
@@ -181,7 +182,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (49 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (50 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

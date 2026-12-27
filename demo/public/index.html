@@ -1293,6 +1293,15 @@ async function completeTodo(t) {
     await openTodos();
   } catch (e) { alert('完成任务失败：' + e.message); }
 }
+async function uncompleteTodo(t) {
+  if (!confirm('将任务标记为未完成？\n' + (t.summary || t.guid))) return;
+  try {
+    const r = await fetch('/api/todo_complete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ guid: t.guid, completed: false }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await openTodos();
+  } catch (e) { alert('取消完成任务失败：' + e.message); }
+}
 async function deleteTodo(t) {
   if (!confirm('删除任务？\n' + (t.summary || t.guid))) return;
   try {
@@ -1323,6 +1332,7 @@ async function openTodos() {
       div.appendChild(st); div.appendChild(sm); div.appendChild(gd);
       const ops = document.createElement('div'); ops.style.cssText = 'margin-top:4px;display:flex;gap:6px';
       if (!t.completed) { const cb = document.createElement('button'); cb.textContent = '标记完成'; cb.onclick = () => completeTodo(t); ops.appendChild(cb); }
+      if (t.completed) { const ub = document.createElement('button'); ub.textContent = '标记未完成'; ub.onclick = () => uncompleteTodo(t); ops.appendChild(ub); }
       const db = document.createElement('button'); db.textContent = '删除'; db.title = '删除这条任务'; db.onclick = () => deleteTodo(t); ops.appendChild(db);
       if (ops.childNodes.length) div.appendChild(ops);
       box.appendChild(div);

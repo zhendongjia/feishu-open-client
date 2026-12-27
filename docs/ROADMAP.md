@@ -289,3 +289,5 @@
 - 第113轮: universal search categories (USER1/GROUP3/WIKI7/APP8) API/CLI/UI；smoke49；listCalendarsRetry 治1000050 400 burst；evidence search-universal-success.json。
 
 - 第114轮: 发布 v0.1.0-alpha.11（target 8409606，CI 52077721528 success，5 commits since alpha.10）；evidence release-alpha11-success.json。
+
+- 第115轮: 任务 uncomplete 解开（1050103 省略 todoOperationType + assigneeIds:[self]）；API/CLI/UI + smoke50；evidence todo-uncomplete-success.json。

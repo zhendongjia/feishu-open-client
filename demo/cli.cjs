@@ -57,6 +57,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todos [--count N]
   todo-create <text...>
   todo-complete <guid>
+  todo-uncomplete <guid>
   todo-delete <guid>
   docs-history [--count N]
   docs-tree
@@ -486,6 +487,13 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('POST', '/api/todo_complete', { guid });
     if (JSON_MODE) return out(j);
     console.log(`todo-complete: ${j.guid} completed=${j.completed} (${j.task_status || ''})`);
+    return;
+  }
+  if (cmd === 'todo-uncomplete') {
+    const guid = rest[0]; if (!guid) throw new Error('guid required');
+    const j = await api('POST', '/api/todo_complete', { guid, completed: false });
+    if (JSON_MODE) return out(j);
+    console.log(`todo-uncomplete: ${j.guid} completed=${j.completed} (${j.task_status || ''})`);
     return;
   }
   if (cmd === 'todo-delete') {

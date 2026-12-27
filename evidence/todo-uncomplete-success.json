@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "feature": "task uncomplete (1050103) resolved; API/CLI/UI added",
+  "protocol_finding": "1050103 todo.UpdateTodoCompleteStatusRequest completes with todoOperationType=COMPLETE. To UNCOMPLETE, OMIT todoOperationType and pass assigneeIds:[self] with isCompleted:false. Any tested todoOperationType (INCOMPLETE, RESTORE_SELF, RESTORE_ASSIGNEE, UPDATE) with isCompleted:false returns HTTP 500. Also verified after completing via COMPLETE_SELF, the no-optype request still works.",
+  "verified": {
+    "api": "/api/todo_create → /api/todo_complete {guid} → COMPLETED/completed_time set → /api/todo_complete {guid,completed:false} → completed:false, completed_time:0, task_status NOT_STARTED",
+    "cli": "todo-complete <guid> → COMPLETED; todo-uncomplete <guid> → completed=false (NOT_STARTED)",
+    "ui": "completed todo rows now render 标记未完成 → uncompleteTodo(t) → POST /api/todo_complete {guid,completed:false}; smoke 50 checks button presence",
+    "ui_smoke": "50 passed, 0 failed (new check: todo completed rows show 标记未完成; existing 81 completed todos untouched, button not clicked)"
+  },
+  "notes": "Disposable tasks created via 1050030 did not appear in 1050006 DEFAULT/COMPLETED lists during the probe (DEFAULT 81 items all completed), so UI button behavior was verified on read-only presence only; API/CLI round-trip used disposable tasks and cleaned them up. Disposable guides: ea8147a1…, 169e7774…, 8fc547fd… → deleted; probe scripts in .tools.",
+  "cleanup": "all disposable todos deleted; no todo state changed for the 81 existing items"
+}
