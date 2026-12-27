@@ -8,13 +8,13 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - Target commit: `bc86e7128ea1ee6df247f0b8686f147e8a9be81b` (see `evidence/release-alpha13-success.json`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
-  - headless UI regression: `npm run ui-smoke` (59 checks, needs allowSend=true session)
+  - headless UI regression: `npm run ui-smoke` (60 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25)
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs`
 
 ## Last automated results (2026-12-27; Day 3 NOT claimed)
 
-- UI smoke **59/59** (`evidence/ui-smoke-success.json`)
+- UI smoke **60/60** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only)
 - SSE push confirmed (pos 302); Frontier reconnect → push confirmed (pos 303); both test messages recalled
 - 14 offline tests; secret-scan PASS (183 files, 0 findings)
@@ -33,6 +33,7 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - **豆包工作**: desktop CUA opens the tab with existing login, but no API transport yet. feed.v1 `GetDoubaoWorkList(2561)`
   is a client registry not `/im/gateway` (command not found); partition `.doubao.com passport_access_token` v10 fails both
   Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
-- **Mail self-test residue**: UI smoke leaves test mails in own TRASH (10+ accumulated; permanent empty unresolved).
+- **Service desk detail**: `13008 PullOncallsByIDs` via `/api/oncall_detail?id=`, enriched `/api/oncalls`, 工作台 `#oncalldlg`, CLI oncall-detail; UI smoke 60.
+- **Mail self-test residue**: UI smoke leaves test mails in own TRASH (12 accumulated; permanent empty unresolved).
 - Calendar description fixed via 1002006; cloud doc body reads via client_vars, tables show `[表格]` (cell blocks not in block_map).
 - Task title edit works via 1050032; 1050100 still blocked. 81 completed todos preserved.

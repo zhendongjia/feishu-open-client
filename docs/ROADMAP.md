@@ -307,3 +307,5 @@
 - 第122轮: 发布 v0.1.0-alpha.13（mail send/task edit/calendar desc/doc content；smoke59）；release-alpha13-success.json；handoff alpha13。
 
 - 第123轮: 邮件清空 TRASH transport 探针（online mail JS、x-command gateway、3635 not found、selectAll gate）；TRASH 11 不变；evidence mail-selectall-transport-probe.json。
+
+- 第124轮: 服务台 detail via 13008 PullOncallsByIDs；/api/oncalls 富化 + /api/oncall_detail；UI #oncalldlg；CLI oncall-detail；smoke60；evidence oncall-detail-success.json。

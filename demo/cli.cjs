@@ -75,6 +75,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   nav-order
   bots [filter]
   oncalls
+  oncall-detail <id>
   bitables
   bitable-tables <token>
   bitable-records <token> <tableId> [--view ID] [--limit N] [--offset N]
@@ -428,6 +429,19 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log('oncalls: ' + j.count + ' top=' + (j.top_oncalls || []).length);
     for (const c of j.top_oncalls || []) console.log('top  ' + c.name + '  ' + (c.description || ''));
     for (const c of j.oncalls || []) console.log('  ' + c.name + '  ' + (c.description || ''));
+    return;
+  }
+  if (cmd === 'oncall-detail') {
+    const id = rest[0] || ''; if (!id) throw new Error('id required');
+    const j = await api('GET', '/api/oncall_detail?id=' + encodeURIComponent(id));
+    if (JSON_MODE) return out(j);
+    const c = j.oncall || {};
+    console.log(`oncall: ${c.name || c.id}${c.en_name && c.en_name !== c.name ? ' · ' + c.en_name : ''}`);
+    if (c.phone_number) console.log('phone: ' + c.phone_number);
+    if (c.chat_id) console.log('chat: ' + c.chat_id);
+    console.log(c.description || '');
+    const arr = (c.business_hours_periods_ms || []).map(Number);
+    for (let i = 0; i + 1 < arr.length; i += 2) console.log('hours: ' + new Date(arr[i]).toLocaleString() + ' -> ' + new Date(arr[i + 1]).toLocaleString());
     return;
   }
   if (cmd === 'bitables') {

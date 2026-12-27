@@ -338,6 +338,9 @@ class MultipipeClient {
   async pullOncalls({ count = 20, offset = 0 } = {}) {
     return await this.call(13001, 'oncall.PullOncallsRequest', { count, offset });
   }
+  async pullOncallsByIds(ids) {
+    return await this.call(13008, 'oncall.PullOncallsByIDsRequest', { ids: (ids || []).map(String) });
+  }
 
   async pullVchatHistory({ maxNum = 20 } = {}) {
     return await this.call(89208, 'videochat_tab.GetVCTabHistoryListRequest', { maxNum, timeZone: 'Asia/Shanghai', supportCal: true, filter: 'NONE' });

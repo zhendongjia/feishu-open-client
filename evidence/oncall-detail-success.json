@@ -1,0 +1,15 @@
+﻿{
+  "date": "2026-12-27",
+  "feature": "service desk (服务台) detail via 13008 PullOncallsByIDs",
+  "protocol": "oncall.PullOncallsByIDsRequest {ids:int64[]} → oncall.PullOncallsByIDsResponse.oncalls[6]. Extra over 13001: businessHoursPeriodsMs (2 or 10 values; consecutive start/end pairs), i18nInf, en fields, iconTags.",
+  "api": "GET /api/oncalls now enriches each oncall via 13008 (business_hours_periods_ms, en_name/en_description, name_pinyin, report_location, icon_tags, has_i18n, phone_number/chat_id if present); new GET /api/oncall_detail?id=<id>",
+  "ui": "工作台 dialog oncall rows are clickable → showOncallDetail → #oncalldlg (#oncalltitle/#oncalldesc/#oncallmeta/#oncallhours); displays description, EN text, phone/chat if present, report_location, icon tags, business-hours start→end pairs (e.g. 2026-12-27 17:44 → 2027-01-04 00:00).",
+  "cli": "oncall-detail <id> → name/EN/phone/chat/description/hours pairs",
+  "verified": {
+    "api": "/api/oncalls 200 count6 all with hours/en/tags; /api/oncall_detail?id=7181290475062706180 → 200 飞书&豆包工作技术支持, hours2, descLen30",
+    "cli": "oncall-detail 7181290475062706180 → prints 中英名/描述/hours line",
+    "ui_smoke": "60 passed, 0 failed; new check: oncall detail dialog loads"
+  },
+  "limitations": "phone_number/chat_id are empty in the 6 returned entities; entry/starting a service-desk chat not implemented (read-only detail); no writes. TRASH is now 12 after 60 smoke (all self-test mails).",
+  "cleanup": "no state changed; read-only"
+}

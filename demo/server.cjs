@@ -436,10 +436,33 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/oncalls') {
       if (!client) return json(res, 401, { error: 'no session' });
       const out = await client.pullOncalls({ count: 20, offset: 0 });
-      const mk = x => ({ id: String(x.id || ''), name: x.name || '', description: x.description || '',
-        avatar: x.avatar || '', avatar_url: x.avatarUrl || '', chat_id: String(x.chatId || '') });
+      const extra = {};
+      try {
+        const ids = [...new Set([...(out.topOncalls || []), ...(out.oncalls || [])].map(x => String(x.id || '')).filter(Boolean))];
+        if (ids.length) { const det = await client.pullOncallsByIds(ids); for (const d of det.oncalls || []) extra[String(d.id || '')] = d; }
+      } catch {}
+      const mk = x => { const d = extra[String(x.id || '')] || {}; return {
+        id: String(x.id || ''), name: x.name || '', description: x.description || '', en_name: x.enName || '',
+        en_description: x.enDescription || '', name_pinyin: x.namePinyin || '', avatar: x.avatar || '',
+        avatar_url: x.avatarUrl || '', chat_id: String(x.chatId || d.chatId || ''), phone_number: String(x.phoneNumber || d.phoneNumber || ''),
+        report_location: !!(x.reportLocation ?? d.reportLocation), icon_tags: (x.iconTags || d.iconTags || []).map(Number),
+        business_hours_periods_ms: (x.businessHoursPeriodsMs || d.businessHoursPeriodsMs || []).map(v => Number(v)),
+        has_i18n: !!(x.i18nInf || d.i18nInf) }; };
       return json(res, 200, { count: (out.oncalls || []).length, has_more: !!out.hasMore,
         oncalls: (out.oncalls || []).map(mk), top_oncalls: (out.topOncalls || []).map(mk) });
+    }
+    if (u.pathname === '/api/oncall_detail') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const id = String(u.searchParams.get('id') || '').trim();
+      if (!id) return json(res, 400, { error: 'id required' });
+      const out = await client.pullOncallsByIds([id]);
+      const x = (out.oncalls || []).find(k => String(k.id) === id) || (out.oncalls || [])[0];
+      if (!x) return json(res, 404, { error: 'oncall not found' });
+      return json(res, 200, { oncall: { id: String(x.id || ''), name: x.name || '', description: x.description || '',
+        en_name: x.enName || '', en_description: x.enDescription || '', name_pinyin: x.namePinyin || '',
+        avatar_url: x.avatarUrl || '', chat_id: String(x.chatId || ''), phone_number: String(x.phoneNumber || ''),
+        report_location: !!x.reportLocation, icon_tags: (x.iconTags || []).map(Number),
+        business_hours_periods_ms: (x.businessHoursPeriodsMs || []).map(v => Number(v)), has_i18n: !!x.i18nInf } });
     }
     if (u.pathname === '/api/vchat_history') {
       if (!client) return json(res, 401, { error: 'no session' });
