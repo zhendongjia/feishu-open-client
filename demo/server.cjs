@@ -707,8 +707,12 @@ const server = http.createServer(async (req, res) => {
       const out = await client.getTodoItems({ count, itemType: 'DEFAULT', enableUserComplete: true });
       const todos = (out.items || []).map(it => {
         const t = it.todo || {};
-        return { guid: t.guid || '', category: it.category || '', summary: t.summary || (t.richSummary && t.richSummary.OriginText) || '',
+        const richText = (t.richSummary && t.richSummary.OriginText) || '';
+        const ck = (t.selfPermission && t.selfPermission.canEditCommitKeys) || {};
+        return { guid: t.guid || '', category: it.category || '', summary: richText || t.summary || '',
           origin_text: (t.richSummary && t.richSummary.OriginText) || '',
+          rich_summary: richText, source: t.source || '',
+          can_edit_title: !!(ck['17'] || ck[17]),
           completed: Number(t.completedMilliTime || 0) > 0, completed_time: Number(t.completedMilliTime || 0),
           due_time: Number(t.dueTime || 0), start_time: Number(t.startTime || 0),
           create_time: Number(t.createMilliTime || 0), update_time: Number(t.updateMilliTime || 0),
@@ -728,6 +732,20 @@ const server = http.createServer(async (req, res) => {
       const t = (out.tasks || [])[0] || {};
       return json(res, 200, { ok: true, guid: t.guid || '', summary: t.summary || (t.richSummary && t.richSummary.OriginText) || text,
         completed: Number(t.completedMilliTime || 0) > 0 });
+    }
+    if (u.pathname === '/api/todo_update') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const guid = String(body.guid || ''), title = String(body.title !== undefined ? body.title : (body.summary !== undefined ? body.summary : '')).trim();
+      if (!guid) return json(res, 400, { error: 'guid required' });
+      if (!title || title.length > 500) return json(res, 400, { error: 'title required (1..500 chars)' });
+      const out = await client.updateTodoRichSummary(guid, title);
+      const applied = (out.appliedCommits || []).length, refused = (out.refusedCommits || []).length;
+      const t = out.task || {};
+      return json(res, 200, { ok: applied > 0, guid, applied, refused,
+        summary: (t.richSummary && t.richSummary.OriginText) || title, task_status: t.taskStatus || '' });
     }
     if (u.pathname === '/api/todo_complete') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

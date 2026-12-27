@@ -1315,6 +1315,19 @@ async function uncompleteTodo(t) {
     await openTodos();
   } catch (e) { alert('取消完成任务失败：' + e.message); }
 }
+async function editTodo(t) {
+  const v = prompt('编辑任务标题：', t.summary || '');
+  if (v === null) return;
+  const title = String(v).trim();
+  if (!title) { alert('标题不能为空'); return; }
+  try {
+    const r = await fetch('/api/todo_update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ guid: t.guid, title }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    if (!j.ok) { alert('编辑被服务端拒绝（可能该任务来源不支持编辑）'); return; }
+    await openTodos();
+  } catch (e) { alert('编辑任务失败：' + e.message); }
+}
 async function deleteTodo(t) {
   if (!confirm('删除任务？\n' + (t.summary || t.guid))) return;
   try {
@@ -1344,6 +1357,7 @@ async function openTodos() {
       const gd = document.createElement('div'); gd.style.cssText = 'font-size:12px;color:#888'; gd.textContent = 'guid ' + t.guid;
       div.appendChild(st); div.appendChild(sm); div.appendChild(gd);
       const ops = document.createElement('div'); ops.style.cssText = 'margin-top:4px;display:flex;gap:6px';
+      if (t.can_edit_title) { const eb = document.createElement('button'); eb.textContent = '编辑'; eb.title = '编辑任务标题'; eb.onclick = () => editTodo(t); ops.appendChild(eb); }
       if (!t.completed) { const cb = document.createElement('button'); cb.textContent = '标记完成'; cb.onclick = () => completeTodo(t); ops.appendChild(cb); }
       if (t.completed) { const ub = document.createElement('button'); ub.textContent = '标记未完成'; ub.onclick = () => uncompleteTodo(t); ops.appendChild(ub); }
       const db = document.createElement('button'); db.textContent = '删除'; db.title = '删除这条任务'; db.onclick = () => deleteTodo(t); ops.appendChild(db);

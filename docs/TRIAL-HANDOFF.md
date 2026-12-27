@@ -14,7 +14,7 @@ Status: **automated checks green; multi-day trial / explicit user confirmation s
 
 ## Last automated results (2026-12-27, same day — Day 3 NOT claimed)
 
-- UI smoke **53/53** (`evidence/ui-smoke-success.json`)
+- UI smoke **54/54** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only)
 - SSE push confirmed (pos 302); Frontier reconnect → push confirmed (pos 303); both test messages recalled
 - `evidence/trial-recheck-alpha10.json`; latest UI smoke includes:
@@ -30,6 +30,6 @@ Status: **automated checks green; multi-day trial / explicit user confirmation s
 
 ## Known blockers / pending (documented, not claimed)
 
-- Client-side mail send is now implemented via gateway 3507 `change.draftSend` (MailMessageFull) with `/api/mail_send`, UI 写邮件, CLI `mail-send`; UI smoke 53. 8 self-test mails remain in own TRASH (permanent empty still pending).
-- Task edit (1050100: source TODO not allowed); calendar description not persisted; cloud doc body API / 豆包工作 API blocked.
+- Client-side mail send is now implemented via gateway 3507 `change.draftSend` (MailMessageFull) with `/api/mail_send`, UI 写邮件, CLI `mail-send`; UI smoke 54. 8 self-test mails remain in own TRASH (permanent empty still pending).
+- Task title edit now via 1050032 TODO_RICH_SUMMARY (1050100 still blocked); calendar description not persisted; cloud doc body API / 豆包工作 API blocked.
 - Day 3 multi-day trial + explicit user confirmation pending.

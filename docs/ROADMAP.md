@@ -295,3 +295,5 @@
 - 第116轮: 发布 v0.1.0-alpha.12（task uncomplete + smoke50）；docs/TRIAL-HANDOFF.md；evidence release-alpha12-success.json。
 
 - 第117轮: 邮件发送打通（3507 MAIL_ADD_CHANGE change.draftSend，MailMessageFull）；/api/mail_send + UI 写邮件 + CLI mail-send；3791 summary chunk20；smoke53；evidence mail-send-success.json。
+
+- 第118轮: 任务标题编辑 1050032 TODO_RICH_SUMMARY；/api/todo_update + UI 编辑 + CLI todo-edit；/api/todos richSummary 优先 + can_edit_title；smoke54；evidence todo-edit-success.json。

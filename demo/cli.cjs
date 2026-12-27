@@ -58,6 +58,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todo-create <text...>
   todo-complete <guid>
   todo-uncomplete <guid>
+  todo-edit <guid> <new title...>
   todo-delete <guid>
   docs-history [--count N]
   docs-tree
@@ -515,6 +516,14 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('POST', '/api/todo_delete', { guid });
     if (JSON_MODE) return out(j);
     console.log('todo-delete: ' + j.guid);
+    return;
+  }
+  if (cmd === 'todo-edit') {
+    const guid = rest[0] || ''; const title = rest.slice(1).join(' ').trim();
+    if (!guid || !title) throw new Error('guid and new title required');
+    const j = await api('POST', '/api/todo_update', { guid, title });
+    if (JSON_MODE) return out(j);
+    console.log(`todo-edit: ${guid} applied=${j.applied} refused=${j.refused} summary=${j.summary || ''}`);
     return;
   }
   if (cmd === 'reactions') {

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "feature": "task title edit via 1050032 UpdateTaskByCommits TODO_RICH_SUMMARY on existing DOCX/MESSENGER tasks",
+  "protocol": {
+    "request": "1050032 todo.UpdateTaskByCommitsRequest {taskGuid, commits:[{objType:'TODO',objGuid,key:'TODO_RICH_SUMMARY',dataType:'BYTES',added: encode(todo_entities.RichContent{...old richSummary,OriginText:newTitle}),clientMilliTime,platform:'WINDOWS',ownerType:'USER',ownerId,operationGuid,source:todo.source}]}",
+    "result": "appliedCommits length 1, 1050007 shows richSummary.OriginText=new title while old summary field stays unchanged; response task has new richSummary",
+    "permission": "/api/todos exposes can_edit_title from selfPermission.canEditCommitKeys['17']; 29 of 81 DEFAULT items are DOCX and editable. One MESSENGER task was refused (refusedCommits 1), another MESSENGER with permission succeeded → permission is per-task, not purely source.",
+    "ui_summary": "/api/todos now prefers richSummary.OriginText over summary, so edited title is visible in the task list; adds rich_summary/source/can_edit_title fields"
+  },
+  "verified": {
+    "direct_existing_docx": "guid 13d60388…: applied 1; after richSummary.OriginText len 29 (old summary len 13 unchanged); restore commit applied 1 → origin len 0, summary unchanged",
+    "api_disposable": "POST /api/todo_create → POST /api/todo_update {guid,title} → 200 {ok:true,applied:1,refused:0,summaryLen:30}; MGet shows richSummary.OriginText=new title, summary empty; delete 200",
+    "api_existing_docx": "POST /api/todo_update on 13d60388… → applied 1; /api/todos summary shows new title; restore via API → summaryMatches true, restored in list true",
+    "cli": "CLI todo-edit <guid> <title...> on disposable 46b692a1… → applied=1 refused=0; MGet origin = new title; deleted",
+    "ui_smoke": "54 passed, 0 failed; new read-only check: todo editable rows show 编辑; UI edit button prompt → POST /api/todo_update → openTodos()"
+  },
+  "data_safety": "During probing one MESSENGER task (guid 2019d0d4…) unexpectedly applied 1 because permission allowed; its richSummary.OriginText was cleared back to '' via 1050032 and /api/todos summary verified equal to original t.summary (33 chars), origin_len 0. No permanent change to any of the 81 existing tasks; all disposable todos deleted.",
+  "api_cli_ui": ["POST /api/todo_update {guid,title}", "CLI todo-edit <guid> <new title...>", "UI task dialog 编辑 button → editTodo(t)"],
+  "note": "1050100 UpdateTodoRequest still 500 for source TODO/DOCX; the working path is 1050032 TODO_RICH_SUMMARY."
+}

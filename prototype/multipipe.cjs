@@ -361,6 +361,21 @@ class MultipipeClient {
     else { const uid = String((this.auth && this.auth.userId) || ''); if (uid) req.assigneeIds = [uid]; }
     return await this.call(1050103, 'todo.UpdateTodoCompleteStatusRequest', req);
   }
+  /** 1050032 UpdateTaskByCommits TODO_RICH_SUMMARY (BYTES RichContent). Works on existing DOCX-source tasks; MESSENGER refused. */
+  async updateTodoRichSummary(guid, text) {
+    const txt = String(text || '').trim();
+    if (!txt) throw new Error('text is required');
+    const g = await this.call(1050007, 'todo.MGetTodoByGuidRequest', { guids: [String(guid || '')] });
+    const todo = (g.guidToTodo || {})[String(guid || '')];
+    if (!todo) throw new Error('todo not found');
+    const rich = Object.assign({}, todo.richSummary || {}, { OriginText: txt });
+    const buf = encode('todo_entities.RichContent', rich, serverRoot);
+    const rid = () => (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
+    const commit = { guid: rid(), objType: 'TODO', objGuid: String(guid), key: 'TODO_RICH_SUMMARY', dataType: 'BYTES',
+      added: buf, clientMilliTime: Date.now(), platform: 'WINDOWS', ownerType: 'USER',
+      ownerId: String((this.auth && this.auth.userId) || ''), operationGuid: rid(), source: todo.source || 'TODO' };
+    return await this.call(1050032, 'todo.UpdateTaskByCommitsRequest', { taskGuid: String(guid), commits: [commit] });
+  }
   async deleteTodos(guids) { return await this.call(1050101, 'todo.DeleteTodosRequest', { todoGuids: (guids || []).map(String) }); }
   async getTodosByGuids(guids) { return await this.call(1050007, 'todo.MGetTodoByGuidRequest', { guids: (guids || []).map(String) }); }
 
