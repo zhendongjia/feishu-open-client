@@ -931,3 +931,4 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第130轮：发布 v0.1.0-alpha.16（target 791bd58, pre-release, published 2026-12-27T11:09:27Z），含即时会议 join URL via 89301（/api/vchat_create meeting_url、UI #newmeetjoinurl、CLI）；evidence release-alpha16-success.json；CI 52099478360 success。
 
 第131轮：云文档表格展开！关键 client_vars mode=1 无 table_cell，mode=7 才含（10页/2330 blocks：table_cell648、text903、table46；len34123, visited2329）。table block rows_id/columns_id 自带 row/col 前缀，cell key=rowId+colId→block_id→children text；全部46/46表格非空、214行，/api/doc_content 改 mode7 输出 Markdown 表格；UI 文案更新“已展开为 Markdown 表格”；CLI doc-content blocks=2330 pages=10 chars=34123；evidence doc-table-content-success.json；旧 evidence superseded。UI smoke 62/62 passed（清理 INBOX 残留自测邮件后；此前两次 #maildfull 超时因第一封短自测邮件，已清）；TRASH 0，INBOX testhits 0。
+第132轮：发布 v0.1.0-alpha.17（target af65bf2, pre-release, published 2026-12-27T11:22:44Z），含云文档表格 mode7 展开（46/46）、UI smoke 62；evidence release-alpha17-success.json；CI 52100986759 success。

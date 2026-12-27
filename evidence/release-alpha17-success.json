@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.17",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.17",
+  "is_prerelease": true,
+  "target_commit": "af65bf27dfedf6800afb66273ba0b338872837af",
+  "commits_since_alpha16": 2,
+  "commits": [
+    "af65bf2 feat: cloud doc tables via client_vars mode=7 table_cell -> markdown (API/UI), ui smoke 62",
+    "7a26628 release: v0.1.0-alpha.16 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52100986759",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "af65bf27dfedf6800afb66273ba0b338872837af",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52100986759"
+  },
+  "secret_scan": {
+    "files": 194,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "client_vars mode=7 includes table_cell blocks (648); sample 10 pages/2330 blocks/34123 chars",
+    "46/46 tables reconstructed as Markdown tables via rows_id×columns_id→cell_set.block_id→cell child text (214 rows)",
+    "/api/doc_content mode7; UI #doccontentdlg shows markdown tables; CLI doc-content; UI smoke 62/62"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "62/62",
+    "notes_file": ".tools/feishu-recon/release-alpha17-notes.md"
+  },
+  "published_at": "2026-12-27T11:22:44Z",
+  "readme_latest_link_updated": true
+}
