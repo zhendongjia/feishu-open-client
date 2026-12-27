@@ -1022,6 +1022,35 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 200, { chat_id: chatId, message_ids: ids, read_states });
     }
+    if (u.pathname === '/api/feed_unread') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const count = Math.max(1, Math.min(100, Number(u.searchParams.get('limit') || 100)));
+      const out = await client.pullFeedCards({ type: 1, count, pullType: 1 });
+      const cards = out.cards || [];
+      const markedChats = [], marks = [];
+      for (const c of cards) {
+        const m = c.feedCardField && c.feedCardField.markAsUnread;
+        if (m && m.unread) {
+          markedChats.push(String(c.id));
+          marks.push({ id: String(c.id), type: c.type || '', read_pos: Number(m.readPos || 0), update_time_ms: Number(m.updateTimeMs || 0) });
+        }
+      }
+      return json(res, 200, { ok: true, cards: cards.length, next_cursor: out.nextCursor || 0,
+        marked_count: marks.length, marked_chat_ids: markedChats, marks });
+    }
+    if (u.pathname === '/api/chat_mark_unread') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const chatId = String(body.chat_id || '').trim();
+      if (!chatId) return json(res, 400, { error: 'chat_id required' });
+      const unread = body.unread !== false;
+      const out = await client.patchFeedCardUnread(chatId, unread, Number(body.read_pos || 0));
+      const m = out.card && out.card.feedCardField && out.card.feedCardField.markAsUnread;
+      return json(res, 200, { ok: true, chat_id: chatId, unread: m ? !!m.unread : unread,
+        mark: m ? { unread: !!m.unread, read_pos: Number(m.readPos || 0), update_time_ms: Number(m.updateTimeMs || 0) } : null });
+    }
     if (u.pathname === '/api/unread_at') {
       if (!client) return json(res, 401, { error: 'no session' });
       const ua = await client.pullUnreadAtMessageIds();

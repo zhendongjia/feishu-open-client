@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "chat feed-level mark-as-unread via PATCH_FEED_CARD_UNREAD(1045), read back via PULL_FEED_CARDS(1000)",
+  "protocol": "1045 feed.PatchFeedCardUnreadRequest {card:{id:<chatId>,type:CHAT(1)}, markAsUnread:bool, readPos:int64} → response FeedCard with feedCardField.markAsUnread {unread, updateTimeMs, readPos}. 1000 feed.PullFeedCardsRequest {type:INBOX(1), pullType:REFRESH(1), count:100} → cards[].feedCardField.markAsUnread + nextCursor.",
+  "verified": {
+    "self_chat": "7219294446960836612",
+    "before": "feed_unread marked_count 0, cards 100",
+    "mark_true": "POST /api/chat_mark_unread {chat_id,unread:true} 200 → mark.unread true; feed_unread marked_count 1 includes self; CLI feed-unread 1/100 includes self",
+    "mark_false": "POST /api/chat_mark_unread {chat_id,unread:false} 200 → mark.unread false; feed_unread marked_count 0",
+    "chat_unread_count": "remained 0 — feed-level mark is not chat.newMessageCount/unread_count"
+  },
+  "api": "GET /api/feed_unread?limit=100 → {ok,cards,next_cursor,marked_count,marked_chat_ids,marks}; POST /api/chat_mark_unread {chat_id,unread?=true,read_pos?=0} (allowSend) → {ok,chat_id,unread,mark}.",
+  "cli": "feed-unread → 'feed-unread: 1 marked / 100 cards' + id; chat-mark-unread <chatId> [--off].",
+  "ui": "chat header #markunreadbtn 标为未读 → toggleMarkUnread() → POST /api/chat_mark_unread; loadChats merges GET /api/feed_unread into markedUnreadIds; unread filter includes marked_unread; row text appends '· 标为未读'; clicking again toggles off.",
+  "ui_smoke": "67/67 passed; adds checks mark unread button present, mark unread via UI (click → feed_unread includes currentChat → selected row text includes 标为未读 → click again restores).",
+  "limits": "feed_unread reads first 100 INBOX feed cards only (mixed CHAT/BOX/MSG_THREAD...); only CHAT ids returned; older chats beyond first 100 may not show marked state. It's a feed-layer mark and does not change /api/chats unread_count. Opening a chat does not automatically clear the feed mark in this client (toggle / API unread:false).",
+  "cleanup": "self chat mark restored false (feed_unread marked_count 0); TRASH0/INBOX testhits0 after UI smoke cleanup"
+}

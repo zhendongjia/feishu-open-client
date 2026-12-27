@@ -361,3 +361,5 @@
 - 第149轮: CDP 打开官方 bitable 页，证实添加记录按钮/DOM表单可访问（未提交）；evidence bitable-dom-add-form-probe.json。
 
 - 第150轮: bitable_list 15个base owned0；无自有权属表→不做写提交；evidence ownership_check。
+
+- 第151轮: 「标为未读」1045/1000 + /api/feed_unread /api/chat_mark_unread + UI #markunreadbtn + CLI；smoke67；evidence chat-mark-unread-success.json。

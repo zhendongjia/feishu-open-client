@@ -227,6 +227,16 @@ class MultipipeClient {
     const out = await this.call(40, 'messages.PutReadMessagesRequest', { chatId: String(chatId), maxPosition: Number(pos) });
     return { maxPosition: Number(pos), result: out };
   }
+  /** Feed-level "mark as unread" via PATCH_FEED_CARD_UNREAD(1045). */
+  async patchFeedCardUnread(chatId, unread = true, readPos = 0) {
+    return await this.call(1045, 'feed.PatchFeedCardUnreadRequest', {
+      card: { id: String(chatId), type: 1 }, markAsUnread: !!unread, readPos: Number(readPos) || 0,
+    });
+  }
+  /** Pull recent INBOX feed cards (1000) to read feed-level markAsUnread state. */
+  async pullFeedCards({ type = 1, count = 100, pullType = 1 } = {}) {
+    return await this.call(1000, 'feed.PullFeedCardsRequest', { type, pullType, count });
+  }
 
   /** Pin / unpin a message in a chat (new 8.12 pin protocol, commands 5100-5112). */
   async pullChatPins(chatId, { cursor = 0, count = 50, withMessages = false } = {}) {

@@ -4,7 +4,7 @@
   "target_commit": "1cf8a95800061c2f49a2eb3f46e932523b79a373",
   "head_docs_commit": "aabb6208303749623a80c20f05273a6dd97fc4dc",
   "automated": {
-    "ui_smoke": "65/65 passed (after oncall auto-switch followup)",
+    "ui_smoke": "67/67 passed (after chat mark-unread followup)",
     "readonly_smoke_test": "14/14 passed",
     "readonly_smoke_alpha5": "25/25 passed",
     "offline_tests": 14,

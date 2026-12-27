@@ -115,6 +115,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   edit <messageId> <newText...>
   read <chatId>
   read-state <chatId> <messageId>
+  feed-unread
+  chat-mark-unread <chatId> [--off]
   image <chatId> <messageId> <outFile>
   file <chatId> <messageId> <outFile>
 
@@ -767,6 +769,21 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (!st) { console.log('no read state'); return; }
     console.log(`read ${st.read_count} · unread ${st.unread_count}`);
     console.log('read users: ' + (st.read_user_ids || []).join(', '));
+    return;
+  }
+  if (cmd === 'feed-unread') {
+    const j = await api('GET', '/api/feed_unread?limit=100');
+    if (JSON_MODE) return out(j);
+    console.log(`feed-unread: ${j.marked_count} marked / ${j.cards} cards`);
+    for (const m of j.marks || []) console.log(`${m.id} ${m.type || ''} read_pos=${m.read_pos}`);
+    return;
+  }
+  if (cmd === 'chat-mark-unread') {
+    const id = rest[0] || ''; if (!id) throw new Error('chatId required');
+    const unread = !rest.includes('--off');
+    const j = await api('POST', '/api/chat_mark_unread', { chat_id: id, unread });
+    if (JSON_MODE) return out(j);
+    console.log(`chat-mark-unread: ${j.chat_id} unread=${j.unread}`);
     return;
   }
   if (cmd === 'image' || cmd === 'file') {

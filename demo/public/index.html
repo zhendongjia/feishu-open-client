@@ -70,7 +70,7 @@
   <section id="chats"><div id="chatfilters"></div><div id="chatlist"><div>加载中…</div></div></section>
   <section id="right">
     <div id="meta">选择左侧会话</div>
-<div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="copyselected" title="复制选中消息的文本">复制选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button><button id="mutebtn" title="切换当前会话消息免打扰">免打扰</button></div>
+<div id="chatTabs"><button id="tab_messages">消息</button><button id="tab_files">文件</button><button id="tab_docs">云文档</button><button id="forwardselected" title="多选后转发所选消息">转发选中</button><button id="favoriteselected" title="将多选消息合并收藏">收藏选中</button><button id="copyselected" title="复制选中消息的文本">复制选中</button><button id="membersbtn" title="查看当前会话成员">成员</button><button id="chatinfobtn" title="查看会话信息与公告">会话信息</button><button id="mutebtn" title="切换当前会话消息免打扰">免打扰</button><button id="markunreadbtn" title="切换当前会话的 feed 标为未读">标为未读</button></div>
     <div id="messages"></div>
     <div id="compose"><select id="mention"><option value="">@提及…</option></select><textarea id="draft" placeholder="输入消息（需 auth.allowSend=true）"></textarea><button id="send">发送</button><input type="file" id="filepick" title="选择要上传并发送的文件/图片"><button id="uploadsend">上传并发送</button></div>
   </section>
@@ -304,6 +304,7 @@
 <script>
 const $ = s => document.querySelector(s);
 let currentChat = null;
+let markedUnreadIds = new Set();
 let currentThreadId = null;
 let currentThreadRootId = null;
 let currentUserId = null;
@@ -371,7 +372,8 @@ async function loadStatus() {
 async function loadChats() {
   $('#chatlist').innerHTML = '<div>加载中…</div>';
   try {
-    const [j, ss, ua, bc] = await Promise.all([api('/api/chats'), api('/api/snapshot'), api('/api/unread_at').catch(() => ({ chats: [] })), api('/api/bot_chats').catch(() => ({ chat_ids: [] }))]);
+    const [j, ss, ua, bc, fu] = await Promise.all([api('/api/chats'), api('/api/snapshot'), api('/api/unread_at').catch(() => ({ chats: [] })), api('/api/bot_chats').catch(() => ({ chat_ids: [] })), api('/api/feed_unread?limit=100').catch(() => ({ marked_chat_ids: [] }))]);
+    markedUnreadIds = new Set((fu.marked_chat_ids || []).map(String));
     snapshotByChat = ss.chats || {};
     mentionCounts = {};
     for (const x of (ua.chats || [])) mentionCounts[String(x.chat_id)] = Number(x.count) || 0;
@@ -382,7 +384,7 @@ async function loadChats() {
       snapshotByChat[c.chat_id] = ms;
       return { chat_id: c.chat_id, title: c.title || ('chat ' + c.chat_id), unread_count: c.unread_count || 0, total: Number(c.last_message_position || 0) + 1, count: ms.length, last: ms[ms.length - 1],
         avatar_url: c.avatar && c.avatar.key ? '/api/avatar?key=' + encodeURIComponent(c.avatar.key) : '',
-        type: c.type || '', chat_mode: c.chat_mode || '', is_muted: !!c.is_muted,
+        type: c.type || '', chat_mode: c.chat_mode || '', is_muted: !!c.is_muted, marked_unread: markedUnreadIds.has(String(c.chat_id)),
         is_meeting: !!c.is_meeting, is_customer_service: !!c.is_customer_service,
         has_announcement: !!c.has_announcement, description: c.description || '' };
     });
@@ -395,8 +397,19 @@ async function loadChats() {
     loadFavoriteState().catch(() => {});
   } catch (e) { $('#chatlist').innerHTML = '<div>' + e.message + '</div>'; }
 }
+async function toggleMarkUnread() {
+  if (!currentChat) return;
+  const row = allChatRows.find(c => String(c.chat_id) === String(currentChat));
+  const unread = !(row && row.marked_unread);
+  try {
+    await post('/api/chat_mark_unread', { chat_id: currentChat, unread });
+    if (row) row.marked_unread = unread;
+    renderChatFilters(); renderChatList();
+    $('#meta').textContent = currentChat + (unread ? ' — 已标为未读（feed）' : ' — 已清除标为未读（feed）');
+  } catch (e) { alert('标为未读失败：' + e.message); }
+}
 function chatMatchesFilter(c, f) {
-  if (f === 'unread') return c.unread_count > 0;
+  if (f === 'unread') return c.unread_count > 0 || c.marked_unread;
   if (f === 'mention') return mentionChatIds.has(String(c.chat_id));
   if (f === 'p2p') return c.type === 'P2P';
   if (f === 'group') return c.type === 'GROUP' || c.type === 'TOPIC_GROUP';
@@ -423,7 +436,7 @@ function renderChatList() {
   if (!rows.length) { list.innerHTML = '<div>该分类没有会话</div>'; return; }
   for (const c of rows) {
     const d = document.createElement('div');
-    d.textContent = c.title + (c.has_announcement ? ' · 📢' : '') + (botChatIds.has(String(c.chat_id)) ? ' · 🤖' : '') + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.last ? '\n' + previewText(c.last) : '');
+    d.textContent = c.title + (c.has_announcement ? ' · 📢' : '') + (botChatIds.has(String(c.chat_id)) ? ' · 🤖' : '') + ' · ' + c.total + '条' + (c.unread_count ? ' · 未读 ' + c.unread_count : '') + (mentionCounts[c.chat_id] ? ' · @我 ' + mentionCounts[c.chat_id] : '') + (c.is_muted ? ' · 免打扰' : '') + (c.marked_unread ? ' · 标为未读' : '') + (c.last ? '\n' + previewText(c.last) : '');
     if (c.avatar_url) {
       const img = document.createElement('img'); img.src = c.avatar_url; img.alt = ''; img.loading = 'lazy';
       img.style.cssText = 'width:28px;height:28px;border-radius:4px;margin-right:6px;vertical-align:middle';
@@ -689,6 +702,7 @@ $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
 $('#mutebtn').onclick = toggleChatMute;
+$('#markunreadbtn').onclick = toggleMarkUnread;
 $('#calpick').onchange = () => { resetCalendarMonth(); resetCalendarEdit(); fillCalendarEvents($('#calpick').value); };
 $('#calnewbtn').onclick = createCalendarEventFromForm;
 $('#caleditcancel').onclick = resetCalendarEdit;

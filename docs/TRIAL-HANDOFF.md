@@ -15,7 +15,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 ## Last automated results (2026-12-27; final-build Trial Day 1 recorded on alpha.20; Day 3 NOT claimed)
 
-- UI smoke **65/65** (`evidence/ui-smoke-success.json`)
+- UI smoke **67/67** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only session, preflight guard active)
 - 14 offline tests; secret-scan PASS (200 files, 0 findings)
 - SSE push **pos 304**, Frontier reconnect **pos 305** (alpha.20); after auto-recall fix rerun 306/307 both DELETED; test scripts now auto-recall after push
@@ -47,6 +47,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   is a client registry not `/im/gateway` (command not found, incl. web-style headers); partition `.doubao.com passport_access_token`
   v10 fails both Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
 - **Cloud doc block/body editing** pending; DOCX title rename + read + markdown tables work.
+- **Feed-level mark unread** via 1045 + 1000 readback: `/api/chat_mark_unread`, `/api/feed_unread`, UI `#markunreadbtn` toggle, CLI `chat-mark-unread|feed-unread`; UI smoke 67; feed-level, /api/chats unread_count unchanged.
 - **Bitable record edits** pending; read-only grid works. CDP probe: official base page loads with cookies; 添加记录 DOM form reachable (not submitted) — see bitable-dom-add-form-probe.json.
 - **Service desk entry** returns chat_id/title and auto-switches main message view; if the chat is not in /api/chats (160), switchMainToChat synthesizes a temporary highlighted sidebar row from /api/chat_info (a later full reload may drop it).
 - **1050100** still blocked; task title edit via 1050032 works. 81 completed todos preserved.
