@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.15",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.15",
+  "is_prerelease": true,
+  "target_commit": "fc081dfee1da0cc8e27f4c79947e26a6aa2d17f1",
+  "commits_since_alpha14": 2,
+  "commits": [
+    "fc081df feat: permanent empty TRASH via 3507 multiThreadsPermanentlyDelete isFromRpc (API/UI/CLI), smoke 62",
+    "66aaf44 release: v0.1.0-alpha.14 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52099076576",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "fc081dfee1da0cc8e27f4c79947e26a6aa2d17f1",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52099076576"
+  },
+  "secret_scan": {
+    "files": 190,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "permanent empty TRASH via 3507 multiThreadsPermanentlyDelete with isFromRpc:true + all messageBizIds",
+    "POST /api/mail_empty_trash, UI #mailemptytrashbtn 清空已删除 (confirm), CLI mail-empty-trash",
+    "verified 13→8→0 then 1→0; TRASH now 0; UI smoke 62/62"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "62/62",
+    "notes_file": ".tools/feishu-recon/release-alpha15-notes.md"
+  },
+  "published_at": "2026-12-27T11:06:00Z",
+  "readme_latest_link_updated": true
+}

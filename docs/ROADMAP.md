@@ -315,3 +315,5 @@
 - 第126轮: 发布 v0.1.0-alpha.14（服务台 detail + 即时会议；smoke61）；evidence release-alpha14-success.json。
 
 - 第127轮: 邮件永久清空 TRASH（3507 isFromRpc:true + all messageBizIds；/api/mail_empty_trash；UI/CLI；smoke62；TRASH 0）；evidence mail-empty-trash-success.json。
+
+- 第128轮: 发布 v0.1.0-alpha.15（永久清空 TRASH + smoke62；TRASH0）；evidence release-alpha15-success.json。
