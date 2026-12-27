@@ -11,6 +11,12 @@
     "console_noise": "Not allowed to get config ccm_bitable_base_config etc. but page still loads"
   },
   "conclusion": "Bitable web grid is canvas, but 添加记录 button + record form are real DOM reachable via CDP. A future edit feature could automate this DOM form (or capture its submit request) instead of finding an internal JSON write API. NOT implemented in project yet.",
-  "limits": "Did not submit; no submit request captured; no automated add/update implemented; OpenAPI cookie test remains 99991668. This is a probe only, no repo code depends on it." ,
-  "cleanup": "throwaway Chrome profile removed; no server left; session cleaned after evidence write"
+  "limits": "Did not submit; no submit request captured; no automated add/update implemented; OpenAPI cookie test remains 99991668. This is a probe only, no repo code depends on it.",
+  "cleanup": "throwaway Chrome profile removed; no server left; session cleaned after evidence write",
+  "ownership_check": {
+    "recent_bases": 15,
+    "owned_by_self": 0,
+    "self": "7160308069220499460",
+    "note": "all 15 recent bases owned by other user IDs; no self-owned bitable was found, so no submit/create was attempted (only read-only DOM form open/probe)."
+  }
 }

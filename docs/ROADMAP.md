@@ -359,3 +359,5 @@
 - 第148轮: alpha.21/22 follow-up 归入 Final-build Day1；仍不记Day2。
 
 - 第149轮: CDP 打开官方 bitable 页，证实添加记录按钮/DOM表单可访问（未提交）；evidence bitable-dom-add-form-probe.json。
+
+- 第150轮: bitable_list 15个base owned0；无自有权属表→不做写提交；evidence ownership_check。

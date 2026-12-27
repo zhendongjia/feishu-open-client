@@ -966,3 +966,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第148轮：Final-build Day1 follow-up 归并（alpha.21 auto-switch + alpha.22 synthetic sidebar row + SSE auto-recall）；UI smoke65 on alpha.22 code；readonly14/25 unchanged；仍Day1，不记Day2；goal rev19 active。
 
 第149轮：多维表格 DOM 写路径探测实现。用 27 条 feishu cookies 注入 headless Chrome CDP 打开官方 /base/Bdv…?table=tbl…；加载成功(canvas2/body290)，轮询到真实 DOM `button.bitable-add-record-toolbar-button__main` 添加记录；点击后弹出 DOM 表单（扫码填写/未命名记录/提交/提交后继续添加记录，contenteditable字段 + inputs，GET add_record/token 200）。没有提交任何数据、未填字段。结论：grid canvas 但 add-record 按钮/表单是真实DOM，未来可走CDP DOM自动化或抓submit请求（尚未实现内部JSON写API）。evidence bitable-dom-add-form-probe.json；README/parity/handoff更新。
+
+第150轮：多维表格写权限安全核查——/api/bitable_list 15个最近base owner_id全部非self(7160308069220499460)，owned0，因此没有自有权属表可安全测试提交；不提交/不建记录/不新建base，只保留此前DOM表单探测。evidence bitable-dom-add-form-probe.json 加 ownership_check。
