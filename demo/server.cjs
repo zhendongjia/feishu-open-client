@@ -96,7 +96,7 @@ function messageForApi(m) {
     thread_position: Number(m.threadPosition || 0), edit_version: Number(m.editVersion || 0),
     edit_time_ms: Number(m.editTimeMs || 0), update_time: m.updateTime || 0,
     is_edited: !!(Number(m.editVersion || 0) > 0 || Number(m.editTimeMs || 0) > 0),
-    content: m.content, text: dec.text,
+    content: m.content, text: dec.text, is_removed: !!m.isRemoved, is_no_trace_removed: !!m.isNoTraceRemoved,
   };
   if (dec.media) out.media = dec.media;
   return out;
@@ -737,6 +737,17 @@ const server = http.createServer(async (req, res) => {
       if (!body.message_id) return json(res, 400, { error: 'message_id required' });
       const out = await client.recallMessage(body.message_id);
       return json(res, 200, { ok: true, message_id: body.message_id, result: out.message || '' });
+    }
+    if (u.pathname === '/api/remove_message') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      let ids = Array.isArray(body.message_ids) ? body.message_ids.map(String) : [];
+      if (body.message_id) ids = [...new Set([...ids, String(body.message_id)])];
+      if (!ids.length) return json(res, 400, { error: 'message_id or message_ids required' });
+      await client.removeMessagesFromUser(ids);
+      return json(res, 200, { ok: true, removed_for_user: true, message_ids: ids });
     }
     if (u.pathname === '/api/edit') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

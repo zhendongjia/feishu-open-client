@@ -62,8 +62,10 @@ and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回
 - Message detail dialog (`详情`: id/type/sender/time/thread/parent/reply/edit metadata + own read count)
   and copy text (`复制`, Clipboard API with fallback); chat member list dialog via `/api/chatters`
   (55-member group / 1 self; marks 我; header 成员 N); 资料 profile card from messages and member rows.
+- Delete for me: REMOVE_MESSAGES_FROM_USER(1200) → isRemoved=true/content empty; `/api/remove_message`,
+  UI 删除（仅自己）, CLI delete; messages expose is_removed/is_no_trace_removed.
 - Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
-- Missing: copy as image, save to docs, mark unread, delete, remaining message-info details.
+- Missing: copy as image, save to docs, mark unread, remaining message-info details; no-trace / group-admin delete pending.
 
 ## Media / files
 

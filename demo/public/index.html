@@ -275,6 +275,7 @@ function renderChatList() {
 function renderMessages(list) {
   $('#messages').innerHTML = '';
   for (const m of list) {
+    if (m.is_removed) continue;
     const div = document.createElement('div'); div.className = 'msg';
     div.dataset.id = m.id || '';
     const h = document.createElement('div'); h.className = 'h';
@@ -311,6 +312,10 @@ function renderMessages(list) {
     if (m.text) {
       const cpb = document.createElement('button'); cpb.textContent = '复制'; cpb.style.marginLeft = '4px';
       cpb.title = '复制消息文本'; cpb.onclick = () => copyMessageText(m); h.appendChild(cpb);
+    }
+    if (m.status === 'NORMAL') {
+      const delb = document.createElement('button'); delb.textContent = '删除'; delb.title = '从我的消息列表删除（仅自己）'; delb.style.marginLeft = '4px';
+      delb.onclick = () => removeMessageForMe(m); h.appendChild(delb);
     }
     if (currentUserId && String(m.from_id) === String(currentUserId) && m.status === 'NORMAL') {
       const rrb = document.createElement('button'); rrb.textContent = '已读回执'; rrb.style.marginLeft = '4px';
@@ -946,6 +951,15 @@ async function copyMessageText(m) {
     }
     $('#meta').textContent = '已复制消息 ' + m.id + ' 的文本';
   } catch (e) { alert('复制失败：' + e.message); }
+}
+async function removeMessageForMe(m) {
+  if (!confirm('从我的消息列表删除这条消息？仅自己，不影响其他人。')) return;
+  try {
+    const r = await fetch('/api/remove_message', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message_id: m.id }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    if (currentThreadId) await openThread(currentThreadId); else await loadMessages(currentChat);
+  } catch (e) { alert('删除失败：' + e.message); }
 }
 function currentChatRow() {
   return allChatRows.find(x => String(x.chat_id) === String(currentChat)) || null;

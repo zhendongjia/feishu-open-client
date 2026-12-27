@@ -250,6 +250,9 @@ class MultipipeClient {
     const pairs = (Array.isArray(messageIds) ? messageIds : [messageIds]).map(id => ({ chatId: String(chatId), messageId: String(id) }));
     return await this.call(12, 'messages.PullMessageReadStateRequest', { pairs, needUsers: !!needUsers });
   }
+  async removeMessagesFromUser(messageIds) {
+    return await this.call(1200, 'messages.RemoveMessagesFromUserRequest', { messageIds: (messageIds || []).map(String) });
+  }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

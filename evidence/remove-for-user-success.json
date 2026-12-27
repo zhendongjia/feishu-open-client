@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "feature": "delete message for me only (REMOVE_MESSAGES_FROM_USER 1200)",
+  "command": 1200,
+  "request": "messages.RemoveMessagesFromUserRequest {messageIds:[...]}",
+  "test_flow": {
+    "chat_id": "7219294446960836612",
+    "sent_message_id": "7723782638074350774",
+    "sent_position": 301,
+    "remove_http": 200,
+    "after": {"isRemoved": true, "isVisible": true, "status": "NORMAL", "content_length": 0},
+    "observed": "readChatHistory still lists the row but isRemoved=true and content is empty; recall was also called but status stayed NORMAL because already removed for this user"
+  },
+  "api": "POST /api/remove_message {message_id|message_ids[]} (allowSend) -> {ok:true,removed_for_user:true,message_ids}; /api/messages now exposes is_removed and is_no_trace_removed",
+  "ui": "NORMAL messages get 删除 button (title 仅自己) with confirm; after success reload current chat/thread; renderMessages skips m.is_removed rows",
+  "cli": "delete <messageId>",
+  "notes": "Remove-for-me is distinct from recall (撤回). No-trace remove 97 / delete-group-message 78 / derive-to-doc 900045 exist but are not wired in this change.",
+  "no_trace_attempt": "messages.NoTraceRemoveMessageRequest(97) on the same test message returned HTTP 400; isNoTraceRemoved stayed false (not available to this account/context).",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK",
+  "write_scope": "one self-chat test message removed for self (isRemoved=true, content empty); test message id recorded above"
+}

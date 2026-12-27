@@ -737,3 +737,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 补记：首次 UI smoke 的 Chrome launcher taskkill 遗漏了子进程（残留16、temp profile）；已改为按 profile 路径通过 PowerShell 清理 + 删除重试，并修了成员数<10时等待条件。重跑10/10 PASS，chromeLeft=0、tempProfiles=0、port38220 关闭；随后清理 session/cookie，VSS=0。
 
+
+第63轮：删除消息（仅自己）。REMOVE_MESSAGES_FROM_USER(1200) {messageIds:[id]}。发 self 测试消息7723782638074350774 pos301→remove200→readChatHistory仍有行但isRemoved=true,contentLen0,status NORMAL（recall调用后仍 NORMAL/isRemoved true）。新增 Multipipe removeMessagesFromUser；/api/messages暴露 is_removed/is_no_trace_removed；POST /api/remove_message（allowSend）；UI NORMAL消息「删除」按钮（confirm 仅自己）并 renderMessages 跳过 is_removed；CLI delete。试 NoTrace 97→400不可用。14测试+语法OK；evidence remove-for-user-success.json。另已派3个只读协议侦察子任务（mail/contacts-workbench/tasks-docs）。

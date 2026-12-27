@@ -185,3 +185,5 @@
 - 第61轮: 视频会议视图（3日历→18事件→17会议，全部https链接）；evidence meeting-view-success.json。
 
 - 第62轮: tools/ui-smoke.cjs headless Chrome CDP UI regression 10/10；npm run ui-smoke；evidence ui-smoke-success.json。
+
+- 第63轮: 删除仅自己 REMOVE_MESSAGES_FROM_USER(1200) /api/remove_message / UI / CLI；is_removed；NoTrace97→400；evidence remove-for-user-success.json。

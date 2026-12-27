@@ -109,6 +109,7 @@ node demo/cli.cjs send-file <chatId> <fileKey> <fileName...> [--root <messageId>
 node demo/cli.cjs upload-image <localFile> [--name N] [--mime M]
 node demo/cli.cjs upload-file <localFile> [--name N] [--mime M]
 node demo/cli.cjs recall <messageId>
+node demo/cli.cjs delete <messageId>
 node demo/cli.cjs read <chatId>
 node demo/cli.cjs read-state <chatId> <messageId>
 node demo/cli.cjs image <chatId> <messageId> <outFile>
@@ -211,6 +212,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   verified it persists back on the message; UI has an @ picker).
 - `POST /api/recall` `{message_id}`: recall/delete via gateway `DELETE_MESSAGE(9)`; response `{message:"ok"}`;
   message remains in position history with `status=DELETED` and empty content.
+- `POST /api/remove_message` `{message_id|message_ids[]}`: `REMOVE_MESSAGES_FROM_USER(1200)` delete
+  for me. Verified message `isRemoved=true`, content empty, status NORMAL; /api/messages exposes
+  is_removed/is_no_trace_removed; UI 删除仅我 confirm; CLI delete. Recall is separate.
 - `POST /api/read` `{chat_id}`: mark chat read via `PUT_READ_MESSAGES(40)` up to metadata `lastMessagePosition`.
 - `GET /api/read_state?chat_id=&message_id=|message_ids=`: `messages.PullMessageReadStateRequest(12)`
   `{pairs:[{chatId,messageId}],needUsers:true}` → readStates map {readUserIds,unreadUserIds,readCount,
