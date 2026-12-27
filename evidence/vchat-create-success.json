@@ -1,0 +1,19 @@
+﻿{
+  "date": "2026-12-27",
+  "feature": "instant video meeting create (self-only) + leave/end via 2205 / 2315",
+  "protocol": {
+    "create": "2205 CREATE_VIDEO_CHAT. Encode request with serverRoot old videochat.CreateVideoChatRequest {participantIds:[self], type:'MEET', topic, pushHost:false, share:false, isVoiceCall:false}; response payload must be decoded with clientRoot videoconference.v1.CreateVideoChatResponse (serverRoot has no response type).",
+    "leave": "2315 FORCE_LEAVE_VIDEO_CHAT with videochat.ForceLeaveVideoChatRequest {} → 200 {}.",
+    "verified_end": "after leave, 89208 history shows the new item with meetingStatus MEETING_END (CLI meeting id 7723931744919473450, meeting number 769956064, topic 'Feishu Open Client CLI 即时会议自测（可删）', historyId 7723934208987556607)."
+  },
+  "api": "POST /api/vchat_create {topic} (requires allowSend; forces participantIds=[self], MEET) → {ok,id,meeting_number,start_time,type,host_id,participant_count,topic}; POST /api/vchat_leave → {ok:true}.",
+  "ui": "视频会议 dialog: #newmeettopic + #newmeetbtn 发起即时会议（仅本人）+ #newmeetleavebtn 离会 + #newmeetmeta; createInstantMeeting/leaveInstantMeeting; closing #meetdlg while active auto-calls leave.",
+  "cli": "vchat-create [topic...] / vchat-leave",
+  "verified": {
+    "manual_2205": "id 7723930239710088422, meetNumber 732728349, hostId self, participants 1 self ON_THE_CALL, type MEET; 2315 → history MEETING_END",
+    "api_cli": "CLI vchat-create → id 7723931744919473450 meeting_number 769956064 type MEET participants 1; vchat-leave → ok; history MEETING_END",
+    "ui_smoke": "61 passed, 0 failed; added read-only check instant meeting button present"
+  },
+  "limitations": "2205 response has no meeting_url field, so UI shows meeting number/topic only and does not construct a join URL. Only self is invited (no external participants). Two self-test meetings remain in own vchat history as MEETING_END (not deleted).",
+  "cleanup": "both meetings left/ended; no external participants; session/cookies cleaned after commit"
+}

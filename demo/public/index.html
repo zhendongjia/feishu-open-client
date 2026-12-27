@@ -142,6 +142,12 @@
 </dialog>
 <dialog id="meetdlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">视频会议 / 历史会议</div>
+  <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+    <input id="newmeettopic" placeholder="即时会议主题" style="flex:1;min-width:150px">
+    <button id="newmeetbtn" onclick="createInstantMeeting()">发起即时会议（仅本人）</button>
+    <button id="newmeetleavebtn" onclick="leaveInstantMeeting()" style="display:none">离会</button>
+    <span id="newmeetmeta" style="color:#666"></span>
+  </div>
   <div id="meetmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="meetlist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('meetdlg').close()" style="margin-top:8px">关闭</button>
@@ -630,7 +636,8 @@ $('#favoriteselected').onclick = favoriteSelected;
 $('#copyselected').onclick = copySelectedMessages;
 $('#favbtn').onclick = openFavorites;
 $('#calbtn').onclick = openCalendar;
-$('#meetbtn').onclick = openMeetings;
+  $('#meetbtn').onclick = openMeetings;
+  $('#meetdlg').addEventListener('close', () => { if (instantMeetingActive) leaveInstantMeeting(); });
 $('#taskbtn').onclick = openTodos;
 $('#todocreate').onclick = createTodo;
 $('#docbtn').onclick = openDocsHistory;
@@ -1020,6 +1027,25 @@ async function loadCalendarMonth() {
     if (!j.complete) meta.textContent = '同步可能不完整（' + calMonthState.all.length + ' 条）';
     renderCalendarMonth();
   } catch (e) { meta.textContent = '月视图加载失败：' + e.message; }
+}
+let instantMeetingActive = false;
+async function createInstantMeeting() {
+  const box = $('#newmeetmeta'); const topic = $('#newmeettopic').value.trim() || 'Feishu Open Client 即时会议';
+  box.textContent = '创建中…';
+  try {
+    const j = await post('/api/vchat_create', { topic });
+    instantMeetingActive = true;
+    box.textContent = '已创建 · 会议号 ' + (j.meeting_number || '-') + ' · ' + (j.type || '') + ' · ' + (j.participant_count || 0) + ' 人';
+    $('#newmeetleavebtn').style.display = '';
+  } catch (e) { box.textContent = '创建失败：' + e.message; }
+}
+async function leaveInstantMeeting() {
+  const box = $('#newmeetmeta');
+  try {
+    await post('/api/vchat_leave', {});
+    instantMeetingActive = false; $('#newmeetleavebtn').style.display = 'none';
+    box.textContent = '已离会（会议结束）';
+  } catch (e) { box.textContent = '离会失败：' + e.message; }
 }
 async function openMeetings() {
   const box = $('#meetlist'); box.textContent = '加载中…'; $('#meetmeta').textContent = '';

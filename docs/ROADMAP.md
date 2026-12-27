@@ -309,3 +309,5 @@
 - 第123轮: 邮件清空 TRASH transport 探针（online mail JS、x-command gateway、3635 not found、selectAll gate）；TRASH 11 不变；evidence mail-selectall-transport-probe.json。
 
 - 第124轮: 服务台 detail via 13008 PullOncallsByIDs；/api/oncalls 富化 + /api/oncall_detail；UI #oncalldlg；CLI oncall-detail；smoke60；evidence oncall-detail-success.json。
+
+- 第125轮: 即时视频会议 2205 create + 2315 leave（self-only；旧request/新response 解码），API/UI/CLI；smoke61；evidence vchat-create-success.json。

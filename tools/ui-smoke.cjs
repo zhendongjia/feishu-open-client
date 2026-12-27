@@ -194,6 +194,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000);
   await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);
   ok('meeting dialog includes history section', (await evalVal("document.querySelector('#meetlist').textContent.includes('历史会议')")));
+  ok('instant meeting button present', await evalVal("!!document.querySelector('#newmeetbtn') && document.querySelector('#newmeetbtn').textContent.includes('即时会议') && !!document.querySelector('#newmeetleavebtn')"));
   await closeDialog('#meetdlg');
   await click('#taskbtn'); await waitFor("document.querySelector('#tododlg').open && document.querySelectorAll('#todolist > div').length > 0", 20000);
   ok('todo completed rows show 标记未完成', await evalVal("[...document.querySelectorAll('#todolist button')].some(b=>b.textContent==='标记未完成')"));

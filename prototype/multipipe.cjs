@@ -349,6 +349,31 @@ class MultipipeClient {
     return await this.call(89209, 'videochat_tab.GetVCTabMeetingDetailRequest', { historyId: String(historyId || ''), timeZone: 'Asia/Shanghai', queryType: 'History_ID', source: 'UNKNOWN' });
   }
   async pullVchatMissed() { return await this.call(89206, 'videochat_tab.GetVCTabTotalMissedCallRequest', {}); }
+  /**
+   * 2205 CREATE_VIDEO_CHAT. Gateway request uses the older videochat.* schema;
+   * the 200 payload decodes with the newer videoconference.v1 response schema.
+   * Defaults to a self-only MEET (no ringing calls) so no other user is involved.
+   */
+  async createVideoChat({ topic = 'Feishu Open Client 即时会议', participantIds = [], pushHost = false, share = false } = {}) {
+    const uid = String((this.auth && this.auth.userId) || '');
+    const ids = (participantIds || []).map(String).filter(Boolean);
+    if (!ids.length && uid) ids.push(uid);
+    const requestId = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random());
+    const payload = encode('videochat.CreateVideoChatRequest', {
+      participantIds: ids, type: 'MEET', topic: String(topic || 'Feishu Open Client 即时会议').slice(0, 120),
+      pushHost: !!pushHost, share: !!share, isVoiceCall: false,
+    }, serverRoot);
+    const packet = encode('improto.Packet', { cmd: 2205, payloadType: 1, payload, cid: requestId }, serverRoot);
+    const res = await this.fetchImpl(this.origin, { method: 'POST', headers: this._headers(2205, requestId), body: packet, redirect: 'manual' });
+    const raw = Buffer.from(await res.arrayBuffer());
+    if (res.status !== 200) { const e = new Error('gateway HTTP ' + res.status + ' cmd=2205'); e.status = res.status; e.raw = raw; throw e; }
+    const wrapper = decode('improto.Packet', raw, serverRoot);
+    if (!wrapper.payload) return {};
+    return decode('videoconference.v1.CreateVideoChatResponse', Buffer.from(wrapper.payload, 'base64'), clientRoot);
+  }
+  async leaveVideoChat() {
+    return await this.call(2315, 'videochat.ForceLeaveVideoChatRequest', {});
+  }
 
   async createTodoTask(text) {
     const txt = String(text || '');

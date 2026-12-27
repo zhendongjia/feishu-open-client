@@ -82,6 +82,8 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   vchat-history [--limit 20]
   vchat-detail <historyId>
   vchat-missed
+  vchat-create [topic...]   (self-only instant meeting)
+  vchat-leave
   chat-info <chatId>
   chat-mute <chatId> on|off
   favorite <chatId> <messageId...> [--merge]
@@ -491,6 +493,20 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('GET', '/api/vchat_missed');
     if (JSON_MODE) return out(j);
     console.log('vchat-missed: total=' + ((j.info || {}).totalMissedCalls || 0) + ' confirmed=' + ((j.info || {}).confirmedMissedCalls || 0));
+    return;
+  }
+  if (cmd === 'vchat-create') {
+    const topic = rest.join(' ').trim() || 'Feishu Open Client 即时会议';
+    const j = await api('POST', '/api/vchat_create', { topic });
+    if (JSON_MODE) return out(j);
+    console.log(`vchat-create: id=${j.id} meeting_number=${j.meeting_number} type=${j.type} participants=${j.participant_count}`);
+    console.log('call `vchat-leave` to end the meeting');
+    return;
+  }
+  if (cmd === 'vchat-leave') {
+    const j = await api('POST', '/api/vchat_leave', {});
+    if (JSON_MODE) return out(j);
+    console.log('vchat-leave: ' + (j.ok ? 'ok' : JSON.stringify(j)));
     return;
   }
   if (cmd === 'reaction-users') {
