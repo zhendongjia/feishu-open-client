@@ -278,6 +278,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
     await waitFor(`api('/api/mail_list?label=TRASH&limit=20').then(j=>(j.threads||[]).some(t=>t.thread_id===${JSON.stringify(uiMailSent.thread_id)}))`, 20000);
   }
   ok('mail send UI cleanup -> TRASH', !!uiMailSent);
+  ok('mail empty trash button present', await evalVal("!!document.querySelector('#mailemptytrashbtn') && document.querySelector('#mailemptytrashbtn').textContent.includes('清空已删除')"));
   await evalVal("(()=>{const d=document.querySelector('#mailcomposedlg'); d.close(); return true;})()");
   await closeDialog('#maildlg');
   await click('#contactsbtn'); await waitFor("document.querySelector('#contactsdlg').open && document.querySelector('#contactsmeta').textContent.includes('个人联系人 5')", 30000);

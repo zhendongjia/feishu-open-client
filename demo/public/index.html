@@ -240,6 +240,7 @@
     <label><input type="checkbox" id="mailunread"> 只看未读</label>
     <button id="mailrefresh">刷新</button>
     <button id="mailcomposebtn">写邮件</button>
+    <button id="mailemptytrashbtn">清空已删除</button>
   </div>
   <div id="maillist" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto"></div>
   <div style="margin-top:8px"><button id="mailmore" style="display:none">加载更多</button> <button onclick="document.getElementById('maildlg').close()">关闭</button></div>
@@ -657,6 +658,7 @@ $('#mailunread').onchange = () => loadMailList(true);
 $('#mailfolder').onchange = () => loadMailList(true);
 $('#mailmore').onclick = () => loadMailList(false);
 $('#mailcomposebtn').onclick = openMailCompose;
+$('#mailemptytrashbtn').onclick = emptyMailTrashFromUI;
 $('#mailcsend').onclick = sendMailFromUI;
 $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
@@ -1794,6 +1796,16 @@ async function loadMailList(reset) {
     mailState.items.push(...(j.threads || [])); mailState.has_more = !!j.has_more; mailState.next_before = j.next_before || 0;
     renderMailList();
   } catch (e) { if (reset) $('#maillist').textContent = '邮件加载失败：' + e.message; }
+}
+async function emptyMailTrashFromUI() {
+  if (!confirm('永久清空已删除邮件？此操作不可恢复。')) return;
+  const b = $('#mailemptytrashbtn'); b.disabled = true; $('#mailmeta').textContent = '清空中…';
+  try {
+    const j = await post('/api/mail_empty_trash', {});
+    $('#mailmeta').textContent = '已清空已删除邮件：删除 ' + (j.removed_threads || 0) + ' 个会话' + (j.remaining ? '，剩余 ' + j.remaining : '');
+    if (mailState.kind === 'label' && mailState.id === 'TRASH') await loadMailList(true);
+  } catch (e) { $('#mailmeta').textContent = '清空失败：' + e.message; }
+  finally { b.disabled = false; }
 }
 function openMailCompose() {
   $('#mailcmeta').textContent = '';

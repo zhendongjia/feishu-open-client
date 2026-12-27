@@ -313,3 +313,5 @@
 - 第125轮: 即时视频会议 2205 create + 2315 leave（self-only；旧request/新response 解码），API/UI/CLI；smoke61；evidence vchat-create-success.json。
 
 - 第126轮: 发布 v0.1.0-alpha.14（服务台 detail + 即时会议；smoke61）；evidence release-alpha14-success.json。
+
+- 第127轮: 邮件永久清空 TRASH（3507 isFromRpc:true + all messageBizIds；/api/mail_empty_trash；UI/CLI；smoke62；TRASH 0）；evidence mail-empty-trash-success.json。

@@ -1,0 +1,21 @@
+﻿{
+  "date": "2026-12-27",
+  "feature": "permanent empty TRASH via 3507 mailchanges.MailAddChangeRequest change.multiThreadsPermanentlyDelete",
+  "protocol": {
+    "change": "change.multiThreadsPermanentlyDelete {threadSelector:[{threadBizId, messageBizIds:[all message ids in thread]}], type:'HARD_DELETED', source:'LarkClient', isFromRpc:true, disableDeleteAnyMessage:false, deleteAllMessages:true}",
+    "key": "isFromRpc:true is required. Without it the server accepts the change and returns a changeLog serverChangeId but does not delete anything (previous failed probes).",
+    "multi_message_threads": "selector must include every messageBizId of a thread; sending only the latest message removes one message and leaves the thread behind (observed 13→8 first pass then 8→0 second pass).",
+    "api": "POST /api/mail_empty_trash (requires allowSend). Server gathers all TRASH thread metas (deduped by threadBizId), sends 3507, waits, repeats up to 3 passes; returns {ok,removed_threads,attempts,remaining}.",
+    "ui": "mail dialog button #mailemptytrashbtn '清空已删除' → confirm → emptyMailTrashFromUI → /api/mail_empty_trash → reload TRASH if selected.",
+    "cli": "mail-empty-trash"
+  },
+  "verified": {
+    "initial": "TRASH 13, all verified self-test mails only (testhits=13, nonTest=0)",
+    "first_probe": "isFromRpc:true + latest message per thread: 13→8; second identical pass: 8→0",
+    "endpoint_test": "test mail via /api/mail_send → /api/mail_status delete → TRASH count 1 → POST /api/mail_empty_trash → {ok:true,removed_threads:1,attempts:1,remaining:0} → TRASH count 0",
+    "dedupe_fix": "mailThreadMetas pagination could include duplicate thread at timestamp boundary; gather and selector now dedupe by threadBizId.",
+    "final": "TRASH count 0; list count 0; UI smoke 62/62 passed (new read-only check mail empty trash button present); CLI mail-empty-trash on empty returns removed=0 remaining=0"
+  },
+  "limitations": "The endpoint/UI empties ALL threads in TRASH (irreversible); UI requires confirm. Only executed while TRASH contained verified self-test mails. Prior probe at 13→8→0 is included as evidence of the key isFromRpc flag.",
+  "cleanup": "TRASH now 0; no non-test mail deleted."
+}

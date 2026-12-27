@@ -635,6 +635,33 @@ const server = http.createServer(async (req, res) => {
         label_ids: sum.labelIds || [], delivery_state: sum.deliveryState || '', send_state: sum.sendStateV2 || sum.sendState || '',
         smtp_message_id: sum.smtpMessageId || '', change_id: String(changeLog.serverChangeId || ''), from: from.address, to: to.length });
     }
+    if (u.pathname === '/api/mail_empty_trash') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const gather = async () => {
+        let all = [], before = null, seen = new Set();
+        for (let i = 0; i < 20; i++) {
+          const out = await client.mailThreadMetas({ labelId: 'TRASH', pageSize: 50, before });
+          const ths = out.threads || []; all.push(...ths.filter(th => { const id = String(th.threadBizId || ''); if (!id || seen.has(id)) return false; seen.add(id); return true; }));
+          if (!out.hasMore || !ths.length) break;
+          const last = Number(ths[ths.length - 1].sortTimestamp || 0);
+          if (!last || String(last) === String(before)) break;
+          before = last;
+        }
+        return all;
+      };
+      let removed = 0, attempts = 0;
+      for (let pass = 0; pass < 3; pass++) {
+        const ths = await gather();
+        if (!ths.length) break;
+        await client.emptyMailTrash(ths);
+        removed += ths.length; attempts++;
+        await new Promise(r => setTimeout(r, 2200));
+      }
+      const remaining = (await gather()).length;
+      return json(res, 200, { ok: true, removed_threads: removed, attempts, remaining });
+    }
     if (u.pathname === '/api/mail_thread_meta') {
       if (!client) return json(res, 401, { error: 'no session' });
       const threadId = String(u.searchParams.get('thread_id') || '');

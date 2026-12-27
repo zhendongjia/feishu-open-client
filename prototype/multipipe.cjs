@@ -320,6 +320,30 @@ class MultipipeClient {
     const req = { meta: { clientTimestampMs: now }, change: { draftSend: { draft, undoSendEnable: false } }, uuid: rid() };
     return await this.call(3507, 'mailchanges.MailAddChangeRequest', req);
   }
+  /**
+   * 3507 MAIL_ADD_CHANGE → change.multiThreadsPermanentlyDelete.
+   * isFromRpc:true is the required switch: without it the server echoes a changeLog but does nothing.
+   * Pass raw 3604 thread metas (or {thread_id,message_id}) so every message in a thread is selected.
+   */
+  async emptyMailTrash(threads = []) {
+    const byId = new Map();
+    for (const t of threads || []) {
+      const id = String((t && (t.threadBizId || t.thread_id)) || '');
+      if (!id) continue;
+      let mids = (t.messageBizIds || t.message_ids || []).map(String);
+      if (!mids.length && Array.isArray(t.messages)) mids = t.messages.map(m => String((m && m.messageBizId) || '')).filter(Boolean);
+      if (!mids.length && t.message_id) mids = [String(t.message_id)];
+      if (!byId.has(id)) byId.set(id, new Set());
+      const set = byId.get(id); for (const m of mids) if (m) set.add(m);
+    }
+    const sel = [...byId.entries()].map(([id, mids]) => ({ threadBizId: id, messageBizIds: [...mids] }));
+    if (!sel.length) return { changed: 0 };
+    const rid = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
+    const req = { meta: { clientTimestampMs: Date.now() },
+      change: { multiThreadsPermanentlyDelete: { threadSelector: sel, type: 'HARD_DELETED', source: 'LarkClient',
+        isFromRpc: true, disableDeleteAnyMessage: false, deleteAllMessages: true } }, uuid: rid };
+    return await this.call(3507, 'mailchanges.MailAddChangeRequest', req);
+  }
 
   async pullDepartmentStructure(departmentId = '0') {
     return await this.call(80, 'department.PullDepartmentStructureRequest', { departmentId: String(departmentId) });

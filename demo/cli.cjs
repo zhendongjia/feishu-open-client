@@ -70,6 +70,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-read <messageId> [--full]
   mail-status <thread_id> <read|unread|delete|restore|archive|unarchive>
   mail-send <to> --subject S [--text T] [--cc A,B] [--bcc A,B] [--html HTML]
+  mail-empty-trash   (permanent; empties TRASH)
   contacts
   workbench
   nav-order
@@ -385,6 +386,12 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('POST', '/api/mail_send', { to, cc: cc || undefined, bcc: bcc || undefined, subject, text: text || undefined, html: html || undefined });
     if (JSON_MODE) return out(j);
     console.log(`mail-send: thread=${j.thread_id} message=${j.message_id} send_state=${j.send_state} delivery=${j.delivery_state}`);
+    return;
+  }
+  if (cmd === 'mail-empty-trash') {
+    const j = await api('POST', '/api/mail_empty_trash', {});
+    if (JSON_MODE) return out(j);
+    console.log(`mail-empty-trash: removed=${j.removed_threads||0} attempts=${j.attempts||0} remaining=${j.remaining||0}`);
     return;
   }
   if (cmd === 'contacts') {

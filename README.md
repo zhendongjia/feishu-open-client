@@ -29,7 +29,7 @@ The IM core loop works end-to-end against the authorized test account:
   (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
 - Local full-history search + server-side search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
-  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 61)
+  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 62)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
@@ -41,7 +41,7 @@ The IM core loop works end-to-end against the authorized test account:
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
   `add_self_attendee` on create (plain self event without attendees → 400); **create/delete calendar** via
   `/api/calendar_create|calendar_delete` (1001004 needs creatorUserId; 1001005 sets isDeleted) and **move event**
-  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons; **event description**: create/edit `#calnewdesc`, detail `#caldesc` via `/api/calendar_event_detail?ref_id=` (1002006 MGetEventsWithIds map; 1010048 list does not include description) (smoke 61);
+  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons; **event description**: create/edit `#calnewdesc`, detail `#caldesc` via `/api/calendar_event_detail?ref_id=` (1002006 MGetEventsWithIds map; 1010048 list does not include description) (smoke 62);
   `/api/calendars` filters isDeleted) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
@@ -110,7 +110,7 @@ The IM core loop works end-to-end against the authorized test account:
   5 pages, 1019 blocks → 903 lines, 26232 chars). `/api/doc_content?token=` accepts obj_token or wiki token
   (wiki token resolved via `/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=`); recursive extraction renders
   heading/bullet/ordered/text; tables show `[表格]` (46 in sample; cell blocks are not in block_map). UI docs
-  list 查看正文 → `#doccontentdlg`; CLI `doc-content`; UI smoke 61. One my_library sheet copy was set to
+  list 查看正文 → `#doccontentdlg`; CLI `doc-content`; UI smoke 62. One my_library sheet copy was set to
   **L2 - 内部** via `POST /space/api/sec_label/update/v2/` (form-urlencoded; labels from
   `/space/api/sec_label/visible/`); desktop global search shows its 知识问答 content. Links still open docs.
   Search QA command `knowledge_ai.v1.GetSearchDoubaoAnswer` (50807) exists in search.asar but
@@ -143,23 +143,27 @@ The IM core loop works end-to-end against the authorized test account:
   `draftSendSummary.meta {labelIds:[SENT], deliveryState:DELIVERED, sendState:DELIVERING, smtpMessageId}`;
   message appears in INBOX+SENT. `/api/mail_send {to,cc?,bcc?,subject?,text|html}` takes from from
   `pullUserProfile(self).email/name`; UI 写邮件 `#mailcomposedlg` (to/cc/bcc/subject/body) + CLI
-  `mail-send <to> --subject ... --text ... [--cc] [--bcc]`; UI smoke 61 includes compose/send via UI.
+  `mail-send <to> --subject ... --text ... [--cc] [--bcc]`; UI smoke 62 includes compose/send via UI.
   Gateway `3510` stays dead and the `email.client.v1 MailSendDraft=3609` path is not used. Mail list
   summaries are chunked 20 ids at a time (fixes 3791 400 for limit=50).
+  **Permanent empty trash** now works: 3507 `change.multiThreadsPermanentlyDelete` with **all** messageBizIds per thread,
+  `type:HARD_DELETED`, `deleteAllMessages:true` and **`isFromRpc:true`** (required — without it server echoes changeLog but does nothing).
+  `POST /api/mail_empty_trash` (allowSend; gathers TRASH, dedupes, up to 3 passes), UI `#mailemptytrashbtn` 清空已删除 (confirm),
+  CLI `mail-empty-trash`; verified 13→8→0 and endpoint 1→0; TRASH now 0. UI smoke 62.
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
 - **工作台 / 机器人 / 服务台**: `1103804` → 17 widget entries (4 nav + 7 workplace + 6 quick tools)
   with app links + `1060015` left nav 11 localized names (17-locale map); `38 PULL_BOTS` → 96 bots with local filter;
   `13001 PULL_ONCALLS` → 6 + 2 pinned; **13008 PULL_ONCALLS_BY_IDS** adds `businessHoursPeriodsMs` (pairs e.g. 2026-12-27 → 2027-01-04), en/i18n fields.
-  `/api/workbench|bots|oncalls` (enriched), `/api/oncall_detail?id=`, header 工作台 dialog oncall row → `#oncalldlg` detail, CLI `workbench|nav-order|bots|oncalls|oncall-detail`; UI smoke 61.
+  `/api/workbench|bots|oncalls` (enriched), `/api/oncall_detail?id=`, header 工作台 dialog oncall row → `#oncalldlg` detail, CLI `workbench|nav-order|bots|oncalls|oncall-detail`; UI smoke 62.
 - **会议历史 / 未接来电 / 即时会议**: `89208` → 20 records (14 MEET + 6 CALL, has_more),
   `89209` → meetingNumber + detail, `89206` → missed 721 / confirmed 720; 会议 dialog appends history
   section + #vchatdlg; `/api/vchat_history|vchat_detail|vchat_missed`, CLI `vchat-history|vchat-detail|vchat-missed`.
   **即时会议**: 2205 CREATE_VIDEO_CHAT (request old `videochat.CreateVideoChatRequest`, response decode with
   `videoconference.v1.CreateVideoChatResponse`), self-only MEET (`participantIds:[self]`, pushHost:false);
   2315 FORCE_LEAVE_VIDEO_CHAT → history `MEETING_END`. `/api/vchat_create|vchat_leave` (allowSend), 会议 dialog
-  `#newmeettopic/#newmeetbtn/#newmeetleavebtn` + auto-leave on close, CLI `vchat-create|vchat-leave`; UI smoke 61.
+  `#newmeettopic/#newmeetbtn/#newmeetleavebtn` + auto-leave on close, CLI `vchat-create|vchat-leave`; UI smoke 62.
 - **多维表格 (read-only, webcontent transport)**: web cookie → `/space/api/explorer/recent/list/?obj_type=8`
   15 bases; base HTML → ssr_data tables (7); tablesv3 schema (97 fields / 27 views for the first table);
   gzip-b64 records API (15212 total, 50/page grid). `/api/bitable_list|bitable_detail|bitable_records`,
@@ -196,7 +200,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (61 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (62 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 
