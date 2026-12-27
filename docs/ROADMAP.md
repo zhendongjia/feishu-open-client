@@ -209,3 +209,5 @@
 - 第73轮: 发布 v0.1.0-alpha.7（15 commits；CI 52038582042 success；smoke25/UI15/secret138）；evidence release-alpha7-success.json。
 
 - 第74轮: 邮件正文 3665 /api/mail_message / mail detail dialog / CLI mail-read；UI smoke16；evidence mail-body-success.json。
+
+- 第75轮: 1060015 left nav 11 keys → /api/navigation_order + 工作台左侧导航 chips；evidence navigation-order-success.json。

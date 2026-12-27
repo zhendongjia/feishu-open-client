@@ -125,7 +125,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('contacts dialog org + personal loaded', (await evalVal("document.querySelector('#orglist').textContent.includes('负责人')")));
   await closeDialog('#contactsdlg');
   await click('#workbenchbtn'); await waitFor("document.querySelector('#workdlg').open && document.querySelector('#workmeta').textContent.includes('工作台入口 17') && document.querySelectorAll('#botlist > div').length > 50", 30000);
-  ok('workbench widgets/bots/oncalls loaded', (await evalVal("document.querySelectorAll('#botlist > div').length > 50 && document.querySelector('#oncalllist').textContent.includes('置顶')")));
+  ok('workbench widgets/bots/oncalls loaded', (await evalVal("document.querySelectorAll('#botlist > div').length > 50 && document.querySelector('#oncalllist').textContent.includes('置顶') && document.querySelectorAll('#navorder > span').length >= 5")));
   await closeDialog('#workdlg');
   await click('#membersbtn'); await waitFor("document.querySelector('#memdlg').open && document.querySelectorAll('#memlist > div').length > 0", 20000);
   await evalVal("document.querySelector('#memfilter').value='__no_such_member__'; document.querySelector('#memfilter').dispatchEvent(new Event('input')); true");

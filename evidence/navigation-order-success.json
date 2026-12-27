@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-27",
+  "feature": "left navigation order v3 in workbench dialog",
+  "protocol": "1060015 navigation.PullNavigationOrderV3Request {platform:'NAV_PC',version:''} → platform,order[11],version(app),appInfoList[11]",
+  "verified": {"count": 11, "version_len": 68, "open_modes": ["SWITCH_MODE"], "keys": ["conversation", "appCenter", "mail", "videochat", "doubao", "todo", "calendar", "space", "contact", "favorite", "bitable"], "name_fields_empty": true},
+  "api": "GET /api/navigation_order → {count,version,apps:[{id,key,app_type,open_mode,primary_only,unmovable,erasable,source}]}",
+  "ui": "工作台 dialog adds 左侧导航 chips (Chinese label map for known keys, fallback to key); meta shows 左侧导航 11",
+  "limitations": "appInfoList.name/displayName/subtitle empty from server; only keys available. Navigation app links not returned; keys include bitable/doubao confirming those are app entries but gateway still has no list API.",
+  "ui_smoke": "16/16 still passed with workbench assertion including #navorder > span >= 5",
+  "tests": "14 offline tests passed; UI/server syntax OK"
+}

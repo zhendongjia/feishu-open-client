@@ -322,6 +322,10 @@ class MultipipeClient {
   async getTodosByGuids(guids) { return await this.call(1050007, 'todo.MGetTodoByGuidRequest', { guids: (guids || []).map(String) }); }
 
   async pullDocsByUrls(urls) { return await this.call(14015, 'docs.PullDocByURLsRequest', { urls: (urls || []).map(String) }); }
+
+  async pullNavigationOrderV3() {
+    return await this.call(1060015, 'navigation.PullNavigationOrderV3Request', { platform: 'NAV_PC', version: '' });
+  }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

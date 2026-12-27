@@ -134,6 +134,8 @@
 <dialog id="workdlg" style="max-width:920px;padding:12px">
   <div style="margin-bottom:8px">工作台</div>
   <div id="workmeta" style="color:#666;margin-bottom:6px"></div>
+  <div style="font-weight:600;margin-bottom:4px">左侧导航</div>
+  <div id="navorder" style="max-height:18vh;overflow:auto"></div>
   <div style="font-weight:600;margin-bottom:4px">快捷入口</div>
   <div id="worknav" style="max-height:18vh;overflow:auto"></div>
   <div style="font-weight:600;margin-bottom:4px">工作台应用</div>
@@ -1221,11 +1223,15 @@ function renderBotList() {
 }
 async function openWorkbench() {
   const dlg = $('#workdlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  $('#workmeta').textContent = '加载中…'; $('#worknav').textContent = ''; $('#workplace').textContent = ''; $('#botlist').textContent = ''; $('#oncalllist').textContent = '';
+  $('#workmeta').textContent = '加载中…'; $('#navorder').textContent = ''; $('#worknav').textContent = ''; $('#workplace').textContent = ''; $('#botlist').textContent = ''; $('#oncalllist').textContent = '';
   try {
-    const [w, b, o] = await Promise.all([api('/api/workbench'), api('/api/bots'), api('/api/oncalls')]);
+    const [w, b, o, nav] = await Promise.all([api('/api/workbench'), api('/api/bots'), api('/api/oncalls'), api('/api/navigation_order').catch(() => ({ apps: [] }))]);
     const g = w.groups || {};
-    $('#workmeta').textContent = '工作台入口 ' + (w.total || 0) + '（快捷 ' + (g.quick_tools || []).length + ' · 导航 ' + (g.navigations || []).length + ' · 应用 ' + (g.workplace || []).length + '） · 机器人 ' + (b.count || 0) + ' · 服务台 ' + (o.count || 0);
+    $('#workmeta').textContent = '工作台入口 ' + (w.total || 0) + '（快捷 ' + (g.quick_tools || []).length + ' · 导航 ' + (g.navigations || []).length + ' · 应用 ' + (g.workplace || []).length + '） · 左侧导航 ' + ((nav.apps || []).length) + ' · 机器人 ' + (b.count || 0) + ' · 服务台 ' + (o.count || 0);
+    const navNames = { calendar: '日历', space: '云文档', contact: '通讯录', favorite: '收藏', videochat: '视频会议', todo: '任务', doubao: '豆包', mail: '邮箱', approval: '审批' };
+    const nb = $('#navorder'); nb.innerHTML = '';
+    for (const a of nav.apps || []) { const d = document.createElement('span'); d.style.cssText = 'display:inline-block;border:1px solid #d8dde6;border-radius:4px;padding:2px 6px;margin:0 4px 4px 0;font-size:12px'; d.title = a.key || ''; d.textContent = navNames[a.key] || a.key || '?'; nb.appendChild(d); }
+    if (!(nav.apps || []).length) nb.textContent = '暂无';
     workGroupRows($('#worknav'), [...(g.quick_tools || []), ...(g.navigations || [])]);
     workGroupRows($('#workplace'), g.workplace || []);
     workState.bots = b.bots || []; $('#botfilter').value = ''; renderBotList();

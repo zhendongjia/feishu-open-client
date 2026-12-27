@@ -99,7 +99,8 @@ The IM core loop works end-to-end against the authorized test account:
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
 - **工作台 / 机器人 / 服务台**: `1103804` → 17 widget entries (4 nav + 7 workplace + 6 quick tools)
-  with app links; `38 PULL_BOTS` → 96 bots with local filter; `13001 PULL_ONCALLS` → 6 + 2 pinned.
+  with app links + `1060015` left nav 11 keys; `38 PULL_BOTS` → 96 bots with local filter;
+  `13001 PULL_ONCALLS` → 6 + 2 pinned.
   `/api/workbench|bots|oncalls`, header 工作台 dialog, CLI `workbench|bots|oncalls`.
 - **会议历史 / 未接来电 (read-only)**: `89208` → 20 records (14 MEET + 6 CALL, has_more),
   `89209` → meetingNumber + detail, `89206` → missed 721 / confirmed 720; 会议 dialog appends history

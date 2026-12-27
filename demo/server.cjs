@@ -266,6 +266,14 @@ const server = http.createServer(async (req, res) => {
           last_editor_id: String(d.announcement.lastEditorId || ''), doc_url: d.announcement.docUrl || '',
           enable_opendoc: !!d.announcement.enableOpendoc } : null });
     }
+    if (u.pathname === '/api/navigation_order') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const out = await client.pullNavigationOrderV3();
+      const apps = (out.appInfoList || []).map(a => ({ id: String(a.id || ''), key: a.key || '',
+        app_type: a.appType || '', open_mode: a.openMode || '', primary_only: !!a.primaryOnly,
+        unmovable: !!a.unmovable, erasable: !!a.erasable, source: a.source || '' }));
+      return json(res, 200, { count: apps.length, version: out.version || '', apps });
+    }
     if (u.pathname === '/api/workbench') {
       if (!client) return json(res, 401, { error: 'no session' });
       const out = await client.pullWidgetAppList(); const L = out.list || {};

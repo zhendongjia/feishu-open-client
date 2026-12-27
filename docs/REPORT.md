@@ -772,3 +772,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第74轮：邮件正文详情。3665 mails.GetMailMessageBodyByMessageIDsRequest→bodyPlaintext1000/bodyHtml29085/bodyCalendar0；GET /api/mail_message?message_id=；UI mail list 行可点击→#maildetaildlg（主题/发件人/时间/收件人/抄送/附件 + plaintext body，HTML不渲染）；CLI mail-read。实测空message_id→400。UI smoke 增加 mail detail body loaded→16 checks PASS（首条 chat /api/messages 1315条、4.85s，20s超时 flake 已由60s wait 解决）。另试 UpdateTodoRequest 全量回写取消完成仍500，已删除 probe。evidence mail-body-success.json；14 tests/语法OK。
 
+
+第75轮：接入1060015 left nav v3。PullNavigationOrderV3Request {platform:'NAV_PC',version:''}→count11, version68, openMode均SWITCH_MODE；keys: conversation/appCenter/mail/videochat/doubao/todo/calendar/space/contact/favorite/bitable（name/displayName空）。新增 Multipipe pullNavigationOrderV3、GET /api/navigation_order；工作台 dialog加“左侧导航”chips（已知中文映射）；meta加左侧导航11。UI smoke 16/16 PASS且workbench断言加navorder≥5。14 tests+语法OK；evidence navigation-order-success.json。
+

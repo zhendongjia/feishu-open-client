@@ -179,6 +179,8 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
 - `GET /api/workbench`: 1103804 widgets 17 (navigations4/workplace7/quick_tools6, appLink/key);
   `GET /api/bots`: 38 PULL_BOTS 96 with filter; `GET /api/oncalls`: 13001 6 oncalls + 2 top.
   Header 工作台 dialog; CLI workbench / bots / oncalls.
+  `GET /api/navigation_order`: 1060015 → 11 app keys (conversation/appCenter/mail/videochat/doubao/
+  todo/calendar/space/contact/favorite/bitable), openMode SWITCH_MODE; 左侧导航 chips.
 - `GET /api/vchat_history?limit=20`: 89208 → 20 records (MEET14/CALL6, has_more true);
   `GET /api/vchat_detail?history_id=`: 89209 → infos1 + 9-digit meetingNumber (meetingUrl empty);
   `GET /api/vchat_missed`: 89206 → total 721 / confirmed 720. 会议 dialog adds history rows + #vchatdlg.
