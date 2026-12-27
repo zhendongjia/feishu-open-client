@@ -253,3 +253,5 @@
 - 第95轮: 日历全天事件 checkbox + create match 修复（isAllDay 规范化）；UI smoke27；evidence calendar-allday-success.json。
 
 - 第96轮: 1050032 TODO_RICH_SUMMARY commit 成功（1050007）但不在 1050006 DEFAULT列表，UI不生效 → revert；evidence todo-richsummary-probe.json。
+
+- 第97轮: InputTask.source MESSENGER 被强制 TODO；GetTaskCenter 1050400 返回 7 containers/8 views；evidence todo-edit-source-probe.json。

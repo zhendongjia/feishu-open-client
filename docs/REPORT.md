@@ -839,3 +839,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第96轮：任务编辑新路径 1050032 UpdateTaskByCommits TODO_RICH_SUMMARY 成功（BYTES=encode RichContent.OriginText）applied=1, 1050007 的新 OriginText 可见。但 1050006 DEFAULT 列表 81条全是 DOCX/MESSENGER source、summary非空、OriginText空；新建 TODO-source 任务不进 DEFAULT列表；UI 看 t.summary → 该 richSummary-only 编辑对列表不生效，故不发布：revert updateTodoSummary API/CLI/UI代码。证据 todo-richsummary-probe.json。下一线索：1050100 说 source TODO 不允许 → 可能允许 DOCX/MESSENGER；可用已有任务+立即恢复来验证可见的 summary 编辑。cleanup 81/0test。
 
+
+第97轮：任务编辑后续 probe。1) InputTask.source='MESSENGER' 创建→server 强制返回 source:TODO，仍不在 1050006 DEFAULT列表（81条），1050100仍 500 source TODO not allowed；删除清理。2) 1050400 GetTaskCenterRequest {} → 200，7 containers (含 OWNED_TASKS)/8 views/2 sections/20 fields, 26483 bytes，是另一个数据面（未验证创建任务是否在其中）。不改真实任务。evidence todo-edit-source-probe.json；无代码 change。
+

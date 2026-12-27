@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-27",
+  "scope": "task edit follow-up (without modifying existing listed tasks)",
+  "probes": [
+    {
+      "attempt": "1050030 CreateTaskRequest with InputTask.source='MESSENGER'",
+      "result": "create success but returned todo.source='TODO'; still not in 1050006 DEFAULT list (81 items); 1050100 UpdateTodoRequest still 500 'cannot update todo, source TODO is not allowed'",
+      "cleanup": "deleted; DEFAULT list 81, 0 test"
+    },
+    {
+      "attempt": "1050400 GetTaskCenterRequest {}",
+      "result": "HTTP 200: 7 containers, 8 views, 2 sections, 20 fields (26,483 bytes JSON); containers include OWNED_TASKS; another data surface that may list created tasks / containers",
+      "not_tested": "whether the created TODO-source task appears in task center; task center UI/endpoints not wired",
+      "no_mutation": true
+    }
+  ],
+  "conclusion": "Cannot create a non-TODO source task via InputTask.source (server forces TODO). Task edit still not shippable: rich summary edit works only via 1050007 on TODO-source tasks; DEFAULT todo list items (DOCX/MESSENGER, non-empty summary) would need 1050100 but source TODO rejected and created tasks absent from list. Task center (1050400) is a new possible route to list/edit task containers.",
+  "unmodified_code": true
+}
