@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud doc body/content preview probe — blocked by security-level gate",
+  "found": {
+    "wiki_page": "GET /wiki/<wiki_token> → 200, 941751-byte HTML; no documentId/initial block state in raw HTML",
+    "content_api_candidate": "/space/api/docx/pages/client_vars exists but returns {code:4000002,msg:'invalid param'} for token/obj_token/doc_token/file_id/block_id/page_id/document_id variants; GET/POST with common params; POST → 404",
+    "cdp_rendered": "headless Chrome after 15s: bodyLen 189, title shows a wiki doc, body contains '由于企业安全策略，编辑文档前请先设置密级' and '加载中...' — document body not loaded",
+    "cdp_network": "no docx block/client_vars request observed; only wiki tree/perm APIs; page likely gated by security-level requirement"
+  },
+  "attempts": "obj_token + wiki_token params, combined query, JSON POST; did not change security level (write).",
+  "status": "not implemented: inline doc body pending; opening the link externally works (docs tree links are clickable); doc page prompts 设置密级, content not available until that prerequisite is handled",
+  "read_only": true,
+  "ui_smoke": "19/19 unchanged",
+  "notes": "No document content copied into repo/evidence; only page-state observation."
+}

@@ -93,6 +93,8 @@ The IM core loop works end-to-end against the authorized test account:
   (20/20); **webcontent wiki directory tree**: my_library + `/wiki/v2/space/get` → **7 knowledge
   bases / 92 roots / 92 nodes** via `wiki/v2/tree/get_info`; `/api/docs_tree`, dialog auto-loads
   grouped clickable tree, CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
+  Inline doc body is blocked: a wiki doc page asks 设置密级 (security level) and shows 加载中…;
+  `/space/api/docx/pages/client_vars` rejects token params (4000002 invalid param). Links still open docs.
   **云盘根目录**: `/space/api/explorer/v2/share/folder/list` → 21 shared folders (all empty via
   folder/children) and `/space/api/explorer/v3/my_space/obj/?...last_label` → 124 my files over 3 pages;
   `/api/drive_root`, dialog button (145 links), CLI `drive-root`.

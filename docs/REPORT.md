@@ -787,3 +787,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第79轮：云文档多知识库目录 + 豆包工作侦察。发现 `/space/api/wiki/v2/space/get/?size=100&last_label=&pin_first=true`→6 shared spaces (has_more false)，加 my_library=7 spaces；各 tree/get_info → root_count 23+17+3+1+5+14+29=92、count92、node_count106、0 errors；/api/docs_tree 扩为 spaces 分组输出，UI 分组标题(7知识库92顶层92节点)92链接，CLI docs-tree100行；UI smoke19/19。豆包：1060015 key doubao/豆包工作 native SWITCH_MODE；本地 bundle入口 www.doubao.com/feishu-main；webview partition cookie .doubao.com/passport_access_token(v10 130B) 用 LarkShell与iron Local State key都解不开；带/不带Feishu cookie访问入口都是同17804匿名HTML → 记录 blocker (evidence webcontent-doubao-probe.json)。14tests+语法OK；evidence webcontent-docs-multispace-success.json；parity云文档更新/豆包blocked。
 
+
+第80轮：云文档正文阅读探测。wiki 文档页 200/941KB HTML 无正文块；/space/api/docx/pages/client_vars 存在但 token/obj_token/doc_token/file_id/block_id/page_id/document_id 常见参数都4000002 invalid param，POST404。CDP 打开文档 15s 后 bodyLen189，页面显示「由于企业安全策略，编辑文档前请先设置密级」+「加载中…」——正文未加载；网络只见 wiki tree/perm API。未去设置密级（写操作）。记录 evidence webcontent-docx-content-probe.json；parity/README 云文档注明 doc body blocked；UI smoke 19/19 unchanged；session/cookie/VSS cleaned。
+
