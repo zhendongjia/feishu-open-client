@@ -960,3 +960,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第145轮：文档一致性清理——TRIAL secret-scan 的旧计数120改为204（当前），Day1记录标注202 at Day1/current204。未改功能。
 
 第146轮：oncall auto-switch 侧栏补行。switchMainToChat(chatId,title) 在 /api/chats 没该chat时 fetch /api/chat_info，allChatRows.unshift合成{title,type,last_message_position,total,count0,lastnull,...}→renderChatFilters/renderChatList→选中+scroll→loadMessages；oncall传chat_title。UI smoke check 加 `#chatlist .sel.dataset.id===currentChat` →65/65 passed，临时row高亮成功。清理smoke TRASH0/INBOX0。evidence更新；注意下一次完整loadChats仍可能失去合成row（API未列出）。
+
+第147轮：发布 v0.1.0-alpha.22（target 398ed35, pre-release, published 2026-12-27T12:00:29Z），含服务台自动切换时合成侧栏row；UI smoke65；evidence release-alpha22-success.json；CI 52105222237 success。

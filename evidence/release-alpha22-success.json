@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.22",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.22",
+  "is_prerelease": true,
+  "target_commit": "398ed354461dee88642c2896eefc1597706f88e3",
+  "commits_since_alpha21": 4,
+  "commits": [
+    "398ed35 fix: synthesize service-desk sidebar row on oncall auto-switch; smoke 65 passes",
+    "98cf030 docs: secret-scan count 205",
+    "c34b8d2 docs: fix stale secret-scan file count in TRIAL",
+    "9850369 release: v0.1.0-alpha.21 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52105222237",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "398ed354461dee88642c2896eefc1597706f88e3",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52105222237"
+  },
+  "secret_scan": {
+    "files": 205,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "service-desk auto-switch now synthesizes temporary sidebar row from /api/chat_info and selects it",
+    "UI smoke 65/65 (adds #chatlist .sel dataset.id === currentChat check)",
+    "docs consistency: TRIAL secret-scan count 205"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "65/65",
+    "notes_file": ".tools/feishu-recon/release-alpha22-notes.md"
+  },
+  "published_at": "2026-12-27T12:00:29Z",
+  "readme_latest_link_updated": true
+}

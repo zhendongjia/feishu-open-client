@@ -353,3 +353,5 @@
 - 第145轮: TRIAL 旧 secret count 120→204；文档一致性。
 
 - 第146轮: switchMainToChat 合成服务台侧栏row并高亮；smoke65 (sel check)通过。
+
+- 第147轮: 发布 v0.1.0-alpha.22（service desk 合成侧栏row；smoke65）；evidence release-alpha22-success.json。

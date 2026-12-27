@@ -1,11 +1,11 @@
-# Trial handoff — latest build v0.1.0-alpha.21
+# Trial handoff — latest build v0.1.0-alpha.22
 
 Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2/3 + explicit confirmation pending.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.21>
-- Target commit: `aa653e5d1c6e0d6ce8549a5869e3a25a70386cf9` (see `evidence/release-alpha21-success.json`; alpha.21 adds oncall auto-switch)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.22>
+- Target commit: `398ed354461dee88642c2896eefc1597706f88e3` (see `evidence/release-alpha22-success.json`; alpha.22 adds synthetic service-desk sidebar row)
 - Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
