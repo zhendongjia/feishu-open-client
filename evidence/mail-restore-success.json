@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "feature": "restore mail from Trash (3505 newStatus.isDeleted=false) via API + UI",
+  "protocol": "threadBizId only; oldStatus/newStatus MailStatus from labels; set isDeleted:false restores the thread to INBOX and removes TRASH label",
+  "api_e2e": {
+    "picked": "first INBOX thread: unread=true, labels=IMPORTANT,INBOX,UNREAD",
+    "after_delete": "inInbox=false, inTrash=true, TRASH count=1",
+    "after_restore": "backInInbox=true, stillInTrash=false, labelsSame=true (IMPORTANT,INBOX,UNREAD), unreadSame=true, status isRead:false/isDeleted:false"
+  },
+  "ui": {
+    "trash_row": "mail row shows 恢复 instead of 删除 when status.isDeleted; 恢复 calls recoverMailThread → POST /api/mail_status newStatus.isDeleted=false → loadMailList(true)",
+    "ui_smoke": "34/34 passed: mail delete via UI -> TRASH; mail trash row shows restore button; mail restore via UI -> INBOX (plus previous read-toggle checks)"
+  },
+  "cleanup": "TRASH count=0; INBOX count=12857; no test mail left",
+  "tests": "14 offline tests remains; UI syntax OK"
+}

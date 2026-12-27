@@ -860,3 +860,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第103轮：继续 email.client.v1 传输。1) mail web globals: __domains 只有 api=internal-api-lark-api；mailModules(Draft等)/mailStore redux；callApi async noop；HTML无 mailNodeApiDomain。2) CDP console/log 无 callNodeHttpApi/mailNode 日志；targets 无 dedicated worker，无 SW controller。3) 注入 window.fetch / XHR / WebSocket.send hooks 后点击发送：只捕获 gateway 3507/3664/3507 (fetch)、mcs stats、slardar xhr、cond access ping；无3609、无 xhr/ws、无 worker → 新邮件发送不在 page HTTP，疑似 native bridge（slardar native-api）。4) 清掉第三封 CDP 测试邮件 抓包自测3：3505→TRASH；重启 Feishu 后列表同步；已删除显示它→清空全部→已清空；TRASH count0，重要邮件736。evidence mail-v2-transport-probe.json。无代码变更。
 
+
+第104轮：邮件恢复功能。TRASH 邮件行改为「恢复」按钮（不再显示删除），restoreMailThread → 3505 newStatus.isDeleted=false → loadMailList。API E2E：取 INBOX 一条 unread/labels IMPORTANT,INBOX,UNREAD → delete 入 TRASH(count1) → restore 回 INBOX，labelsSame=true/unreadSame=true/status 恢复。UI smoke 增加 real click 流程：删除→已移到已删除→TRASH 出现该 thread 且按钮「恢复」→点击→API INBOX 找到且 !isDeleted → 切回 INBOX。34/34 passed。TRASH count0、INBOX 12857 无残留。evidence mail-restore-success.json；ui-smoke-success/mail-write 更新34；docs。
+

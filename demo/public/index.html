@@ -1587,10 +1587,10 @@ function renderMailList() {
     const pv = document.createElement('div'); pv.style.cssText = 'font-size:12px;color:#444';
     pv.textContent = String(t.preview || '').replace(/\s+/g, ' ').slice(0, 240);
     const ops = document.createElement('div'); ops.style.cssText = 'margin-top:4px;display:flex;gap:6px';
-    const rb = document.createElement('button'); rb.textContent = t.unread ? '标为已读' : '标为未读';
-    rb.onclick = ev => { ev.stopPropagation(); setMailThreadRead(t, t.unread ? true : false); };
-    const db = document.createElement('button'); db.textContent = '删除';
-    db.onclick = ev => { ev.stopPropagation(); deleteMailThread(t); };
+  const rb = document.createElement('button'); rb.textContent = t.unread ? '标为已读' : '标为未读';
+  rb.onclick = ev => { ev.stopPropagation(); setMailThreadRead(t, t.unread ? true : false); };
+  const db = document.createElement('button'); db.textContent = t.status && t.status.isDeleted ? '恢复' : '删除';
+  db.onclick = ev => { ev.stopPropagation(); (t.status && t.status.isDeleted) ? restoreMailThread(t) : deleteMailThread(t); };
     ops.appendChild(rb); ops.appendChild(db); div.appendChild(ops);
     div.appendChild(top); div.appendChild(from); div.appendChild(meta); div.appendChild(pv); box.appendChild(div);
   }
@@ -1616,6 +1616,14 @@ async function deleteMailThread(t) {
     $('#mailmeta').textContent = '已移到已删除';
     await loadMailList(true);
   } catch (e) { alert('删除邮件失败：' + e.message); }
+}
+async function restoreMailThread(t) {
+  const old = mailStatusOfThread(t);
+  try {
+    await post('/api/mail_status', { thread_id: t.thread_id, old_status: old, new_status: { ...old, isDeleted: false } });
+    $('#mailmeta').textContent = '已恢复';
+    await loadMailList(true);
+  } catch (e) { alert('恢复邮件失败：' + e.message); }
 }
 async function openMailDetail(t) {
   const dlg = $('#maildetaildlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');

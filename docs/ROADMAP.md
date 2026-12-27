@@ -267,3 +267,5 @@
 - 第102轮: Chrome+cookie加载mail web成功；CDP网络看到3507/3664/3662无3609；发现email.client.v1 173命令 MailSendDraft=3609等；带mail headers直调仍按old枚举解析；evidence mail-send-v2-probe.json。
 
 - 第103轮: CDP hooks(fetch/xhr/ws)+targets 证明 v2 mail send 无 page transport（无3609/worker）→ 疑似 native bridge；清理第3封测试邮件TRASH0；evidence mail-v2-transport-probe.json。
+
+- 第104轮: 邮件 TRASH 行「恢复」按钮（3505 isDeleted=false；labels/unread 保留）；UI smoke 34（delete→TRASH→恢复→INBOX）；evidence mail-restore-success.json。

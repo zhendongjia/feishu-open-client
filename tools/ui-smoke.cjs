@@ -154,6 +154,18 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await evalVal("document.querySelector('#maillist > div button').click(); true");
   await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && t.unread===" + mailWasUnread + ";})", 20000);
   ok('mail read state restored via UI', true);
+  await evalVal("window.confirm=()=>true; (()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); if(!d) throw new Error('mail row not found'); const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='删除'); if(!b) throw new Error('delete button not found'); b.click(); return true;})()");
+  await waitFor("document.querySelector('#mailmeta').textContent.includes('已移到已删除')", 20000);
+  await waitFor("api('/api/mail_list?label=TRASH&limit=20').then(j=>(j.threads||[]).some(t=>t.thread_id===" + JSON.stringify(mailBefore.thread_id) + "))", 20000);
+  ok('mail delete via UI -> TRASH', true);
+  await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); const o=[...sel.options].find(x=>x.value==='label:TRASH'); if(!o) throw new Error('TRASH option missing'); sel.value=o.value; loadMailList(true); return true;})()");
+  await waitFor("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); return !!d && [...d.querySelectorAll('button')].some(b=>b.textContent==='恢复');})()", 20000);
+  ok('mail trash row shows restore button', true);
+  await evalVal("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='恢复'); b.click(); return true;})()");
+  await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && !t.status.isDeleted;})", 20000);
+  ok('mail restore via UI -> INBOX', true);
+  await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); sel.value='label:INBOX'; loadMailList(true); return true;})()");
+  await waitFor("document.querySelectorAll('#maillist > div[title]').length > 0", 20000);
   await click('#maillist > div');
   await waitFor("document.querySelector('#maildetaildlg').open && document.querySelector('#maildbody').textContent.length > 0 && !document.querySelector('#maildbody').textContent.includes('加载正文中')", 30000);
   const mailBodyState = await evalVal("document.querySelector('#maildbody').textContent");
