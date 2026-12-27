@@ -563,6 +563,13 @@ function renderMessages(list) {
         body.appendChild(sb);
       }
     }
+    if (m.media && m.media.kind === 'sticker') {
+      const img = document.createElement('img');
+      img.src = '/api/image?chat_id=' + encodeURIComponent(currentChat || '') + '&message_id=' + encodeURIComponent(m.id || '');
+      img.alt = '表情'; img.loading = 'lazy';
+      img.style.maxWidth = '200px'; img.style.display = 'block'; img.style.marginTop = '4px';
+      body.appendChild(img);
+    }
     if (m.media && m.media.kind === 'file') {
       const a = document.createElement('a');
       a.href = '/api/file?chat_id=' + encodeURIComponent(currentChat || '') + '&message_id=' + encodeURIComponent(m.id || '');

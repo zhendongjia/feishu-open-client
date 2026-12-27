@@ -57,6 +57,25 @@ async function downloadImageMessage(message, { fetchImpl = fetch, maxBytes = 60 
 }
 
 /**
+ * Download a STICKER image via StickerContent.key from the same image CDN bases.
+ * Verified: key v3_0016n_... → static-resource/image/<key> returns a 147234-byte PNG.
+ */
+async function downloadStickerMessage(message, { fetchImpl = fetch, maxBytes = 20 * 1024 * 1024 } = {}) {
+  const decoded = decode('entities.StickerContent', Buffer.from(message.content, 'base64'), serverRoot);
+  const key = decoded.key || '';
+  if (!key) throw new Error('no StickerContent.key');
+  let res, lastErr;
+  for (const base of BASES) {
+    try { res = await fetchImpl(base + key); if (res.ok) break; lastErr = new Error('HTTP ' + res.status); }
+    catch (e) { lastErr = e; }
+  }
+  if (!res || !res.ok) throw lastErr || new Error('sticker download failed');
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > maxBytes) throw new Error('sticker too large');
+  return { buffer: buf, mime: sniffImage(buf), width: Number(decoded.width || 0), height: Number(decoded.height || 0), cipherBytes: buf.length };
+}
+
+/**
  * Download a FILE message's original bytes.
  * Verified URL shape from historical logs:
  *   /uni_api/download/file?data=<encodeURIComponent(JSON)>
@@ -94,4 +113,4 @@ function buildFileDownloadRequest(message, cookie = '') {
   return { url, headers };
 }
 
-module.exports = { downloadImageMessage, downloadFileMessage, buildFileDownloadRequest, sniffImage, decryptImageBytes };
+module.exports = { downloadImageMessage, downloadStickerMessage, downloadFileMessage, buildFileDownloadRequest, sniffImage, decryptImageBytes };

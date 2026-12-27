@@ -7,5 +7,8 @@
   "change": "content.cjs branches on type==='STICKER': text = '[表情 394×330]' (dimensions if present), media={kind:'sticker',key,width,height,fs_unit,sticker_id,sticker_set_id}",
   "verified": "server /api/messages for chat 7714551248480931093: sample text='[表情 394×330]', media kind sticker key/dims/sticker_id; STICKER total 1 remaining placeholders 0 (before was 1).",
   "limits": "No sticker image fetch; text/media metadata only. Do not affect IMAGE/FILE media paths (UI only treats image/file special). POST placeholders observed in sample had contentLen=0 (no content), not a decoder gap.",
-  "state_changes": "none (read only)"
+  "state_changes": "none (read only)",
+  "image_download": "downloadStickerMessage decodes StickerContent.key and fetches https://s1-imfile.feishucdn.com/static-resource/image/<key> (same BASES). Verified GET /api/image?chat_id=7714551248480931093&message_id=7717690858882993154 → 200 image/png 147234 bytes, PNG magic; missing msg → 404. /api/image now accepts IMAGE or STICKER.",
+  "ui": "sticker messages with media.kind=sticker render an <img src=\"/api/image?...\"> maxWidth 200 in message body.",
+  "ui_smoke": "69/69 passed after adding sticker image UI; also patched UI smoke to skip stale docs_history WIKI candidates that fail doc_content (4000003 not found) and to accept any comments count (评论 N) instead of hard-coded 5."
 }

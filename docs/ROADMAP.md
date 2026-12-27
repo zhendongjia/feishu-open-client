@@ -387,3 +387,5 @@
 - 第162轮: STICKER 消息解码（[表情 W×H]+sticker media）；evidence sticker-decode-success.json。
 
 - 第163轮: 发布 v0.1.0-alpha.26（STICKER解码）；evidence release-alpha26-success.json。
+
+- 第164轮: STICKER图片 /api/image + UI预览；UI smoke docs容错，69/69 PASS；evidence更新。

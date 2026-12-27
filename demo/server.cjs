@@ -10,7 +10,7 @@ const zlib = require('node:zlib');
 const { MultipipeClient } = require('../prototype/multipipe.cjs');
 const { decodeMessageContent } = require('../prototype/content.cjs');
 const { decode, serverRoot } = require('../prototype/codec.cjs');
-const { downloadImageMessage, downloadFileMessage } = require('../prototype/media.cjs');
+const { downloadImageMessage, downloadStickerMessage, downloadFileMessage } = require('../prototype/media.cjs');
 const { FrontierClient } = require('../prototype/frontier.cjs');
 const { uploadImage, uploadFile } = require('../prototype/upload.cjs');
 const QRLOGIN = require('./qrlogin-core.cjs');
@@ -1242,8 +1242,8 @@ const server = http.createServer(async (req, res) => {
       if (!chatId || !messageId) return json(res, 400, { error: 'chat_id and message_id required' });
       const hist = await client.readChatHistory(chatId);
       const m = hist.messages[messageId];
-      if (!m || m.type !== 'IMAGE') return json(res, 404, { error: 'image message not found' });
-      const img = await downloadImageMessage(m);
+      if (!m || (m.type !== 'IMAGE' && m.type !== 'STICKER')) return json(res, 404, { error: 'image message not found' });
+      const img = m.type === 'STICKER' ? await downloadStickerMessage(m) : await downloadImageMessage(m);
       res.writeHead(200, { 'content-type': img.mime, 'content-length': img.buffer.length, 'cache-control': 'no-store' });
       return res.end(img.buffer);
     }

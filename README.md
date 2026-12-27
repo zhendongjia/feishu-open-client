@@ -286,7 +286,7 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
 - Complex content is partially decoded (above); reply counts/thread ids/edit metadata and thread
   drill-down are available. Message editing is implemented but this tenant's admin disables it;
-  no edit-history/version-list protocol was found (only edit metadata). STICKER now decodes to `[表情 W×H]` + sticker media metadata; other rare message types
+  no edit-history/version-list protocol was found (only edit metadata). STICKER now decodes to `[表情 W×H]` + sticker media metadata, and sticker images are served by `/api/image` (200 PNG) and rendered in the message list; other rare message types
   remain approximate. POST HTML is readable text and MEDIA shows a video summary.
 - `/api/calendar_events` defaults to FIRST_SCREEN; use `all=1` for full CALENDAR_VERSION sync
   (verified 2414 unique events / 25 pages). Reaction picker dialog covers all 182 official emoji
