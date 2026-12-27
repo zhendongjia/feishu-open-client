@@ -293,3 +293,5 @@
 - 第115轮: 任务 uncomplete 解开（1050103 省略 todoOperationType + assigneeIds:[self]）；API/CLI/UI + smoke50；evidence todo-uncomplete-success.json。
 
 - 第116轮: 发布 v0.1.0-alpha.12（task uncomplete + smoke50）；docs/TRIAL-HANDOFF.md；evidence release-alpha12-success.json。
+
+- 第117轮: 邮件发送打通（3507 MAIL_ADD_CHANGE change.draftSend，MailMessageFull）；/api/mail_send + UI 写邮件 + CLI mail-send；3791 summary chunk20；smoke53；evidence mail-send-success.json。

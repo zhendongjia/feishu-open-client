@@ -67,6 +67,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-count [--label INBOX] [--folder ID] [--unread]
   mail-read <messageId> [--full]
   mail-status <thread_id> <read|unread|delete|restore|archive|unarchive>
+  mail-send <to> --subject S [--text T] [--cc A,B] [--bcc A,B] [--html HTML]
   contacts
   workbench
   nav-order
@@ -357,6 +358,19 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (wantFull && j.body_text_full) console.log(j.body_text_full);
     else if (j.body_text) console.log(j.body_text);
     if (!wantFull && j.body_text_full_length > j.body_length) console.log(`(完整 HTML→文本 ${j.body_text_full_length} 字: use --full)`);
+    return;
+  }
+  if (cmd === 'mail-send') {
+    const to = rest[0] || ''; if (!to) throw new Error('to address required');
+    const subject = takeFlag('--subject', '');
+    const text = takeFlag('--text', '');
+    const html = takeFlag('--html', '');
+    const cc = takeFlag('--cc', '');
+    const bcc = takeFlag('--bcc', '');
+    if (!subject && !text && !html) throw new Error('subject and text/html required');
+    const j = await api('POST', '/api/mail_send', { to, cc: cc || undefined, bcc: bcc || undefined, subject, text: text || undefined, html: html || undefined });
+    if (JSON_MODE) return out(j);
+    console.log(`mail-send: thread=${j.thread_id} message=${j.message_id} send_state=${j.send_state} delivery=${j.delivery_state}`);
     return;
   }
   if (cmd === 'contacts') {

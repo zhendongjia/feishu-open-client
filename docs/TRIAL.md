@@ -42,7 +42,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   - members 55 / announcement docUrl / reaction detail userIds / thread protocol
   - `/api/chat_mute` and `/api/favorite` returned **403** with read-only session (write guard OK)
 - Evidence: `evidence/alpha5-regression-success.json`. Session/cookies cleaned; VSS=0.
-- **UI runtime smoke** (same day): `npm run ui-smoke` → **50 passed, 0 failed** with headless
+- **UI runtime smoke** (same day): `npm run ui-smoke` → **53 passed, 0 failed** with headless
   Chrome via CDP: 9 dynamic filters / 9 tabs / 11 dialogs incl mail detail, contacts, workbench,
   bitable list→grid, cloud docs knowledge-base tree + cloud drive root, mail full HTML text, nav localized names, calendar month view + all-day/create/update/delete via UI, history meeting section / copy-as-image button /
   member filter / 0 page exceptions /
@@ -52,29 +52,30 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   restore preserves labels (IMPORTANT,INBOX,UNREAD) and unread state.
   CUA also sent a self-addressed email from the official 邮箱→写邮件 UI (toast 发送成功, found in INBOX+SENT),
   then emptied 已删除 (已清空). UI smoke also clicks 标为已读/未读 on the first INBOX thread and clicks again to
-  restore its original unread state; then UI delete→TRASH→恢复→INBOX; then UI archive/unarchive→INBOX (50/50).
+  restore its original unread state; then UI delete→TRASH→恢复→INBOX; then UI archive/unarchive→INBOX (53/53).
   Evidence: `evidence/mail-write-success.json`, `mail-restore-success.json`, `ui-smoke-success.json`.
 - **Calendar RSVP** (same day): `1020002 ReplyCalendarEventInvitationRequest` ACCEPT/TENTATIVE/DECLINE works when the
   event has attendees (self-attendee created with `add_self_attendee`; plain self event → 400). `/api/calendar_rsvp` +
-  detail 接受/暂定/拒绝 buttons + `self_attendee_status`; API E2E TENTATIVE→ACCEPT→DECLINE; UI smoke 50 includes RSVP
+  detail 接受/暂定/拒绝 buttons + `self_attendee_status`; API E2E TENTATIVE→ACCEPT→DECLINE; UI smoke 53 includes RSVP
   actions/tentative/accept/cleanup. Evidence: `evidence/calendar-rsvp-success.json`.
 - **Mail archive / unarchive** (same day): 3505 `isArchived:true` → labels UNREAD,ARCHIVED,IMPORTANT (leaves INBOX),
   `isArchived:false` restores UNREAD,INBOX,IMPORTANT exactly. UI 归档/取消归档 + CLI `mail-status archive|unarchive`;
-  UI smoke 50 includes archive via UI / unarchive button / unarchive via UI. Evidence: `evidence/mail-archive-success.json`.
+  UI smoke 53 includes archive via UI / unarchive button / unarchive via UI. Evidence: `evidence/mail-archive-success.json`.
 - **Calendar create/move** (same day): 1001004 `calendarweb.CreateCalendarRequest` requires `creatorUserId` (else 500
   invalid creator calendar id) and returns empty (find new id by list); 1001005 soft-deletes (`isDeleted:true`).
   1010044 `SwitchEventCalendarRequest` with **uid=uniqueKey** works when destination is writable (new OWNER calendar;
   previously permission denied on read-only OTHER calendars). `/api/calendar_create|calendar_delete|calendar_event_move`
   + CLI `calendar-new|calendar-delete-calendar|calendar-move`. `/api/calendars` now filters isDeleted; `/api/calendar_events`
   filters tombstones (all=1: 2083 active / 2467 raw, complete). UI detail also has #calmovepick + 移动 and calendar dialog
-  新建日历/删除当前日历 buttons (smoke 50); evidence `calendar-create-move-success.json`, `calendar-move-ui-success.json`,
+  新建日历/删除当前日历 buttons (smoke 53); evidence `calendar-create-move-success.json`, `calendar-move-ui-success.json`,
   `calendar-ui-create-delete-success.json`.
-- **Server search categories** (same day): 11021 entityItems extends beyond messages: contacts USER(1), group chats(3), docs WIKI(7; real docs; DOC 6=0), apps(8), all; `/api/search_server?types=`, CLI --types, UI #searchscope; smoke 50. Evidence: `search-universal-success.json`.
-- **Task uncomplete** (same day): 1050103 `isCompleted:false` **without `todoOperationType`** + `assigneeIds:[self]` → NOT_STARTED (any op enum → 500); `/api/todo_complete {guid,completed:false}`, CLI `todo-uncomplete`, UI completed row 标记未完成 button; smoke 50. Evidence: `todo-uncomplete-success.json`.
+- **Server search categories** (same day): 11021 entityItems extends beyond messages: contacts USER(1), group chats(3), docs WIKI(7; real docs; DOC 6=0), apps(8), all; `/api/search_server?types=`, CLI --types, UI #searchscope; smoke 53. Evidence: `search-universal-success.json`.
+- **Task uncomplete** (same day): 1050103 `isCompleted:false` **without `todoOperationType`** + `assigneeIds:[self]` → NOT_STARTED (any op enum → 500); `/api/todo_complete {guid,completed:false}`, CLI `todo-uncomplete`, UI completed row 标记未完成 button; smoke 53. Evidence: `todo-uncomplete-success.json`.
+- **Mail send via 3507 draftSend** (same day): gateway 3507 `MAIL_ADD_CHANGE` with `change.draftSend.draft` (MailMessageFull) → `draftSendSummary` SENT/DELIVERED/DELIVERING + smtpMessageId. `/api/mail_send` (from via pullUserProfile self), UI 写邮件 `#mailcomposedlg` (to/cc/bcc/subject/body) + CLI `mail-send`; verified template, API, UI, CLI; UI smoke 53 incl compose/send via UI. Mail list summaries chunk 20 ids fixes 3791 400. 8 test mails moved to TRASH (permanent clear still pending). Evidence: `mail-send-success.json`.
 - **Alpha.10 automated re-check (2026-12-27, same day — Day 3 not claimed)**: read-only `smoke-test` **14/14** and
   `smoke-alpha5` **25/25**; SSE push confirmed at position 302; Frontier test-hook close → frontier_closed →
   frontier_connected(reconnect:true) → push after reconnect at position 303. Both test messages recalled (status DELETED,
-  text empty). UI smoke **50/50** same build. Evidence: `evidence/trial-recheck-alpha10.json`.
+  text empty). UI smoke **53/53** same build. Evidence: `evidence/trial-recheck-alpha10.json`.
 - Day 3 multi-day trial and explicit user confirmation remain pending before plugins; SSE/reconnect re-check passed on alpha.10.
 
 ## Issue template

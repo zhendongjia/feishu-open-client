@@ -29,7 +29,7 @@ The IM core loop works end-to-end against the authorized test account:
   (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
 - Local full-history search + server-side search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
-  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 50)
+  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 53)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
@@ -41,7 +41,7 @@ The IM core loop works end-to-end against the authorized test account:
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
   `add_self_attendee` on create (plain self event without attendees → 400); **create/delete calendar** via
   `/api/calendar_create|calendar_delete` (1001004 needs creatorUserId; 1001005 sets isDeleted) and **move event**
-  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons (smoke 50);
+  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons (smoke 53);
   `/api/calendars` filters isDeleted) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
@@ -130,12 +130,15 @@ The IM core loop works end-to-end against the authorized test account:
   archive→ARCHIVED (UNREAD,ARCHIVED,IMPORTANT) and unarchive→INBOX (original labels identical),
   read/unread toggle, delete again, Empty Trash.
   CUA also sent a self-addressed test email through the official desktop 邮箱→写邮件 UI (toast 发送成功, found in
-  INBOX+SENT), then deleted it. The demo client's own send is not implemented: gateway `3510` → command not found and
-  a global asar scan shows the 3510 enum/schema has no call site (dead path; mail app has a `https://${mailNodeApiDomain}/mail/api` helper).
-  Cookie-authenticated mail web loads via Chrome CDP; its 173-command `email.client.v1` table includes `MailSendDraft=3609`,
-  `MailCreateDraft=3606`, `MailUpdateDraft=3607` (clientRoot Draft 30 fields), but adding mail gateway headers still resolves
-  old numeric commands (3609 → nil params; 3606 → label parse error). CDP hooks on fetch/XHR/WebSocket saw no page
-  transport for send (only 3507/3664/3662 draft/sync gw calls; no 3609, no worker) → likely an Electron/native bridge.
+  INBOX+SENT), then deleted it. **Client mail send is now implemented via gateway 3507 `MAIL_ADD_CHANGE`
+  `change.draftSend`** (not 3609): decoded from the Chrome CDP request after web 写邮件发送 →
+  `mailchanges.MailAddChangeRequest {meta, change:{draftSend:{draft: MailMessageFull}}, uuid}` →
+  `draftSendSummary.meta {labelIds:[SENT], deliveryState:DELIVERED, sendState:DELIVERING, smtpMessageId}`;
+  message appears in INBOX+SENT. `/api/mail_send {to,cc?,bcc?,subject?,text|html}` takes from from
+  `pullUserProfile(self).email/name`; UI 写邮件 `#mailcomposedlg` (to/cc/bcc/subject/body) + CLI
+  `mail-send <to> --subject ... --text ... [--cc] [--bcc]`; UI smoke 53 includes compose/send via UI.
+  Gateway `3510` stays dead and the `email.client.v1 MailSendDraft=3609` path is not used. Mail list
+  summaries are chunked 20 ids at a time (fixes 3791 400 for limit=50).
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
@@ -182,7 +185,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (50 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (53 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

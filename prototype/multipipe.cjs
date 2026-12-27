@@ -292,6 +292,34 @@ class MultipipeClient {
   async mailMessageBodies(messageBizIds) {
     return await this.call(3665, 'mails.GetMailMessageBodyByMessageIDsRequest', { messageBizIds: (messageBizIds || []).map(String) });
   }
+  /**
+   * 3507 MAIL_ADD_CHANGE with change.draftSend.draft (MailMessageFull).
+   * This is what the mail web composer sends on 发送 (decoded from CDP capture 2026-12-27):
+   * the 3609 email.client.v1 command is not needed — the old gateway path accepts draftSend.
+   * Response: changeLog.change.draftSendSummary.meta {messageBizId, threadBizId, labelIds:[SENT], ...}.
+   */
+  async sendMailMessage({ from, to, cc = [], bcc = [], subject = '', bodyText = '', bodyHtml = '', replyToMessageBizId = '' } = {}) {
+    const now = String(Date.now());
+    const rid = () => (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
+    const norm = a => typeof a === 'string' ? { address: String(a).trim() } : { ...(a || {}) };
+    const fromObj = norm(from);
+    if (!fromObj.address) throw new Error('from address is required');
+    const toList = (to || []).map(norm).filter(a => a.address);
+    if (!toList.length) throw new Error('to address is required');
+    const id = rid();
+    const draft = {
+      meta: { messageBizId: id, threadBizId: id, labelIds: ['DRAFT'], isDraft: true,
+        createdTime: { unit: 'MS', value: now }, lastUpdatedTime: { unit: 'MS', value: now },
+        deliveryState: 'DRAFT', scheduledTime: { unit: 'MS', value: '0' } },
+      content: { messageBizId: id, replyToMessageBizId: String(replyToMessageBizId || ''),
+        content: { from: fromObj, to: toList, cc: (cc || []).map(norm).filter(a => a.address),
+          bcc: (bcc || []).map(norm).filter(a => a.address), subject: String(subject || ''),
+          bodyPlaintext: String(bodyText || ''), bodyHtml: String(bodyHtml || ''), language: 'unknown',
+          unsubscribeOption: { type: 'NONE', redirectedUrl: '' } } },
+    };
+    const req = { meta: { clientTimestampMs: now }, change: { draftSend: { draft, undoSendEnable: false } }, uuid: rid() };
+    return await this.call(3507, 'mailchanges.MailAddChangeRequest', req);
+  }
 
   async pullDepartmentStructure(departmentId = '0') {
     return await this.call(80, 'department.PullDepartmentStructureRequest', { departmentId: String(departmentId) });

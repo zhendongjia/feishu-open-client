@@ -897,3 +897,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 
 第116轮：发布 v0.1.0-alpha.12（target 3a39564，CI 52078500851 success，alpha.11...alpha.12 3 commits）含 todo uncomplete 修复 + smoke50；新增 docs/TRIAL-HANDOFF.md 说明 trial build/自动结果/待用户实际试用确认/已知 blockers；evidence release-alpha12-success.json。
+
+第117轮：邮件发送打通！CDP 抓 web 3507 request.postDataEntries → Packet(cmd3507)→mailchanges.MailAddChangeRequest.change.draftSend.draft(MailMessageFull)→draftSendSummary(SENT, DELIVERED, DELIVERING, smtpMessageId)。证明新 email.client.v1/3609 不需走；3507 是旧 MAIL_ADD_CHANGE。实现 MultipipeClient.sendMailMessage；/api/mail_send（from=pullUserProfile self，to/cc/bcc，text/html）；UI 写邮件 #mailcomposedlg + #mailcomposebtn + sendMailFromUI；CLI mail-send。验证：template，API (51fe…)，CLI (fa5b… cc_count1)，UI (UI mail_send thread) 都由 INBOX+SENT 验证。新增 UI smoke 3 checks → 53/53 passed。修 mail list limit50 3791 400：mailMessageSummaries 20-id chunks。另：8 封测试邮件已 3505 → TRASH；INBOX testhit0；永久清空未成功（3507 multiThreadsPermanentlyDelete HARD_DELETED 接受但TRASH仍8；3635 MailSelectAllRequest /im/gateway command not found）。evidence mail-send-success.json；docs/README/parity/TRIAL updates；ui-smoke-success 53；TRASH residue 如实记录。
+

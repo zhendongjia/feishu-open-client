@@ -252,6 +252,20 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await waitFor("document.querySelector('#maildbody').textContent.length > 1000", 10000);
   ok('mail full HTML text loaded', await evalVal("document.querySelector('#maildbody').textContent.length > 1000"));
   await closeDialog('#maildetaildlg');
+  const selfMailAddress = await evalVal("api('/api/profile').then(p=>p.email||'')");
+  await click('#mailcomposebtn'); await waitFor("document.querySelector('#mailcomposedlg').open", 10000);
+  ok('mail compose dialog opens', true);
+  await evalVal(`(()=>{document.querySelector('#mailcto').value=${JSON.stringify(selfMailAddress)};document.querySelector('#mailcsubject').value='Feishu Open Client UI mail_send 自测（可删）';document.querySelector('#mailcbody').value='UI mail_send 自测正文。';document.querySelector('#mailcsend').click();return true;})()`);
+  await waitFor("document.querySelector('#mailcmeta').textContent.startsWith('已发送：')", 30000);
+  await waitFor("api('/api/mail_list?label=INBOX&limit=50').then(j=>(j.threads||[]).some(t=>/UI mail_send 自测/.test(t.subject||'')&&(t.label_ids||[]).includes('SENT')))", 30000);
+  const uiMailSent = await evalVal("api('/api/mail_list?label=INBOX&limit=50').then(j=>(j.threads||[]).find(t=>/UI mail_send 自测/.test(t.subject||''))||null)");
+  ok('mail send via UI', !!uiMailSent && (uiMailSent.label_ids || []).includes('SENT'));
+  if (uiMailSent) {
+    await evalVal(`post('/api/mail_status',{thread_id:${JSON.stringify(uiMailSent.thread_id)},old_status:${JSON.stringify(uiMailSent.status)},new_status:Object.assign({},${JSON.stringify(uiMailSent.status)},{isDeleted:true})})`);
+    await waitFor(`api('/api/mail_list?label=TRASH&limit=20').then(j=>(j.threads||[]).some(t=>t.thread_id===${JSON.stringify(uiMailSent.thread_id)}))`, 20000);
+  }
+  ok('mail send UI cleanup -> TRASH', !!uiMailSent);
+  await evalVal("(()=>{const d=document.querySelector('#mailcomposedlg'); d.close(); return true;})()");
   await closeDialog('#maildlg');
   await click('#contactsbtn'); await waitFor("document.querySelector('#contactsdlg').open && document.querySelector('#contactsmeta').textContent.includes('个人联系人 5')", 30000);
   ok('contacts dialog org + personal loaded', (await evalVal("document.querySelector('#orglist').textContent.includes('负责人')")));

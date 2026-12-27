@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-27",
+  "feature": "client mail send via gateway 3507 MAIL_ADD_CHANGE change.draftSend (MailMessageFull)",
+  "protocol": {
+    "request": "3507 mailchanges.MailAddChangeRequest {meta:{clientTimestampMs}, change:{draftSend:{draft: MailMessageFull, undoSendEnable:false}}, uuid}",
+    "draft": "meta{messageBizId,threadBizId,labelIds:['DRAFT'],isDraft:true,createdTime,lastUpdatedTime,deliveryState:'DRAFT',scheduledTime} + content{from,to,cc,bcc,subject,bodyPlaintext,bodyHtml,language:'unknown',unsubscribeOption}",
+    "response": "changeLog.change.draftSendSummary.meta {labelIds:['SENT'],isDraft:false,deliveryState:'DELIVERED',sendState:'DELIVERING',sendStateV2:'DELIVERING',smtpMessageId}, serverChangeId",
+    "how_found": "Chrome CDP captured the web composer after 发送; decoded request.postDataEntries[].bytes → improto.Packet(cmd 3507) → MailAddChangeRequest → change.draftSend. The web client then sends another 3507 draftCreateOrUpdate (new blank draft). No 3609/email.client.v1 request was made.",
+    "note": "3507 old enum is MAIL_ADD_CHANGE (no conflict). 3609 enum is PUSH_MAIL_OAUTH_STATUS in clientRoot; 3510 remains dead. 3635 MailSelectAll exists but /im/gateway says 'command: 3635 not found'."
+  },
+  "verified": {
+    "template_send": "decoded draftSend re-sent with new messageBizId → response SENT/DELIVERED/DELIVERING; thread 655f83a6-… appeared in INBOX with labels UNREAD,SENT,IMPORTANT,INBOX",
+    "api": "POST /api/mail_send {to:'jiazhendong@roborock.com',subject,text} → 200 {thread_id 51fe0aeb…, message_id, label_ids:['SENT'], delivery_state:'DELIVERED', send_state:'DELIVERING', smtp_message_id, change_id:134301}; thread later in INBOX with UNREAD,SENT,IMPORTANT,INBOX",
+    "cli": "mail-send <to> --subject ... --text ... --cc self → thread fa5b10f6…, to_count 1 cc_count 1, INBOX labels SENT",
+    "ui": "mail dialog 写邮件 → #mailcomposedlg (to/cc/bcc/subject/body) → #mailcsend → #mailcmeta 已发送 → INBOX list shows UI mail_send subject with SENT label",
+    "ui_smoke": "53 passed, 0 failed: mail compose dialog opens / mail send via UI / mail send UI cleanup -> TRASH"
+  },
+  "code": {
+    "multipipe": "sendMailMessage({from,to,cc,bcc,subject,bodyText,bodyHtml,replyToMessageBizId}) → call 3507",
+    "server": "POST /api/mail_send; from derived from pullUserProfile(self).email/name; simple text → escaped HTML; guards allowSend",
+    "ui": "#mailcomposebtn + #mailcomposedlg + openMailCompose/sendMailFromUI; mailbox list refresh",
+    "cli": "mail-send <to> --subject S [--text T] [--cc A,B] [--bcc A,B] [--html HTML]"
+  },
+  "bugfix": "server /api/mail_list chunked mailMessageSummaries ids in batches of 20 → limit=50 no longer 400 from 3791 (54 unique ids previously 400, chunks 20/20/14 OK)",
+  "cleanup": "8 self-addressed test mails (抓包自测4/5/6, 3507 draftSend, /api/mail_send, UI mail_send x2, CLI mail_send) moved to TRASH via 3505 isDeleted:true; INBOX testhits 0. Permanent trash empty not completed: 3507 multiThreadsPermanentlyDelete HARD_DELETED accepted (with messageBizIds) but TRASH still 8; 3635 MailSelectAllRequest returns 'command: 3635 not found' on /im/gateway. Test mails remain in own TRASH (TRASH count 8)."
+}

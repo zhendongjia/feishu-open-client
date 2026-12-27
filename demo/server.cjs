@@ -527,7 +527,11 @@ const server = http.createServer(async (req, res) => {
       const threadList = out.threads || [];
       const msgIds = [];
       for (const th of threadList) for (const m of th.messages || []) if (m.messageBizId && !msgIds.includes(m.messageBizId)) msgIds.push(m.messageBizId);
-      const summaries = msgIds.length ? await client.mailMessageSummaries(msgIds) : { messageSummaries: [] };
+      const summaries = { messageSummaries: [] };
+      for (let mi = 0; mi < msgIds.length; mi += 20) {
+        const part = await client.mailMessageSummaries(msgIds.slice(mi, mi + 20));
+        summaries.messageSummaries.push(...(part.messageSummaries || []));
+      }
       const smap = {};
       for (const sm of summaries.messageSummaries || []) smap[sm.messageBizId] = sm;
       const threads = threadList.map(th => {
@@ -561,6 +565,32 @@ const server = http.createServer(async (req, res) => {
       const pick = s => ({ isRead: !!s.isRead, isSpam: !!s.isSpam, isArchived: !!s.isArchived, isDeleted: !!s.isDeleted });
       await client.updateMailThreadStatus(threadId, pick(body.old_status), pick(body.new_status));
       return json(res, 200, { ok: true, thread_id: threadId, status: pick(body.new_status) });
+    }
+    if (u.pathname === '/api/mail_send') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const split = v => (Array.isArray(v) ? v : String(v || '').split(/[;,]/)).map(x => typeof x === 'string' ? x.trim() : x).filter(Boolean);
+      const to = split(body.to), cc = split(body.cc), bcc = split(body.bcc);
+      if (!to.length) return json(res, 400, { error: 'to required' });
+      if (to.length + cc.length + bcc.length > 50) return json(res, 400, { error: 'too many recipients' });
+      const text = String(body.text !== undefined ? body.text : (body.bodyText !== undefined ? body.bodyText : (body.body || ''))).trim();
+      const htmlIn = body.html !== undefined ? String(body.html) : '';
+      if (!text && !htmlIn.trim()) return json(res, 400, { error: 'text or html required' });
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const html = htmlIn || '<div style="white-space:pre-wrap">' + esc(text).replace(/\n/g, '<br>') + '</div>';
+      const subject = String(body.subject || '').slice(0, 500);
+      const selfId = String(client.auth.userId || '');
+      const p = await client.pullUserProfile(selfId, { isSelf: true });
+      const from = { name: p.name || '', address: p.email || '', larkEntityType: 'USER',
+        larkEntityId: String(p.targetUserId || selfId), mailGroupType: 'CHAT_MAIL_GROUP' };
+      if (!from.address) return json(res, 500, { error: 'could not resolve own mail address' });
+      const out = await client.sendMailMessage({ from, to, cc, bcc, subject, bodyText: text, bodyHtml: html });
+      const changeLog = out.changeLog || {}; const sum = ((changeLog.change || {}).draftSendSummary || {}).meta || {};
+      return json(res, 200, { ok: true, thread_id: String(sum.threadBizId || ''), message_id: String(sum.messageBizId || ''),
+        label_ids: sum.labelIds || [], delivery_state: sum.deliveryState || '', send_state: sum.sendStateV2 || sum.sendState || '',
+        smtp_message_id: sum.smtpMessageId || '', change_id: String(changeLog.serverChangeId || ''), from: from.address, to: to.length });
     }
     if (u.pathname === '/api/mail_thread_meta') {
       if (!client) return json(res, 401, { error: 'no session' });

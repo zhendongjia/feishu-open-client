@@ -107,6 +107,7 @@ node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N]
 node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
 node demo/cli.cjs mail-read <messageId> [--full]
 node demo/cli.cjs mail-status <thread_id> <read|unread|delete|restore|archive|unarchive>
+node demo/cli.cjs mail-send <to> --subject S [--text T] [--cc A,B] [--bcc A,B] [--html HTML]
 node demo/cli.cjs contacts
 node demo/cli.cjs workbench
 node demo/cli.cjs bots [filter]

@@ -221,9 +221,20 @@
     <label>标签/文件夹: <select id="mailfolder" style="max-width:360px"></select></label>
     <label><input type="checkbox" id="mailunread"> 只看未读</label>
     <button id="mailrefresh">刷新</button>
+    <button id="mailcomposebtn">写邮件</button>
   </div>
   <div id="maillist" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto"></div>
   <div style="margin-top:8px"><button id="mailmore" style="display:none">加载更多</button> <button onclick="document.getElementById('maildlg').close()">关闭</button></div>
+</dialog>
+<dialog id="mailcomposedlg" style="max-width:640px;padding:12px">
+  <div style="margin-bottom:8px;font-weight:600">写邮件</div>
+  <label style="display:block;margin-bottom:6px">收件人 <input id="mailcto" style="width:70%" placeholder="a@example.com, b@example.com"></label>
+  <label style="display:block;margin-bottom:6px">抄送 <input id="mailccc" style="width:70%"></label>
+  <label style="display:block;margin-bottom:6px">密送 <input id="mailcbcc" style="width:70%"></label>
+  <label style="display:block;margin-bottom:6px">主题 <input id="mailcsubject" style="width:70%"></label>
+  <textarea id="mailcbody" rows="8" style="width:100%;box-sizing:border-box" placeholder="正文"></textarea>
+  <div style="margin-top:6px"><button id="mailcsend">发送</button> <span id="mailcmeta" style="color:#666"></span>
+    <button onclick="document.getElementById('mailcomposedlg').close()">取消</button></div>
 </dialog>
 <dialog id="maildetaildlg" style="max-width:800px;padding:12px">
   <div id="maildsubject" style="font-weight:600;margin-bottom:4px"></div>
@@ -620,6 +631,8 @@ $('#mailrefresh').onclick = () => loadMailList(true);
 $('#mailunread').onchange = () => loadMailList(true);
 $('#mailfolder').onchange = () => loadMailList(true);
 $('#mailmore').onclick = () => loadMailList(false);
+$('#mailcomposebtn').onclick = openMailCompose;
+$('#mailcsend').onclick = sendMailFromUI;
 $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
@@ -1692,6 +1705,24 @@ async function loadMailList(reset) {
     mailState.items.push(...(j.threads || [])); mailState.has_more = !!j.has_more; mailState.next_before = j.next_before || 0;
     renderMailList();
   } catch (e) { if (reset) $('#maillist').textContent = '邮件加载失败：' + e.message; }
+}
+function openMailCompose() {
+  $('#mailcmeta').textContent = '';
+  const d = $('#mailcomposedlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+async function sendMailFromUI() {
+  const to = $('#mailcto').value.trim(), cc = $('#mailccc').value.trim(), bcc = $('#mailcbcc').value.trim();
+  const subject = $('#mailcsubject').value.trim(), text = $('#mailcbody').value;
+  const meta = $('#mailcmeta');
+  if (!to) { meta.textContent = '请输入收件人'; return; }
+  if (!subject && !text.trim()) { meta.textContent = '请输入主题或正文'; return; }
+  const btn = $('#mailcsend'); btn.disabled = true; meta.textContent = '发送中…';
+  try {
+    const j = await post('/api/mail_send', { to, cc: cc || undefined, bcc: bcc || undefined, subject, text });
+    meta.textContent = '已发送：' + (j.message_id || '') + (j.send_state ? ' · ' + j.send_state : '');
+    await loadMailList(true);
+  } catch (e) { meta.textContent = '发送失败：' + e.message; }
+  finally { btn.disabled = false; }
 }
 function renderMailList() {
   const box = $('#maillist'); box.innerHTML = '';
