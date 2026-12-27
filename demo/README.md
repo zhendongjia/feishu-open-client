@@ -96,6 +96,9 @@ node demo/cli.cjs favorites [--count N]
 node demo/cli.cjs favorite <chatId> <messageId...> [--merge] | unfavorite <favoriteId...>
 node demo/cli.cjs todos [--count N]
 node demo/cli.cjs docs-history [--count N]
+node demo/cli.cjs mail-overview
+node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
+node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
 node demo/cli.cjs chat-info <chatId>
 node demo/cli.cjs chat-mute <chatId> on|off
 node demo/cli.cjs thread-messages <chatId> <threadId> | --message <messageId>
@@ -152,6 +155,10 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   `{docs, total, hasMore, nextTime}`; DocHistory fields url/docType/strDocType/title/docId/updateTime/
   openTime/... Verified 20 docs (total20, hasMore=false; WIKI17/SHEET2/DOCX1), all https; UI 云文档
   dialog renders links; CLI docs-history.
+- `GET /api/mail_overview`: 3605 labels/systemLabels 12 + userFolders 5 + unread map; 3667 sync status
+  (INBOX unread 822 threads, 913 messages). `GET /api/mail_list?label=INBOX&unread=1&limit=20&before=ms`:
+  3604 thread meta (page cursor OLDER_THAN) + one 3791 summary batch; no body fetched; verified 2-page
+  paging overlap 0. `GET /api/mail_count`. UI 邮箱 dialog + CLI mail-*.
 - `GET /api/chat_info?chat_id=`: Chat.description + announcement {content,updateTime,lastEditorId,
   docUrl,enableOpendoc}, readPosition,lastMessagePosition,ownerId,memberCount,chatMode. `/api/chats`
   adds description/has_announcement. Verified 164 chats: 120 has_announcement (18 non-empty text,

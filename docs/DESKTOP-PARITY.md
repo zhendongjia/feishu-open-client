@@ -12,7 +12,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | Module | State | Notes |
 |---|---|---|
 | 消息 | ✅ | chat list, full history, search, send, upload, media, reactions, threads |
-| 邮箱 | ⬜ | separate mail module; not started |
+| 邮箱 | 🟡 | read-only overview (12 labels/5 folders, unread INBOX 822 threads/913 msgs), paged thread list 3604+3791, 只读 dialog + CLI mail-*; body pane/send pending |
 | 日历 | 🟡 | API/CLI + full sync 2414; UI 日历 dialog + clickable event detail (attendees/status/organizer; 17/17 meeting_url via vchats, 9-char meetingNo); month view/create pending |
 | 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
 | 云文档 | 🟡 | recent docs history PULL_DOCS_HISTORY(14009): 20 docs (WIKI17/SHEET2/DOCX1), UI 云文档 dialog + links, CLI docs-history; drive tree/editing pending |

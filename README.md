@@ -87,6 +87,9 @@ The IM core loop works end-to-end against the authorized test account:
   `/api/todos`, header 任务 dialog, CLI `todos`; single page `has_more=true`, pagination unclear.
 - **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
   (WIKI17/SHEET2/DOCX1, https links); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
+- **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
+  `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
+  header 邮箱 dialog (labels/只看未读/加载更多), CLI `mail-overview|mail-list|mail-count`.
 - **Chat info + group announcement**: `/api/chat_info` (Chat.description + announcement content/
   updateTime/docUrl); chat list 📢 marker, chatTabs 会话信息 dialog, CLI `chat-info`. Verified
   164 chats: 120 announcements (18 with text, 7 descriptions); sample text announcement length 1172.

@@ -49,6 +49,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   favorites [--count N]
   todos [--count N]
   docs-history [--count N]
+  mail-overview
+  mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
+  mail-count [--label INBOX] [--folder ID] [--unread]
   chat-info <chatId>
   chat-mute <chatId> on|off
   favorite <chatId> <messageId...> [--merge]
@@ -172,6 +175,38 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`docs-history: ${j.count} / total ${j.total} has_more=${j.has_more}`);
     for (const d of j.docs || []) console.log(`${d.doc_type || '?'}  ${d.title || d.doc_id}  ${d.url}`);
+    return;
+  }
+  if (cmd === 'mail-overview') {
+    const j = await api('GET', '/api/mail_overview');
+    if (JSON_MODE) return out(j);
+    const u = j.unread_counts || {}, um = j.unread_messages || {};
+    console.log(`mail: unread threads INBOX=${u.INBOX || 0}, unread messages INBOX=${um.INBOX || 0}, labels=${(j.labels || []).length}, folders=${(j.folders || []).length}`);
+    for (const l of j.labels || []) console.log(`label ${l.id}  ${l.name}  total=${l.total_count} unread=${l.unread}`);
+    for (const f of j.folders || []) console.log(`folder ${f.id}  ${f.name}  unread=${f.unread}`);
+    return;
+  }
+  if (cmd === 'mail-list') {
+    const before = takeFlag('--before', ''); const label = takeFlag('--label', 'INBOX');
+    const folder = takeFlag('--folder', ''); const limit = takeFlag('--limit', '20');
+    const ui = rest.indexOf('--unread'); const unread = ui >= 0; if (unread) rest.splice(ui, 1);
+    let qs = 'limit=' + encodeURIComponent(limit) + '&unread=' + (unread ? 1 : 0);
+    if (folder) qs += '&folder=' + encodeURIComponent(folder); else qs += '&label=' + encodeURIComponent(label);
+    if (before) qs += '&before=' + encodeURIComponent(before);
+    const j = await api('GET', '/api/mail_list?' + qs);
+    if (JSON_MODE) return out(j);
+    console.log(`mail-list: ${j.count} has_more=${j.has_more} next_before=${j.next_before}`);
+    for (const t of j.threads || []) console.log(`${t.unread ? '●' : '○'} ${new Date(t.created_time || t.sort_timestamp).toLocaleString()}  ${(t.from && (t.from.name || t.from.address)) || '?'}  ${t.subject || '(no subject)'}  [msgs=${t.message_count} att=${t.attachment_count}]`);
+    return;
+  }
+  if (cmd === 'mail-count') {
+    const label = takeFlag('--label', 'INBOX'); const folder = takeFlag('--folder', '');
+    const ui = rest.indexOf('--unread'); const unread = ui >= 0; if (unread) rest.splice(ui, 1);
+    let qs = 'unread=' + (unread ? 1 : 0);
+    if (folder) qs += '&folder=' + encodeURIComponent(folder); else qs += '&label=' + encodeURIComponent(label);
+    const j = await api('GET', '/api/mail_count?' + qs);
+    if (JSON_MODE) return out(j);
+    console.log(`mail-count: ${j.count} (label=${j.label || '-'} folder=${j.folder || '-'} unread=${j.unread})`);
     return;
   }
   if (cmd === 'reaction-users') {

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-27",
+  "feature": "desktop 邮箱 module — read-only mailbox overview/list/count",
+  "protocols": {
+    "overview": "3605 mails.GetLabelListByUserRequest {} + 3667 mails.MailSyncStatusRequest {}",
+    "list": "3604 mails.GetMailThreadMetaV2Request {labelId/folderId,pageSize,isUnread,requestParams:{orderBy:'TIME_DESC',timestampOperator:'OLDER_THAN',timestamp}} + one 3791 mails.GetMailMessageSummaryRequest {messageBizIds[]}",
+    "count": "3716 mails.GetLabelThreadsCountRequest {labelId/folderId,isUnread}",
+    "auth_note": "ordinary desktop cookie + IM gateway headers sufficient; no MAIL_INIT_SYNC and no mail token needed"
+  },
+  "verified": {
+    "labels": 12, "folders": 5,
+    "unread_counts_INBOX": 822, "unread_messages_INBOX": 913,
+    "count_endpoint_INBOX_unread": 822,
+    "list_first_page": {"limit": 2, "has_more": true, "next_before": 1798278319410, "sample_subject_len": 26, "sample_from_name_len": 3, "sample_preview_len": 200, "sample_to": 2, "sample_cc": 2},
+    "pagination": "second page with before=next_before returned 2 older threads, overlap=0",
+    "unread_filter": "unread=1 all returned threads unread=true",
+    "summary_fields": "messageSummaries[].content from{name,address,...}/to/cc/subject/bodySummary; no bodyHtml/bodyPlaintext fetched"
+  },
+  "api": ["GET /api/mail_overview", "GET /api/mail_list?label=INBOX&unread=1&limit=20&before=ms", "GET /api/mail_count?label=INBOX&unread=1"],
+  "ui": "header 邮箱 button -> #maildlg: INBOX unread thread/message badge, labels 12 + user folders 5 picker, 只看未读, 20-row list, 加载更多 via next_before; shows subject/from/date/to/cc/attachment count/preview; list-only",
+  "cli": "mail-overview | mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS] | mail-count [--label] [--folder] [--unread]",
+  "failed_candidates": "3660 unread mail thread meta → 400 empty params; 3936 not found; 3810 shared mailbox → 400 no group-management permission; 3721 502",
+  "limitations": "read-only list/summary only; mail body endpoint not reviewed; INBOX total thread count ~12857 so paged; shouldColdStart=true but not needed for these calls",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

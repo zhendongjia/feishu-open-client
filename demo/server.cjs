@@ -266,6 +266,62 @@ const server = http.createServer(async (req, res) => {
           last_editor_id: String(d.announcement.lastEditorId || ''), doc_url: d.announcement.docUrl || '',
           enable_opendoc: !!d.announcement.enableOpendoc } : null });
     }
+    if (u.pathname === '/api/mail_overview') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const [labelsOut, status] = await Promise.all([client.mailLabelList(), client.mailSyncStatus().catch(() => ({}))]);
+      const ll = labelsOut.labelList || {};
+      const unread = labelsOut.mailUnreadCount || {};
+      const labels = (ll.systemLabels || []).map(l => ({ id: l.id, name: l.name, is_system: true,
+        total_count: Number(l.totalCount || 0), unread: Number(unread[l.id] || 0) }));
+      const folders = (ll.userFolders || []).map(f => ({ id: f.id, name: f.name,
+        parent_id: String(f.ParentID || f.parentId || ''), folder_type: f.folderType || '',
+        unread: Number(unread[f.id] || 0) }));
+      return json(res, 200, { labels, folders, unread_counts: unread,
+        unread_messages: status.mailMessageUnreadCount || {}, last_commit_id: status.lastCommitId || '',
+        should_cold_start: !!status.shouldColdStart });
+    }
+    if (u.pathname === '/api/mail_list') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const label = u.searchParams.get('label') || 'INBOX';
+      const folder = u.searchParams.get('folder') || '';
+      const unread = u.searchParams.get('unread') === '1' || u.searchParams.get('unread') === 'true';
+      const limit = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));
+      const before = u.searchParams.get('before') || null;
+      const out = await client.mailThreadMetas({ labelId: label, folderId: folder, pageSize: limit, isUnread: unread, before });
+      const threadList = out.threads || [];
+      const msgIds = [];
+      for (const th of threadList) for (const m of th.messages || []) if (m.messageBizId && !msgIds.includes(m.messageBizId)) msgIds.push(m.messageBizId);
+      const summaries = msgIds.length ? await client.mailMessageSummaries(msgIds) : { messageSummaries: [] };
+      const smap = {};
+      for (const sm of summaries.messageSummaries || []) smap[sm.messageBizId] = sm;
+      const threads = threadList.map(th => {
+        const msgs = [...(th.messages || [])].sort((a, b) => Number((a.createdTime || {}).value || a.createdTime || 0) - Number((b.createdTime || {}).value || b.createdTime || 0));
+        const mi = msgs[msgs.length - 1] || {};
+        const sm = smap[mi.messageBizId] || {};
+        const c = sm.content || {};
+        const f = c.from || {};
+        const labelIds = [...new Set(msgs.flatMap(m => m.labelIds || []))];
+        return { thread_id: String(th.threadBizId || ''), sort_timestamp: Number(th.sortTimestamp || 0),
+          created_time: Number((mi.createdTime || {}).value || mi.createdTime || 0),
+          message_count: msgs.length, message_id: String(mi.messageBizId || ''), unread: labelIds.includes('UNREAD'),
+          is_draft: msgs.some(m => !!m.isDraft), subject: c.subject || '(无主题)',
+          from: { name: f.name || f.displayName || '', address: f.address || '' },
+          to_count: (c.to || []).length, cc_count: (c.cc || []).length,
+          preview: String(c.bodySummary || '').slice(0, 500), attachment_count: (c.attachments || []).length,
+          label_ids: labelIds };
+      });
+      const lastTs = threadList.length ? Number(threadList[threadList.length - 1].sortTimestamp || 0) : 0;
+      return json(res, 200, { label, folder, unread, count: threads.length, has_more: !!out.hasMore,
+        next_before: out.hasMore ? lastTs : 0, threads });
+    }
+    if (u.pathname === '/api/mail_count') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const label = u.searchParams.get('label') || 'INBOX';
+      const folder = u.searchParams.get('folder') || '';
+      const unread = u.searchParams.get('unread') === '1' || u.searchParams.get('unread') === 'true';
+      const out = await client.mailThreadCount({ labelId: label, folderId: folder, isUnread: unread });
+      return json(res, 200, { label, folder, unread, count: Number(out.count || 0) });
+    }
     if (u.pathname === '/api/docs_history') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 30)));

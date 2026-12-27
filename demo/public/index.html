@@ -47,6 +47,7 @@
   <button id="meetbtn" title="桌面视频会议模块（来自日历）">会议</button>
   <button id="taskbtn" title="桌面任务模块">任务</button>
   <button id="docbtn" title="桌面云文档模块">云文档</button>
+  <button id="mailbtn" title="桌面邮箱模块">邮箱</button>
 </header>
 <div id="login">
   <h3>登录飞书</h3>
@@ -121,6 +122,17 @@
   <pre id="profileinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <button onclick="document.getElementById('profiledlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="maildlg" style="max-width:920px;padding:12px">
+  <div style="margin-bottom:8px">邮箱 <span id="mailbadge" style="color:#666;font-weight:normal"></span></div>
+  <div id="mailmeta" style="color:#666;margin-bottom:6px"></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+    <label>标签/文件夹: <select id="mailfolder" style="max-width:360px"></select></label>
+    <label><input type="checkbox" id="mailunread"> 只看未读</label>
+    <button id="mailrefresh">刷新</button>
+  </div>
+  <div id="maillist" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto"></div>
+  <div style="margin-top:8px"><button id="mailmore" style="display:none">加载更多</button> <button onclick="document.getElementById('maildlg').close()">关闭</button></div>
+</dialog>
 <dialog id="docsdlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">最近云文档</div>
   <div id="docsmeta" style="color:#666;margin-bottom:6px"></div>
@@ -172,6 +184,7 @@ let mentionChatIds = new Set();
 let mentionCounts = {};
 let botChatIds = new Set();
 let currentMemberList = [];
+let mailState = { kind: 'label', id: 'INBOX', unread: false, items: [], next_before: 0, has_more: false };
 const CHAT_FILTERS = [
   ['all', '全部'], ['unread', '未读'], ['mention', '@我'], ['p2p', '单聊'], ['group', '群组'],
   ['topic', '话题群'], ['meeting', '会议'], ['muted', '免打扰'], ['bot', '机器人'],
@@ -482,6 +495,11 @@ $('#calbtn').onclick = openCalendar;
 $('#meetbtn').onclick = openMeetings;
 $('#taskbtn').onclick = openTodos;
 $('#docbtn').onclick = openDocsHistory;
+$('#mailbtn').onclick = openMail;
+$('#mailrefresh').onclick = () => loadMailList(true);
+$('#mailunread').onchange = () => loadMailList(true);
+$('#mailfolder').onchange = () => loadMailList(true);
+$('#mailmore').onclick = () => loadMailList(false);
 $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
@@ -1032,6 +1050,57 @@ async function openChatInfo() {
       a.textContent = '打开公告文档'; $('#chatlink').appendChild(a);
     }
   } catch (e) { pre.textContent = '会话信息加载失败：' + e.message; }
+}
+async function openMail() {
+  const rep = $('#maildlg'); if (rep.showModal) rep.showModal(); else rep.setAttribute('open', '');
+  $('#mailbadge').textContent = '加载中…'; $('#mailmeta').textContent = ''; $('#maillist').textContent = '加载中…';
+  try {
+    const ov = await api('/api/mail_overview');
+    const labels = ov.labels || [], folders = ov.folders || [];
+    $('#mailbadge').textContent = '未读线程 ' + ((ov.unread_counts || {}).INBOX ?? '-') + ' · 未读邮件 ' + ((ov.unread_messages || {}).INBOX ?? '-');
+    $('#mailmeta').textContent = '系统标签 ' + labels.length + ' · 用户文件夹 ' + folders.length;
+    const sel = $('#mailfolder'); sel.innerHTML = '';
+    for (const l of labels) { const o = document.createElement('option'); o.value = 'label:' + l.id;
+      o.textContent = l.name + (l.unread ? ' (' + l.unread + ')' : '') + ' · ' + l.total_count; sel.appendChild(o); }
+    for (const f of folders) { const o = document.createElement('option'); o.value = 'folder:' + f.id;
+      o.textContent = '📁 ' + f.name + (f.unread ? ' (' + f.unread + ')' : ''); sel.appendChild(o); }
+    const inboxOpt = [...sel.options].find(o => o.value === 'label:INBOX');
+    if (inboxOpt) sel.value = 'label:INBOX'; else if (sel.options.length) sel.selectedIndex = 0;
+    $('#mailunread').checked = false;
+    await loadMailList(true);
+  } catch (e) { $('#mailbadge').textContent = ''; $('#maillist').textContent = '邮箱加载失败：' + e.message; }
+}
+async function loadMailList(reset) {
+  const val = $('#mailfolder').value || 'label:INBOX';
+  const idx = val.indexOf(':'); const kind = val.slice(0, idx), id = val.slice(idx + 1); const unread = $('#mailunread').checked;
+  if (reset) { mailState = { kind, id, unread, items: [], next_before: 0, has_more: false }; $('#maillist').innerHTML = '<div>加载中…</div>'; }
+  try {
+    let qs = (kind === 'folder' ? 'folder=' : 'label=') + encodeURIComponent(id) + '&unread=' + (unread ? 1 : 0) + '&limit=20';
+    if (!reset && mailState.next_before) qs += '&before=' + encodeURIComponent(mailState.next_before);
+    const j = await api('/api/mail_list?' + qs);
+    if (reset) mailState.items = [];
+    mailState.items.push(...(j.threads || [])); mailState.has_more = !!j.has_more; mailState.next_before = j.next_before || 0;
+    renderMailList();
+  } catch (e) { if (reset) $('#maillist').textContent = '邮件加载失败：' + e.message; }
+}
+function renderMailList() {
+  const box = $('#maillist'); box.innerHTML = '';
+  if (!mailState.items.length) { box.textContent = '没有邮件'; $('#mailmore').style.display = 'none'; return; }
+  for (const t of mailState.items) {
+    const div = document.createElement('div');
+    div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px' + (t.unread ? ';border-left:4px solid #1f6feb;background:#f7faff' : '');
+    div.title = t.thread_id || '';
+    const top = document.createElement('div'); top.style.cssText = 'font-weight:600';
+    top.textContent = (t.unread ? '● ' : '') + (t.subject || '(无主题)');
+    const from = document.createElement('div'); from.style.cssText = 'font-size:12px;color:#555';
+    from.textContent = ((t.from && (t.from.name || t.from.address)) || '(未知发件人)') + (t.from && t.from.address ? ' <' + t.from.address + '>' : '') + ' · ' + new Date(t.created_time || t.sort_timestamp).toLocaleString();
+    const meta = document.createElement('div'); meta.style.cssText = 'font-size:12px;color:#888';
+    meta.textContent = '收件人 ' + t.to_count + ' · 抄送 ' + t.cc_count + (t.attachment_count ? ' · 附件 ' + t.attachment_count : '') + ' · 消息 ' + t.message_count + (t.is_draft ? ' · 草稿' : '');
+    const pv = document.createElement('div'); pv.style.cssText = 'font-size:12px;color:#444';
+    pv.textContent = String(t.preview || '').replace(/\s+/g, ' ').slice(0, 240);
+    div.appendChild(top); div.appendChild(from); div.appendChild(meta); div.appendChild(pv); box.appendChild(div);
+  }
+  $('#mailmore').style.display = mailState.has_more ? '' : 'none';
 }
 async function openDocsHistory() {
   const box = $('#docslist'); box.textContent = '加载中…'; $('#docsmeta').textContent = '';

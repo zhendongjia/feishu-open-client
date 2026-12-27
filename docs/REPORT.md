@@ -742,3 +742,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第64轮：保存消息为云文档。DERIVE_MESSAGE_TO_DOC(900045) messages.DeriveMessagesToDocRequest{userTimeZone:Asia/Shanghai,chatId,messageIds} → docUrl(59字https roborock), documentToken(27), deriveMessageIds1, restricted0。新增 Multipipe deriveMessagesToDoc、POST /api/derive_doc、UI NORMAL消息「存文档」按钮(confirm→#doclinkdlg link)、CLI derive-doc。空body→400未建额外文档；没有找到doc删除命令，已创建1条self测试文档保留。14测试+语法OK；evidence derive-doc-success.json。
 
+
+第65轮：邮箱只读模块。mail-scout 找到：3605 labels12/folders5 unread INBOX822线程、3667 unread邮件913、3604 thread meta+3791摘要、3716 count。实测 /api/mail_overview 正常、mail_count 822、mail_list limit2 first has_more true next 1798278319410；before分页2条 overlap0；unread=1全unread。字段: subject26,fromName3,preview200,to2,cc2。新增 Multipipe mail*、/api/mail_overview|mail_list|mail_count、header 邮箱 dialog（标签/文件夹select、只看未读、加载更多）、CLI mail-overview/mail-list/mail-count。14测试+语法OK；evidence mail-readonly-success.json；parity 邮箱⬜→🟡。
+

@@ -258,6 +258,24 @@ class MultipipeClient {
       userTimeZone: String(userTimeZone || 'Asia/Shanghai'), chatId: String(chatId), messageIds: (messageIds || []).map(String),
     });
   }
+
+  async mailLabelList() { return await this.call(3605, 'mails.GetLabelListByUserRequest', {}); }
+  async mailSyncStatus() { return await this.call(3667, 'mails.MailSyncStatusRequest', {}); }
+  async mailThreadMetas({ labelId = 'INBOX', folderId = '', pageSize = 20, isUnread = false, before = null } = {}) {
+    const req = { pageSize: Number(pageSize) || 20, requestParams: { orderBy: 'TIME_DESC' } };
+    if (folderId) req.folderId = String(folderId); else req.labelId = String(labelId || 'INBOX');
+    if (isUnread) req.isUnread = true;
+    if (before) { req.requestParams.timestampOperator = 'OLDER_THAN'; req.requestParams.timestamp = String(before); }
+    return await this.call(3604, 'mails.GetMailThreadMetaV2Request', req);
+  }
+  async mailMessageSummaries(messageBizIds) {
+    return await this.call(3791, 'mails.GetMailMessageSummaryRequest', { messageBizIds: (messageBizIds || []).map(String) });
+  }
+  async mailThreadCount({ labelId = 'INBOX', folderId = '', isUnread = false } = {}) {
+    const req = { isUnread: !!isUnread };
+    if (folderId) req.folderId = String(folderId); else req.labelId = String(labelId || 'INBOX');
+    return await this.call(3716, 'mails.GetLabelThreadsCountRequest', req);
+  }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }
