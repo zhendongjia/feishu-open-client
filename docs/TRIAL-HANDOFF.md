@@ -36,5 +36,5 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - **Service desk detail**: `13008 PullOncallsByIDs` via `/api/oncall_detail?id=`, enriched `/api/oncalls`, 工作台 `#oncalldlg`, CLI oncall-detail; UI smoke 62.
 - **Instant meeting create**: 2205 CREATE_VIDEO_CHAT self-only MEET + 2315 FORCE_LEAVE (history MEETING_END); `/api/vchat_create|vchat_leave`, UI `#newmeetbtn/#newmeetleavebtn`, CLI `vchat-create|vchat-leave`; UI smoke 62. Two self-test history entries remain.
 - **TRASH permanent empty solved**: 3507 `multiThreadsPermanentlyDelete` with `isFromRpc:true` + all messageBizIds; `/api/mail_empty_trash`, UI 清空已删除, CLI `mail-empty-trash`; TRASH now 0 (13 self-test mails permanently deleted).
-- Calendar description fixed via 1002006; cloud doc body reads via client_vars, tables show `[表格]` (cell blocks not in block_map).
+- Calendar description fixed via 1002006; cloud doc body reads via client_vars mode=7; 46/46 tables now rendered as Markdown from table_cell blocks.
 - Task title edit works via 1050032; 1050100 still blocked. 81 completed todos preserved.

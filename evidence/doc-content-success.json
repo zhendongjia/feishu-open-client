@@ -15,5 +15,7 @@
     "ui_smoke": "59 passed, 0 failed; new checks: cloud doc content via client_vars, cloud doc content modal loaded"
   },
   "limitations": "table cell content is not available via client_vars block_map — tables rendered as [表格]; document editing not implemented in this step. No document content copied to evidence/repo; only lengths/counts recorded.",
-  "cleanup": "read-only document access only; no documents modified; old webcontent-docx-content-probe.json marked superseded (its claim body API blocked was due to wrong query param)"
+  "cleanup": "read-only document access only; no documents modified; old webcontent-docx-content-probe.json marked superseded (its claim body API blocked was due to wrong query param)",
+  "superseded_by": "doc-table-content-success.json",
+  "correction": "client_vars mode=1 omits table_cell; mode=7 includes them: 10 pages/2330 blocks incl. 648 table_cell → 34123 chars; 46/46 tables reconstructed as Markdown."
 }

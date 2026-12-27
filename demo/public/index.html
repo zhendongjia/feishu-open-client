@@ -1949,7 +1949,7 @@ async function openDocContent(token, title) {
     const j = await api('/api/doc_content?token=' + encodeURIComponent(token) + '&max_pages=20');
     $('#docctitle').textContent = j.title || title || token;
     $('#doccmeta').textContent = 'block ' + j.block_count + ' · ' + j.pages + ' 页 · ' + j.length + ' 字符 · '
-      + (j.complete ? '完整' : '部分') + (j.resolved_from ? ' · ' + j.resolved_from : '') + (j.table_count ? ' · 表格 ' + j.table_count + ' 个（表格内容未展开）' : '');
+      + (j.complete ? '完整' : '部分') + (j.resolved_from ? ' · ' + j.resolved_from : '') + (j.table_count ? ' · 表格 ' + j.table_count + ' 个（已展开为 Markdown 表格）' : '');
     $('#doccbody').textContent = j.text || '（正文为空）';
   } catch (e) { $('#doccmeta').textContent = '正文加载失败：' + e.message; }
 }

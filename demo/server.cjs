@@ -783,14 +783,14 @@ const server = http.createServer(async (req, res) => {
       const maxPages = Math.max(1, Math.min(30, Number(u.searchParams.get('max_pages') || 20)));
       let token = input, resolvedFrom = '', first = null;
       try {
-        first = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=1&limit=239');
+        first = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=7&limit=239');
       } catch (e1) {
         try {
           const mm = await webGetJson('/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=' + encodeURIComponent(input));
           const node = (mm.data || {})[input];
           if (!node || !node.obj_token) return json(res, 404, { error: 'doc not found or not docx' });
           token = String(node.obj_token); resolvedFrom = 'wiki_token';
-          first = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=1&limit=239');
+          first = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=7&limit=239');
         } catch (e2) {
           return json(res, 404, { error: 'doc content unavailable: ' + e1.message.slice(0, 120) });
         }
@@ -800,7 +800,7 @@ const server = http.createServer(async (req, res) => {
       let pd = first.data || {}; ingest(pd);
       let pages = 1, cursor = pd.cursor || '', hasMore = !!pd.has_more;
       while (hasMore && pages < maxPages && cursor) {
-        const j = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=1&limit=239&cursor=' + encodeURIComponent(cursor));
+        const j = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=7&limit=239&cursor=' + encodeURIComponent(cursor));
         const d2 = j.data || {}; ingest(d2); pages++;
         hasMore = !!d2.has_more; const next = d2.cursor || '';
         if (!next || next === cursor) { hasMore = false; break; }
@@ -811,6 +811,28 @@ const server = http.createServer(async (req, res) => {
       const pageBlock = Object.values(blockMap).find(b => (b.data || {}).type === 'page');
       const title = pageBlock ? btext(pageBlock).trim() : '';
       const lines = [], types = {}, seen = new Set();
+      const renderTable = (d) => {
+        const rows = d.rows_id || [], cols = d.columns_id || [];
+        if (!rows.length || !cols.length) return ['[表格]'];
+        const matrix = [];
+        for (const row of rows) {
+          const cells = [];
+          for (const col of cols) {
+            const ce = (d.cell_set || {})[row + col] || (d.cell_set || {})['row' + row + 'col' + col];
+            let txt = '';
+            const rec = id => { if (!id || seen.has(id)) return; seen.add(id); const b = blockMap[id]; if (!b) return;
+              types[(b.data || {}).type || ''] = (types[(b.data || {}).type || ''] || 0) + 1;
+              const x = btext(b).trim(); if (x) txt += (txt ? ' ' : '') + x;
+              for (const c of (b.data && b.data.children) || []) rec(c); };
+            if (ce && ce.block_id) rec(ce.block_id);
+            cells.push(String(txt).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim());
+          }
+          matrix.push(cells);
+        }
+        const out = ['| ' + matrix[0].join(' | ') + ' |', '| ' + cols.map(() => '---').join(' | ') + ' |'];
+        for (let i = 1; i < matrix.length; i++) out.push('| ' + matrix[i].join(' | ') + ' |');
+        return out;
+       };
       const walk = (id, depth) => {
         if (!id || seen.has(id)) return; seen.add(id);
         const b = blockMap[id]; if (!b) return;
@@ -821,7 +843,7 @@ const server = http.createServer(async (req, res) => {
         else if (ty === 'bullet') lines.push('  '.repeat(depth) + '- ' + t);
         else if (ty === 'ordered') lines.push('  '.repeat(depth) + '1. ' + t);
         else if (ty === 'divider') lines.push('---');
-        else if (ty === 'table') lines.push('  '.repeat(depth) + '[表格]');
+        else if (ty === 'table') for (const l of renderTable(d)) lines.push('  '.repeat(depth) + l);
         else if (ty === 'image') lines.push('  '.repeat(depth) + '[图片]');
         else if (ty === 'file') lines.push('  '.repeat(depth) + '[文件]');
         else if (t) lines.push('  '.repeat(depth) + t);
@@ -829,10 +851,12 @@ const server = http.createServer(async (req, res) => {
       };
       for (const c of (pageBlock && pageBlock.data && pageBlock.data.children) || []) walk(c, 0);
       const text = lines.join('\n');
+      const allTypes = {};
+      for (const b of Object.values(blockMap)) { const ty = ((b.data || {}).type) || ''; allTypes[ty] = (allTypes[ty] || 0) + 1; }
       return json(res, 200, { ok: true, token, requested_token: input, resolved_from: resolvedFrom, title, text,
         length: text.length, block_count: Object.keys(blockMap).length, visited: seen.size, sequence_count: blockSeq.length,
-        block_types: types, table_count: types.table || 0, pages, complete: !hasMore && pages < maxPages,
-        note: 'table cells are not present in client_vars block_map; tables are shown as [表格]' });
+        block_types: allTypes, table_count: allTypes.table || 0, pages, complete: !hasMore && pages < maxPages,
+        note: 'client_vars mode=7 includes table_cell blocks; tables are rendered as markdown tables' });
     }
     if (u.pathname === '/api/todos') {
       if (!client) return json(res, 401, { error: 'no session' });

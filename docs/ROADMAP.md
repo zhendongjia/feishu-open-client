@@ -321,3 +321,5 @@
 - 第129轮: 即时会议 join URL via 89301 GetMeetingURLInfo；/api/vchat_create 返回 meeting_url；UI #newmeetjoinurl；CLI；evidence vchat-meeting-url-success.json。
 
 - 第130轮: 发布 v0.1.0-alpha.16（即时会议 join URL via 89301）；evidence release-alpha16-success.json。
+
+- 第131轮: 云文档表格展开（client_vars mode=7 含 table_cell；46/46 表格→Markdown；10页2330 blocks/34123 chars）；evidence doc-table-content-success.json。

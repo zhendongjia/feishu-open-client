@@ -105,12 +105,13 @@ The IM core loop works end-to-end against the authorized test account:
   (20/20); **webcontent wiki directory tree**: my_library + `/wiki/v2/space/get` → **7 knowledge
   bases / 92 roots / 92 nodes** via `wiki/v2/tree/get_info`; `/api/docs_tree`, dialog auto-loads
   grouped clickable tree, CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
-  **Doc content**: `/space/api/docx/pages/client_vars?id=<obj_token>&mode=1&limit=239&cursor=...`
-  — the query param is **`id`** (not token); response `data.block_map` + `block_sequence` (sample wiki doc:
-  5 pages, 1019 blocks → 903 lines, 26232 chars). `/api/doc_content?token=` accepts obj_token or wiki token
-  (wiki token resolved via `/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=`); recursive extraction renders
-  heading/bullet/ordered/text; tables show `[表格]` (46 in sample; cell blocks are not in block_map). UI docs
-  list 查看正文 → `#doccontentdlg`; CLI `doc-content`; UI smoke 62. One my_library sheet copy was set to
+  **Doc content**: `/space/api/docx/pages/client_vars?id=<obj_token>&mode=7&limit=239&cursor=...`
+  — the query param is **`id`** (not token); use **`mode=7`** to include `table_cell` blocks (mode=1 omits them;
+  sample wiki doc: 10 pages, 2330 blocks incl. 648 `table_cell` → 34123 chars). `/api/doc_content?token=` accepts
+  obj_token or wiki token (wiki token resolved via `/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=`); recursive
+  extraction renders heading/bullet/ordered/text, and **46/46 tables as Markdown** from rows_id × columns_id →
+  cell_set.block_id → cell child text (all 46 non-empty; 214 rows). UI docs list 查看正文 → `#doccontentdlg`;
+  CLI `doc-content`; UI smoke 62. One my_library sheet copy was set to
   **L2 - 内部** via `POST /space/api/sec_label/update/v2/` (form-urlencoded; labels from
   `/space/api/sec_label/visible/`); desktop global search shows its 知识问答 content. Links still open docs.
   Search QA command `knowledge_ai.v1.GetSearchDoubaoAnswer` (50807) exists in search.asar but

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud doc tables rendered as markdown via client_vars mode=7 table_cell blocks",
+  "finding": "client_vars mode=1 omits table_cell blocks. mode=7 returns them: for sample wiki doc DNF… 10 pages / 2330 blocks including table_cell 648 (46 tables). table block has rows_id, columns_id (strings already start with `row`/`col`), cell_set keys rowId+colId → {merge_info, block_id}; cell block children hold text blocks.",
+  "extraction": "for each table: iterate rows_id × columns_id, cell_set[row+col].block_id → recurse children text → markdown table rows with header separator; mark cell blocks/descendants as seen. Recursive page traversal visits remaining blocks; block_types now counted over full block_map.",
+  "sample": "wiki 2026-12-10 (DNF…): pages 10, blocks 2330, visited 2329 (page excluded), length 34123 chars, tables 46, table_cell 648, text 903; complete true. 46/46 tables have non-empty text; 214 rows reconstructed.",
+  "api": "GET /api/doc_content?token=… now uses client_vars mode=7 for first and cursor pages; returns block_count 2330, block_types with table_cell 648, table_count 46, and markdown table text; note updated.",
+  "ui": "doc dialog #doccontentdlg displays markdown tables (same text); #doccmeta note now '表格 N 个（已展开为 Markdown 表格）'.",
+  "cli": "doc-content 2026-12-10 blocks=2330 pages=10 chars=34123 complete=true; text includes markdown tables.",
+  "verified": {
+    "api": "status 200 ok true; block_types {table_cell:648,table:46,text:903,bullet:453,heading2:89,ordered:113,divider:72,page:1,view:1,file:1,image:3}",
+    "ui_smoke": "62/62 passed after mode=7 change (cloud doc content check len>1000/modal loaded still pass); no new check added",
+    "table_md": "text contains '| ... |' header, '| --- |' and row lines; no content copied into repo"
+  },
+  "limitations": "merged-cell span metadata (merge_info) not specially applied during markdown rendering (raw grid cells are emitted); content remains read-only. Old doc-content-success.json numbers (mode=1, 5 pages/1019) superseded by this mode=7 result."
+}
