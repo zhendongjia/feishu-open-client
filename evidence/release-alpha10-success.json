@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.10",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.10",
+  "is_prerelease": true,
+  "target_commit": "0cffe05b6e22544b6286cd090159354bd9f4f940",
+  "commits_since_alpha9": 23,
+  "ci": {"run": "52074766832", "status": "completed", "conclusion": "success", "headSha": "0cffe05b6e22544b6286cd090159354bd9f4f940", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52074766832"},
+  "secret_scan": {"files": 172, "binarySkipped": 2, "trackedSensitive": 0, "historySensitive": 0, "findings": 0, "result": "PASS"},
+  "highlights": [
+    "calendar event create/update/delete + all-day (UI/API/CLI)",
+    "calendar RSVP 1020002 ACCEPT/TENTATIVE/DECLINE with add_self_attendee + UI",
+    "calendar create 1001004 / delete 1001005 / move 1010044 (uid=uniqueKey, writable dest) + UI move",
+    "mail status 3505: read/unread/delete/restore/archive; API/UI/CLI + 3662 thread_meta",
+    "tombstone filter: all=1 active 2083/raw 2467; isDeleted calendar filter",
+    "UI smoke 44; smaller-chat selection + list race guards; CUA official UI mail send verified (client send still blocked)"
+  ],
+  "verification": {"offline_tests": 14, "ui_smoke": "44/44", "notes_file": ".tools/feishu-recon/release-alpha10-notes.md"},
+  "readme_latest_link_updated": true
+}

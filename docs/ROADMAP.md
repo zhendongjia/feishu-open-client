@@ -279,3 +279,5 @@
 - 第108轮: 日历新建1001004/删除1001005/移动1010044（uid=uniqueKey, writable dest）；API/CLI + tombstone filter（active2083/raw2467）；UI smoke 选小chat 后41/41。
 
 - 第109轮: 日历详情加 #calmovepick/移动 UI；UI smoke 44（+3 move checks）；evidence calendar-move-ui-success.json。
+
+- 第110轮: 发布 v0.1.0-alpha.10（target 0cffe05，CI 52074766832 success，23 commits since alpha.9）；README latest link + evidence release-alpha10-success.json。

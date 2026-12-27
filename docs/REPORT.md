@@ -878,3 +878,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第109轮：日历移动UI。详情新增 #calmove 区域：从 /api/calendars 填充 #calmovepick（排除当前日历），点击 移动 → moveCalendarEvent() → /api/calendar_event_move → #calmovemeta 已移动 + 清月缓存。UI smoke 加3项：API 建 OWNER test calendar+event→show detail→等选项→选dest→click→dest list有event→删事件+日历→calendars 不含→cleanup；44/44 passed。docs 41→44，README/TRIAL/parity 更新；evidence calendar-move-ui-success.json + ui-smoke-success updated。有 transient gateway400 1000050 出现但流程重试通过。
 
+
+第110轮：发布 v0.1.0-alpha.10。target 0cffe05 (README latest link commit); CI 52074766832 success; compare alpha.9...alpha.10 = 23 commits; release notes .tools/release-alpha10-notes.md; evidence release-alpha10-success.json; secret-scan 172 files PASS; UI smoke44; highlights: calendar writes/RSVP/move/create-delete, mail status archive/restore/CLI, tombstone filter.
+
