@@ -271,6 +271,11 @@ class MultipipeClient {
   async mailMessageSummaries(messageBizIds) {
     return await this.call(3791, 'mails.GetMailMessageSummaryRequest', { messageBizIds: (messageBizIds || []).map(String) });
   }
+  async updateMailThreadStatus(threadBizId, oldStatus, newStatus) {
+    return await this.call(3505, 'mails.UpdateMailStatusRequest', {
+      threadBizId: String(threadBizId || ''), oldStatus, newStatus, enforceFsm: true,
+    });
+  }
   async mailThreadCount({ labelId = 'INBOX', folderId = '', isUnread = false } = {}) {
     const req = { isUnread: !!isUnread };
     if (folderId) req.folderId = String(folderId); else req.labelId = String(labelId || 'INBOX');

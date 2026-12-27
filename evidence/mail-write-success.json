@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-27",
+  "feature": "mail write: mark read/unread + move to trash (3505), plus CUA-verified self email send",
+  "protocol": {
+    "update_status": "mails.UpdateMailStatusRequest via cmd 3505: {threadBizId, oldStatus, newStatus, enforceFsm:true}",
+    "entity_id_rule": "sending both messageBizId and threadBizId → error 'entity_id: multiple values'; threadBizId only works",
+    "mail_status": "MailStatus {isRead,isSpam,isArchived,isDeleted}; derived from thread message labelIds: isRead=!UNREAD, isSpam=SPAM, isArchived=ARCHIVED, isDeleted=TRASH",
+    "delete": "newStatus.isDeleted=true → thread labels become [UNREAD,TRASH,IMPORTANT,SENT] (leaves INBOX/SENT)",
+    "restore": "newStatus.isDeleted=false → back INBOX with labels [UNREAD,SENT,IMPORTANT,INBOX]",
+    "read_toggle": "newStatus.isRead=true → list unread=false; isRead=false → unread=true"
+  },
+  "api": {
+    "endpoint": "POST /api/mail_status {thread_id, old_status, new_status}",
+    "mail_list": "each thread now includes status derived from label_ids",
+    "helper": "MultipipeClient.updateMailThreadStatus(threadBizId, oldStatus, newStatus)"
+  },
+  "ui": {
+    "mail_list_actions": "每封邮件底部：标为已读/标为未读 + 删除（confirm → 移到已删除），after success reload list",
+    "ui_smoke": "28/28 passed incl mail row actions present",
+    "cua_send": "Feishu desktop 邮箱 → 写邮件 → recipient self (from account email) → subject 'Feishu Open Client 邮件 UI 自测（可删）' → body test line → 发送 → toast '发送成功 查看邮件 撤销(19秒)'",
+    "cua_send_verified": "3604 lists found thread 489063de-3827-415d-ae37-30e7bb40bbd3 in INBOX and SENT with from self and preview len 40",
+    "cleanup": "after 3505 delete→restore→read→unread→delete, UI 已删除 showed only the one test mail; clicked 清空全部 → 确认 清空 → toast 已清空 and '已删除中没有邮件'; TRASH count 0; INBOX/SENT top10 no test thread"
+  },
+  "not_implemented": "mail compose/send is still not in the demo client: 3510 CREATE_OUTGOING_MAIL still returns command not found on /im/gateway (even with X-Source:web). Sending was verified via the official desktop UI only (CUA).",
+  "verification": {
+    "api_e2e": ["trash isDeleted true → restore → INBOX isRead false unread true → isRead true unread false → isRead false unread true → isDeleted true → inInbox false, inTrash true"],
+    "ui_smoke": "28 passed, 0 failed",
+    "tests": "14 offline tests + syntax checks"
+  },
+  "leftovers": "no test mail (trash emptied); no code-generated mail; calendar/todo untouched"
+}

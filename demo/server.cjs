@@ -125,6 +125,10 @@ function bitableCellText(v) {
   }
   return String(v);
 }
+function mailStatusFromLabels(labelIds) {
+  const ls = labelIds || [];
+  return { isRead: !ls.includes('UNREAD'), isSpam: ls.includes('SPAM'), isArchived: ls.includes('ARCHIVED'), isDeleted: ls.includes('TRASH') };
+}
 function mailHtmlToText(html) {
   if (typeof html !== 'string' || !html) return '';
   const ent = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, e) => {
@@ -532,11 +536,23 @@ const server = http.createServer(async (req, res) => {
           from: { name: f.name || f.displayName || '', address: f.address || '' },
           to_count: (c.to || []).length, cc_count: (c.cc || []).length,
           preview: String(c.bodySummary || '').slice(0, 500), attachment_count: (c.attachments || []).length,
-          label_ids: labelIds };
+          label_ids: labelIds, status: mailStatusFromLabels(labelIds) };
       });
       const lastTs = threadList.length ? Number(threadList[threadList.length - 1].sortTimestamp || 0) : 0;
       return json(res, 200, { label, folder, unread, count: threads.length, has_more: !!out.hasMore,
         next_before: out.hasMore ? lastTs : 0, threads });
+    }
+    if (u.pathname === '/api/mail_status') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const threadId = String(body.thread_id || '');
+      if (!threadId) return json(res, 400, { error: 'thread_id required' });
+      if (!body.old_status || !body.new_status) return json(res, 400, { error: 'old_status and new_status required' });
+      const pick = s => ({ isRead: !!s.isRead, isSpam: !!s.isSpam, isArchived: !!s.isArchived, isDeleted: !!s.isDeleted });
+      await client.updateMailThreadStatus(threadId, pick(body.old_status), pick(body.new_status));
+      return json(res, 200, { ok: true, thread_id: threadId, status: pick(body.new_status) });
     }
     if (u.pathname === '/api/mail_count') {
       if (!client) return json(res, 401, { error: 'no session' });

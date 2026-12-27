@@ -257,3 +257,5 @@
 - 第97轮: InputTask.source MESSENGER 被强制 TODO；GetTaskCenter 1050400 返回 7 containers/8 views；evidence todo-edit-source-probe.json。
 
 - 第98轮: 任务编辑最后一轮 probe（1050100 拒 DOCX、task center 无 items）→ blocked；evidence todo-edit-blocked-followup.json。
+
+- 第99轮: 邮件状态写 3505（threadBizId only; old/new MailStatus from labels）→ /api/mail_status + UI 标为已读/未读/删除；CUA 官方UI自寄邮件成功并已清空已删除；UI smoke28；evidence mail-write-success.json。

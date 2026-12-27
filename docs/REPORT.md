@@ -845,3 +845,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第98轮：任务编辑最后一轮 probe：1) 1050100 对现有 COMPLETED DOCX任务也 500 'cannot update todo, source DOCX is not allowed'（未修改，summaryOriginal=true，list81不变）；2) 1050400 GetTaskCenter dataCategories[1..4] → taskContainerSections1、items undefined，无 task items（task center不是任务列表）。加上之前1050032 TODO_RICH_SUMMARY只能在1050007可见、创建TODO不在DEFAULT、InputTask.source被强制TODO、1050103 ops500 → 任务编辑当前无可见可发布路径。证据 todo-edit-blocked-followup.json；无代码变更；cleanup session。
 
+
+第99轮：恢复写功能，用户新授权允许用本人账号做任何不影响他人的事。1) CUA 用官方桌面 邮箱→写邮件 成功发一封给自己（主题 Feishu Open Client 邮件 UI 自测（可删）），toast 发送成功；3604 在 INBOX+SENT 都找到（thread 489063de）。2) 找到邮件状态写协议 3505 mails.UpdateMailStatusRequest：threadBizId only（同时message+thread → entity_id multiple values），old/new MailStatus{isRead,isSpam,isArchived,isDeleted} 从 labelIds 推（UNREAD/SPAM/ARCHIVED/TRASH）。3) 实现 multipipe.updateMailThreadStatus、server mail_list status + POST /api/mail_status、UI 每封邮件 标为已读/未读 + 删除；API E2E 全通（TRASH→restore INBOX→isRead true/unread false→isRead false/unread true→delete→TRASH）。4) 升级 UI smoke 28/28（mail row actions present）。5) CUA 已删除→清空全部→已清空，TRASH count0；无测试邮件残留。evidence mail-write-success.json；文档更新。注：demo 自己发信仍未实现（3510 gateway command not found），CUA 仅验证官方 UI。
+

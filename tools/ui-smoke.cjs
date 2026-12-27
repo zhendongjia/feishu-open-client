@@ -144,6 +144,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await closeDialog('#docsdlg');
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
   ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));
+  ok('mail row actions present', await evalVal("(()=>{const bs=[...document.querySelectorAll('#maillist > div button')];return bs.some(b=>/标为已读|标为未读/.test(b.textContent))&&bs.some(b=>b.textContent==='删除');})()"));
   await click('#maillist > div');
   await waitFor("document.querySelector('#maildetaildlg').open && document.querySelector('#maildbody').textContent.length > 0 && !document.querySelector('#maildbody').textContent.includes('加载正文中')", 30000);
   const mailBodyState = await evalVal("document.querySelector('#maildbody').textContent");

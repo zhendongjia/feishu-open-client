@@ -110,11 +110,17 @@ The IM core loop works end-to-end against the authorized test account:
   conversation links use `ahalet://doubao-chat/feishu-main/...`). Web HTTP transport still blocked:
   `.doubao.com/passport_access_token` doesn't decrypt and `www.doubao.com/feishu-main` is an
   anonymous shell. No Doubao chat content recorded.
-- **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
+- **邮箱 module (read + status writes)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`) is capped at 1000 chars; local HTML→text
   adds full 1938-char body (`body_text_full`; 29085 HTML never injected), header 邮箱 dialog
   (labels/只看未读/加载更多, click → detail → 展开全文), CLI `mail-overview|mail-list|mail-count|mail-read [--full]`.
+  Write: `3505 mails.UpdateMailStatusRequest` with **threadBizId only** (sending both messageBizId+threadBizId
+  → entity_id multiple values) and old/new `MailStatus{isRead,isSpam,isArchived,isDeleted}` derived from labels
+  (`UNREAD` / `SPAM` / `ARCHIVED` / `TRASH`). `POST /api/mail_status {thread_id,old_status,new_status}`; mail rows
+  get 标为已读/未读 + 删除. Verified delete→TRASH, restore→INBOX, read/unread toggle, delete again, Empty Trash.
+  CUA also sent a self-addressed test email through the official desktop 邮箱→写邮件 UI (toast 发送成功, found in
+  INBOX+SENT), then deleted it; the demo client's own send is not implemented because gateway `3510` → command not found.
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
@@ -161,7 +167,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (27 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (28 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

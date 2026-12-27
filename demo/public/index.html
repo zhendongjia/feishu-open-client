@@ -1586,9 +1586,36 @@ function renderMailList() {
     meta.textContent = '收件人 ' + t.to_count + ' · 抄送 ' + t.cc_count + (t.attachment_count ? ' · 附件 ' + t.attachment_count : '') + ' · 消息 ' + t.message_count + (t.is_draft ? ' · 草稿' : '');
     const pv = document.createElement('div'); pv.style.cssText = 'font-size:12px;color:#444';
     pv.textContent = String(t.preview || '').replace(/\s+/g, ' ').slice(0, 240);
+    const ops = document.createElement('div'); ops.style.cssText = 'margin-top:4px;display:flex;gap:6px';
+    const rb = document.createElement('button'); rb.textContent = t.unread ? '标为已读' : '标为未读';
+    rb.onclick = ev => { ev.stopPropagation(); setMailThreadRead(t, t.unread ? true : false); };
+    const db = document.createElement('button'); db.textContent = '删除';
+    db.onclick = ev => { ev.stopPropagation(); deleteMailThread(t); };
+    ops.appendChild(rb); ops.appendChild(db); div.appendChild(ops);
     div.appendChild(top); div.appendChild(from); div.appendChild(meta); div.appendChild(pv); box.appendChild(div);
   }
   $('#mailmore').style.display = mailState.has_more ? '' : 'none';
+}
+function mailStatusOfThread(t) {
+  const s = t.status || {};
+  return { isRead: !!s.isRead, isSpam: !!s.isSpam, isArchived: !!s.isArchived, isDeleted: !!s.isDeleted };
+}
+async function setMailThreadRead(t, read) {
+  const old = mailStatusOfThread(t);
+  try {
+    await post('/api/mail_status', { thread_id: t.thread_id, old_status: old, new_status: { ...old, isRead: !!read } });
+    $('#mailmeta').textContent = '已标为' + (read ? '已读' : '未读');
+    await loadMailList(true);
+  } catch (e) { alert('更新邮件状态失败：' + e.message); }
+}
+async function deleteMailThread(t) {
+  if (!confirm('将邮件移到已删除？\n' + (t.subject || ''))) return;
+  const old = mailStatusOfThread(t);
+  try {
+    await post('/api/mail_status', { thread_id: t.thread_id, old_status: old, new_status: { ...old, isDeleted: true } });
+    $('#mailmeta').textContent = '已移到已删除';
+    await loadMailList(true);
+  } catch (e) { alert('删除邮件失败：' + e.message); }
 }
 async function openMailDetail(t) {
   const dlg = $('#maildetaildlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
