@@ -12,7 +12,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | Module | State | Notes |
 |---|---|---|
 | 消息 | ✅ | chat list, full history, search, send, upload, media, reactions, threads |
-| 邮箱 | 🟡 | read-only overview (12 labels/5 folders, 822/913), paged list 3604+3791, body 3665 plaintext 1000 + **HTML→text full 1938** (29085 HTML stripped locally), dialog 展开全文, CLI mail-read --full, UI smoke 20; send pending |
+| 邮箱 | 🟡 | read-only overview (12 labels/5 folders, 822/913), paged list 3604+3791, body 3665 plaintext 1000 + **HTML→text full 1938** (29085 HTML stripped locally), dialog 展开全文, CLI mail-read --full, UI smoke 22; send pending |
 | 日历 | 🟡 | API/CLI + full sync 2414; UI 日历 dialog + clickable event detail + **月视图** (on-demand full sync, 7-col Monday-first grid, prev/next month, event rows open detail); create/edit/RSVP pending |
 | 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
 | 云文档 | 🟡 | recent docs 20 + owner 20/20 + **7 知识库/92 roots/92 nodes** + 云盘根 21 folders/124 objects; `/api/docs_tree|drive_root`, dialog, CLI; **one copy set L2 内部 via sec_label/update/v2; desktop search QA reads content; body API still blocked (headless 账号异常/client_vars invalid param)**; editing pending |

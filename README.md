@@ -5,7 +5,7 @@ black-box protocol research. **Unofficial / pre-alpha** — for personal experim
 study only.
 
 > GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
-> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.8>
+> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.9>
 
 ## Current status
 
