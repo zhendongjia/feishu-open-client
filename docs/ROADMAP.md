@@ -243,3 +243,5 @@
 - 第90轮: 日历事件更新（1002004，WebCalendarEvent.id=calendarEventRef.id）；API/CLI/UI edit；UI smoke26；evidence calendar-update-success.json。
 
 - 第91轮: 写功能 probe: RSVP 1020002 invalid / task edit 1050100 source TODO not allowed / mail send 3510 not found on /im/gateway；evidence write-flow-probes-blocked.json。
+
+- 第92轮: mail send X-Source 重试仍 command3510 not found；calendar move 1010044 permission denied；evidence write-flow-probes-blocked 更新。

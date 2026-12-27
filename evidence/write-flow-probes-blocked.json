@@ -20,8 +20,16 @@
       "feature": "mail send",
       "attempt": "3510 CREATE_OUTGOING_MAIL mails.CreateOutgoingMailRequest {message: MailMessageFull(meta+content from/to self,subject,bodyPlaintext,bodyHtml), uuid}",
       "result": "HTTP 400 'command: 3510 not found' on /im/gateway/ (mail read commands 3604/3605/3665 work on the same gateway)",
+      "retry": "with X-Source: web (full + minimal search-style headers, per mail.asar gateway wrapper) → still 400 'command: 3510 not found'",
       "implication": "mail send likely uses a different gateway/service route; no mail was sent",
       "cleanup": "none needed (no send)"
+    },
+    {
+      "feature": "calendar move (switch event calendar)",
+      "attempt": "1010044 calendarevents.SwitchEventCalendarRequest {calendarId, uid, originalTime, destinationCalendarId, needsRemoveOriginalOrganizer} on self-created event; tried uid=uniqueKey | calendarEventRef.id | basicEvent.eventId; destination = one of the two OTHER calendars",
+      "result": "HTTP 400 permission denied for all three uid candidates; event stayed on primary calendar",
+      "implication": "the two non-primary calendars in this account are read-only (OTHER), so no writable destination exists for an E2E move test; move not implemented",
+      "cleanup": "test event deleted from primary (left 0)"
     }
   ],
   "leftovers": "calendar 17 events 0 test; todo default 81 items 0 test; no mail sent",

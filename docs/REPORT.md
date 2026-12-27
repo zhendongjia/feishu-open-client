@@ -824,3 +824,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第91轮：继续写功能探测三条路径，均有明确阻塞：1) 日历 RSVP 1020002 ReplyCalendarEventInvitationRequest 在自建事件上 TENTATIVE/ACCEPT 都 400 InvalidRequestParamErr；calendar.asar 有新 calendar.v1.OptimisticReplyCalendarEventInvitationRequest (3173) 但本 descriptors 没有 type/command；旧 API 可能仅适用于收到的邀请。2) 任务编辑：新建 NOT_STARTED todo→1050007→改 summary+richSummary.OriginText→1050100 500 'cannot update todo, source TODO is not allowed'（1050103 各操作之前也500）。3) 邮件发送：3510 CREATE_OUTGOING_MAIL CreateOutgoingMailRequest（自己→自己）→400 'command: 3510 not found' (读邮件命令3604/3605/3665可用，发送可能另走 gateway)。cleanup 确认 calendar17/0test、todo81/0test、未发邮件；无代码变更；evidence write-flow-probes-blocked.json；parity三行更新。
 
+
+第92轮：继续写功能 probe。1) 邮件发送 3510：按 mail.asar gateway wrapper 加 X-Source:web（full+minimal headers）重试 → 仍 400 command: 3510 not found；mail 读命令 3604/3605/3665 可用，发送疑另 service/gateway。2) 日历移动 1010044 SwitchEventCalendarRequest 试 uid=uniqueKey/calendarEventRef.id/basicEvent.eventId → 全 400 permission denied（另2个OTHER日历只读，无可写目标）；测试事件已删除。3) 证据 write-flow-probes-blocked.json 追加；parity 日历 move 注记；无代码 change；cleanup session/cookies/VSS。
+
