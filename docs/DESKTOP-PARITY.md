@@ -15,7 +15,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 邮箱 | 🟡 | read-only overview (12 labels/5 folders, 822/913), paged list 3604+3791, plaintext body 3665 (1000 chars; HTML 29085 not rendered), 只读 dialog + detail; send pending |
 | 日历 | 🟡 | API/CLI + full sync 2414; UI 日历 dialog + clickable event detail (attendees/status/organizer; 17/17 meeting_url via vchats, 9-char meetingNo); month view/create pending |
 | 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
-| 云文档 | 🟡 | recent docs 20 + owner 20/20 + **7 知识库/92 roots/92 nodes** + 云盘根 21 folders/124 objects; `/api/docs_tree|drive_root`, dialog, CLI; **doc body blocked by 设置密级 gate / client_vars invalid param**; editing pending |
+| 云文档 | 🟡 | recent docs 20 + owner 20/20 + **7 知识库/92 roots/92 nodes** + 云盘根 21 folders/124 objects; `/api/docs_tree|drive_root`, dialog, CLI; **one copy set L2 内部 via sec_label/update/v2; desktop search QA reads content; body API still blocked (headless 账号异常/client_vars invalid param)**; editing pending |
 | 通讯录 | 🟡 | 84 org tree: 1 dept, 7 users + leader = 8; 5008 personal contacts 5; header 通讯录 dialog + 资料卡; CLI contacts; profile/member list as before |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | 🟡 | 1103804 widgets 17 (4/7/6) with appLink + 1060015 left nav 11 keys; 工作台 dialog + CLI; nav app names empty (keys only) |
@@ -26,7 +26,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |
 | 机器人 | 🟡 | bot chat filter earlier (4); full inventory 38 PULL_BOTS 96 with local search in 工作台 dialog + CLI bots |
 | 服务台 | 🟡 | 13001 PULL_ONCALLS: 6 oncalls + 2 topOncalls listed in 工作台 dialog + CLI oncalls; detail/entry not wired |
-| 豆包工作 | ⬜ | blocked on auth: nav key doubao (豆包工作) exists; local bundle entry `www.doubao.com/feishu-main`; `passport_access_token` in webview partition cookie can't be decrypted (v10, both DPAPI keys fail); direct URL is anonymous shell |
+| 豆包工作 | 🟡 | **desktop CUA opens 豆包工作 tab with existing login** (新工作任务/工作台/AI 同事/自动任务/插件·技能/资料库; search category; `ahalet://doubao-chat/...` links); web-API transport still blocked (passport token can't decrypt; www shell anonymous) |
 
 ## Chat list filters (desktop left column)
 

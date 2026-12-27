@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-27",
+  "feature": "document security label set via sec_label/update/v2 (user-authorized)",
+  "consent": "User replied 都允许 to CUA/webview access to Doubao and handling document security level",
+  "target": "the same my_library wiki sheet copy probed in webcontent-docx-content-probe.json (not its title/content duplicated here)",
+  "labels": {"count": 6, "min": "L1 - 公开", "chosen": "L2 - 内部", "chosen_id": "7520247722214752257", "reason": "internal test copy; L2 internal is the minimal non-public classification"},
+  "protocol": {
+    "labels": "GET /space/api/sec_label/visible/ → data.sec_label_list (6; level 0..5)",
+    "approval_def": "GET /space/api/sec_label/approval/def/ → {is_open:false}",
+    "update_actual": "POST /space/api/sec_label/update/v2/ (form-urlencoded; NOT /update/)",
+    "payload": "token=<obj_token>&type=3&sec_label_id=7520247722214752257&change_reason=",
+    "success_toast": "文档密级已设置为“L2 - 内部”",
+    "note": "type=3 equals the wiki node obj_type; page HTML confirms suite_type='sheet'. Direct POST to /sec_label/update/ with JSON gave 400 Parameter Error; the UI used update/v2 form."
+  },
+  "post_change": {
+    "reloaded_page_shows": "L2 - 内部",
+    "headless_still": "正文 加载中…; page warning 当前登录账号异常，请刷新后重试",
+    "desktop_search": "global search for this doc returns 知识问答 content summary (readable in Feishu desktop app); content intentionally not copied to repo/evidence"
+  },
+  "status": "label change succeeded; doc body API still not extracted; actual app search shows content. No revert attempted (unset/restore option unknown).",
+  "read_only_claim": false,
+  "written_change": "one document copy security label: unset → L2 - 内部"
+}

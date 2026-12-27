@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "feature": "Doubao Work opened via Feishu desktop CUA (user-authorized)",
+  "method": "computer-use CUA on Feishu window 1574218; invoked existing messenger chat entry 豆包工作 (group .../1246), then selected TabItem 豆包工作",
+  "observations": {
+    "tab": "TabItem 豆包工作 selected=true alongside 消息/邮箱/日历/视频会议/云文档/通讯录/收藏/工作台/任务/多维表格",
+    "loaded_ui": "Document RootWebArea with 豆包工作; sidebar 新工作任务/工作台/AI 同事/自动任务/插件·技能/资料库, 置顶, 项目, 设置; central prompt 豆包工作，让 AI 帮你干活; input 发消息或创建任务... / 使用技能 @ 添加资料; 推荐: PPT/云文档/站会日报/创意视频",
+    "search": "global search (Ctrl+K) includes 豆包工作 category",
+    "deep_link": "a conversation hyperlink used ahalet://doubao-chat/feishu-main/<id>?open_in=tab&from=main_chat_qa&click_type=navigation",
+    "prior_blocker": "direct www.doubao.com/feishu-main remains anonymous shell and webview passport token still cannot be decrypted; CUA desktop tab works with existing login"
+  },
+  "notes": "No Doubao chat titles/content written to repo; only UI structure observed. Goal: desktop CUA proves access; an API-level transport for Doubao still not found.",
+  "screenshot": "not committed; screenshot shown in session"
+}

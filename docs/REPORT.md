@@ -793,3 +793,7 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第81轮：发布 v0.1.0-alpha.8。alpha.7后8提交：邮箱正文3665、导航顺序1060015、webcontent bitable（15 bases/7 tables/97 fields/27 views/15212 records）、wiki 7知识库/92节点、云盘根21 folders+124 files、多知识库、docx探测。release target d889221；CI 52047634702 success；README latest alpha.8。14 tests；UI smoke19；blockers记录：豆包webview token不可解、doc正文设置密级门槛。
 
+
+第82轮（用户「都允许」后恢复目标）：CUA 打开豆包工作成功——在飞书窗口 invoke 消息列表「豆包工作」入口→新 TabItem 豆包工作→载入（新工作任务/工作台/AI 同事/自动任务/插件·技能/资料库/置顶/项目/设置；搜索类目含豆包工作；ahalet://doubao-chat/... 深链）。直接 web 仍 blocked（passport_access_token v10无法解，www/feishu-main匿名壳）。
+云文档密级：CDP 打开 wiki 页→点设置密级→选 L2-内部→确定→toast「文档密级已设置为“L2 - 内部”」。实际接口 POST /space/api/sec_label/update/v2/ form-urlencoded（token,type=3,sec_label_id=7520247722214752257,change_reason=）；旧 /update/ JSON 400。重载显示 L2；headless 仍「当前登录账号异常」+加载中；桌面全局搜索该文档可读知识问答内容（未落盘）。evidence: cua-doubao-work-success.json, webcontent-doc-security-label-success.json；parity豆包⬜→🟡、云文档更新。
+

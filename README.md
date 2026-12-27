@@ -93,17 +93,19 @@ The IM core loop works end-to-end against the authorized test account:
   (20/20); **webcontent wiki directory tree**: my_library + `/wiki/v2/space/get` → **7 knowledge
   bases / 92 roots / 92 nodes** via `wiki/v2/tree/get_info`; `/api/docs_tree`, dialog auto-loads
   grouped clickable tree, CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
-  Inline doc body is blocked: a wiki doc page asks 设置密级 (security level) and shows 加载中…;
-  `/space/api/docx/pages/client_vars` rejects token params (4000002 invalid param). Links still open docs.
+  Doc body: set one my_library sheet copy to **L2 - 内部** via `POST /space/api/sec_label/update/v2/`
+  (form-urlencoded; labels from `/space/api/sec_label/visible/`); the desktop global search now
+  shows its 知识问答 content. The headless page still reports 当前登录账号异常 and `/docx/pages/client_vars`
+  rejects token params (4000002), so a direct body API is not yet extracted. Links still open docs.
   **云盘根目录**: `/space/api/explorer/v2/share/folder/list` → 21 shared folders (all empty via
   folder/children) and `/space/api/explorer/v3/my_space/obj/?...last_label` → 124 my files over 3 pages;
   `/api/drive_root`, dialog button (145 links), CLI `drive-root`.
 
-- **豆包工作 (blocked on auth)**: nav key `doubao` / 「豆包工作」 exists; local webcontent entry
-  `www.doubao.com/feishu-main`; `.doubao.com/passport_access_token` lives in the webview partition
-  cookie DB but its v10 encryption does not decrypt with either LarkShell Local State key; direct
-  page fetch with/without Feishu cookie is the same anonymous shell. Needs desktop webview bridge/CUA
-  or separate authorized Doubao login; no Doubao content read.
+- **豆包工作 (CUA access)**: desktop CUA opens the `豆包工作` tab with the existing login
+  (新工作任务 / 工作台 / AI 同事 / 自动任务 / 插件·技能 / 资料库; global search includes 豆包工作;
+  conversation links use `ahalet://doubao-chat/feishu-main/...`). Web HTTP transport still blocked:
+  `.doubao.com/passport_access_token` doesn't decrypt and `www.doubao.com/feishu-main` is an
+  anonymous shell. No Doubao chat content recorded.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`), header 邮箱 dialog (labels/只看未读/加载更多,
