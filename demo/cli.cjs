@@ -62,6 +62,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todo-delete <guid>
   docs-history [--count N]
   doc-content <token> [--max-pages N]
+  doc-rename <token> <new title...>
   docs-tree
   drive-root
   mail-overview
@@ -302,6 +303,14 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`doc-content: ${j.title || ''} blocks=${j.block_count} pages=${j.pages} chars=${j.length} complete=${j.complete}`);
     console.log(j.text || '');
+    return;
+  }
+  if (cmd === 'doc-rename') {
+    const token = rest[0] || ''; if (!token) throw new Error('token required');
+    const title = rest.slice(1).join(' ').trim(); if (!title) throw new Error('new title required');
+    const j = await api('POST', '/api/doc_title_update', { token, title });
+    if (JSON_MODE) return out(j);
+    console.log(`doc-rename: ${j.title} (token=${j.token})`);
     return;
   }
   if (cmd === 'drive-root') {

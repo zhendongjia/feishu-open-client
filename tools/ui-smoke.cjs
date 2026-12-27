@@ -211,6 +211,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('cloud doc content via client_vars', docContentInfo.ok === true && docContentInfo.len > 1000 && docContentInfo.blocks > 0 && docContentInfo.complete === true, JSON.stringify(docContentInfo));
   await waitFor("document.querySelector('#doccontentdlg').open && document.querySelector('#doccbody').textContent.length > 1000", 30000);
   ok('cloud doc content modal loaded', await evalVal("document.querySelector('#doccontentdlg').open && document.querySelector('#doccbody').textContent.length > 1000"));
+  ok('cloud doc rename button present', await evalVal("!!document.querySelector('#doccrenamebtn') && String(document.querySelector('#doccrenamebtn').dataset.token || '').length > 0"));
   await evalVal("document.querySelector('#doccontentdlg').close(); true");
   await closeDialog('#docsdlg');
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);

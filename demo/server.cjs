@@ -858,6 +858,26 @@ const server = http.createServer(async (req, res) => {
         block_types: allTypes, table_count: allTypes.table || 0, pages, complete: !hasMore && pages < maxPages,
         note: 'client_vars mode=7 includes table_cell blocks; tables are rendered as markdown tables' });
     }
+    if (u.pathname === '/api/doc_title_update') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const input = String(body.token || body.doc_id || '').trim();
+      const title = String(body.title || '').trim();
+      if (!input) return json(res, 400, { error: 'token or doc_id required' });
+      if (!title) return json(res, 400, { error: 'title required' });
+      if (title.length > 200) return json(res, 400, { error: 'title too long' });
+      let objToken = input, objType = 22, resolvedFrom = '';
+      try {
+        const mm = await webGetJson('/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=' + encodeURIComponent(input));
+        const node = (mm.data || {})[input];
+        if (node && node.obj_token) { objToken = String(node.obj_token); objType = Number(node.obj_type || 22); resolvedFrom = 'wiki_token'; }
+      } catch {}
+      if (objType !== 22) return json(res, 400, { error: 'doc title update currently supports DOCX (obj_type 22) only; got ' + objType });
+      await webPostJson('/space/api/doc.v2/update_title', { token: objToken, obj_type: 22, title });
+      return json(res, 200, { ok: true, token: objToken, requested_token: input, resolved_from: resolvedFrom, title });
+    }
     if (u.pathname === '/api/todos') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 100)));

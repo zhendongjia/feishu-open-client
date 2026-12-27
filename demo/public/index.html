@@ -282,6 +282,7 @@
 </dialog>
 <dialog id="doccontentdlg" style="max-width:820px;padding:12px">
   <div id="docctitle" style="font-weight:600;margin-bottom:4px"></div>
+  <button id="doccrenamebtn" style="margin-bottom:6px">改名</button>
   <div id="doccmeta" style="color:#666;font-size:12px;margin-bottom:6px"></div>
   <pre id="doccbody" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <button onclick="document.getElementById('doccontentdlg').close()" style="margin-top:8px">关闭</button>
@@ -660,6 +661,7 @@ $('#mailmore').onclick = () => loadMailList(false);
 $('#mailcomposebtn').onclick = openMailCompose;
 $('#mailemptytrashbtn').onclick = emptyMailTrashFromUI;
 $('#mailcsend').onclick = sendMailFromUI;
+$('#doccrenamebtn').onclick = () => renameDocFromUI($('#doccrenamebtn').dataset.token, $('#docctitle').textContent);
 $('#membersbtn').onclick = openMembers;
 $('#memfilter').oninput = () => { if ($('#memdlg').open && currentMemberList.length) renderMemberList(); };
 $('#chatinfobtn').onclick = openChatInfo;
@@ -1944,14 +1946,27 @@ async function openDocsHistory() {
 }
 async function openDocContent(token, title) {
   const d = $('#doccontentdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  $('#doccrenamebtn').dataset.token = token;
   $('#docctitle').textContent = title || token; $('#doccmeta').textContent = '加载正文中…'; $('#doccbody').textContent = '';
   try {
     const j = await api('/api/doc_content?token=' + encodeURIComponent(token) + '&max_pages=20');
+    $('#doccrenamebtn').dataset.token = j.token || token;
     $('#docctitle').textContent = j.title || title || token;
     $('#doccmeta').textContent = 'block ' + j.block_count + ' · ' + j.pages + ' 页 · ' + j.length + ' 字符 · '
       + (j.complete ? '完整' : '部分') + (j.resolved_from ? ' · ' + j.resolved_from : '') + (j.table_count ? ' · 表格 ' + j.table_count + ' 个（已展开为 Markdown 表格）' : '');
     $('#doccbody').textContent = j.text || '（正文为空）';
   } catch (e) { $('#doccmeta').textContent = '正文加载失败：' + e.message; }
+}
+async function renameDocFromUI(token, currentTitle) {
+  if (!token) return;
+  const nt = prompt('新标题', currentTitle || ''); if (nt === null) return;
+  const title = String(nt).trim(); if (!title) return;
+  try {
+    const j = await post('/api/doc_title_update', { token, title });
+    $('#docctitle').textContent = j.title || title;
+    $('#doccrenamebtn').dataset.token = j.token || token;
+    $('#doccmeta').textContent = '已改名：' + (j.title || title);
+  } catch (e) { $('#doccmeta').textContent = '改名失败：' + e.message; }
 }
 function renderDocTreeNode(n, depth, container) {
   const row = document.createElement('div');

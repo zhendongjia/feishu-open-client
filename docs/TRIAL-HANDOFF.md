@@ -8,13 +8,13 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - Target commit: `af65bf27dfedf6800afb66273ba0b338872837af` (see `evidence/release-alpha17-success.json`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
-  - headless UI regression: `npm run ui-smoke` (62 checks, needs allowSend=true session)
+  - headless UI regression: `npm run ui-smoke` (63 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25)
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs`
 
 ## Last automated results (2026-12-27; Day 3 NOT claimed)
 
-- UI smoke **62/62** (`evidence/ui-smoke-success.json`)
+- UI smoke **63/63** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only)
 - SSE push confirmed (pos 302); Frontier reconnect → push confirmed (pos 303); both test messages recalled
 - 14 offline tests; secret-scan PASS (183 files, 0 findings)
@@ -33,8 +33,9 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - **豆包工作**: desktop CUA opens the tab with existing login, but no API transport yet. feed.v1 `GetDoubaoWorkList(2561)`
   is a client registry not `/im/gateway` (command not found); partition `.doubao.com passport_access_token` v10 fails both
   Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
-- **Service desk detail**: `13008 PullOncallsByIDs` via `/api/oncall_detail?id=`, enriched `/api/oncalls`, 工作台 `#oncalldlg`, CLI oncall-detail; UI smoke 62.
-- **Instant meeting create**: 2205 CREATE_VIDEO_CHAT self-only MEET + 2315 FORCE_LEAVE (history MEETING_END); `/api/vchat_create|vchat_leave`, UI `#newmeetbtn/#newmeetleavebtn`, CLI `vchat-create|vchat-leave`; UI smoke 62. Two self-test history entries remain.
+- **Service desk detail**: `13008 PullOncallsByIDs` via `/api/oncall_detail?id=`, enriched `/api/oncalls`, 工作台 `#oncalldlg`, CLI oncall-detail; UI smoke 63.
+- **Instant meeting create**: 2205 CREATE_VIDEO_CHAT self-only MEET + 2315 FORCE_LEAVE (history MEETING_END); `/api/vchat_create|vchat_leave`, UI `#newmeetbtn/#newmeetleavebtn`, CLI `vchat-create|vchat-leave`; UI smoke 63. Two self-test history entries remain.
+- **DOCX title rename**: `/space/api/doc.v2/update_title {token,obj_type:22,title}`; `/api/doc_title_update`; UI doc dialog `#doccrenamebtn`; CLI `doc-rename`; UI smoke 63.
 - **TRASH permanent empty solved**: 3507 `multiThreadsPermanentlyDelete` with `isFromRpc:true` + all messageBizIds; `/api/mail_empty_trash`, UI 清空已删除, CLI `mail-empty-trash`; TRASH now 0 (13 self-test mails permanently deleted).
 - Calendar description fixed via 1002006; cloud doc body reads via client_vars mode=7; 46/46 tables now rendered as Markdown from table_cell blocks.
 - Task title edit works via 1050032; 1050100 still blocked. 81 completed todos preserved.

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud DOCX title rename via /space/api/doc.v2/update_title",
+  "protocol": "POST /space/api/doc.v2/update_title JSON {token:<obj_token>, obj_type:22, title:<new title>} → 200 {code:0}. Missing obj_type gave 400 Parameter Error. Wiki token is resolved with /space/api/wiki/v2/tree/m_get_node/?wiki_tokens= → obj_token/obj_type (requires obj_type 22 DOCX).",
+  "verified": {
+    "target": "my_library DOCX 知识问答 (wiki FChE…, obj UEvxd…, obj_type22)",
+    "same_title": "POST 知识问答 → 200 code0 (no-op)",
+    "rename": "POST 知识问答（改名自测可删） → 200; m_get_node tree title and client_vars page title both changed to 知识问答（改名自测可删）",
+    "restore": "POST 知识问答 → 200; tree title restored 知识问答",
+    "cli": "doc-rename FChE… 知识问答（CLI改名自测） → title changed, verified via doc_content; doc-rename FChE… 知识问答 → restored"
+  },
+  "api": "POST /api/doc_title_update {token:<obj_token|wiki_token>, title} (allowSend) → {ok, token, requested_token, resolved_from, title}. Resolves wiki token via m_get_node; rejects non-DOCX obj_type with 400; requires 1..200 char title.",
+  "ui": "doc content dialog (#doccontentdlg) has #doccrenamebtn 改名 → prompt → /api/doc_title_update; updates #docctitle/#doccmeta; works for current DOCX opened via 查看正文.",
+  "cli": "doc-rename <token> <new title...>",
+  "ui_smoke": "63 passed, 0 failed; adds read-only check cloud doc rename button present",
+  "limitations": "Only DOCX (obj_type22) title rename implemented; document block/body editing still pending. Sheet/bitable/mindnote use other title endpoints; not implemented here. No content changed except temporary title, restored.",
+  "cleanup": "title restored to 知识问答; TRASH0; INBOX testhits0"
+}
