@@ -745,3 +745,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第65轮：邮箱只读模块。mail-scout 找到：3605 labels12/folders5 unread INBOX822线程、3667 unread邮件913、3604 thread meta+3791摘要、3716 count。实测 /api/mail_overview 正常、mail_count 822、mail_list limit2 first has_more true next 1798278319410；before分页2条 overlap0；unread=1全unread。字段: subject26,fromName3,preview200,to2,cc2。新增 Multipipe mail*、/api/mail_overview|mail_list|mail_count、header 邮箱 dialog（标签/文件夹select、只看未读、加载更多）、CLI mail-overview/mail-list/mail-count。14测试+语法OK；evidence mail-readonly-success.json；parity 邮箱⬜→🟡。
 
+
+第66轮：通讯录模块。84 PullUnfoldDepartmentStructure {offset:0,count:20}→2 structures; own dept 5字名/users7/leader1独立=8人; hasMore false。5008 chats.PullContactsRequest {count:50,cursor:0,inChatId:''}→5联系人。新增 Multipipe 80/84/5008，GET /api/contacts_overview→departments1/users7/leaders1/personal5; header 通讯录 dialog (org+负责人/成员 row+个人联系人→点资料卡)、CLI contacts。14测试+语法OK；evidence contacts-directory-success.json；parity通讯录更新。
+

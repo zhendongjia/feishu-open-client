@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "通讯录 address book / organization directory (read-only)",
+  "protocols": {
+    "organization": "84 department.PullUnfoldDepartmentStructureRequest {offset:0,count:20} → departmentStructure[2] (root + self dept); used department with users/leader → 1 department, 7 users + 1 separate leader = 8 unique, hasMore false",
+    "personal_contacts": "5008 chats.PullContactsRequest {count:50,cursor:0,inChatId:''} → contacts[5], hasMore false (IMPORTANT: chats.* types; contacts.* decode garbage)",
+    "also_verified": "80 department.PullDepartmentStructureRequest {departmentId:'0'} works (previously 400 came from empty departmentId); returned root with 1 subdepartment"
+  },
+  "api": "GET /api/contacts_overview → {departments:[{id,name,parent_id,leader_id,leader,users[],has_more}], contacts:[{contact_id,user_id,name,type,avatar,description}], has_more}",
+  "ui": "header 通讯录 dialog: 部门 + 负责人/成员 rows (click -> profile card) + 个人联系人 rows; 成员数=8; shows (我)",
+  "cli": "contacts",
+  "verified": {"departments":1, "dept_name_len":5, "users":7, "leaders":1, "personal":5, "has_more":false},
+  "blocked_notes": "PULL_VISIBLE_DEPARTMENT_STRUCTURE(1104013) 502 and old 37 not found remain unused; 84 gives visible org tree for this account.",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

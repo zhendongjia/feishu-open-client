@@ -16,7 +16,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 日历 | 🟡 | API/CLI + full sync 2414; UI 日历 dialog + clickable event detail (attendees/status/organizer; 17/17 meeting_url via vchats, 9-char meetingNo); month view/create pending |
 | 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
 | 云文档 | 🟡 | recent docs history PULL_DOCS_HISTORY(14009): 20 docs (WIKI17/SHEET2/DOCX1), UI 云文档 dialog + links, CLI docs-history; drive tree/editing pending |
-| 通讯录 | 🟡 | chats/profile + member list dialog (/api/chatters: 55/1) + contact profile cards (资料 button / member click); address book UI still missing |
+| 通讯录 | 🟡 | 84 org tree: 1 dept, 7 users + leader = 8; 5008 personal contacts 5; header 通讯录 dialog + 资料卡; CLI contacts; profile/member list as before |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | ⬜ | not started |
 | 任务 | 🟡 | read-only todo list via GET_TODO_ITEMS(1050006), 81 returned (all completed, due 32); UI 任务 dialog / CLI; create/complete/edit pending |

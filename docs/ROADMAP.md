@@ -191,3 +191,5 @@
 - 第64轮: DERIVE_MESSAGE_TO_DOC(900045) 存文档 UI/API/CLI；1条self测试doc；evidence derive-doc-success.json。
 
 - 第65轮: 邮箱只读模块 3605/3667/3604/3791/3716 → overview 822/913、mail_list分页、mail_count；UI/CLI；evidence mail-readonly-success.json。
+
+- 第66轮: 通讯录 84 部门结构 1 dept/8人 + 5008 个人联系人5；/api/contacts_overview UI/CLI；evidence contacts-directory-success.json。

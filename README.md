@@ -90,6 +90,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   header 邮箱 dialog (labels/只看未读/加载更多), CLI `mail-overview|mail-list|mail-count`.
+- **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
+  `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
+  (org + personal, click → profile card), CLI `contacts`.
 - **Chat info + group announcement**: `/api/chat_info` (Chat.description + announcement content/
   updateTime/docUrl); chat list 📢 marker, chatTabs 会话信息 dialog, CLI `chat-info`. Verified
   164 chats: 120 announcements (18 with text, 7 descriptions); sample text announcement length 1172.

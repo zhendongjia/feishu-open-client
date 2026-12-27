@@ -276,6 +276,16 @@ class MultipipeClient {
     if (folderId) req.folderId = String(folderId); else req.labelId = String(labelId || 'INBOX');
     return await this.call(3716, 'mails.GetLabelThreadsCountRequest', req);
   }
+
+  async pullDepartmentStructure(departmentId = '0') {
+    return await this.call(80, 'department.PullDepartmentStructureRequest', { departmentId: String(departmentId) });
+  }
+  async pullUnfoldDepartmentStructure({ offset = 0, count = 20 } = {}) {
+    return await this.call(84, 'department.PullUnfoldDepartmentStructureRequest', { offset, count });
+  }
+  async pullPersonalContacts({ count = 20, cursor = 0, inChatId = '' } = {}) {
+    return await this.call(5008, 'chats.PullContactsRequest', { count, cursor, inChatId });
+  }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

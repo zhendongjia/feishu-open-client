@@ -266,6 +266,27 @@ const server = http.createServer(async (req, res) => {
           last_editor_id: String(d.announcement.lastEditorId || ''), doc_url: d.announcement.docUrl || '',
           enable_opendoc: !!d.announcement.enableOpendoc } : null });
     }
+    if (u.pathname === '/api/contacts_overview') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const [org, per] = await Promise.all([
+        client.pullUnfoldDepartmentStructure({ offset: 0, count: 20 }),
+        client.pullPersonalContacts({ count: 50, cursor: 0, inChatId: '' }),
+      ]);
+      const mk = (c) => ({ id: String(c.id || ''), name: c.name || '', type: c.type || '', avatar: c.avatar || '',
+        description: c.description || '', email: c.email || '' });
+      const departments = (org.departmentStructure || []).map(st => {
+        const d = st.department || {};
+        return { id: String(d.id || ''), name: d.name || '', parent_id: String(d.parentId || ''),
+          leader_id: String(d.leaderId || ''), leader: st.leader ? mk(st.leader) : null,
+          users: (st.users || []).map(mk), has_more: !!st.hasMore };
+      }).filter(x => x.name || x.users.length || x.leader);
+      const contacts = (per.contacts || []).filter(x => !x.isDeleted).map(x => {
+        const c = x.chatter || {};
+        return { contact_id: String(x.id || ''), user_id: String(c.id || ''), name: c.name || '',
+          type: c.type || '', avatar: c.avatar || '', description: c.description || '' };
+      });
+      return json(res, 200, { departments, contacts, has_more: !!per.hasMore });
+    }
     if (u.pathname === '/api/mail_overview') {
       if (!client) return json(res, 401, { error: 'no session' });
       const [labelsOut, status] = await Promise.all([client.mailLabelList(), client.mailSyncStatus().catch(() => ({}))]);

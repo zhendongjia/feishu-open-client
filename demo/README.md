@@ -159,6 +159,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   (INBOX unread 822 threads, 913 messages). `GET /api/mail_list?label=INBOX&unread=1&limit=20&before=ms`:
   3604 thread meta (page cursor OLDER_THAN) + one 3791 summary batch; no body fetched; verified 2-page
   paging overlap 0. `GET /api/mail_count`. UI 邮箱 dialog + CLI mail-*.
+- `GET /api/contacts_overview`: 84 `department.PullUnfoldDepartmentStructureRequest` → 1 dept with
+  7 users + separate leader (8 unique) + 5008 `chats.PullContactsRequest` → 5 personal contacts.
+  UI 通讯录 dialog; CLI contacts.
 - `GET /api/chat_info?chat_id=`: Chat.description + announcement {content,updateTime,lastEditorId,
   docUrl,enableOpendoc}, readPosition,lastMessagePosition,ownerId,memberCount,chatMode. `/api/chats`
   adds description/has_announcement. Verified 164 chats: 120 has_announcement (18 non-empty text,

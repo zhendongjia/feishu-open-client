@@ -52,6 +52,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-overview
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
+  contacts
   chat-info <chatId>
   chat-mute <chatId> on|off
   favorite <chatId> <messageId...> [--merge]
@@ -207,6 +208,20 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('GET', '/api/mail_count?' + qs);
     if (JSON_MODE) return out(j);
     console.log(`mail-count: ${j.count} (label=${j.label || '-'} folder=${j.folder || '-'} unread=${j.unread})`);
+    return;
+  }
+  if (cmd === 'contacts') {
+    const j = await api('GET', '/api/contacts_overview');
+    if (JSON_MODE) return out(j);
+    let members = 0;
+    for (const dep of j.departments || []) members += (dep.users || []).length + (dep.leader ? 1 : 0);
+    console.log(`contacts: departments=${(j.departments || []).length} members=${members} personal=${(j.contacts || []).length}`);
+    for (const dep of j.departments || []) {
+      console.log(`department ${dep.id}  ${dep.name || '(unnamed)'}`);
+      if (dep.leader) console.log(`  leader  ${dep.leader.name || dep.leader.id}  ${dep.leader.id}`);
+      for (const u of dep.users || []) console.log(`  member  ${u.name || u.id}  ${u.id}`);
+    }
+    for (const c of j.contacts || []) console.log(`contact  ${c.name || c.user_id}  ${c.user_id}`);
     return;
   }
   if (cmd === 'reaction-users') {
