@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.11",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.11",
+  "is_prerelease": true,
+  "target_commit": "8409606039662ee605a5914e57d8f1cac63cd8b7",
+  "commits_since_alpha10": 5,
+  "ci": {"run": "52077721528", "status": "completed", "conclusion": "success", "headSha": "8409606039662ee605a5914e57d8f1cac63cd8b7", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52077721528"},
+  "secret_scan": {"files": 175, "binarySkipped": 2, "trackedSensitive": 0, "historySensitive": 0, "findings": 0, "result": "PASS"},
+  "highlights": [
+    "universal search categories: USER1/GROUP_CHAT3/WIKI7/APP8 via /api/search_server?types=, CLI --types, UI #searchscope; DOC6=0",
+    "calendar dialog create/delete calendar UI (#calnewcalbtn/#caldelcalbtn), primary guarded",
+    "listCalendarsRetry for transient 1000050 400 bursts; reloadCalendarPicker retry",
+    "UI smoke 49; alpha.10 automated recheck (smoke14/14, alpha5 25/25, SSE/reconnect, recall cleanup)"
+  ],
+  "verification": {"offline_tests": 14, "ui_smoke": "49/49", "notes_file": ".tools/feishu-recon/release-alpha11-notes.md"},
+  "readme_latest_link_updated": true
+}

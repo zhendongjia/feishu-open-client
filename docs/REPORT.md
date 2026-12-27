@@ -890,3 +890,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第113轮：服务端搜索补齐 universal categories。11021 UniversalSearchRequest entityItems: USER1/GROUP_CHAT3/WIKI7/APP8 (DOC6=0; WIKI7 是实际文档) 都工作；加 /api/search_server?types=...（默认 message=5 兼容；all 含1,2,3,5,6,7,8,9,10,13,21）；结果加 id/category；CLI search-server --types；UI #searchscope select + 类别显示。probe: user21/group192/wiki63/app68/all900/message100。UI smoke +3 →49/49。修1000050 listCalendars 400 burst：server listCalendarsRetry 5次（/api/calendars + 2 default-primary lookups），reloadCalendarPicker加4次retry；解决 calendar create/delete→meeting dialog 连环 flake。清理 leftover。evidence search-universal-success.json；docs 49。
 
+
+第114轮：发布 v0.1.0-alpha.11。target 8409606 (README latest link commit); CI 52077721528 success; alpha.10...alpha.11 = 5 commits; highlights universal search categories, calendar dialog create/delete, listCalendarsRetry, smoke49; evidence release-alpha11-success.json; secret scan 175 PASS.
