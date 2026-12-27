@@ -398,6 +398,9 @@ class MultipipeClient {
   async leaveVideoChat() {
     return await this.call(2315, 'videochat.ForceLeaveVideoChatRequest', {});
   }
+  async getMeetingUrlInfo(meetingId) {
+    return await this.call(89301, 'videochat.GetMeetingURLInfoRequest', { meetingIdStr: String(meetingId || '') });
+  }
 
   async createTodoTask(text) {
     const txt = String(text || '');

@@ -500,9 +500,14 @@ const server = http.createServer(async (req, res) => {
       const uid = String((client.auth && client.auth.userId) || '');
       if (!uid) return json(res, 400, { error: 'self user id unavailable' });
       const out = await client.createVideoChat({ topic, participantIds: [uid] });
+      let meetingUrl = '', meetingPassword = '';
+      try {
+        const info = await client.getMeetingUrlInfo(String(out.id || ''));
+        meetingUrl = info.meetingUrl || ''; meetingPassword = info.password || '';
+      } catch {}
       return json(res, 200, { ok: true, id: String(out.id || ''), meeting_number: String(out.meetNumber || ''),
         start_time: Number(out.startTime || 0), type: out.type || '', host_id: String(out.hostId || ''),
-        participant_count: (out.participants || []).length, topic });
+        participant_count: (out.participants || []).length, topic, meeting_url: meetingUrl, password: meetingPassword });
     }
     if (u.pathname === '/api/vchat_leave') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

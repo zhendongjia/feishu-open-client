@@ -317,3 +317,5 @@
 - 第127轮: 邮件永久清空 TRASH（3507 isFromRpc:true + all messageBizIds；/api/mail_empty_trash；UI/CLI；smoke62；TRASH 0）；evidence mail-empty-trash-success.json。
 
 - 第128轮: 发布 v0.1.0-alpha.15（永久清空 TRASH + smoke62；TRASH0）；evidence release-alpha15-success.json。
+
+- 第129轮: 即时会议 join URL via 89301 GetMeetingURLInfo；/api/vchat_create 返回 meeting_url；UI #newmeetjoinurl；CLI；evidence vchat-meeting-url-success.json。

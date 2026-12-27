@@ -507,6 +507,7 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('POST', '/api/vchat_create', { topic });
     if (JSON_MODE) return out(j);
     console.log(`vchat-create: id=${j.id} meeting_number=${j.meeting_number} type=${j.type} participants=${j.participant_count}`);
+    if (j.meeting_url) console.log('meeting_url: ' + j.meeting_url + (j.password ? '  password: ' + j.password : ''));
     console.log('call `vchat-leave` to end the meeting');
     return;
   }

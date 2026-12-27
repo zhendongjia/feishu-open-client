@@ -1038,6 +1038,11 @@ async function createInstantMeeting() {
     const j = await post('/api/vchat_create', { topic });
     instantMeetingActive = true;
     box.textContent = '已创建 · 会议号 ' + (j.meeting_number || '-') + ' · ' + (j.type || '') + ' · ' + (j.participant_count || 0) + ' 人';
+    if (j.meeting_url) {
+      const a = document.createElement('a'); a.id = 'newmeetjoinurl'; a.href = j.meeting_url;
+      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = ' 加入会议'; a.style.marginLeft = '6px';
+      box.appendChild(a);
+    }
     $('#newmeetleavebtn').style.display = '';
   } catch (e) { box.textContent = '创建失败：' + e.message; }
 }

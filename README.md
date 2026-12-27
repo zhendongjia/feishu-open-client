@@ -163,7 +163,8 @@ The IM core loop works end-to-end against the authorized test account:
   **即时会议**: 2205 CREATE_VIDEO_CHAT (request old `videochat.CreateVideoChatRequest`, response decode with
   `videoconference.v1.CreateVideoChatResponse`), self-only MEET (`participantIds:[self]`, pushHost:false);
   2315 FORCE_LEAVE_VIDEO_CHAT → history `MEETING_END`. `/api/vchat_create|vchat_leave` (allowSend), 会议 dialog
-  `#newmeettopic/#newmeetbtn/#newmeetleavebtn` + auto-leave on close, CLI `vchat-create|vchat-leave`; UI smoke 62.
+  `#newmeettopic/#newmeetbtn/#newmeetleavebtn` + auto-leave on close, CLI `vchat-create|vchat-leave`; UI smoke 62. Join URL via
+  `89301 GetMeetingURLInfo(meetingIdStr)` → `https://vc.feishu.cn/j/<meetingNo>`, returned as `meeting_url` and shown as `#newmeetjoinurl`.
 - **多维表格 (read-only, webcontent transport)**: web cookie → `/space/api/explorer/recent/list/?obj_type=8`
   15 bases; base HTML → ssr_data tables (7); tablesv3 schema (97 fields / 27 views for the first table);
   gzip-b64 records API (15212 total, 50/page grid). `/api/bitable_list|bitable_detail|bitable_records`,

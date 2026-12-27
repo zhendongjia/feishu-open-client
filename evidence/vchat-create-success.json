@@ -1,4 +1,4 @@
-﻿{
+{
   "date": "2026-12-27",
   "feature": "instant video meeting create (self-only) + leave/end via 2205 / 2315",
   "protocol": {
@@ -15,5 +15,6 @@
     "ui_smoke": "61 passed, 0 failed; added read-only check instant meeting button present"
   },
   "limitations": "2205 response has no meeting_url field, so UI shows meeting number/topic only and does not construct a join URL. Only self is invited (no external participants). Two self-test meetings remain in own vchat history as MEETING_END (not deleted).",
-  "cleanup": "both meetings left/ended; no external participants; session/cookies cleaned after commit"
+  "cleanup": "both meetings left/ended; no external participants; session/cookies cleaned after commit",
+  "join_url_note": "89301 GetMeetingURLInfo supplies meeting_url https://vc.feishu.cn/j/<meetingNo> (also for ended meetings). /api/vchat_create returns it; UI a#newmeetjoinurl; CLI prints meeting_url. See vchat-meeting-url-success.json."
 }

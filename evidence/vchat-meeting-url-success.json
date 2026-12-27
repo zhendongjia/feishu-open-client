@@ -1,0 +1,14 @@
+﻿{
+  "date": "2026-12-27",
+  "feature": "video meeting join URL/link for instant meetings via 89301 GetMeetingURLInfo",
+  "protocol": "89301 GET_MEETING_URL_INFO / videochat.GetMeetingURLInfoRequest {meetingIdStr:<meetingId>} → videochat.GetMeetingURLInfoResponse {topic, meetingNo, meetingUrl, meetingSource, password}. Works for ended history meetings too.",
+  "verified": {
+    "7723930239710088422": "meetingNo 732728349 → https://vc.feishu.cn/j/732728349 (topic matches)",
+    "7723931744919473450": "meetingNo 769956064 → https://vc.feishu.cn/j/769956064",
+    "new_cli_create": "id 7723936155594689806 meeting_number 406059863 → meeting_url https://vc.feishu.cn/j/406059863; vchat-leave ok; 89208 history MEETING_END"
+  },
+  "api": "POST /api/vchat_create response now also returns meeting_url and password (fetched via 89301 after 2205 create; failure tolerated).",
+  "ui": "createInstantMeeting appends clickable a#newmeetjoinurl '加入会议' linking to meeting_url.",
+  "cli": "vchat-create prints meeting_url and password line when present.",
+  "notes": "2205 create response itself has no meeting_url; 89301 supplies it. Three self-test meeting history entries now exist (all MEETING_END)."
+}
