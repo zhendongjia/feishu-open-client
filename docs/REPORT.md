@@ -990,3 +990,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第160轮：继续读接口——docs_tree中 SLIDES 0 个、MINDNOTE 1个（BPjK… obj_type11 标题111）；/space/api/mindnote/v2/client_vars 用 id/token/mode/transform_to_obj 等均400 code2；未获数据无状态变化。evidence mindnote-api-probe.json。
 
 第161轮：Mindnote CDP 探针。打开 wiki VPsZ…(111) 成功但只显示标题/breadcrumb；无 mindnote/client_vars/content HTTP 请求；只有 wiki tree/get_info, commentid/all(obj_type11), pandora_ws/ws_ticket, rce/messages COLLABROOM, room/watch, rce/heartbeat—内容可能走协同room/WS。无数据写；evidence mindnote-api-probe 更新cdp。
+
+第162轮：补缺失消息类型 STICKER 解码。top12聊天采样：STICKER23条全占位；POST占位是contentLen0非bug。StickerContent字段 key,width,height,image,fsUnit,stickerSetId,stickerId；样本 msg7717690858882993154 chat7714551248480931093 decoded 394x330等。content.cjs 新分支：text `[表情 394×330]`，media{kind:sticker,key,width,height,fs_unit,sticker_id,sticker_set_id}。验证 /api/messages 样本 text已变、sticker总1占位0。evidence sticker-decode-success.json；README更新。

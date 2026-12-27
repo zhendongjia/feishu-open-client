@@ -115,6 +115,12 @@ function decodeMessageContent(m) {
     for (const it of v.images || []) if (it.type === 'ORIGIN' && it.attribute) a = it.attribute;
     media = { kind: 'image', image_key: v.imageKey || '', fs_unit: v.fsUnit || '', width: a.width || 0, height: a.height || 0, preview_base64: v.inlinePreview || '' };
     text = '[图片' + (a.width && a.height ? ' ' + a.width + '×' + a.height : '') + (v.inlinePreview ? ' · 内嵌预览' : '') + ']';
+  } else if (type === 'STICKER') {
+    const w = Number(decoded.width || 0), h = Number(decoded.height || 0);
+    media = { kind: 'sticker', key: decoded.key || '', width: w, height: h,
+      fs_unit: decoded.fsUnit || '', sticker_id: String(decoded.stickerId || ''),
+      sticker_set_id: String(decoded.stickerSetId || '') };
+    text = '[表情' + (w && h ? ' ' + w + '×' + h : '') + ']';
   } else if (type === 'FILE') {
     media = { kind: 'file', key: decoded.key || '', name: decoded.name || '', size: Number(decoded.size || 0), mime: decoded.mime || '' };
     text = '[文件] ' + (decoded.name || '') + (decoded.size ? ' (' + decoded.size + ' bytes)' : '');

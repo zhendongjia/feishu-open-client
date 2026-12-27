@@ -383,3 +383,5 @@
 - 第160轮: SLIDES无节点；MINDNOTE client_vars 400 probe；evidence mindnote-api-probe.json。
 
 - 第161轮: Mindnote CDP探针：无HTTP client_vars，疑似collab room/WS；probe更新。
+
+- 第162轮: STICKER 消息解码（[表情 W×H]+sticker media）；evidence sticker-decode-success.json。

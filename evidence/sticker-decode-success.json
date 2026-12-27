@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-27",
+  "feature": "STICKER message decoding in prototype/content.cjs",
+  "before": "STICKER content decoded to entities.StickerContent but hit default placeholder text '[STICKER]' and media null. In a top-12-chat sample: 23 STICKER messages, all placeholder (along with only empty-content POST messages).",
+  "schema": "entities.StickerContent: key:string, width:int32, height:int32, image:entities.Image, fsUnit:string, stickerSetId:string, stickerId:string",
+  "sample": "chat 7714551248480931093, message 7717690858882993154: decoded {key:'v3_0016n_5c2d8f8c-bb6d-4cdb-b690-45f4458f564g', width:394, height:330, fsUnit:'eu_nc-cdn', stickerId:'7699456804681436438'}",
+  "change": "content.cjs branches on type==='STICKER': text = '[表情 394×330]' (dimensions if present), media={kind:'sticker',key,width,height,fs_unit,sticker_id,sticker_set_id}",
+  "verified": "server /api/messages for chat 7714551248480931093: sample text='[表情 394×330]', media kind sticker key/dims/sticker_id; STICKER total 1 remaining placeholders 0 (before was 1).",
+  "limits": "No sticker image fetch; text/media metadata only. Do not affect IMAGE/FILE media paths (UI only treats image/file special). POST placeholders observed in sample had contentLen=0 (no content), not a decoder gap.",
+  "state_changes": "none (read only)"
+}
