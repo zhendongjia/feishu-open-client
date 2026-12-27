@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-27",
+  "scope": "mail send protocol dead-end probe after CUA send verification",
+  "attempts": [
+    {
+      "attempt": "global scan of 26 Feishu asar bundles for CREATE_OUTGOING_MAIL / CreateOutgoingMailRequest",
+      "result": "CREATE_OUTGOING_MAIL appears only as a Command enum entry in many bundles; CreateOutgoingMailRequest appears only 2x in main-window.asar and both are generated schema definitions; mail.asar has 16 '3510' occurrences but only the enum entry; no send call site",
+      "conclusion": "3510 CREATE_OUTGOING_MAIL is a dead/unused path, not the actual mail-send API"
+    },
+    {
+      "attempt": "mail-specific API discovery in mail.asar",
+      "result": "found helper callNodeHttpApi: `https://${mailNodeApiDomain}/mail/api` (6 occurrences); mailNodeApiDomain comes from runtime config",
+      "not_found": "mailNodeApiDomain value absent from descriptors (3.46MB server root), local config/search (12,030 files, 3.7GB scanned excluding caches/logs), and sdk logs (0 hits for mailNodeApiDomain/callNodeHttpApi)"
+    },
+    {
+      "attempt": "CDP network capture: restarted Feishu with --remote-debugging-port=9222 --remote-allow-origins=*",
+      "result": "Feishu restarted (log in preserved); main/renderer command lines include --remote-debugging-port=9222, but no listener on 9222 and no DevToolsActivePort; only random port 65421 which is not HTTP. No 'DevTools listening' log. CDP unavailable",
+      "state": "Feishu running normally after restart, logged in (message list loaded)"
+    }
+  ],
+  "conclusion": "The real desktop mail-send transport is still unknown. CUA official UI send remains the only verified send path; 3505 mail status write works via gateway. Further options: browser-based mail page with cookie + CDP Network, or deeper runtime config lookup.",
+  "no_code_change": true
+}

@@ -851,3 +851,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第100轮：1) 邮件发送协议继续追：全局扫 26 个 asar，`CREATE_OUTGOING_MAIL` 只出现在各 bundle 的 enum 表；`CreateOutgoingMailRequest` 仅 main-window.asar 的 schema 定义（无调用），mail.asar 内 3510 只有 enum、无调用上下文 → 3510 是死路径。真实发送 endpoint 未找到；CUA 官方 UI 发送已验证且清理。2) UI smoke 增加真实点击测试：第一封 INBOX 邮件 read-toggle label 匹配 → 点击 → API list unread 翻转 → 再点 → 恢复原状态；31/31 passed（原28）。evidene/ui-smoke-success 与 mail-write-success 更新；README/TRIAL/parity 计数 31。3) 未改功能代码，仅 test+docs。
 
+
+第101轮：继续邮件发送路由。1) 全局26个asar扫描：CREATE_OUTGOING_MAIL仅Command枚举；CreateOutgoingMailRequest仅main-window 2次schema定义；mail.asar 16个3510全是枚举，无调用点 → 3510为死路径。2) mail.asar发现 callNodeHttpApi→https://${mailNodeApiDomain}/mail/api (6处)，mailNodeApiDomain 来自运行时config；descriptors(3.46MB)、AppData 12030文件3.7GB、sdk日志均无该值。3) 尝试CDP抓包：重启Feishu带 --remote-debugging-port=9222；进程命令行带flag但9222无监听/无DevToolsActivePort，日志无DevTools listening；65421随机端口非HTTP。重启后登录态正常。未找到真正发送传输；CUA官方UI发送仍是唯一已验证路径。evidence mail-send-route-probe.json；README/parity updated；无代码变更。
+

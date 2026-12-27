@@ -261,3 +261,5 @@
 - 第99轮: 邮件状态写 3505（threadBizId only; old/new MailStatus from labels）→ /api/mail_status + UI 标为已读/未读/删除；CUA 官方UI自寄邮件成功并已清空已删除；UI smoke28；evidence mail-write-success.json。
 
 - 第100轮: 3510 无调用点（死schema）；UI smoke 加真实点击 mail read-toggle+restore →31/31。
+
+- 第101轮: mail 3510 死在 enum/schema 无调用；发现 /mail/api + mailNodeApiDomain 线索；CDP 9222 被客户端屏蔽 → 无监听；evidence mail-send-route-probe.json。
