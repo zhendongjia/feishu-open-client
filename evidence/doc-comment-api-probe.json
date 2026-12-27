@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "probe": "cloud doc comments via internal /space/api/comment/all/ (from docx bundle comment client)",
+  "source_evidence": "docx-bundle: class fetchInitData() -> POST /api/comment/all/ data {obj_type:this.serviceType, token:this.serviceToken, biz_type:this.bizType}; default bizType 0; adds X-Request-Source: comment_component when bizType!=0; serviceType=selectCurrentSuiteType; NUM_SUITE_TYPE enum: DOC=1,SHEET=3,BITABLE=8,DOCX=22,SLIDES=30,WHITEBOARD=38.",
+  "attempts": [
+    "POST /space/api/comment/all/ JSON {obj_type:22, token:DNFudVCX6o6pO0xbZomc8haMnxb, biz_type:0} → 400 {code:2,msg:'Parameter Error'}",
+    "same with biz_type:1 → 400 code2",
+    "obj_type 1..30 all → 400 code2; obj_type 31..40 → 429 rate limited (stopped; no further requests until rate-limit window resets)"
+  ],
+  "not_known": "correct extra parameter or CSRF/header for comment/all; no request captured from a live comment-enabled docx page. No comment data or counts obtained.",
+  "state_changes": "none — all probes read-only; no comments added/updated; no doc changes",
+  "next_idea": "load official docx page with CDP and capture comment/all network request/response (like bitable DOM probe); or inspect comment init API from actual page"
+}

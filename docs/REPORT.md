@@ -976,3 +976,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第153轮：修复 mark unread 生命周期——实测40 markChatRead 不清 feed mark，改为 /api/read 成功后再 patchFeedCardUnread(chat_id,false) 并返回 feed_unread_cleared（clear_feed_mark!==false）。E2E：mark true→feed_unread1→/api/read200 clearedtrue max307→feed_unread0。UI #markread 后 loadChats 会同步清掉标记。evidence chat-mark-unread-success更新；README/handoff更新。
 
 第154轮：发布 v0.1.0-alpha.24（target 3f496dd, pre-release, published 2026-12-27T12:26:40Z），含 /api/read 清 feed mark 生命周期修复；evidence release-alpha24-success.json；CI 52108284025 success。
+
+第155轮：继续接口—云文档评论探测。从 docx bundle 找到 comment client fetchInitData→POST /space/api/comment/all/ {obj_type:serviceType,token:serviceToken,biz_type}；NUM_SUITE_TYPE.DOCX=22。用 obj_type22/biz0,1→400 code2 Parameter Error；枚举1..30全400，31..40→429限流停止。未获评论数据、无状态变化。evidence doc-comment-api-probe.json；README/parity注明缺口及下一步(CDP抓comment/all请求)。

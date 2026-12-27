@@ -369,3 +369,5 @@
 - 第153轮: /api/read 清 feed mark（feed_unread_cleared）；mark1→read→0 E2E。
 
 - 第154轮: 发布 v0.1.0-alpha.24（markread清feed mark；smoke67）；evidence release-alpha24-success.json。
+
+- 第155轮: 文档评论 comment/all probe 400/429；evidence doc-comment-api-probe.json。

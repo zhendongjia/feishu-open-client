@@ -308,6 +308,7 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   found; OpenAPI needs a user_access_token). A CDP probe proved the official page loads with session cookies and
   the 添加记录 toolbar button + record form are real DOM (`button.bitable-add-record-toolbar-button__main`,
   fields/提交); dialog was opened and never submitted — see `bitable-dom-add-form-probe.json`.
+- **Cloud doc comments** not implemented: `/space/api/comment/all/` from docx bundle needs obj_type/token/biz_type; obj_type=22 (NUM_SUITE_TYPE.DOCX), biz_type 0/1 → 400 Parameter Error; 1..30 brute all 400 then 429. No comment data obtained; see `doc-comment-api-probe.json`.
 - **1050100** task edit path remains 500; title editing works via 1050032.
 - **Service desk entry** opens/reuses the chat via 13002 and now auto-switches the main message view through
   `switchMainToChat` (UI smoke check `oncall entry switches main chat`). If the service-desk chat is not in
