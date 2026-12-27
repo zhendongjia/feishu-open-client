@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "scope": "Doubao Work (豆包工作) transport re-probe after user asked to complete all modules",
+  "found": {
+    "feed_v1_commands": "clientRoot/types + api-commands.json include feed.v1.GetDoubaoWorkListRequest (2561), GetPagingDoubaoWorkList(2562), GetPagingDoubaoWorkProjects(2575), GetDoubaoWorkSettings(2564), GetDoubaoWorkMode(2571), GetDoubaoWorkBadge(2577), GetDoubaoWorkConversationInfos(2579). Request fields are small (e.g. list: initialCounts/anchorConversationId; paging: nodeId/cursor/count).",
+    "gateway_result": "2561 is NOT in serverRoot improto.Command; attempted /im/gateway POST with proper Packet cmd (temporary enum registration) → HTTP400 'command: 2561 not found'. feed.v1 is a separate main-window command registry (report §2.1), not the old /im/gateway pipe.",
+    "cookie": "PartitionsV2/<uid>-cli_.../Network/Cookies has 24 rows; .doubao.com passport_access_token encrypted_value len 130 (v10 prefix). Decrypt with LarkShell Local State DPAPI key → 0/24 OK; with LarkShell/iron/Local State key → 0/24 OK ('Unsupported state or unable to authenticate data'). Only two Local State files exist; no app_bound_encrypted_key field.",
+    "cdp": "No DevToolsActivePort under LarkShell/Feishu; Feishu browser-runtime cmdline has no remote-debugging-port. Only Feishu localhost port 60804 accepts TCP then closes with 0 bytes for HTTP; not CDP (/json/version fails). No simple webview CDP access.",
+    "logs": "No DoubaoWork/2561 hits in LarkShell *.log under scanned depth."
+  },
+  "result": "Doubao Work API transport still not implemented. CUA desktop tab opened earlier (cua-doubao-work-success.json) remains the only working access. No Doubao content recorded. Next options: native AhaBrowser/Rust bridge invocation, or CUA-based UI-only access.",
+  "cleanup": "Read-only probes; leftover mail-CDP Chrome processes (9224) were killed; temp cookie keys/session removed after commit."
+}

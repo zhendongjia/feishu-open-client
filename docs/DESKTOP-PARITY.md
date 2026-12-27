@@ -26,7 +26,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |
 | 机器人 | 🟡 | bot chat filter earlier (4); full inventory 38 PULL_BOTS 96 with local search in 工作台 dialog + CLI bots |
 | 服务台 | 🟡 | 13001 PULL_ONCALLS: 6 oncalls + 2 topOncalls listed in 工作台 dialog + CLI oncalls; detail/entry not wired |
-| 豆包工作 | 🟡 | **desktop CUA opens 豆包工作 tab with existing login** (新工作任务/工作台/AI 同事/自动任务/插件·技能/资料库; search category; `ahalet://doubao-chat/...` links); web-API transport still blocked (passport token can't decrypt; www shell anonymous) |
+| 豆包工作 | 🟡 | **desktop CUA opens 豆包工作 tab with existing login** (新工作任务/工作台/AI 同事/自动任务/插件·技能/资料库; search category; `ahalet://doubao-chat/...` links); web-API transport still blocked (passport token can't decrypt; www shell anonymous); 2026-12-27 re-probe: feed.v1 GetDoubaoWorkList(2561) is client registry not /im/gateway (command 2561 not found); 24 partition v10 cookies fail both Local State DPAPI keys; no CDP port; evidence doubao-work-feed-probe.json |
 
 ## Chat list filters (desktop left column)
 

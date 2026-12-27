@@ -123,7 +123,7 @@ The IM core loop works end-to-end against the authorized test account:
   (新工作任务 / 工作台 / AI 同事 / 自动任务 / 插件·技能 / 资料库; global search includes 豆包工作;
   conversation links use `ahalet://doubao-chat/feishu-main/...`). Web HTTP transport still blocked:
   `.doubao.com/passport_access_token` doesn't decrypt and `www.doubao.com/feishu-main` is an
-  anonymous shell. No Doubao chat content recorded.
+  anonymous shell. No Doubao chat content recorded. 2026-12-27 re-probe: feed.v1 GetDoubaoWorkList(2561) is in the client command registry but /im/gateway returns `command: 2561 not found`; 24 Doubao partition v10 cookies fail with both Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
 - **邮箱 module (read + status writes)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`) is capped at 1000 chars; local HTML→text
