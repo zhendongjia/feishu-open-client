@@ -30,6 +30,12 @@
       "result": "HTTP 400 permission denied for all three uid candidates; event stayed on primary calendar",
       "implication": "the two non-primary calendars in this account are read-only (OTHER), so no writable destination exists for an E2E move test; move not implemented",
       "cleanup": "test event deleted from primary (left 0)"
+    },
+    {
+      "feature": "task edit via UpdateTaskByCommits",
+      "attempt": "fresh 1050030 task → 1050032 todo.UpdateTaskByCommitsRequest {taskGuid, commits:[{objType:TODO,objGuid,key:TODO_SUMMARY,dataType:STRING,added:utf8(newTitle),platform:WINDOWS,ownerType:USER,ownerId,...}]}",
+      "result": "HTTP 500 '<commit key TODO_SUMMARY not supported in UpdateTaskByCommits'; task unchanged",
+      "cleanup": "test todo deleted (default list 81, 0 test todos)"
     }
   ],
   "leftovers": "calendar 17 events 0 test; todo default 81 items 0 test; no mail sent",

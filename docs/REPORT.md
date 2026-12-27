@@ -827,3 +827,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第92轮：继续写功能 probe。1) 邮件发送 3510：按 mail.asar gateway wrapper 加 X-Source:web（full+minimal headers）重试 → 仍 400 command: 3510 not found；mail 读命令 3604/3605/3665 可用，发送疑另 service/gateway。2) 日历移动 1010044 SwitchEventCalendarRequest 试 uid=uniqueKey/calendarEventRef.id/basicEvent.eventId → 全 400 permission denied（另2个OTHER日历只读，无可写目标）；测试事件已删除。3) 证据 write-flow-probes-blocked.json 追加；parity 日历 move 注记；无代码 change；cleanup session/cookies/VSS。
 
+
+第93轮：继续任务编辑 probe：新建 todo→1050032 UpdateTaskByCommitsRequest，commit key=TODO_SUMMARY (dataType STRING, added utf8) → 500 '<commit key TODO_SUMMARY not supported in UpdateTaskByCommits' ; todo 未变。check leftover: calendar 17/0test, todo81/0test。更新 evidence write-flow-probes-blocked.json。无代码 change。
+

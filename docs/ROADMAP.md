@@ -245,3 +245,5 @@
 - 第91轮: 写功能 probe: RSVP 1020002 invalid / task edit 1050100 source TODO not allowed / mail send 3510 not found on /im/gateway；evidence write-flow-probes-blocked.json。
 
 - 第92轮: mail send X-Source 重试仍 command3510 not found；calendar move 1010044 permission denied；evidence write-flow-probes-blocked 更新。
+
+- 第93轮: 任务编辑 backup 路径 1050032 commit TODO_SUMMARY 不支持；evidence 更新。
