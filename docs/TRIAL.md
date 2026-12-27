@@ -107,3 +107,11 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   0 findings, 0 sensitive tracked/history paths; cookie names are field names/examples only);
   evidence `credential-hygiene-audit.json`. No private chat excerpts in tracked files (manual).
 - [ ] user explicitly confirms the trial looks good
+
+## Final-build trial log (v0.1.0-alpha.20)
+
+Started 2026-12-27 on the feature-complete build. Old Day 1/Day 2 rows above were pre-feature builds; original Day 3 remains blank.
+
+- **Final-build Day 1 — 2026-12-27 — commit da86c6a (alpha.20 target 1cf8a95)**: UI smoke **64/64**; read-only smoke-test **14/14**; smoke-alpha5 **25/25**; 14 offline tests; secret-scan PASS (202 files); TRASH 0 / INBOX self-test hits 0; CI 52103033583 success. Checked: mail send/empty trash, task edit, calendar description, cloud doc mode7 content + 46/46 markdown tables + DOCX rename, service desk detail/entry, instant meeting create/leave/join URL. Evidence: `trial-final-build-day1-alpha20.json`.
+- **Final-build Day 2**: pending.
+- **Final-build Day 3**: pending. Explicit user confirmation still required before plugins.

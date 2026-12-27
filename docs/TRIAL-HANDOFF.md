@@ -1,6 +1,6 @@
 # Trial handoff — latest build v0.1.0-alpha.20
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started.
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2/3 + explicit confirmation pending.**
 
 ## Latest build
 
@@ -38,7 +38,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only), auto-switch to service-desk chat.
-2. Run the final-build multi-day trial (`docs/TRIAL.md`; old Day 1/Day 2 were pre-feature builds; Day 3 still blank — current clock 2026-12-27).
+2. Final-build trial Day 1 recorded on alpha.20 (`trial-final-build-day1-alpha20.json`); continue Day 2/3 (`docs/TRIAL.md`; old Day 1/Day 2 were pre-feature builds; old Day 3 blank).
 3. Explicit user confirmation after trial → only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "trial": "final-build trial — v0.1.0-alpha.20",
+  "day": 1,
+  "build": "v0.1.0-alpha.20",
+  "code_commit": "1cf8a95800061c2f49a2eb3f46e932523b79a373",
+  "main_commit": "da86c6a1eac80ccb65c46bdad69f795c32e822f1",
+  "results": {
+    "ui_smoke": "64/64 passed (build 1cf8a95, docs-only commits after)",
+    "readonly_smoke_test": "14/14 passed (this session, session auth.allowSend=false)",
+    "readonly_smoke_alpha5": "25/25 passed (this session)",
+    "offline_tests": 14,
+    "secret_scan": "PASS 202 files, 0 findings",
+    "trash": 0,
+    "inbox_self_test_hits": 0,
+    "ci": ["52103033583"]
+  },
+  "checked_feature_snapshot": "mail send/empty trash, task edit, calendar description, doc mode7 content+46/46 markdown tables, DOCX rename, service desk detail/entry, instant meeting create/leave/join URL, search/contacts/workbench/bitable read",
+  "notes": "Final-build multi-day trial started (alpha.20). Old TRIAL Day1/Day2 were pre-feature builds; original Day3 remains blank. Day2/Day3 of this final build and explicit user confirmation are still pending; plugins not started. No credentials/content recorded.",
+  "next": "continue final-build trial on subsequent day(s); log issues before plugins"
+}
