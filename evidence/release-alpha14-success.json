@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.14",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.14",
+  "is_prerelease": true,
+  "target_commit": "18f5990555c150ec9e6cc1dee9170f50af3b689b",
+  "commits_since_alpha13": 4,
+  "commits": [
+    "18f5990 feat: self-only instant meeting via 2205 create + 2315 leave (API/UI/CLI), smoke 61",
+    "11fc59e feat: service desk detail via 13008 (API/UI/CLI), smoke 60",
+    "8d199f0 docs: record mail select-all / empty-trash transport probe (TRASH still 11)",
+    "1531a0f release: v0.1.0-alpha.13 (mail send, task edit, calendar desc, doc content); handoff updated"
+  ],
+  "ci": {
+    "run": "52097679375",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "18f5990555c150ec9e6cc1dee9170f50af3b689b",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52097679375"
+  },
+  "secret_scan": {
+    "files": 188,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "service desk detail via 13008 PullOncallsByIDs; /api/oncalls enriched + /api/oncall_detail; UI #oncalldlg; CLI oncall-detail",
+    "self-only instant meeting via 2205 CREATE_VIDEO_CHAT + 2315 FORCE_LEAVE; /api/vchat_create|vchat_leave; UI #newmeetbtn/#newmeetleavebtn; CLI vchat-create|vchat-leave",
+    "UI smoke 61/61; 14 offline tests"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "61/61",
+    "notes_file": ".tools/feishu-recon/release-alpha14-notes.md"
+  },
+  "published_at": "2026-12-27T10:53:20Z",
+  "readme_latest_link_updated": true
+}
