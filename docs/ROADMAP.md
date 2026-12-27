@@ -337,3 +337,5 @@
 - 第137轮: 服务台 entry via 13002 PutOncallChat；/api/oncall_enter；UI #oncallenterbtn；CLI oncall-enter；smoke64；evidence oncall-entry-success.json。
 
 - 第138轮: 发布 v0.1.0-alpha.20（服务台 entry；smoke64）；evidence release-alpha20-success.json。
+
+- 第139轮: 最终构建 alpha.20 审计/交接校正；final-build-audit-alpha20.json；parity 即时会议行更新。
