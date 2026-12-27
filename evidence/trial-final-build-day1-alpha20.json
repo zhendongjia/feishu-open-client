@@ -24,5 +24,15 @@
   "checked_feature_snapshot": "mail send/empty trash, task edit, calendar description, doc mode7 content+46/46 markdown tables, DOCX rename, service desk detail/entry, instant meeting create/leave/join URL, search/contacts/workbench/bitable read",
   "notes": "Final-build multi-day trial started (alpha.20). Old TRIAL Day1/Day2 were pre-feature builds; original Day3 remains blank. Day2/Day3 of this final build and explicit user confirmation are still pending; plugins not started. No credentials/content recorded.",
   "next": "continue final-build trial on subsequent day(s); log issues before plugins",
-  "followup": "service desk entry auto-switch + smoke check added"
+  "followup": "service desk entry auto-switch + smoke check added",
+  "build_followups": [
+    "alpha.21 service desk auto-switch",
+    "alpha.22 synthetic sidebar row",
+    "SSE auto-recall fix"
+  ],
+  "followup_checks": {
+    "ui_smoke": "65/65 passed on alpha.22 code (398ed35); includes oncall entry switches main chat + sidebar .sel match",
+    "readonly_smoke": "14/14 + 25/25 on alpha.20 code; server unchanged in alpha.21/22",
+    "sse": "304/305 manual recall, then fixed + rerun 306/307 auto-recalled"
+  }
 }
