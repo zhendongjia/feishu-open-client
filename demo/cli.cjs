@@ -56,6 +56,9 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   workbench
   bots [filter]
   oncalls
+  vchat-history [--limit 20]
+  vchat-detail <historyId>
+  vchat-missed
   chat-info <chatId>
   chat-mute <chatId> on|off
   favorite <chatId> <messageId...> [--merge]
@@ -250,6 +253,28 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log('oncalls: ' + j.count + ' top=' + (j.top_oncalls || []).length);
     for (const c of j.top_oncalls || []) console.log('top  ' + c.name + '  ' + (c.description || ''));
     for (const c of j.oncalls || []) console.log('  ' + c.name + '  ' + (c.description || ''));
+    return;
+  }
+  if (cmd === 'vchat-history') {
+    const limit = takeFlag('--limit', '20');
+    const j = await api('GET', '/api/vchat_history?limit=' + encodeURIComponent(limit));
+    if (JSON_MODE) return out(j);
+    const types = {}; for (const x of j.items || []) types[x.meeting_type] = (types[x.meeting_type] || 0) + 1;
+    console.log(`vchat-history: ${j.count} has_more=${j.has_more} types=${JSON.stringify(types)}`);
+    for (const x of j.items || []) console.log(`${x.meeting_type}  ${x.status}  ${new Date(x.sort_time_ms || 0).toLocaleString()}  ${x.topic || '(no topic)'}  ${x.history_id}`);
+    return;
+  }
+  if (cmd === 'vchat-detail') {
+    const id = rest[0]; if (!id) throw new Error('historyId required');
+    const j = await api('GET', '/api/vchat_detail?history_id=' + encodeURIComponent(id));
+    if (JSON_MODE) return out(j);
+    console.log(`vchat-detail: history_id=${j.history_id} meeting_number=${j.meeting_number || '-'} meeting_url_len=${(j.meeting_url || '').length} infos=${j.infos_count}`);
+    return;
+  }
+  if (cmd === 'vchat-missed') {
+    const j = await api('GET', '/api/vchat_missed');
+    if (JSON_MODE) return out(j);
+    console.log('vchat-missed: total=' + ((j.info || {}).totalMissedCalls || 0) + ' confirmed=' + ((j.info || {}).confirmedMissedCalls || 0));
     return;
   }
   if (cmd === 'reaction-users') {

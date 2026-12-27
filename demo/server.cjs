@@ -293,6 +293,33 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { count: (out.oncalls || []).length, has_more: !!out.hasMore,
         oncalls: (out.oncalls || []).map(mk), top_oncalls: (out.topOncalls || []).map(mk) });
     }
+    if (u.pathname === '/api/vchat_history') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const maxNum = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));
+      const out = await client.pullVchatHistory({ maxNum });
+      const ms = (v) => { const n = Number(v || 0); return n && n < 1e12 ? n * 1000 : n; };
+      const items = (out.items || []).map(x => { const ab = x.historyAbbrInfo || {};
+        return { history_id: String(x.historyId || ''), topic: x.meetingTopic || x.i18nDefaultTopic || '',
+          meeting_type: x.meetingType || '', source: x.meetingSource || '', status: x.meetingStatus || '',
+          sort_time_ms: ms(x.sortTime), meeting_start_ms: ms(x.meetingStartTime), meeting_id: String(x.meetingId || ''),
+          bind_chat_id: String(x.bindChatId || ''), call_status: ab.callStatus || '', call_count: Number(ab.callCount || 0),
+          interacter_user_id: String(ab.interacterUserId || ''), meeting_sub_type: x.meetingSubType || '' };
+      });
+      return json(res, 200, { count: items.length, has_more: !!out.hasMore, items });
+    }
+    if (u.pathname === '/api/vchat_detail') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const historyId = u.searchParams.get('history_id') || '';
+      if (!historyId) return json(res, 400, { error: 'history_id required' });
+      const out = await client.pullVchatDetail(historyId);
+      return json(res, 200, { history_id: out.historyId || historyId, meeting_number: out.meetingNumber || '',
+        meeting_url: out.meetingUrl || '', infos_count: (out.infos || []).length, need_subscribe: !!out.needSubscribe });
+    }
+    if (u.pathname === '/api/vchat_missed') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const out = await client.pullVchatMissed();
+      return json(res, 200, { info: out.info || {} });
+    }
     if (u.pathname === '/api/contacts_overview') {
       if (!client) return json(res, 401, { error: 'no session' });
       const [org, per] = await Promise.all([

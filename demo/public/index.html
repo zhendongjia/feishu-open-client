@@ -96,10 +96,16 @@
   <button onclick="document.getElementById('calevdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="meetdlg" style="max-width:760px;padding:12px">
-  <div style="margin-bottom:8px">视频会议（来自日历）</div>
+  <div style="margin-bottom:8px">视频会议 / 历史会议</div>
   <div id="meetmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="meetlist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
   <button onclick="document.getElementById('meetdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
+<dialog id="vchatdlg" style="max-width:560px;padding:12px">
+  <div style="margin-bottom:8px">会议历史详情</div>
+  <pre id="vchatdetail" style="white-space:pre-wrap;font-family:inherit"></pre>
+  <div id="vchatlink"></div>
+  <button onclick="document.getElementById('vchatdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="tododlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">任务</div>
@@ -855,7 +861,7 @@ async function openMeetings() {
       if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => Number(a.start) - Number(b.start));
     $('#meetmeta').textContent = '共 ' + meet.length + ' 个视频会议' + (errors ? ' · ' + errors + ' 个日历加载失败' : '');
     box.innerHTML = '';
-    if (!meet.length) { box.textContent = '暂无视频会议'; return; }
+    if (!meet.length) { const e0 = document.createElement('div'); e0.textContent = '暂无日历视频会议'; box.appendChild(e0); }
     for (const ev of meet) {
       const div = document.createElement('div');
       div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;white-space:pre-wrap;cursor:pointer'; div.title = '点击查看日程详情';
@@ -871,7 +877,37 @@ async function openMeetings() {
       }
       box.appendChild(div);
     }
+    try {
+      const [h, miss] = await Promise.all([api('/api/vchat_history?limit=20'), api('/api/vchat_missed')]);
+      if (miss.info) $('#meetmeta').textContent += ' · 未接来电 ' + (miss.info.totalMissedCalls || 0);
+      const hb = document.createElement('div'); hb.style.cssText = 'font-weight:600;margin-top:8px;border-top:1px solid #ddd;padding-top:6px';
+      hb.textContent = '历史会议 / 通话 (' + (h.count || 0) + ')'; box.appendChild(hb);
+      if (!(h.items || []).length) { const e0 = document.createElement('div'); e0.textContent = '暂无历史会议'; box.appendChild(e0); }
+      for (const hx of h.items || []) {
+        const d = document.createElement('div'); d.style.cssText = 'border:1px solid #e0e4ea;border-radius:6px;padding:6px;cursor:pointer';
+        d.title = '点击查看会议历史详情'; d.onclick = () => openVchatDetail(hx);
+        const a = document.createElement('div'); a.style.cssText = 'font-weight:600';
+        a.textContent = (hx.meeting_type === 'CALL' ? '通话' : '会议') + ' · ' + (hx.topic || '(无主题)');
+        const b = document.createElement('div'); b.style.cssText = 'font-size:12px;color:#888';
+        b.textContent = (hx.status || '') + (hx.source ? ' · ' + hx.source : '') + (hx.call_status ? ' · ' + hx.call_status : '') + ' · ' + new Date(hx.sort_time_ms || 0).toLocaleString();
+        d.appendChild(a); d.appendChild(b); box.appendChild(d);
+      }
+      if (h.has_more) { const m = document.createElement('div'); m.style.color = '#888'; m.textContent = '仅显示前 ' + (h.count || 0) + ' 条'; box.appendChild(m); }
+    } catch (e) { const err = document.createElement('div'); err.style.color = '#a00'; err.textContent = '历史会议加载失败：' + e.message; box.appendChild(err); }
   } catch (e) { box.textContent = '会议加载失败：' + e.message; }
+}
+async function openVchatDetail(hx) {
+  const dlg = $('#vchatdlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  $('#vchatdetail').textContent = '加载中…'; $('#vchatlink').innerHTML = '';
+  try {
+    const j = await api('/api/vchat_detail?history_id=' + encodeURIComponent(hx.history_id));
+    const lines = ['主题: ' + (hx.topic || '(无主题)'), '类型: ' + [hx.meeting_type, hx.meeting_sub_type].filter(Boolean).join(' / '),
+      '来源: ' + (hx.source || '-'), '状态: ' + (hx.status || '-') + (hx.call_status ? ' / ' + hx.call_status : ''),
+      '时间: ' + (hx.meeting_start_ms ? new Date(hx.meeting_start_ms).toLocaleString() : new Date(hx.sort_time_ms || 0).toLocaleString()),
+      '会议号: ' + (j.meeting_number || '-'), 'history_id: ' + hx.history_id, 'meeting_id: ' + (hx.meeting_id || '-'), '详情条目: ' + j.infos_count];
+    $('#vchatdetail').textContent = lines.join('\n');
+    if (j.meeting_url) { const a = document.createElement('a'); a.href = j.meeting_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '打开会议链接'; $('#vchatlink').appendChild(a); }
+  } catch (e) { $('#vchatdetail').textContent = '会议历史详情加载失败：' + e.message; }
 }
 function showCalendarEventDetail(ev) {
   const lines = [];

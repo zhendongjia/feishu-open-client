@@ -21,8 +21,8 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 工作台 | 🟡 | 1103804 widgets 17 (nav4/workplace7/quick6) with appLink; header 工作台 dialog + CLI workbench; 1060015 nav order not wired |
 | 任务 | 🟡 | read-only todo list via GET_TODO_ITEMS(1050006), 81 returned (all completed, due 32); UI 任务 dialog / CLI; create/complete/edit pending |
 | 多维表格 | ⬜ | gateway enum has no bitable read-only list (only 451 export side-effect); needs embedded webcontent transport research |
-| 日程会议 | 🟡 | API events + agenda dialog now; distinct 日程会议 module and meeting links pending |
-| 即时会议 | ⬜ | not started |
+| 日程会议 | 🟡 | agenda dialog + clickable event detail (attendees/organizer/17 vchat meeting links + meetingNo); create/edit/RSVP pending |
+| 即时会议 | 🟡 | 89208 history 20 (14 MEET/6 CALL), 89209 detail (meetingNumber9), 89206 missed 721/720; shown in 会议 dialog + CLI; create/join pending |
 | 话题群 | 🟡 | topic-group chat filter (THREAD_V2) + thread drill-down; no topic-group creation |
 | 机器人 | 🟡 | bot chat filter earlier (4); full inventory 38 PULL_BOTS 96 with local search in 工作台 dialog + CLI bots |
 | 服务台 | 🟡 | 13001 PULL_ONCALLS: 6 oncalls + 2 topOncalls listed in 工作台 dialog + CLI oncalls; detail/entry not wired |

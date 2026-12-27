@@ -294,6 +294,14 @@ class MultipipeClient {
   async pullOncalls({ count = 20, offset = 0 } = {}) {
     return await this.call(13001, 'oncall.PullOncallsRequest', { count, offset });
   }
+
+  async pullVchatHistory({ maxNum = 20 } = {}) {
+    return await this.call(89208, 'videochat_tab.GetVCTabHistoryListRequest', { maxNum, timeZone: 'Asia/Shanghai', supportCal: true, filter: 'NONE' });
+  }
+  async pullVchatDetail(historyId) {
+    return await this.call(89209, 'videochat_tab.GetVCTabMeetingDetailRequest', { historyId: String(historyId || ''), timeZone: 'Asia/Shanghai', queryType: 'History_ID', source: 'UNKNOWN' });
+  }
+  async pullVchatMissed() { return await this.call(89206, 'videochat_tab.GetVCTabTotalMissedCallRequest', {}); }
   async getTodoItems({ count = 100, itemType = 'DEFAULT', enableUserComplete = true } = {}) {
     return await this.call(1050006, 'todo.GetTodoItemsRequest', { count: Number(count) || 100, itemType, enableUserComplete: !!enableUserComplete });
   }

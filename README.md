@@ -96,6 +96,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **工作台 / 机器人 / 服务台**: `1103804` → 17 widget entries (4 nav + 7 workplace + 6 quick tools)
   with app links; `38 PULL_BOTS` → 96 bots with local filter; `13001 PULL_ONCALLS` → 6 + 2 pinned.
   `/api/workbench|bots|oncalls`, header 工作台 dialog, CLI `workbench|bots|oncalls`.
+- **会议历史 / 未接来电 (read-only)**: `89208` → 20 records (14 MEET + 6 CALL, has_more),
+  `89209` → meetingNumber + detail, `89206` → missed 721 / confirmed 720; 会议 dialog appends history
+  section + #vchatdlg; `/api/vchat_history|vchat_detail|vchat_missed`, CLI `vchat-*`.
 - **Chat info + group announcement**: `/api/chat_info` (Chat.description + announcement content/
   updateTime/docUrl); chat list 📢 marker, chatTabs 会话信息 dialog, CLI `chat-info`. Verified
   164 chats: 120 announcements (18 with text, 7 descriptions); sample text announcement length 1172.

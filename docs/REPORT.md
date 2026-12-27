@@ -751,3 +751,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第67轮：工作台+机器人+服务台（均只读）。1103804→17 widgets（navigations4/workplace7/quick_tools6，含appLink/key）；38 PULL_BOTS→96 bots hasMore false；13001 PULL_ONCALLS→6 oncalls+2 topOncalls hasMore false。新增 Multipipe pullWidgetAppList/pullBots/pullOncalls、GET /api/workbench|bots|oncalls、header 工作台 dialog（widget links、bot local filter、oncall top/all）、CLI workbench/bots/oncalls。14测试+语法OK；evidence workbench-bots-oncalls-success.json；parity 工作台/机器人/服务台⬜→🟡，多维表格/豆包标 gateway blocker。
 
+
+第68轮：视频会议历史/未接来电只读。89208 {maxNum20,timeZone:'Asia/Shanghai',supportCal:true,filter:'NONE'}→items20 hasMore true (MEET14/CALL6), items含historyId19/meetingType/source/status/sortTime; 89209 detail→infos1/meetingNumber9/url空; 89206→totalMissedCalls721/confirmed720。新增 Multipipe pullVchat* + /api/vchat_history|vchat_detail|vchat_missed；会议 dialog 追加历史会议/通话分区(点击→#vchatdlg)与未接来电meta；CLI vchat-history/vchat-detail/vchat-missed。14测试+语法OK；evidence vchat-history-success.json；parity 即时会议⬜→🟡、日程会议更新。
+

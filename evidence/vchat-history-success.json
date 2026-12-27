@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "feature": "video meeting history / detail / missed-call badge (read-only) + calendar meeting view",
+  "protocols": {
+    "history": "89208 videochat_tab.GetVCTabHistoryListRequest {maxNum:20,timeZone:'Asia/Shanghai',supportCal:true,filter:'NONE'} (without timeZone/supportCal/filter → 400)",
+    "detail": "89209 videochat_tab.GetVCTabMeetingDetailRequest {historyId,timeZone:'Asia/Shanghai',queryType:'History_ID',source:'UNKNOWN'}",
+    "missed": "89206 videochat_tab.GetVCTabTotalMissedCallRequest {}"
+  },
+  "verified": {
+    "history_count": 20, "has_more": true, "types": {"MEET": 14, "CALL": 6},
+    "status": "all MEETING_END (per scout sample); source includes VC_FROM_USER and VC_FROM_CALENDAR",
+    "item_fields": "historyId(19), meetingTopic, meetingType, meetingSource, meetingStatus, sortTime(sec→ms), meetingId(19), meetingStartTime, historyAbbrInfo{callStatus,callCount,interacterUserId,...}",
+    "detail": {"history_id_len": 19, "meetingNumber_len": 9, "infos_count": 1, "meeting_url_len": 0},
+    "missed": {"totalMissedCalls": "721", "confirmedMissedCalls": "720"}
+  },
+  "api": ["GET /api/vchat_history?limit=20", "GET /api/vchat_detail?history_id=", "GET /api/vchat_missed"],
+  "ui": "会议 dialog now also loads history section (历史会议/通话 with type/topic/status/source/time; click → #vchatdlg detail with meeting_number) and appends 未接来电 count to meta; calendar 17 unique meetings remain",
+  "cli": ["vchat-history [--limit N]", "vchat-detail <historyId>", "vchat-missed"],
+  "limitations": "read-only history (all sample items MEETING_END); no create/join/leave instant meeting, no call action, meeting_url empty in sample",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}
