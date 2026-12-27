@@ -701,6 +701,64 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { count: docs.length, total: Number(out.total || 0), has_more: !!out.hasMore,
         next_time: out.nextTime || 0, docs });
     }
+    if (u.pathname === '/api/doc_content') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const input = String(u.searchParams.get('token') || u.searchParams.get('doc_id') || '').trim();
+      if (!input) return json(res, 400, { error: 'token or doc_id required' });
+      const maxPages = Math.max(1, Math.min(30, Number(u.searchParams.get('max_pages') || 20)));
+      let token = input, resolvedFrom = '', first = null;
+      try {
+        first = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=1&limit=239');
+      } catch (e1) {
+        try {
+          const mm = await webGetJson('/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=' + encodeURIComponent(input));
+          const node = (mm.data || {})[input];
+          if (!node || !node.obj_token) return json(res, 404, { error: 'doc not found or not docx' });
+          token = String(node.obj_token); resolvedFrom = 'wiki_token';
+          first = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=1&limit=239');
+        } catch (e2) {
+          return json(res, 404, { error: 'doc content unavailable: ' + e1.message.slice(0, 120) });
+        }
+      }
+      const blockMap = {}, blockSeq = [];
+      const ingest = d => { Object.assign(blockMap, d.block_map || {}); blockSeq.push(...(d.block_sequence || [])); };
+      let pd = first.data || {}; ingest(pd);
+      let pages = 1, cursor = pd.cursor || '', hasMore = !!pd.has_more;
+      while (hasMore && pages < maxPages && cursor) {
+        const j = await webGetJson('/space/api/docx/pages/client_vars?id=' + encodeURIComponent(token) + '&mode=1&limit=239&cursor=' + encodeURIComponent(cursor));
+        const d2 = j.data || {}; ingest(d2); pages++;
+        hasMore = !!d2.has_more; const next = d2.cursor || '';
+        if (!next || next === cursor) { hasMore = false; break; }
+        cursor = next;
+      }
+      const btext = b => { const tx = (b.data && b.data.text && b.data.text.initialAttributedTexts && b.data.text.initialAttributedTexts.text) || {};
+        return Object.keys(tx).sort((a, c) => Number(a) - Number(c)).map(k => tx[k] || '').join(''); };
+      const pageBlock = Object.values(blockMap).find(b => (b.data || {}).type === 'page');
+      const title = pageBlock ? btext(pageBlock).trim() : '';
+      const lines = [], types = {}, seen = new Set();
+      const walk = (id, depth) => {
+        if (!id || seen.has(id)) return; seen.add(id);
+        const b = blockMap[id]; if (!b) return;
+        const d = b.data || {}, ty = d.type || '', t = btext(b).replace(/\s+$/, '');
+        types[ty] = (types[ty] || 0) + 1;
+        if (ty === 'page') { /* title separately */ }
+        else if (/^heading/.test(ty)) lines.push('#'.repeat(Math.max(1, Math.min(6, parseInt(ty.replace(/\D/g, '')) || 2))) + ' ' + t);
+        else if (ty === 'bullet') lines.push('  '.repeat(depth) + '- ' + t);
+        else if (ty === 'ordered') lines.push('  '.repeat(depth) + '1. ' + t);
+        else if (ty === 'divider') lines.push('---');
+        else if (ty === 'table') lines.push('  '.repeat(depth) + '[表格]');
+        else if (ty === 'image') lines.push('  '.repeat(depth) + '[图片]');
+        else if (ty === 'file') lines.push('  '.repeat(depth) + '[文件]');
+        else if (t) lines.push('  '.repeat(depth) + t);
+        for (const c of d.children || []) walk(c, depth + ((ty === 'bullet' || ty === 'ordered') ? 1 : 0));
+      };
+      for (const c of (pageBlock && pageBlock.data && pageBlock.data.children) || []) walk(c, 0);
+      const text = lines.join('\n');
+      return json(res, 200, { ok: true, token, requested_token: input, resolved_from: resolvedFrom, title, text,
+        length: text.length, block_count: Object.keys(blockMap).length, visited: seen.size, sequence_count: blockSeq.length,
+        block_types: types, table_count: types.table || 0, pages, complete: !hasMore && pages < maxPages,
+        note: 'table cells are not present in client_vars block_map; tables are shown as [表格]' });
+    }
     if (u.pathname === '/api/todos') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 100)));

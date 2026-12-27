@@ -29,7 +29,7 @@ The IM core loop works end-to-end against the authorized test account:
   (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
 - Local full-history search + server-side search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
-  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 57)
+  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 59)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
@@ -41,7 +41,7 @@ The IM core loop works end-to-end against the authorized test account:
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
   `add_self_attendee` on create (plain self event without attendees → 400); **create/delete calendar** via
   `/api/calendar_create|calendar_delete` (1001004 needs creatorUserId; 1001005 sets isDeleted) and **move event**
-  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons; **event description**: create/edit `#calnewdesc`, detail `#caldesc` via `/api/calendar_event_detail?ref_id=` (1002006 MGetEventsWithIds map; 1010048 list does not include description) (smoke 57);
+  via `/api/calendar_event_move` (1010044 uid=uniqueKey, writable destination); CLI `calendar-new|calendar-delete-calendar|calendar-move`; UI detail `#calmovepick` + 移动 button; calendar dialog 新建日历/删除当前日历 buttons; **event description**: create/edit `#calnewdesc`, detail `#caldesc` via `/api/calendar_event_detail?ref_id=` (1002006 MGetEventsWithIds map; 1010048 list does not include description) (smoke 59);
   `/api/calendars` filters isDeleted) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
   reactions read + full emoji picker (all 182 official reaction images in a dialog;
@@ -105,10 +105,14 @@ The IM core loop works end-to-end against the authorized test account:
   (20/20); **webcontent wiki directory tree**: my_library + `/wiki/v2/space/get` → **7 knowledge
   bases / 92 roots / 92 nodes** via `wiki/v2/tree/get_info`; `/api/docs_tree`, dialog auto-loads
   grouped clickable tree, CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
-  Doc body: set one my_library sheet copy to **L2 - 内部** via `POST /space/api/sec_label/update/v2/`
-  (form-urlencoded; labels from `/space/api/sec_label/visible/`); the desktop global search now
-  shows its 知识问答 content. The headless page still reports 当前登录账号异常 and `/docx/pages/client_vars`
-  rejects token params (4000002), so a direct body API is not yet extracted. Links still open docs.
+  **Doc content**: `/space/api/docx/pages/client_vars?id=<obj_token>&mode=1&limit=239&cursor=...`
+  — the query param is **`id`** (not token); response `data.block_map` + `block_sequence` (sample wiki doc:
+  5 pages, 1019 blocks → 903 lines, 26232 chars). `/api/doc_content?token=` accepts obj_token or wiki token
+  (wiki token resolved via `/space/api/wiki/v2/tree/m_get_node/?wiki_tokens=`); recursive extraction renders
+  heading/bullet/ordered/text; tables show `[表格]` (46 in sample; cell blocks are not in block_map). UI docs
+  list 查看正文 → `#doccontentdlg`; CLI `doc-content`; UI smoke 59. One my_library sheet copy was set to
+  **L2 - 内部** via `POST /space/api/sec_label/update/v2/` (form-urlencoded; labels from
+  `/space/api/sec_label/visible/`); desktop global search shows its 知识问答 content. Links still open docs.
   Search QA command `knowledge_ai.v1.GetSearchDoubaoAnswer` (50807) exists in search.asar but
   `/im/gateway/` answers `command: 50807 not found`; it uses another RPC route (probe recorded).
   **云盘根目录**: `/space/api/explorer/v2/share/folder/list` → 21 shared folders (all empty via
@@ -139,7 +143,7 @@ The IM core loop works end-to-end against the authorized test account:
   `draftSendSummary.meta {labelIds:[SENT], deliveryState:DELIVERED, sendState:DELIVERING, smtpMessageId}`;
   message appears in INBOX+SENT. `/api/mail_send {to,cc?,bcc?,subject?,text|html}` takes from from
   `pullUserProfile(self).email/name`; UI 写邮件 `#mailcomposedlg` (to/cc/bcc/subject/body) + CLI
-  `mail-send <to> --subject ... --text ... [--cc] [--bcc]`; UI smoke 57 includes compose/send via UI.
+  `mail-send <to> --subject ... --text ... [--cc] [--bcc]`; UI smoke 59 includes compose/send via UI.
   Gateway `3510` stays dead and the `email.client.v1 MailSendDraft=3609` path is not used. Mail list
   summaries are chunked 20 ids at a time (fixes 3791 400 for limit=50).
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
@@ -188,7 +192,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (57 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (59 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

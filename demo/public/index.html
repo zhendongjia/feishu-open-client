@@ -266,6 +266,12 @@
   <div id="doclink" style="word-break:break-all"></div>
   <button onclick="document.getElementById('doclinkdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
+<dialog id="doccontentdlg" style="max-width:820px;padding:12px">
+  <div id="docctitle" style="font-weight:600;margin-bottom:4px"></div>
+  <div id="doccmeta" style="color:#666;font-size:12px;margin-bottom:6px"></div>
+  <pre id="doccbody" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
+  <button onclick="document.getElementById('doccontentdlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="chatdlg" style="max-width:700px;padding:12px">
   <div style="margin-bottom:8px">会话信息</div>
   <pre id="chatinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
@@ -1858,9 +1864,23 @@ async function openDocsHistory() {
         const link = document.createElement('a'); link.href = doc.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
         link.textContent = '打开文档'; link.style.cssText = 'font-size:12px'; div.appendChild(link);
       }
+      const cb = document.createElement('button'); cb.textContent = '查看正文'; cb.style.marginLeft = '6px';
+      cb.onclick = () => openDocContent(doc.doc_id, doc.title || doc.doc_id);
+      div.appendChild(cb);
       box.appendChild(div);
     }
   } catch (e) { box.textContent = '云文档加载失败：' + e.message; }
+}
+async function openDocContent(token, title) {
+  const d = $('#doccontentdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  $('#docctitle').textContent = title || token; $('#doccmeta').textContent = '加载正文中…'; $('#doccbody').textContent = '';
+  try {
+    const j = await api('/api/doc_content?token=' + encodeURIComponent(token) + '&max_pages=20');
+    $('#docctitle').textContent = j.title || title || token;
+    $('#doccmeta').textContent = 'block ' + j.block_count + ' · ' + j.pages + ' 页 · ' + j.length + ' 字符 · '
+      + (j.complete ? '完整' : '部分') + (j.resolved_from ? ' · ' + j.resolved_from : '') + (j.table_count ? ' · 表格 ' + j.table_count + ' 个（表格内容未展开）' : '');
+    $('#doccbody').textContent = j.text || '（正文为空）';
+  } catch (e) { $('#doccmeta').textContent = '正文加载失败：' + e.message; }
 }
 function renderDocTreeNode(n, depth, container) {
   const row = document.createElement('div');

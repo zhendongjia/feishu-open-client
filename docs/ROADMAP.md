@@ -299,3 +299,5 @@
 - 第118轮: 任务标题编辑 1050032 TODO_RICH_SUMMARY；/api/todo_update + UI 编辑 + CLI todo-edit；/api/todos richSummary 优先 + can_edit_title；smoke54；evidence todo-edit-success.json。
 
 - 第119轮: 日历 description：1002006 MGetEventsWithIds map；/api/calendar_event_detail + UI #calnewdesc/#caldesc + edit prefill；smoke57；evidence calendar-description-success.json。
+
+- 第120轮: 云文档正文 client_vars (id/mode/limit/cursor) + m_get_node；/api/doc_content + UI #doccontentdlg + CLI doc-content；59 smoke；evidence doc-content-success.json。

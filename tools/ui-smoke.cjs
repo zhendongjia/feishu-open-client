@@ -205,6 +205,12 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#driverootbtn');
   await waitFor("document.querySelector('#driverootmeta').textContent.includes('共享文件夹') && document.querySelectorAll('#driveroot a').length >= 20", 60000);
   ok('cloud drive root loaded', await evalVal("document.querySelector('#driverootmeta').textContent.includes('共享文件夹 21') && document.querySelectorAll('#driveroot a').length >= 20"));
+  const docContentSmoke = await evalVal(`(async()=>{const h=await api('/api/docs_history?count=30');const d=(h.docs||[]).find(x=>x.doc_type==='WIKI');if(!d)return 'no-wiki';const c=await api('/api/doc_content?token='+encodeURIComponent(d.doc_id)+'&max_pages=20');openDocContent(d.doc_id,d.title);return JSON.stringify({ok:!!c.ok,len:c.length,blocks:c.block_count,complete:c.complete});})()`);
+  const docContentInfo = JSON.parse(docContentSmoke || '{}');
+  ok('cloud doc content via client_vars', docContentInfo.ok === true && docContentInfo.len > 1000 && docContentInfo.blocks > 0 && docContentInfo.complete === true, JSON.stringify(docContentInfo));
+  await waitFor("document.querySelector('#doccontentdlg').open && document.querySelector('#doccbody').textContent.length > 1000", 30000);
+  ok('cloud doc content modal loaded', await evalVal("document.querySelector('#doccontentdlg').open && document.querySelector('#doccbody').textContent.length > 1000"));
+  await evalVal("document.querySelector('#doccontentdlg').close(); true");
   await closeDialog('#docsdlg');
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
   ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));

@@ -906,3 +906,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第119轮：日历 description 解开。之前判“不持久化”是因为只查 1010048 list（不含 description）；实际 description 已持久化，calendarweb.MGetEventsWithIds (1002006) 的 response.events 是 map（不是数组），WebCalendarEvent.description 有值。验证 create description 第一版 → detail；update description 第二版 → detail；delete。加 /api/calendar_event_detail?ref_id=；UI 表单 #calnewdesc、详情 #caldescbox/#caldesc（异步 1002006）、编辑 prefill #calnewdesc、create/update 传 description；UI smoke +3 →57/57。旧 calendar-description-probe.json 标记 superseded。docs/README/parity/TRIAL updated；TRASH 现有10封测试邮件（UI smoke 多次累积）仍未永久清空。evidence calendar-description-success.json。
 
+
+第120轮：云文档正文打通。关键：client_vars 真路径 /space/api/docx/pages/client_vars?id=<obj_token>&mode=1&limit=239&cursor=...（参数是 id 非 token，之前 4000002 invalid param 是缺 id/mode/limit）；wiki token 用 /space/api/wiki/v2/tree/m_get_node/?wiki_tokens= → obj_token。block_map/block_sequence，5 页 1019 blocks → 903 lines / 26232 chars；text 在 data.text.initialAttributedTexts.text。实现 /api/doc_content（obj_token 或 wiki token；分页；递归 children 提取 heading/bullet/ordered/text；table [表格]，cell blocks 不在 block_map，46 tables）+ UI docs history 查看正文 → #doccontentdlg + CLI doc-content。测试 /api 与 CLI 成功；UI smoke +2 → 59/59。旧 webcontent-docx-content-probe 标记 superseded。docs/README/parity/TRIAL updated；evidence doc-content-success.json；无文档写入。
+

@@ -11,5 +11,7 @@
   "status": "not implemented: inline doc body pending; opening the link externally works (docs tree links are clickable); doc page prompts 设置密级, content not available until that prerequisite is handled",
   "read_only": true,
   "ui_smoke": "19/19 unchanged",
-  "notes": "No document content copied into repo/evidence; only page-state observation."
+  "notes": "No document content copied into repo/evidence; only page-state observation.",
+  "superseded_by": "doc-content-success.json",
+  "correction": "Body API works with /space/api/docx/pages/client_vars?id=<obj_token>&mode=1&limit=239&cursor=... (param id, mode+limit); wiki token via m_get_node. 1019 blocks/26232 chars."
 }

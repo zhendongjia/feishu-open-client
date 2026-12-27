@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud doc body read via /space/api/docx/pages/client_vars (block_map/block_sequence)",
+  "finding": {
+    "client_vars": "GET /space/api/docx/pages/client_vars?id=<obj_token>&mode=1&limit=239[&cursor=<cursor>] — query param is `id`, not token; previous token=... gave 4000002 invalid param.",
+    "wiki_token_resolution": "GET /space/api/wiki/v2/tree/m_get_node/?wiki_tokens=<wiki_token> → data[wiki_token].obj_token. (Without /space/api prefix the path returns the marketing page.)",
+    "blocks": "response.data.block_map (map blockId→{id,version,data}) + block_sequence; data.type page/text/heading2/bullet/ordered/divider/table/image; text at data.text.initialAttributedTexts.text (keys sorted). block children tree yields document order; table cell block_ids are NOT in block_map (cell text unavailable).",
+    "sample": "wiki 2026-12-10 (obj token DNF…): 5 pages, 1019 blocks, visited 1018 (page excluded), 903 lines, 26232 chars, complete; types text240/divider72/heading2 89/bullet453/table46/ordered113/image3/view1/file1."
+  },
+  "api": "GET /api/doc_content?token=<obj_token|wiki_token>&max_pages=20 → {title,text,length,block_count,visited,pages,complete,block_types,table_count,resolved_from}; wiki token fallback via m_get_node; errors 404 for non-docx.",
+  "ui": "docs history row adds 查看正文 → openDocContent → #doccontentdlg (#docctitle/#doccmeta/#doccbody); docs tree links unchanged; CLI doc-content <token> [--max-pages N]",
+  "verified": {
+    "api": "token=J9u… (wiki) → 200 ok, length 26232, block_count 1019, pages 5, complete true; token=UEvx… (obj_token) → 200, length 0/block_count 3 (small doc, correct)",
+    "cli": "doc-content J9u… → header 2026-12-10 blocks=1019 pages=5 chars=26232 complete=true + text lines",
+    "ui_smoke": "59 passed, 0 failed; new checks: cloud doc content via client_vars, cloud doc content modal loaded"
+  },
+  "limitations": "table cell content is not available via client_vars block_map — tables rendered as [表格]; document editing not implemented in this step. No document content copied to evidence/repo; only lengths/counts recorded.",
+  "cleanup": "read-only document access only; no documents modified; old webcontent-docx-content-probe.json marked superseded (its claim body API blocked was due to wrong query param)"
+}

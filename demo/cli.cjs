@@ -61,6 +61,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todo-edit <guid> <new title...>
   todo-delete <guid>
   docs-history [--count N]
+  doc-content <token> [--max-pages N]
   docs-tree
   drive-root
   mail-overview
@@ -288,6 +289,15 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log(`docs-tree: ${j.space_count || 0} spaces · ${j.root_count} roots / ${j.count} nodes`);
     const walk = (arr, d = 0) => { for (const n of arr || []) { console.log('  '.repeat(d) + (n.title || n.wiki_token) + '  ' + (n.url || '')); if (n.children) walk(n.children, d + 1); } };
     for (const sp of j.spaces || []) { console.log(`[${sp.space_name || sp.space_id}] ${sp.root_count} roots / ${sp.count} nodes`); walk(sp.tree || []); }
+    return;
+  }
+  if (cmd === 'doc-content') {
+    const token = rest[0] || ''; if (!token) throw new Error('token required');
+    const mp = takeFlag('--max-pages', '20');
+    const j = await api('GET', '/api/doc_content?token=' + encodeURIComponent(token) + '&max_pages=' + encodeURIComponent(mp));
+    if (JSON_MODE) return out(j);
+    console.log(`doc-content: ${j.title || ''} blocks=${j.block_count} pages=${j.pages} chars=${j.length} complete=${j.complete}`);
+    console.log(j.text || '');
     return;
   }
   if (cmd === 'drive-root') {
