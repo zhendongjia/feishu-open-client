@@ -790,3 +790,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第80轮：云文档正文阅读探测。wiki 文档页 200/941KB HTML 无正文块；/space/api/docx/pages/client_vars 存在但 token/obj_token/doc_token/file_id/block_id/page_id/document_id 常见参数都4000002 invalid param，POST404。CDP 打开文档 15s 后 bodyLen189，页面显示「由于企业安全策略，编辑文档前请先设置密级」+「加载中…」——正文未加载；网络只见 wiki tree/perm API。未去设置密级（写操作）。记录 evidence webcontent-docx-content-probe.json；parity/README 云文档注明 doc body blocked；UI smoke 19/19 unchanged；session/cookie/VSS cleaned。
 
+
+第81轮：发布 v0.1.0-alpha.8。alpha.7后8提交：邮箱正文3665、导航顺序1060015、webcontent bitable（15 bases/7 tables/97 fields/27 views/15212 records）、wiki 7知识库/92节点、云盘根21 folders+124 files、多知识库、docx探测。release target d889221；CI 52047634702 success；README latest alpha.8。14 tests；UI smoke19；blockers记录：豆包webview token不可解、doc正文设置密级门槛。
+

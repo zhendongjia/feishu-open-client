@@ -221,3 +221,5 @@
 - 第79轮: docs_tree 多知识库 7 spaces/92 roots/92 nodes + CLI/UI分组；豆包工作 webcontent cookie auth blocker evidence；UI smoke19。
 
 - 第80轮: 云文档正文探测：设置密级门槛/client_vars invalid param；evidence webcontent-docx-content-probe.json。
+
+- 第81轮: 发布 v0.1.0-alpha.8（webcontent transport里程碑，CI 52047634702 success）；evidence release-alpha8-success.json。

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.8",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.8",
+  "is_prerelease": true,
+  "target_commit": "d88922114349f1c239d4dfa212191b0db98f0688",
+  "commits_since_alpha7": 8,
+  "headline": "webcontent transport: bitable, wiki directory tree, cloud drive root; mail body; nav order",
+  "ci": {"run": "52047634702", "status": "completed", "conclusion": "success", "headSha": "d88922114349f1c239d4dfa212191b0db98f0688", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52047634702"},
+  "readme_latest_link_updated": true,
+  "notes_file_kept_outside_repo": ".tools/feishu-recon/release-alpha8-notes.md",
+  "highlights": ["bitable read-only via webcontent transport (15 bases/7 tables/97 fields/27 views/15212 records)", "7 wiki knowledge bases/92 nodes", "cloud drive root 21 shared folders + 124 my files", "mail plaintext body 3665", "navigation order v3", "UI smoke 19/19"],
+  "blockers_documented": ["doubao work webview passport token inaccessible", "doc body security-label gate / docx client_vars invalid param", "explorer nested folder children all empty", "trial Day 3 + user confirmation pending; plugins not started"]
+}
