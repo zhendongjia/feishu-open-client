@@ -329,3 +329,5 @@
 - 第133轮: DOCX 标题改名 doc.v2/update_title {token,obj_type:22,title}；/api/doc_title_update；UI #doccrenamebtn；CLI doc-rename；smoke63；evidence doc-title-edit-success.json。
 
 - 第134轮: 发布 v0.1.0-alpha.18（DOCX 标题改名；smoke63）；evidence release-alpha18-success.json。
+
+- 第135轮: 豆包 2561 web headers 仍 not found；只读 smoke 加 allowSend preflight（防误写；mute 已还原）；readonly 后 14/14、25/25；evidence readonly-smoke-preflight-success.json。

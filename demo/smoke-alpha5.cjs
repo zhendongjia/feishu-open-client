@@ -11,6 +11,13 @@ const PORT = Number(process.env.SMOKE_ALPHA5_PORT || 38210);
 const BASE = `http://127.0.0.1:${PORT}`;
 const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
 if (!fs.existsSync(sessionFile)) { console.error('missing session:', sessionFile); process.exit(1); }
+try {
+  const _pre = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+  if (_pre && _pre.auth && _pre.auth.allowSend === true) {
+    console.error('Refusing read-only smoke: ' + sessionFile + ' has auth.allowSend=true; guarded-write checks would attempt writes. Use a read-only session (unset allowSend).');
+    process.exit(1);
+  }
+} catch (e) { console.error('cannot parse session for read-only preflight:', e.message); process.exit(1); }
 
 let pass = 0, fail = 0, server;
 function ok(name, cond, detail = '') {

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "issue": "smoke-test.cjs and smoke-alpha5.cjs's guarded-write checks only return 403 with a read-only session. Running them while session.auth.allowSend=true let guard calls reach write handlers.",
+  "incident_and_recovery": {
+    "occurred": "2026-12-27 round 109: ran both suites with captured session allowSend=true",
+    "affected": "smoke-alpha5 chat_mute guarded call set self chat (7219294446960836612) muted=true",
+    "restored": "POST /api/chat_mute {chat_id:7219294446960836612,muted:false} → 200 is_remind:true; chats muted count 4→3, self muted false",
+    "no_side_effect": "send guarded returned gateway 400 cmd=9 → no 'smoke should be blocked' message in 304 self messages; favorite guarded 500 and favorites count remains 2; recall guarded 500"
+  },
+  "fix": "Both read-only smoke scripts now preflight sessionFile: if JSON.auth.allowSend===true, print a refusal and exit(1) before starting the server. Prevents accidental write attempts from the write-guard tests.",
+  "verified": {
+    "refusal": "allowSend=true → exit 1 with 'Refusing read-only smoke ... guarded-write checks would attempt writes. Use a read-only session (unset allowSend).'",
+    "smoke_test_readonly": "after auth.allowSend=false → 14 passed, 0 failed",
+    "smoke_alpha5_readonly": "after auth.allowSend=false → 25 passed, 0 failed",
+    "post_state": "muted count 3 (restored), self is_muted false, favorites 2, blocked text hits 0"
+  },
+  "notes": "Always run the two read-only suites with auth.allowSend unset/false; UI smoke is the allowSend=true suite."
+}

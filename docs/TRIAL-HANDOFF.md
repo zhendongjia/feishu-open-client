@@ -9,7 +9,7 @@ Status: latest public pre-release; automated checks green. Per user's instructio
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
   - headless UI regression: `npm run ui-smoke` (63 checks, needs allowSend=true session)
-  - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25)
+  - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both now refuse to run if `auth.allowSend===true` (preflight); use a read-only session
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs`
 
 ## Last automated results (2026-12-27; Day 3 NOT claimed)

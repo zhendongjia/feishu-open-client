@@ -205,6 +205,8 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
+# NOTE: both read-only suites refuse to run when session.auth.allowSend===true (preflight), because their
+# guarded-write checks only expect 403 in a read-only session. Use a read-only session (unset allowSend).
 npm run ui-smoke                          # headless Chrome CDP UI smoke (63 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```

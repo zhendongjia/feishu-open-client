@@ -6,6 +6,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 ## Before each trial day
 
 - [ ] `git status` clean; record commit (`git rev-parse --short HEAD`) below
+- [ ] read-only session ready (`allowSend` false; suites preflight-refuse when true)
 - [ ] `node demo/smoke-test.cjs` → 14 passed / 0 failed (needs local session)
 - [ ] confirm `*.local.json` / `auth.json` are not tracked
 - [ ] no leftover QR state / VSS shadows
