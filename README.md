@@ -88,7 +88,8 @@ The IM core loop works end-to-end against the authorized test account:
   `/api/todos|todo_create|todo_complete|todo_delete`, header 任务 dialog (new/complete/delete), CLI
   `todos|todo-create|todo-complete|todo-delete`.
 - **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
-  (WIKI17/SHEET2/DOCX1, https links); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
+  (WIKI17/SHEET2/DOCX1, https links) + `PULL_DOC_BY_URLS(14015)` owner_name/owner_id/create_time
+  (20/20); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   header 邮箱 dialog (labels/只看未读/加载更多), CLI `mail-overview|mail-list|mail-count`.

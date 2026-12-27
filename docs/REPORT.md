@@ -757,3 +757,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第69轮：任务写操作。1050030 CreateTask (richSummary.OriginText + assignee self + USER_COMPLETE) → guid; 1050103 isCompleted:true COMPLETE → taskStatus COMPLETED/CMT; 1050101 DeleteTodos → deletedMilliTime/OriginText清空。API E2E: create 200 guid242432b3…→complete 200 cmt1798334677000→delete200 dmt1798334678。UNCOMPLETE尝试 INCOMPLETE/RESTORE_SELF/CANCEL/UPDATE 全 HTTP500，不暴露取消完成。新增 Multipipe createTodoTask/setTodoComplete/deleteTodos/getTodosByGuids；/api/todo_create|todo_complete|todo_delete；UI 新建任务input/完成/删除(confirm)、summary fallback OriginText；CLI todo-create|todo-complete|todo-delete。现有81条未动。disposable todos 687..、9dff..、242..已deleted；首个无assignee诊断todo guid未记录且列表不可见（completed无标题）残留已披露。14测试+语法OK；evidence todo-write-success.json。
 
+
+第70轮：云文档 owner enrich。14015 docs.PullDocByURLsRequest {urls[]} → docs 是 url→Doc map（ownerName/ownerId/createTime/updateTime/docType/name）; /api/docs_history 给20 docs加owner_name/owner_id/create_time；实测20/20 ownerNamed/ownerIds/createTimes，类型仍 WIKI/SHEET/DOCX。UI云文档行显示作者；新增 Multipipe pullDocsByUrls；evidence docs-owner-enrich-success.json。14测试+语法OK。
+

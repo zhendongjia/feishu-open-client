@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-27",
+  "feature": "cloud doc recent history enriched via PULL_DOC_BY_URLS(14015) owner metadata",
+  "protocol": "14015 docs.PullDocByURLsRequest {urls[]} → docs is url→Doc map {token,url,docType,name,createTime,updateTime,ownerName,ownerId}",
+  "verified": {"count": 20, "total": 20, "owner_named": 20, "owner_ids": 20, "create_times": 20, "doc_types": ["WIKI", "SHEET", "DOCX"], "sample_owner_name_len": 3},
+  "api": "GET /api/docs_history now adds owner_name, owner_id, create_time; title/doc_type/update_time fall back to 14015 metadata",
+  "ui": "云文档 dialog row meta adds · 作者 <name>",
+  "limitations": "still recent-history only; no drive directory tree endpoint found in gateway enum",
+  "tests": "14 offline tests passed; UI/server syntax OK"
+}
