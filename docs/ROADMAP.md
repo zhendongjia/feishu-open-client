@@ -345,3 +345,5 @@
 - 第141轮: Trial Day1 SSE/reconnect 测试通过；SSE 脚本加自动 recall（306/307 DELETED）。
 
 - 第142轮: README Known gaps 补 alpha.20 剩余项；TRIAL known gaps 项打勾；trial继续。
+
+- 第143轮: oncall entry 自动切主聊天视图 switchMainToChat；UI smoke65；evidence updated。

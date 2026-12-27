@@ -601,6 +601,15 @@ async function loadMessages(chatId) {
     loadPins(chatId).catch(() => {});
   } catch (e) { $('#messages').textContent = e.message; }
 }
+async function switchMainToChat(chatId) {
+  currentChat = String(chatId);
+  chatFilter = 'all';
+  await loadChats();
+  document.querySelectorAll('#chatlist .sel').forEach(e => e.classList.remove('sel'));
+  const row = [...document.querySelectorAll('#chatlist > div')].find(e => String(e.dataset.id || '') === String(chatId));
+  if (row) { row.classList.add('sel'); try { row.scrollIntoView({ block: 'center' }); } catch {} }
+  await loadMessages(chatId);
+}
 function filesInMessages(list) {
   return list.filter(m => m.type === 'FILE' || m.type === 'FOLDER' || (m.media && (m.media.kind === 'file' || m.media.kind === 'folder')));
 }
@@ -1751,6 +1760,10 @@ async function enterOncallFromUI() {
   try {
     const j = await post('/api/oncall_enter', { id });
     m.textContent = '已进入：' + (j.chat_title || '') + ' · ' + (j.chat_id || '');
+    if (j.chat_id) {
+      document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch {} });
+      await switchMainToChat(j.chat_id);
+    }
   } catch (e) { m.textContent = '进入失败：' + e.message; }
 }
 function contactRow(c, tag) {

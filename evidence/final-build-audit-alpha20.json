@@ -4,12 +4,22 @@
   "target_commit": "1cf8a95800061c2f49a2eb3f46e932523b79a373",
   "head_docs_commit": "aabb6208303749623a80c20f05273a6dd97fc4dc",
   "automated": {
-    "ui_smoke": "64/64 passed",
+    "ui_smoke": "65/65 passed (after oncall auto-switch followup)",
     "readonly_smoke_test": "14/14 passed",
     "readonly_smoke_alpha5": "25/25 passed",
     "offline_tests": 14,
-    "secret_scan": {"files": 200, "binarySkipped": 2, "trackedSensitive": 0, "historySensitive": 0, "findings": 0, "result": "PASS"},
-    "ci": ["52102813030", "52102890838"],
+    "secret_scan": {
+      "files": 200,
+      "binarySkipped": 2,
+      "trackedSensitive": 0,
+      "historySensitive": 0,
+      "findings": 0,
+      "result": "PASS"
+    },
+    "ci": [
+      "52102813030",
+      "52102890838"
+    ],
     "trash": 0,
     "inbox_self_test_hits": 0
   },
@@ -26,12 +36,12 @@
     "豆包工作 API transport still blocked (CUA opens desktop tab only; feed.v1 2561 not in /im/gateway even with web headers; doubao passport cookie v10 undecryptable; no CDP)",
     "cloud doc block/body editing pending (only title rename + content read + markdown tables)",
     "bitable record edits pending (read-only grid; internal write endpoint not found; OpenAPI needs user_access_token)",
-    "instant meeting entry reports chat_id/title but does not auto-switch main chat view",
     "service desk chat 7295990999992696836 (石头百事通) created for entry test"
   ],
   "trial": {
     "status": "final build trial not yet started; old Day1/Day2 were pre-feature builds; Day3 is blank",
     "note": "current clock 2026-12-27; multi-day trial and explicit confirmation still required before plugins",
     "handoff": "docs/TRIAL-HANDOFF.md refreshed"
-  }
+  },
+  "followup": "service desk entry auto-switch implemented + smoke65"
 }

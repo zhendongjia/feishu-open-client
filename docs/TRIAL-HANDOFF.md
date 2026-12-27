@@ -15,7 +15,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 ## Last automated results (2026-12-27; Day 3 NOT claimed)
 
-- UI smoke **64/64** (`evidence/ui-smoke-success.json`)
+- UI smoke **65/65** (`evidence/ui-smoke-success.json`)
 - smoke-test **14/14**, smoke-alpha5 **25/25** (read-only session, preflight guard active)
 - 14 offline tests; secret-scan PASS (200 files, 0 findings)
 - SSE push **pos 304**, Frontier reconnect **pos 305** (alpha.20); after auto-recall fix rerun 306/307 both DELETED; test scripts now auto-recall after push
@@ -37,7 +37,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 ## What happens next
 
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
-   cloud doc block/body editing (title rename works), bitable record edits (read-only), auto-switch to service-desk chat.
+   cloud doc block/body editing (title rename works), bitable record edits (read-only).
 2. Final-build trial Day 1 recorded on alpha.20 (`trial-final-build-day1-alpha20.json`); continue Day 2/3 (`docs/TRIAL.md`; old Day 1/Day 2 were pre-feature builds; old Day 3 blank).
 3. Explicit user confirmation after trial → only then start the plugin phase.
 
@@ -48,6 +48,6 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   v10 fails both Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
 - **Cloud doc block/body editing** pending; DOCX title rename + read + markdown tables work.
 - **Bitable record edits** pending; read-only grid works.
-- **Service desk entry** returns chat_id/title but does not auto-switch the main chat view.
+- **Service desk entry** returns chat_id/title and auto-switches main message view; service-desk chat is not in /api/chats (160), so sidebar highlight may be absent.
 - **1050100** still blocked; task title edit via 1050032 works. 81 completed todos preserved.
 - Trial Day 3 + explicit confirmation pending; plugins not started.

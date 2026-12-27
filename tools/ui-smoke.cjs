@@ -291,7 +291,10 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await waitFor("document.querySelector('#oncalldlg').open && document.querySelector('#oncallhours').textContent.includes('服务时间')", 10000);
   ok('oncall detail dialog loads', oncallClick === 'clicked' && await evalVal("document.querySelector('#oncalldlg').open && document.querySelector('#oncallhours').textContent.includes('服务时间') && document.querySelector('#oncalltitle').textContent.length > 0"));
   ok('oncall enter button present', await evalVal("!!document.querySelector('#oncallenterbtn') && String(document.querySelector('#oncallenterbtn').dataset.id || '').length > 0"));
-  await evalVal("document.querySelector('#oncalldlg').close(); true");
+  const oncallChatBefore = await evalVal("String(currentChat || '')");
+  await evalVal("document.querySelector('#oncallenterbtn').click(); true");
+  await waitFor("String(currentChat || '') !== " + JSON.stringify(oncallChatBefore) + " && document.querySelector('#meta').textContent.includes(String(currentChat || '')) && !document.querySelector('#messages').textContent.includes('加载中') && document.querySelectorAll('#messages .msg').length > 0 && !document.querySelector('#oncalldlg').open", 30000);
+  ok('oncall entry switches main chat', await evalVal("String(currentChat || '') !== " + JSON.stringify(oncallChatBefore) + " && document.querySelector('#meta').textContent.includes(String(currentChat || '')) && !document.querySelector('#messages').textContent.includes('加载中') && document.querySelectorAll('#messages .msg').length > 0 && !document.querySelector('#oncalldlg').open"));
   await waitFor("document.querySelector('#navorder').textContent.includes('豆包工作') && document.querySelector('#navorder').textContent.includes('多维表格')", 10000);
   ok('nav app localized names loaded', await evalVal("document.querySelector('#navorder').textContent.includes('豆包工作') && document.querySelector('#navorder').textContent.includes('多维表格')"));
   await closeDialog('#workdlg');

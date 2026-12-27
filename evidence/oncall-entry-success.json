@@ -12,7 +12,8 @@
   "api": "POST /api/oncall_enter {id,oncall_id?} (allowSend) → {ok,oncall_id,chat_id,chat_title}; calls 13002 then pullChatsByIds for title.",
   "ui": "服务台详情 dialog #oncalldlg now has #oncallenterbtn 进入服务台 + #oncallentermeta; click → /api/oncall_enter → shows '已进入：<chat_title> · <chat_id>'. UI smoke only checks button presence (does not click).",
   "cli": "oncall-enter <id>",
-  "ui_smoke": "64 passed, 0 failed; adds read-only check oncall enter button present",
-  "limits": "Entry currently opens/reuses the service-desk chat and reports chat_id/title; it does not switch the main chat view to that chat automatically. One service-desk chat with 石头百事通 now exists (2 members). No message sent.",
-  "cleanup": "TRASH 0; INBOX self-test hits 0 after smoke cleanup"
+  "ui_smoke": "65 passed, 0 failed; adds check oncall entry switches main chat",
+  "limits": "Auto-switch updates main message view; sidebar chat list does not contain service-desk chats (160 entries) so no highlighted row. No message sent. Two service desk chats touched: 石头百事通 7295990999992696836 and IT Support 7538727867912503300.",
+  "cleanup": "TRASH 0; INBOX self-test hits 0 after smoke cleanup",
+  "auto_switch": "Followup: enterOncallFromUI now closes dialogs and calls switchMainToChat(chatId): sets currentChat, chatFilter=all, loadChats, highlights matching row if present, loadMessages(chatId). UI smoke 65 passes with check oncall entry switches main chat; first oncall row is IT Support chat 7538727867912503300 (44 messages). Service-desk chat not in /api/chats 160 so sidebar has no matching row (message view still switches)."
 }
