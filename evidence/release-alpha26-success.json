@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.26",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.26",
+  "is_prerelease": true,
+  "target_commit": "dcc7b95ae64085b0ad019cd530426165dae2975e",
+  "commits_since_alpha25": 6,
+  "commits": [
+    "dcc7b95 feat: decode STICKER messages to text + sticker media metadata",
+    "99a1849 docs: mindnote CDP probe (no HTTP client_vars; collab room likely)",
+    "d37f240 docs: slides/mindnote read interface probe",
+    "17b89fc docs: recent sheet CDP still loading; sheet probe update",
+    "1847df6 docs: spreadsheet Sheets API probe (client_vars 400; sub_block prefix check; intellect_headers 200)",
+    "a7a9068 release: v0.1.0-alpha.25 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52111958666",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "dcc7b95ae64085b0ad019cd530426165dae2975e",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52111958666"
+  },
+  "secret_scan": {
+    "files": 215,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "STICKER messages decode to [表情 W×H] + sticker media metadata (key,width,height,fs_unit,sticker_id,sticker_set_id)",
+    "sample msg 7717690858882993154 chat 7714551248480931093: 394x330; placeholder 1→0",
+    "top12 sample had 23 STICKER placeholders; POST placeholders were contentLen0"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "69/69 (previous; not rerun after content-only change)",
+    "notes_file": ".tools/feishu-recon/release-alpha26-notes.md"
+  },
+  "published_at": "2026-12-27T12:58:17Z",
+  "readme_latest_link_updated": true
+}

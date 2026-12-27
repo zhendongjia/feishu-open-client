@@ -385,3 +385,5 @@
 - 第161轮: Mindnote CDP探针：无HTTP client_vars，疑似collab room/WS；probe更新。
 
 - 第162轮: STICKER 消息解码（[表情 W×H]+sticker media）；evidence sticker-decode-success.json。
+
+- 第163轮: 发布 v0.1.0-alpha.26（STICKER解码）；evidence release-alpha26-success.json。
