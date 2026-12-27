@@ -164,6 +164,12 @@
   <div id="maillist" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto"></div>
   <div style="margin-top:8px"><button id="mailmore" style="display:none">加载更多</button> <button onclick="document.getElementById('maildlg').close()">关闭</button></div>
 </dialog>
+<dialog id="maildetaildlg" style="max-width:800px;padding:12px">
+  <div id="maildsubject" style="font-weight:600;margin-bottom:4px"></div>
+  <div id="maildmeta" style="color:#666;font-size:12px;margin-bottom:8px;white-space:pre-wrap"></div>
+  <pre id="maildbody" style="white-space:pre-wrap;max-height:50vh;overflow:auto;font-family:inherit"></pre>
+  <button onclick="document.getElementById('maildetaildlg').close()" style="margin-top:8px">关闭</button>
+</dialog>
 <dialog id="docsdlg" style="max-width:760px;padding:12px">
   <div style="margin-bottom:8px">最近云文档</div>
   <div id="docsmeta" style="color:#666;margin-bottom:6px"></div>
@@ -1300,8 +1306,9 @@ function renderMailList() {
   if (!mailState.items.length) { box.textContent = '没有邮件'; $('#mailmore').style.display = 'none'; return; }
   for (const t of mailState.items) {
     const div = document.createElement('div');
-    div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px' + (t.unread ? ';border-left:4px solid #1f6feb;background:#f7faff' : '');
+    div.style.cssText = 'border:1px solid #d8dde6;border-radius:6px;padding:8px;cursor:pointer' + (t.unread ? ';border-left:4px solid #1f6feb;background:#f7faff' : '');
     div.title = t.thread_id || '';
+    div.onclick = () => openMailDetail(t);
     const top = document.createElement('div'); top.style.cssText = 'font-weight:600';
     top.textContent = (t.unread ? '● ' : '') + (t.subject || '(无主题)');
     const from = document.createElement('div'); from.style.cssText = 'font-size:12px;color:#555';
@@ -1313,6 +1320,18 @@ function renderMailList() {
     div.appendChild(top); div.appendChild(from); div.appendChild(meta); div.appendChild(pv); box.appendChild(div);
   }
   $('#mailmore').style.display = mailState.has_more ? '' : 'none';
+}
+async function openMailDetail(t) {
+  const dlg = $('#maildetaildlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  $('#maildsubject').textContent = t.subject || '(无主题)';
+  $('#maildmeta').textContent = '发件人: ' + ((t.from && (t.from.name || t.from.address)) || '?') + (t.from && t.from.address ? ' <' + t.from.address + '>' : '')
+    + '\n时间: ' + new Date(t.created_time || t.sort_timestamp).toLocaleString() + ' · 收件人 ' + t.to_count + ' · 抄送 ' + t.cc_count
+    + (t.attachment_count ? ' · 附件 ' + t.attachment_count : '') + (t.is_draft ? ' · 草稿' : '') + ' · thread_id ' + (t.thread_id || '');
+  $('#maildbody').textContent = '加载正文中…';
+  try {
+    const j = await api('/api/mail_message?message_id=' + encodeURIComponent(t.message_id || ''));
+    $('#maildbody').textContent = j.body_text || ('(无纯文本正文；HTML ' + (j.html_length || 0) + ' 字符)');
+  } catch (e) { $('#maildbody').textContent = '正文加载失败：' + e.message; }
 }
 async function openDocsHistory() {
   const box = $('#docslist'); box.textContent = '加载中…'; $('#docsmeta').textContent = '';

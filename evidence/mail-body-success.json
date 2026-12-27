@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-27",
+  "feature": "mail message detail — plaintext body on demand (3665)",
+  "protocol": "3665 mails.GetMailMessageBodyByMessageIDsRequest {messageBizIds:[id]} → messageBodies[{messageBizId, bodyPlaintext, bodyHtml, bodyCalendar}]",
+  "verified": {"http": 200, "bodies": 1, "message_biz_id_len": 28, "bodyPlaintext_len": 1000, "bodyHtml_len": 29085, "bodyCalendar_len": 0, "failed": 0, "empty_message_id_http": 400},
+  "api": "GET /api/mail_message?message_id= -> {ok,message_id,body_text,body_length,html_length,failed}",
+  "ui": "mail list rows clickable -> #maildetaildlg: subject, from/time/to/cc/attachments/thread_id; body plaintext loaded asynchronously; no HTML rendered",
+  "cli": "mail-read <messageId>",
+  "privacy": "body text not copied into repo/evidence; evidence records lengths only; UI smoke only checks non-empty body and not the literal load-failure prefix",
+  "ui_smoke": "16/16 passed after raising message-load wait to 60s (first chat /api/messages returned 1315 messages in 4.85s on this session); includes mail detail body loaded",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}

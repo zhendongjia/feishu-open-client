@@ -769,3 +769,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第73轮：发布 v0.1.0-alpha.7。alpha.6后15提交（邮箱/通讯录/工作台/机器人/服务台/会议历史/任务写/删除仅我/存文档/复制图/owner enrich/UI smoke15等）。release target 3f0bdc37…，CI run 52038582042 success，README latest alpha.7。发布前 smoke-alpha5 25/25 只读回归、secret-scan 138 files 0 findings、UI smoke15/15。evidence release-alpha7-success.json。
 
+
+第74轮：邮件正文详情。3665 mails.GetMailMessageBodyByMessageIDsRequest→bodyPlaintext1000/bodyHtml29085/bodyCalendar0；GET /api/mail_message?message_id=；UI mail list 行可点击→#maildetaildlg（主题/发件人/时间/收件人/抄送/附件 + plaintext body，HTML不渲染）；CLI mail-read。实测空message_id→400。UI smoke 增加 mail detail body loaded→16 checks PASS（首条 chat /api/messages 1315条、4.85s，20s超时 flake 已由60s wait 解决）。另试 UpdateTodoRequest 全量回写取消完成仍500，已删除 probe。evidence mail-body-success.json；14 tests/语法OK。
+

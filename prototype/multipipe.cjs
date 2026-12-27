@@ -276,6 +276,9 @@ class MultipipeClient {
     if (folderId) req.folderId = String(folderId); else req.labelId = String(labelId || 'INBOX');
     return await this.call(3716, 'mails.GetLabelThreadsCountRequest', req);
   }
+  async mailMessageBodies(messageBizIds) {
+    return await this.call(3665, 'mails.GetMailMessageBodyByMessageIDsRequest', { messageBizIds: (messageBizIds || []).map(String) });
+  }
 
   async pullDepartmentStructure(departmentId = '0') {
     return await this.call(80, 'department.PullDepartmentStructureRequest', { departmentId: String(departmentId) });

@@ -207,3 +207,5 @@
 - 第72轮: 复制为图片 canvas→PNG→clipboard/download；UI smoke 15 checks；evidence copy-as-image-ui.json。
 
 - 第73轮: 发布 v0.1.0-alpha.7（15 commits；CI 52038582042 success；smoke25/UI15/secret138）；evidence release-alpha7-success.json。
+
+- 第74轮: 邮件正文 3665 /api/mail_message / mail detail dialog / CLI mail-read；UI smoke16；evidence mail-body-success.json。

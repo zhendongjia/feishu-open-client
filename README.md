@@ -93,7 +93,8 @@ The IM core loop works end-to-end against the authorized test account:
   (20/20); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
-  header 邮箱 dialog (labels/只看未读/加载更多), CLI `mail-overview|mail-list|mail-count`.
+  `3665` plaintext body on demand (`/api/mail_message`), header 邮箱 dialog (labels/只看未读/加载更多,
+  click → detail body), CLI `mail-overview|mail-list|mail-count|mail-read`.
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
@@ -135,7 +136,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (15 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (16 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

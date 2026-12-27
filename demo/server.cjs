@@ -341,6 +341,16 @@ const server = http.createServer(async (req, res) => {
       });
       return json(res, 200, { departments, contacts, has_more: !!per.hasMore });
     }
+    if (u.pathname === '/api/mail_message') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const mid = u.searchParams.get('message_id') || '';
+      if (!mid) return json(res, 400, { error: 'message_id required' });
+      const out = await client.mailMessageBodies([mid]);
+      const b = (out.messageBodies || [])[0] || {};
+      return json(res, 200, { ok: true, message_id: mid, body_text: b.bodyPlaintext || '',
+        body_length: (b.bodyPlaintext || '').length, html_length: (b.bodyHtml || '').length,
+        failed: (out.failedMessageBizIds || []).length });
+    }
     if (u.pathname === '/api/mail_overview') {
       if (!client) return json(res, 401, { error: 'no session' });
       const [labelsOut, status] = await Promise.all([client.mailLabelList(), client.mailSyncStatus().catch(() => ({}))]);

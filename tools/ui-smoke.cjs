@@ -98,7 +98,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('chat rows 164', (await evalVal("document.querySelectorAll('#chatlist > div').length")) === 164);
 
   await click('#chatlist > div');
-  await waitFor("document.querySelectorAll('#messages .msg').length > 0", 20000);
+  await waitFor("document.querySelectorAll('#messages .msg').length > 0", 60000);
   await waitFor("document.querySelector('#membersbtn').textContent.startsWith('成员 ')", 20000);
   const tabs = await evalVal("[...document.querySelectorAll('#chatTabs button')].map(b=>b.textContent.trim())");
   ok('tabs include 消息/文件/云文档', tabs.some(x => x.startsWith('消息')) && tabs.some(x => x.startsWith('文件 ')) && tabs.some(x => x.startsWith('云文档 ')), tabs.filter(Boolean).length + ' tabs');
@@ -115,6 +115,11 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000); await closeDialog('#docsdlg');
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
   ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));
+  await click('#maillist > div');
+  await waitFor("document.querySelector('#maildetaildlg').open && document.querySelector('#maildbody').textContent.length > 0 && !document.querySelector('#maildbody').textContent.includes('加载正文中')", 30000);
+  const mailBodyState = await evalVal("document.querySelector('#maildbody').textContent");
+  ok('mail detail body loaded', mailBodyState.length > 0 && !mailBodyState.startsWith('正文加载失败'), mailBodyState.startsWith('正文加载失败') ? String(mailBodyState).slice(0, 80) : '');
+  await closeDialog('#maildetaildlg');
   await closeDialog('#maildlg');
   await click('#contactsbtn'); await waitFor("document.querySelector('#contactsdlg').open && document.querySelector('#contactsmeta').textContent.includes('个人联系人 5')", 30000);
   ok('contacts dialog org + personal loaded', (await evalVal("document.querySelector('#orglist').textContent.includes('负责人')")));

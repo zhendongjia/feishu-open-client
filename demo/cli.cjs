@@ -55,6 +55,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-overview
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
+  mail-read <messageId>
   contacts
   workbench
   bots [filter]
@@ -217,6 +218,14 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('GET', '/api/mail_count?' + qs);
     if (JSON_MODE) return out(j);
     console.log(`mail-count: ${j.count} (label=${j.label || '-'} folder=${j.folder || '-'} unread=${j.unread})`);
+    return;
+  }
+  if (cmd === 'mail-read') {
+    const id = rest[0]; if (!id) throw new Error('messageId required');
+    const j = await api('GET', '/api/mail_message?message_id=' + encodeURIComponent(id));
+    if (JSON_MODE) return out(j);
+    console.log(`mail-read: ${id} body_length=${j.body_length} html_length=${j.html_length}`);
+    if (j.body_text) console.log(j.body_text);
     return;
   }
   if (cmd === 'contacts') {
