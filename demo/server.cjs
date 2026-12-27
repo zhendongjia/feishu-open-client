@@ -1693,7 +1693,12 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req);
       if (!body.chat_id) return json(res, 400, { error: 'chat_id required' });
       const r = await client.markChatRead(body.chat_id, { maxPosition: body.max_position });
-      return json(res, 200, { ok: true, chat_id: body.chat_id, max_position: r.maxPosition, result: r.result });
+      let feed_unread_cleared = false;
+      if (body.clear_feed_mark !== false) {
+        try { await client.patchFeedCardUnread(body.chat_id, false, 0); feed_unread_cleared = true; }
+        catch (e) { console.error('[demo] feed unread clear:', e.message); }
+      }
+      return json(res, 200, { ok: true, chat_id: body.chat_id, max_position: r.maxPosition, result: r.result, feed_unread_cleared });
     }
     res.writeHead(404); res.end('not found');
   } catch (e) {
