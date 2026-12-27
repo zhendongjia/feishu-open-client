@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "feature": "mail full body text via local HTML→plaintext (no HTML rendered)",
+  "reason": "3665 bodyPlaintext is capped at 1000 chars; bodyHtml has 29085 chars and can be converted locally",
+  "server": "mailHtmlToText() strips script/style/head, maps <br>/block tags to newlines, decodes common entities; /api/mail_message adds body_text_full, body_text_full_length, html_text_length",
+  "verified": {"body_length": 1000, "html_length": 29085, "html_text_length": 1938, "body_text_full_length": 1938, "full_greater": true, "example_first_mail_only_lengths": true},
+  "ui": "mail detail dialog adds #maildfull button ('显示 HTML 全文（1938 字）') + meta (3665 纯文本 1000 字 · HTML→文本 1938 字); click expands #maildbody to full text and hides button",
+  "cli": "mail-read <messageId> [--full]: default prints 1000-char text + hint; --full prints 1938-char text (captured chars 1133→2146 incl. header)",
+  "ui_smoke": "20/20 passed (new mail full HTML text loaded)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK",
+  "privacy": "No message id/subject/body copied into evidence or repo; only lengths.",
+  "limitations": "HTML is converted to text, not rendered; images/formatting not displayed; 29085 HTML not sanitized as markup because it is never injected"
+}

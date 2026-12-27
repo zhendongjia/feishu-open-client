@@ -803,3 +803,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第84轮：继续 knowledge_ai 50807。search.asar 8235.js 提取出自己 gateway wrapper：用 improto.improto.Packet（cmd int32，相同 field ids: 2 payload_type/3 cmd/5 payload/6 cid），URL /im/gateway/，headers X-Command/X-Request-Id/X-Source:web。试 X-Source:web（含 full headers 与 minimal headers）发送 raw cmd=50807 → 仍 HTTP400 command: 50807 not found。确认该 gateway 不服务 knowledge_ai（与旧 descriptor 无关）。更新 evidence knowledge-ai-gateway-probe.json；no content stored。
 
+
+第85轮：邮箱完整正文。3665 bodyPlaintext 只给 1000 字（已验证），但 bodyHtml 29085 可本地转纯文本；server mailHtmlToText 剥离 script/style/head、br/块标签→换行、解码常用实体 → /api/mail_message 新字段 body_text_full=1938/html_text_length=1938/body_text_full_length；UI mail detail 加「显示 HTML 全文（1938 字）」按钮（#maildfull）+ meta；点击展开到 #maildbody。CLI mail-read [--full]（默认1133字符含header，full 2146）。UI smoke加 mail full HTML text loaded→20/20 PASS；14 tests/语法OK；evidence mail-fullbody-success.json；privacy 未写 message id/subject/body 到仓库。未渲染 HTML。
+

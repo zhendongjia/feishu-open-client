@@ -229,3 +229,5 @@
 - 第83轮: knowledge_ai.v1 50807 搜索问答 probe：/im/gateway 不服务该命令；evidence knowledge-ai-gateway-probe.json。
 
 - 第84轮: search gateway wrapper(improto.improto)/X-Source:web 重试 50807仍 command not found；evidence 更新。
+
+- 第85轮: 邮箱完整正文 HTML→text 1938 字（body_text_full）、UI 展开全文、CLI mail-read --full、UI smoke20；evidence mail-fullbody-success.json。

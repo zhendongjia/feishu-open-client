@@ -127,6 +127,10 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await waitFor("document.querySelector('#maildetaildlg').open && document.querySelector('#maildbody').textContent.length > 0 && !document.querySelector('#maildbody').textContent.includes('加载正文中')", 30000);
   const mailBodyState = await evalVal("document.querySelector('#maildbody').textContent");
   ok('mail detail body loaded', mailBodyState.length > 0 && !mailBodyState.startsWith('正文加载失败'), mailBodyState.startsWith('正文加载失败') ? String(mailBodyState).slice(0, 80) : '');
+  await waitFor("getComputedStyle(document.querySelector('#maildfull')).display !== 'none'", 10000);
+  await click('#maildfull');
+  await waitFor("document.querySelector('#maildbody').textContent.length > 1000", 10000);
+  ok('mail full HTML text loaded', await evalVal("document.querySelector('#maildbody').textContent.length > 1000"));
   await closeDialog('#maildetaildlg');
   await closeDialog('#maildlg');
   await click('#contactsbtn'); await waitFor("document.querySelector('#contactsdlg').open && document.querySelector('#contactsmeta').textContent.includes('个人联系人 5')", 30000);

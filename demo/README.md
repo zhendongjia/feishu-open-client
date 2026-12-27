@@ -101,7 +101,7 @@ node demo/cli.cjs drive-root
 node demo/cli.cjs mail-overview
 node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
 node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
-node demo/cli.cjs mail-read <messageId>
+node demo/cli.cjs mail-read <messageId> [--full]
 node demo/cli.cjs contacts
 node demo/cli.cjs workbench
 node demo/cli.cjs bots [filter]
@@ -185,8 +185,9 @@ messages to exercise downloads. Latest run: 14 passed, 0 failed.
   (INBOX unread 822 threads, 913 messages). `GET /api/mail_list?label=INBOX&unread=1&limit=20&before=ms`:
   3604 thread meta (page cursor OLDER_THAN) + one 3791 summary batch; no body fetched; verified 2-page
   paging overlap 0. `GET /api/mail_count`. UI 邮箱 dialog + CLI mail-*.
-  `GET /api/mail_message?message_id=`: 3665 `GetMailMessageBodyByMessageIDsRequest` →
-  bodyPlaintext (1000 chars) / bodyHtml not rendered (29085); click mail row → #maildetaildlg; CLI mail-read.
+`GET /api/mail_message?message_id=`: 3665 `GetMailMessageBodyByMessageIDsRequest` →
+bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_text_full` 1938 chars
+(`html_text_length`); click mail row → #maildetaildlg → `#maildfull` 展开全文; CLI mail-read [--full].
 - `GET /api/contacts_overview`: 84 `department.PullUnfoldDepartmentStructureRequest` → 1 dept with
   7 users + separate leader (8 unique) + 5008 `chats.PullContactsRequest` → 5 personal contacts.
   UI 通讯录 dialog; CLI contacts.

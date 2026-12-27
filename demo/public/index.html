@@ -190,6 +190,7 @@
   <div id="maildsubject" style="font-weight:600;margin-bottom:4px"></div>
   <div id="maildmeta" style="color:#666;font-size:12px;margin-bottom:8px;white-space:pre-wrap"></div>
   <pre id="maildbody" style="white-space:pre-wrap;max-height:50vh;overflow:auto;font-family:inherit"></pre>
+  <div><button id="maildfull" style="display:none"></button> <span id="maildfullmeta" style="color:#666;font-size:12px"></span></div>
   <button onclick="document.getElementById('maildetaildlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="docsdlg" style="max-width:760px;padding:12px">
@@ -1449,9 +1450,17 @@ async function openMailDetail(t) {
     + '\n时间: ' + new Date(t.created_time || t.sort_timestamp).toLocaleString() + ' · 收件人 ' + t.to_count + ' · 抄送 ' + t.cc_count
     + (t.attachment_count ? ' · 附件 ' + t.attachment_count : '') + (t.is_draft ? ' · 草稿' : '') + ' · thread_id ' + (t.thread_id || '');
   $('#maildbody').textContent = '加载正文中…';
+  $('#maildfull').style.display = 'none'; $('#maildfull').onclick = null; $('#maildfullmeta').textContent = '';
   try {
     const j = await api('/api/mail_message?message_id=' + encodeURIComponent(t.message_id || ''));
     $('#maildbody').textContent = j.body_text || ('(无纯文本正文；HTML ' + (j.html_length || 0) + ' 字符)');
+    const full = String(j.body_text_full || '');
+    if (full.length > (j.body_text || '').length) {
+      const bt = $('#maildfull');
+      bt.textContent = '显示 HTML 全文（' + full.length + ' 字）'; bt.style.display = '';
+      $('#maildfullmeta').textContent = '3665 纯文本 ' + (j.body_length || 0) + ' 字 · HTML→文本 ' + full.length + ' 字';
+      bt.onclick = () => { $('#maildbody').textContent = full; bt.style.display = 'none'; };
+    }
   } catch (e) { $('#maildbody').textContent = '正文加载失败：' + e.message; }
 }
 async function openDocsHistory() {

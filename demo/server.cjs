@@ -125,6 +125,20 @@ function bitableCellText(v) {
   }
   return String(v);
 }
+function mailHtmlToText(html) {
+  if (typeof html !== 'string' || !html) return '';
+  const ent = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, e) => {
+    const k = e.toLowerCase();
+    if (k === 'amp') return '&'; if (k === 'lt') return '<'; if (k === 'gt') return '>';
+    if (k === 'quot') return '"'; if (k === 'apos') return "'"; if (k === 'nbsp') return ' ';
+    try { return String.fromCodePoint(k.startsWith('#x') ? parseInt(k.slice(2), 16) : Number(k.slice(1))); }
+    catch { return m; }
+  });
+  let s = html.replace(/<(script|style|head)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  s = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|tr|h[1-6]|table|section|article)>/gi, '\n').replace(/<\/t[dh]>/gi, '\t');
+  s = s.replace(/<li[^>]*>/gi, '- ').replace(/<[^>]+>/g, ' ');
+  return ent(s).replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 function messageForApi(m) {
   const dec = decodeMessageContent(m);
   const out = {
@@ -468,8 +482,11 @@ const server = http.createServer(async (req, res) => {
       if (!mid) return json(res, 400, { error: 'message_id required' });
       const out = await client.mailMessageBodies([mid]);
       const b = (out.messageBodies || [])[0] || {};
-      return json(res, 200, { ok: true, message_id: mid, body_text: b.bodyPlaintext || '',
-        body_length: (b.bodyPlaintext || '').length, html_length: (b.bodyHtml || '').length,
+      const bodyText = b.bodyPlaintext || '', htmlText = mailHtmlToText(b.bodyHtml || '');
+      const full = htmlText.length > bodyText.length ? htmlText : bodyText;
+      return json(res, 200, { ok: true, message_id: mid, body_text: bodyText,
+        body_text_full: full, body_text_full_length: full.length, html_text_length: htmlText.length,
+        body_length: bodyText.length, html_length: (b.bodyHtml || '').length,
         failed: (out.failedMessageBizIds || []).length });
     }
     if (u.pathname === '/api/mail_overview') {
