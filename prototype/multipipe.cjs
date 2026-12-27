@@ -271,6 +271,9 @@ class MultipipeClient {
   async mailMessageSummaries(messageBizIds) {
     return await this.call(3791, 'mails.GetMailMessageSummaryRequest', { messageBizIds: (messageBizIds || []).map(String) });
   }
+  async mailThreadMetasByIds(threadBizIds) {
+    return await this.call(3662, 'mails.GetThreadMetaByThreadIDsRequest', { threadBizIds: (threadBizIds || []).map(String) });
+  }
   async updateMailThreadStatus(threadBizId, oldStatus, newStatus) {
     return await this.call(3505, 'mails.UpdateMailStatusRequest', {
       threadBizId: String(threadBizId || ''), oldStatus, newStatus, enforceFsm: true,

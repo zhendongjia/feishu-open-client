@@ -36,7 +36,7 @@ The IM core loop works end-to-end against the authorized test account:
   dialog** (3 calendars picker; first-screen 17 events; require_more hint; click an event for
   attendees/status counts/organizer/meeting link; **月视图**: on-demand full sync → 7-col
   Monday-first grid + prev/next month; **新建/编辑/删除事件**（含全天 `is_all_day`）: calendarweb 1002003/1002004/1002005,
-  form + prefill-edit + confirm-delete, CLI `calendar-create|calendar-update|calendar-delete`; **RSVP**: 1020002
+  form + prefill-edit + confirm-delete, CLI `calendar-create|calendar-update|calendar-delete|calendar-rsvp`; **RSVP**: 1020002
   ACCEPT/TENTATIVE/DECLINE via `/api/calendar_rsvp` + detail 接受/暂定/拒绝 buttons, `self_attendee_status` / 我的状态;
   `add_self_attendee` on create (plain self event without attendees → 400)) + **UI 会议 view** (header 会议 → 3 calendars,
   18 events → 17 unique meetings, all with https join links), personal profile,
@@ -116,10 +116,11 @@ The IM core loop works end-to-end against the authorized test account:
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`) is capped at 1000 chars; local HTML→text
   adds full 1938-char body (`body_text_full`; 29085 HTML never injected), header 邮箱 dialog
-  (labels/只看未读/加载更多, click → detail → 展开全文), CLI `mail-overview|mail-list|mail-count|mail-read [--full]`.
+  (labels/只看未读/加载更多, click → detail → 展开全文), CLI `mail-overview|mail-list|mail-count|mail-read [--full]|mail-status`.
   Write: `3505 mails.UpdateMailStatusRequest` with **threadBizId only** (sending both messageBizId+threadBizId
   → entity_id multiple values) and old/new `MailStatus{isRead,isSpam,isArchived,isDeleted}` derived from labels
-  (`UNREAD` / `SPAM` / `ARCHIVED` / `TRASH`). `POST /api/mail_status {thread_id,old_status,new_status}`; mail rows
+  (`UNREAD` / `SPAM` / `ARCHIVED` / `TRASH`). `POST /api/mail_status {thread_id,old_status,new_status}`;
+  `GET /api/mail_thread_meta?thread_id=` uses 3662 to resolve labels→status; CLI `mail-status <id> read|unread|delete|restore`; mail rows
   get 标为已读/未读 + 删除 (TRASH rows show 恢复). Verified delete→TRASH, restore→INBOX (labels/unread preserved),
   read/unread toggle, delete again, Empty Trash.
   CUA also sent a self-addressed test email through the official desktop 邮箱→写邮件 UI (toast 发送成功, found in

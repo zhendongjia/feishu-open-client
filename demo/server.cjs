@@ -554,6 +554,18 @@ const server = http.createServer(async (req, res) => {
       await client.updateMailThreadStatus(threadId, pick(body.old_status), pick(body.new_status));
       return json(res, 200, { ok: true, thread_id: threadId, status: pick(body.new_status) });
     }
+    if (u.pathname === '/api/mail_thread_meta') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const threadId = String(u.searchParams.get('thread_id') || '');
+      if (!threadId) return json(res, 400, { error: 'thread_id required' });
+      const out = await client.mailThreadMetasByIds([threadId]);
+      const meta = (out.metas || []).find(x => String(x.threadBizId || '') === threadId) || (out.metas || [])[0] || {};
+      const msgs = meta.messages || [];
+      const labelIds = [...new Set(msgs.flatMap(m => m.labelIds || []))];
+      if (!msgs.length) return json(res, 404, { error: 'thread not found' });
+      return json(res, 200, { thread_id: threadId, label_ids: labelIds, unread: labelIds.includes('UNREAD'),
+        status: mailStatusFromLabels(labelIds), message_count: msgs.length });
+    }
     if (u.pathname === '/api/mail_count') {
       if (!client) return json(res, 401, { error: 'no session' });
       const label = u.searchParams.get('label') || 'INBOX';

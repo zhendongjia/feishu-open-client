@@ -48,6 +48,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   calendar-create <summary> --start-epoch N --end-epoch N [--calendar ID] [--description text] [--all-day]
   calendar-delete <calendarId> <key> [--original-time N]
   calendar-update <calendarId> <key> [--summary text] [--start-epoch N] [--end-epoch N] [--original-time N]
+  calendar-rsvp <calendarId> <key> <accept|tentative|decline> [--original-time N]
   profile [userId]
   favorites [--count N]
   todos [--count N]
@@ -61,6 +62,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
   mail-read <messageId> [--full]
+  mail-status <thread_id> <read|unread|delete|restore>
   contacts
   workbench
   nav-order
@@ -178,6 +180,15 @@ session's auth.allowSend=true. image/file write only when an output path is give
     console.log(`calendar-update: ${j.key}  ${j.summary}  ${j.start}-${j.end}  ok=${!!j.ok}`);
     return;
   }
+  if (cmd === 'calendar-rsvp') {
+    const ot = takeFlag('--original-time', '0');
+    const calendarId = rest[0] || '', key = rest[1] || '', reply = (rest[2] || '').toUpperCase();
+    if (!calendarId || !key || !reply) throw new Error('calendarId, key and reply (accept|tentative|decline) required');
+    const j = await api('POST', '/api/calendar_rsvp', { calendar_id: calendarId, key, original_time: Number(ot) || 0, reply_type: reply });
+    if (JSON_MODE) return out(j);
+    console.log(`calendar-rsvp: ${j.key} reply=${j.reply_type} self=${j.self_attendee_status || ''}`);
+    return;
+  }
   if (cmd === 'profile') {
     const uid = rest[0] || '';
     const j = await api('GET', '/api/profile' + (uid ? '?user_id=' + encodeURIComponent(uid) : ''));
@@ -283,6 +294,22 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('GET', '/api/mail_count?' + qs);
     if (JSON_MODE) return out(j);
     console.log(`mail-count: ${j.count} (label=${j.label || '-'} folder=${j.folder || '-'} unread=${j.unread})`);
+    return;
+  }
+  if (cmd === 'mail-status') {
+    const threadId = rest[0] || '', action = (rest[1] || '').toLowerCase();
+    if (!threadId || !action) throw new Error('thread_id and action (read|unread|delete|restore) required');
+    const meta = await api('GET', '/api/mail_thread_meta?thread_id=' + encodeURIComponent(threadId));
+    const old = meta.status || {};
+    const ns = { ...old };
+    if (action === 'read') ns.isRead = true;
+    else if (action === 'unread') ns.isRead = false;
+    else if (action === 'delete') ns.isDeleted = true;
+    else if (action === 'restore') ns.isDeleted = false;
+    else throw new Error('action must be read|unread|delete|restore');
+    const j = await api('POST', '/api/mail_status', { thread_id: threadId, old_status: old, new_status: ns });
+    if (JSON_MODE) return out(j);
+    console.log(`mail-status: ${threadId} ${action} -> isRead=${j.status.isRead} isDeleted=${j.status.isDeleted}`);
     return;
   }
   if (cmd === 'mail-read') {

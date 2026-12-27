@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "CLI parity for mail status + calendar RSVP",
+  "new_commands": [
+    "node demo/cli.cjs mail-status <thread_id> <read|unread|delete|restore>",
+    "node demo/cli.cjs calendar-rsvp <calendarId> <key> <accept|tentative|decline> [--original-time N]"
+  ],
+  "new_api": "GET /api/mail_thread_meta?thread_id= uses 3662 mails.GetThreadMetaByThreadIDsRequest to resolve labelIds → status for CLI old_status; multipipe.mailThreadMetasByIds added",
+  "tests": {
+    "mail_status": "picked INBOX thread unread=true; mail-status read → isRead=true; mail-status unread → isRead=false (original restored true)",
+    "calendar_rsvp": "created self-attendee event with add_self_attendee; cli calendar-rsvp ... tentative → self_attendee_status ATTENDEE_STATUS_TENTATIVE; event deleted; test left 0",
+    "cleanup": "mail restored to original unread state; RSVP event deleted (left 0)"
+  },
+  "notes": "No UI changes this round; prior UI smoke 38 remains; CLI is thin over existing /api/mail_status and /api/calendar_rsvp"
+}

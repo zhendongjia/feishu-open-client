@@ -86,6 +86,7 @@ node demo/cli.cjs status
 node demo/cli.cjs chats
 node demo/cli.cjs calendars
 node demo/cli.cjs calendar-events [calendarId] [--limit N] [--all] [--max-pages N]
+node demo/cli.cjs calendar-rsvp <calendarId> <key> <accept|tentative|decline> [--original-time N]
 node demo/cli.cjs profile [userId]
 node demo/cli.cjs reactions <messageId...> | --chat <chatId>
 node demo/cli.cjs messages <chatId> --tail 20
@@ -102,6 +103,7 @@ node demo/cli.cjs mail-overview
 node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
 node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
 node demo/cli.cjs mail-read <messageId> [--full]
+node demo/cli.cjs mail-status <thread_id> <read|unread|delete|restore>
 node demo/cli.cjs contacts
 node demo/cli.cjs workbench
 node demo/cli.cjs bots [filter]

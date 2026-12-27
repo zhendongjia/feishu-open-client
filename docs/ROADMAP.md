@@ -271,3 +271,5 @@
 - 第104轮: 邮件 TRASH 行「恢复」按钮（3505 isDeleted=false；labels/unread 保留）；UI smoke 34（delete→TRASH→恢复→INBOX）；evidence mail-restore-success.json。
 
 - 第105轮: 日历 RSVP 1020002（accept/tentative/decline；需 attendees self；add_self_attendee、self_attendee_status、/api/calendar_rsvp、UI按钮）；UI smoke38；evidence calendar-rsvp-success.json。
+
+- 第106轮: CLI mail-status / calendar-rsvp；新增 mail_thread_meta(3662) 解析旧状态；evidence cli-mail-calendar-actions.json。
