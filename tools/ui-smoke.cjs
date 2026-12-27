@@ -172,6 +172,19 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await evalVal(`post('/api/calendar_delete',{calendar_id:${cmCid}}).then(j=>!!j.ok)`);
   await waitFor(`api('/api/calendars').then(j=>!(j.calendars||[]).some(c=>String(c.id)===${cmCid}))`, 20000);
   ok('calendar move cleanup', true);
+  await evalVal("window.prompt=()=> 'UI新建日历自测（可删）'; (()=>{document.querySelector('#calnewcalbtn').click(); return true;})()");
+  await waitFor("document.querySelector('#calcalmeta').textContent.startsWith('已创建：')", 30000);
+  let calNewCalOk = false;
+  for (let i = 0; i < 4 && !calNewCalOk; i++) {
+    try { calNewCalOk = await evalVal("api('/api/calendars').then(j=>(j.calendars||[]).some(c=>c.summary==='UI新建日历自测（可删）'))"); }
+    catch (e) { console.log('calendar list retry:', e.message); }
+    if (!calNewCalOk) await sleep(600);
+  }
+  ok('calendar create via UI (new calendar)', calNewCalOk === true);
+  await evalVal("window.confirm=()=>true; (()=>{document.querySelector('#caldelcalbtn').click(); return true;})()");
+  await waitFor("document.querySelector('#calcalmeta').textContent.startsWith('已删除：')", 30000);
+  await waitFor("api('/api/calendars').then(j=>!(j.calendars||[]).some(c=>c.summary==='UI新建日历自测（可删）'))", 20000);
+  ok('calendar delete via UI (current calendar)', true);
   await closeDialog('#caldlg');
   await click('#meetbtn'); await waitFor("document.querySelector('#meetdlg').open && document.querySelectorAll('#meetlist > div').length > 0", 30000);
   await waitFor("document.querySelector('#meetlist').textContent.includes('历史会议')", 30000);

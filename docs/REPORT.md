@@ -884,3 +884,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第111轮：alpha.10 release automated re-check（同日，不算新 trial day）。read-only session: smoke-test 14/14, smoke-alpha5 25/25（首次 allowSend true 导致 guarded 2 项 500，设回 false 重跑通过）。SSE test: hello/frontier_connected，send id 7723882037597195487 pos302，push_messages confirmed。reconnect test: frontier_closed→frontier_connected(reconnect:true)→send id 7723882080626609361 pos303→push confirmed。两条消息 /api/recall 200 → status DELETED textLen0（无残留）。UI smoke44 same build。TRIAL 加 automated re-check 小节；evidence trial-recheck-alpha10.json。Day3/user confirmation pending。
 
+
+第112轮：日历UI补齐新建/删除。calendar dialog 新增 #calnewcalbtn/#caldelcalbtn/#calcalmeta；reloadCalendarPicker helper 供 openCalendar/create/delete 复用（dataset.primary 标记主日历，主日历禁删）；createCalendarUI prompt→/api/calendar_create→刷新选择器→fill events；deleteCalendarUI confirm→/api/calendar_delete→回主日历。UI smoke 加2项→46/46 passed（create via UI/delete via UI）。首跑在直接 evalVal /api/calendars 遇 transient 400（cmd1000050）→ 加4次 catch/retry，先用1001005清掉遗留 UI新建日历自测，再跑通过。docs 44→46；evidence calendar-ui-create-delete-success.json；ui-smoke-success updated。
+

@@ -283,3 +283,5 @@
 - 第110轮: 发布 v0.1.0-alpha.10（target 0cffe05，CI 52074766832 success，23 commits since alpha.9）；README latest link + evidence release-alpha10-success.json。
 
 - 第111轮: alpha.10 automated recheck: smoke14/14, alpha5 25/25, SSE push pos302, reconnect pos303, recall cleanup; Day3/user confirmation pending。
+
+- 第112轮: 日历 dialog 新建/删除日历 UI + reloadCalendarPicker；smoke46；evidence calendar-ui-create-delete-success.json。

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar create/delete via UI: #calnewcalbtn / #caldelcalbtn / #calcalmeta",
+  "ui": "新建日历 → prompt summary → POST /api/calendar_create → reloadCalendarPicker → fills new calendar; 删除当前日历 → confirm (primary guarded) → POST /api/calendar_delete → reloadCalendarPicker → primary selected",
+  "ui_smoke": {
+    "result": "46 passed, 0 failed",
+    "new_checks": ["calendar create via UI (new calendar)", "calendar delete via UI (current calendar)"],
+    "flow": "prompt mocked to 'UI新建日历自测（可删）' → click #calnewcalbtn → wait #calcalmeta 已创建 → /api/calendars contains summary → confirm mocked → click #caldelcalbtn → wait 已删除 → /api/calendars absent"
+  },
+  "fixes": "direct evalVal of /api/calendars hit transient gateway 400 cmd=1000050; added 4x catch/retry; cleaned the leftover UI新建日历自测 calendar via 1001005 before rerun",
+  "cleanup": "active calendars 3; no UI test calendars left"
+}

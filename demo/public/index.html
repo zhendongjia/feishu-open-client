@@ -86,6 +86,11 @@
 <dialog id="caldlg" style="max-width:720px;padding:12px">
   <div style="margin-bottom:8px">日历议程</div>
   <label style="display:block;margin-bottom:8px">日历：<select id="calpick"></select></label>
+  <div style="display:flex;gap:4px;align-items:center;margin:-4px 0 8px">
+    <button id="calnewcalbtn">新建日历</button>
+    <button id="caldelcalbtn">删除当前日历</button>
+    <span id="calcalmeta" style="color:#666"></span>
+  </div>
   <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
     <input id="calnewtitle" placeholder="新事件标题" style="min-width:150px;flex:1">
     <input id="calnewdate" type="date">
@@ -614,6 +619,8 @@ $('#mutebtn').onclick = toggleChatMute;
 $('#calpick').onchange = () => { resetCalendarMonth(); resetCalendarEdit(); fillCalendarEvents($('#calpick').value); };
 $('#calnewbtn').onclick = createCalendarEventFromForm;
 $('#caleditcancel').onclick = resetCalendarEdit;
+$('#calnewcalbtn').onclick = createCalendarUI;
+$('#caldelcalbtn').onclick = deleteCalendarUI;
 updateForwardSelectedButton();
 async function openThread(threadId, messageId) {
   if (!currentChat) return;
@@ -1189,18 +1196,53 @@ async function openCalendar() {
   if (!$('#calnewdate').value) { const dt = new Date(); dt.setDate(dt.getDate() + 1);
     $('#calnewdate').value = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
   $('#calnewmeta').textContent = '';
+  $('#calcalmeta').textContent = '';
   resetCalendarEdit();
   try {
-    const cs = await api('/api/calendars'); const calendars = cs.calendars || [];
-    const sel = $('#calpick'); sel.innerHTML = '';
-    for (const c of calendars) {
-      const o = document.createElement('option'); o.value = c.id;
-      o.textContent = (c.summary || c.id) + (c.is_primary ? ' (主)' : ''); sel.appendChild(o);
-    }
-    const def = calendars.find(c => c.is_primary) || calendars[0];
-    if (!def) { $('#callist').textContent = '没有日历'; return; }
-    sel.value = def.id; await fillCalendarEvents(def.id);
+    const pick = await reloadCalendarPicker('');
+    if (!pick) { $('#callist').textContent = '没有日历'; return; }
+    await fillCalendarEvents(pick.id);
   } catch (e) { $('#callist').textContent = '日历加载失败：' + e.message; }
+}
+async function reloadCalendarPicker(preferId) {
+  const cs = await api('/api/calendars'); const calendars = cs.calendars || [];
+  const sel = $('#calpick'); const wanted = String(preferId || '');
+  sel.innerHTML = '';
+  for (const c of calendars) {
+    const o = document.createElement('option'); o.value = String(c.id);
+    o.textContent = (c.summary || c.id) + (c.is_primary ? ' (主)' : '');
+    o.dataset.primary = c.is_primary ? '1' : '';
+    sel.appendChild(o);
+  }
+  const pick = calendars.find(c => String(c.id) === wanted) || calendars.find(c => c.is_primary) || calendars[0];
+  if (!pick) return null;
+  sel.value = String(pick.id); return pick;
+}
+async function createCalendarUI() {
+  const name = prompt('新日历名称：'); if (name === null) return;
+  const summary = String(name).trim(); if (!summary) { alert('请输入日历名称'); return; }
+  const meta = $('#calcalmeta'); meta.textContent = '创建中…';
+  try {
+    const j = await post('/api/calendar_create', { summary });
+    if (!j.created || !j.calendar) { meta.textContent = j.note || '创建请求已发送'; return; }
+    meta.textContent = '已创建：' + (j.calendar.summary || summary);
+    const pick = await reloadCalendarPicker(j.calendar.id);
+    if (pick) { resetCalendarMonth(); resetCalendarEdit(); await fillCalendarEvents(pick.id); }
+  } catch (e) { meta.textContent = '创建失败：' + e.message; }
+}
+async function deleteCalendarUI() {
+  const sel = $('#calpick'); const opt = sel.selectedOptions && sel.selectedOptions[0];
+  if (!sel.value) return;
+  if (opt && opt.dataset.primary === '1') { $('#calcalmeta').textContent = '主日历不能删除'; return; }
+  const name = opt ? opt.textContent.replace(/ \(主\)$/, '') : sel.value;
+  if (!confirm('删除日历「' + name + '」？')) return;
+  const meta = $('#calcalmeta'); meta.textContent = '删除中…';
+  try {
+    await post('/api/calendar_delete', { calendar_id: sel.value });
+    meta.textContent = '已删除：' + name;
+    const pick = await reloadCalendarPicker('');
+    if (pick) { resetCalendarMonth(); resetCalendarEdit(); await fillCalendarEvents(pick.id); }
+  } catch (e) { meta.textContent = '删除失败：' + e.message; }
 }
 async function toggleReaction(messageId, type) {
   if (!currentChat) return;
