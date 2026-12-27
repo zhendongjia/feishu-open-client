@@ -950,3 +950,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第140轮：最终构建试用 Day1（alpha.20）。capture readonly session 后 smoke-test 14/14、smoke-alpha5 25/25 全过；UI smoke64/64（code 1cf8a95 与 alpha.20 target 相同，docs-only commits之后）；14 offline、secret 202 PASS；evidence trial-final-build-day1-alpha20.json；TRIAL.md 追加 Final-build trial log；HANDOFF更新（Day1记录，Day2/3待续）；仍不声称完成。
 
 第141轮：最终构建 Trial Day1 续：SSE 测试 alpha20 通过（pos304，reconnect pos305 push confirmed），但发现 test-sse 脚本没有自动 recall → 手动 recall 304/305 → DELETED；给 test-sse/test-sse-reconnect 添加成功后自动 POST /api/recall（打印 recall cleanup），重跑 pos306/307 → recall200 → 末尾305/306/307全DELETED；count308；chats160 muted3。TRIAL Day1 补 SSE 结果、exit criteria SSE项打勾；evidence trial-final-build-day1-alpha20.json updated。
+
+第142轮：Trial退出条件审计——README Known gaps 增加 After alpha.20 剩余高级缺口（豆包API transport blocked、cloud doc block/body editing pending、bitable edits pending、1050100 blocked、service desk entry 不自动切chat、final-build trial Day1 started Day2/3+confirm pending）；TRIAL.md 勾选 known gaps 已文档化。仍同一天，不记Day2。

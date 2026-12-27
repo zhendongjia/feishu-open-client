@@ -294,3 +294,19 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - Desktop shell: `npm run desktop` / `desktop.cmd` opens a dedicated Chrome/Edge app window and
   stops the local server when the window closes. A formal installer and a longer multi-day trial
   are next.
+
+### After alpha.20 (remaining advanced gaps)
+
+- **豆包工作 API transport** still blocked: desktop CUA can open the tab with the existing login,
+  but `feed.v1.GetDoubaoWorkList(2561)` is not accepted by `/im/gateway` (even with web-style headers),
+  the `.doubao.com passport_access_token` v10 cookie cannot be decrypted with either Local State key,
+  and no Feishu CDP port is exposed.
+- **Cloud doc block/body editing** not implemented yet (DOCX title rename works via
+  `/space/api/doc.v2/update_title`; content read renders 46/46 tables as Markdown).
+- **Bitable record editing** not implemented (read-only grid via webcontent; internal write endpoint not
+  found; OpenAPI needs a user_access_token).
+- **1050100** task edit path remains 500; title editing works via 1050032.
+- **Service desk entry** opens/reuses the chat via 13002 and returns chat_id/title, but does not
+  auto-switch the main chat view.
+- **Final-build multi-day trial** started 2026-12-27 (alpha.20 Day 1); Day 2/3 and explicit user
+  confirmation remain pending, plugins not started.

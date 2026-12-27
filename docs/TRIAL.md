@@ -102,7 +102,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 
 - [ ] 3 consecutive daily trial logs with no blocker/major unresolved issue
 - [x] smoke + SSE + SSE reconnect tests pass on the trial build (alpha.20: UI64, read-only14/25, SSE304/reconnect305 + rerun306/307 recalled)
-- [ ] known gaps documented in README (server search pagination, upload, avatars etc.)
+- [x] known gaps documented in README (server search pagination, upload, avatars, Doubao transport, block/bitable edits)
 - [x] no credentials / chat text in tracked files — `npm run secret-scan` PASS (120 files,
   0 findings, 0 sensitive tracked/history paths; cookie names are field names/examples only);
   evidence `credential-hygiene-audit.json`. No private chat excerpts in tracked files (manual).
