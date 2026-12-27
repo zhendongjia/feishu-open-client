@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar description write probe",
+  "attempts": [
+    "createWebCalendarEvent with WebCalendarEvent.description='描述第一版' → listCalendarEvents (1010048) events had description empty",
+    "POST /api/calendar_event_update with description='描述第二版' → 200 but list show no description",
+    "raw event recursive path search: no description content found; earlier hasDescText=true was a false positive because summary contained 描述检查",
+    "calendar.asar checklist: CalendarBasicEvent has no description field; entities.CalendarEvent has description field 30, but it was not returned/persisted in our observed path"
+  ],
+  "result": "not persisted via calendarweb WebCalendarEvent.description in this test; no description feature claimed",
+  "action": "all description code/UI/CLI changes reverted with git restore; no code changed in this round",
+  "cleanup": "test events deleted; calendar 17 events, 0 test; todo 81, 0 test"
+}

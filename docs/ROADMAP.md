@@ -247,3 +247,5 @@
 - 第92轮: mail send X-Source 重试仍 command3510 not found；calendar move 1010044 permission denied；evidence write-flow-probes-blocked 更新。
 
 - 第93轮: 任务编辑 backup 路径 1050032 commit TODO_SUMMARY 不支持；evidence 更新。
+
+- 第94轮: 日历 description 写入未持久化，改动已 revert；evidence calendar-description-probe.json。

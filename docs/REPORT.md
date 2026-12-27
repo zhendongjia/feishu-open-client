@@ -830,3 +830,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第93轮：继续任务编辑 probe：新建 todo→1050032 UpdateTaskByCommitsRequest，commit key=TODO_SUMMARY (dataType STRING, added utf8) → 500 '<commit key TODO_SUMMARY not supported in UpdateTaskByCommits' ; todo 未变。check leftover: calendar 17/0test, todo81/0test。更新 evidence write-flow-probes-blocked.json。无代码 change。
 
+
+第94轮：日历 description 写探测（小改动尝试）。createWebCalendarEvent WebCalendarEvent.description + /api/calendar_event_update description 都返回 200 但 list 1010048 无 description；raw JSON 递归只有 summary 子串「描述检查」假阳性；CalendarBasicEvent 无 description 字段（entities.CalendarEvent.description=30 未返回）。结论未持久化，撤回 server/UI/CLI 的 description 改动（git restore），不发布未验证功能。evidence calendar-description-probe.json；无 retained code change。测试事件全删（calendar17/test0,todo81/test0）。
+
