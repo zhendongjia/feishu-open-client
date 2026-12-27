@@ -363,3 +363,5 @@
 - 第150轮: bitable_list 15个base owned0；无自有权属表→不做写提交；evidence ownership_check。
 
 - 第151轮: 「标为未读」1045/1000 + /api/feed_unread /api/chat_mark_unread + UI #markunreadbtn + CLI；smoke67；evidence chat-mark-unread-success.json。
+
+- 第152轮: 发布 v0.1.0-alpha.23（feed mark-unread；smoke67）；evidence release-alpha23-success.json。

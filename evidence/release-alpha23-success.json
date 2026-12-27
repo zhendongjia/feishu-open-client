@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.23",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.23",
+  "is_prerelease": true,
+  "target_commit": "9ff049aecd5d62682e721ff99345c537bb544a8d",
+  "commits_since_alpha22": 5,
+  "commits": [
+    "9ff049a feat: feed-level mark unread via 1045/1000 (API/UI/CLI), UI smoke 67",
+    "95f0021 docs: bitable ownership safety check (0 self-owned bases; no submit)",
+    "715b565 docs: bitable DOM add-record form probe (not submitted); gap notes",
+    "f1fcc4e docs: record alpha.21/22 followups in final-build trial Day1",
+    "ddb5e82 release: v0.1.0-alpha.22 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52107908266",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "9ff049aecd5d62682e721ff99345c537bb544a8d",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52107908266"
+  },
+  "secret_scan": {
+    "files": 207,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "feed-level mark unread via 1045 PATCH_FEED_CARD_UNREAD + 1000 PULL_FEED_CARDS readback",
+    "GET /api/feed_unread, POST /api/chat_mark_unread, UI #markunreadbtn toggle, CLI feed-unread/chat-mark-unread",
+    "UI smoke 67/67; restores mark false on self chat; /api/chats unread_count unchanged (feed layer)"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "67/67",
+    "notes_file": ".tools/feishu-recon/release-alpha23-notes.md"
+  },
+  "published_at": "2026-12-27T12:23:28Z",
+  "readme_latest_link_updated": true
+}
