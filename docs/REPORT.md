@@ -938,3 +938,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第134轮：发布 v0.1.0-alpha.18（target 69c6b08, pre-release, published 2026-12-27T11:29:01Z），含 DOCX 标题改名与 UI smoke 63；evidence release-alpha18-success.json；CI 52101693648 success。
 
 第135轮：豆包 2561 加 x-source:web/x-command-version:2.7.0/x-web-version:3.41.1 仍 400 command 2561 not found（彻底确认不在 gateway）。发现只读 smoke-test/smoke-alpha5 在 allowSend=true 时守卫检查会真进写接口：alpha5 chat_mute 把 self chat 设 muted=true（已还原 false，muted 4→3；send gateway400 no message，favorite 500 未变，favorites2）。两脚本加 preflight：auth.allowSend===true 拒绝运行；改 readonly session 后 smoke-test 14/14、smoke-alpha5 25/25 全过；preflight拒绝测试 exit1。evidence readonly-smoke-preflight-success.json。
+
+第136轮：发布 v0.1.0-alpha.19（target f02e7d1, pre-release, published 2026-12-27T11:33:04Z），含只读 smoke preflight 安全修复与 14/14+25/25 回归；evidence release-alpha19-success.json；CI 52102162835 success。

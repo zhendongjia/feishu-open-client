@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.19",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.19",
+  "is_prerelease": true,
+  "target_commit": "f02e7d1a6118e2dcf616ce6c3c67be61412ebefc",
+  "commits_since_alpha18": 2,
+  "commits": [
+    "f02e7d1 fix: read-only smoke preflight refuses allowSend=true; restore accidental mute; 14/25 regression pass",
+    "e2ab2bd release: v0.1.0-alpha.18 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52102162835",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "f02e7d1a6118e2dcf616ce6c3c67be61412ebefc",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52102162835"
+  },
+  "secret_scan": {
+    "files": 198,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "read-only smoke preflight: smoke-test/smoke-alpha5 refuse auth.allowSend===true",
+    "readonly regression: smoke-test 14/14, smoke-alpha5 25/25",
+    "restored accidental mute from allowSend=true run; no other side effects; doubao 2561 with web headers still not found"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "63/63",
+    "readonly_smoke": "14/14 + 25/25",
+    "notes_file": ".tools/feishu-recon/release-alpha19-notes.md"
+  },
+  "published_at": "2026-12-27T11:33:04Z",
+  "readme_latest_link_updated": true
+}

@@ -331,3 +331,5 @@
 - 第134轮: 发布 v0.1.0-alpha.18（DOCX 标题改名；smoke63）；evidence release-alpha18-success.json。
 
 - 第135轮: 豆包 2561 web headers 仍 not found；只读 smoke 加 allowSend preflight（防误写；mute 已还原）；readonly 后 14/14、25/25；evidence readonly-smoke-preflight-success.json。
+
+- 第136轮: 发布 v0.1.0-alpha.19（只读 smoke preflight；14/25 回归通过）；evidence release-alpha19-success.json。
