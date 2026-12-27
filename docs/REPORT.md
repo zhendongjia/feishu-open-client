@@ -942,3 +942,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第136轮：发布 v0.1.0-alpha.19（target f02e7d1, pre-release, published 2026-12-27T11:33:04Z），含只读 smoke preflight 安全修复与 14/14+25/25 回归；evidence release-alpha19-success.json；CI 52102162835 success。
 
 第137轮：服务台 entry 打通。13002 oncall.PutOncallChatRequest {userId:self(7160308069220499460), oncallId:7169849166310129666(石头百事通)} → chatId 7295990999992696836；chat_info title=jiazhendong's 石头百事通 GROUP 2 members owner=oncall，read15 last16。重复调用返回同 id。实现 multipipe putOncallChat；POST /api/oncall_enter {id} (allowSend) → {chat_id,chat_title}; UI oncalldlg #oncallenterbtn 进入服务台 → 显示已进入 title/chat_id；CLI oncall-enter；UI smoke +1 →64/64 (oncall enter button present)。无消息发送；新建/复用服务台 chat 7295990999992696836。证据 oncall-entry-success.json；docs updated；TRASH0 testhits0。
+
+第138轮：发布 v0.1.0-alpha.20（target 1cf8a95, pre-release, published 2026-12-27T11:38:54Z），含服务台 entry via 13002 + UI smoke 64；evidence release-alpha20-success.json；CI 52102813030 success。

@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.20",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.20",
+  "is_prerelease": true,
+  "target_commit": "1cf8a95800061c2f49a2eb3f46e932523b79a373",
+  "commits_since_alpha19": 2,
+  "commits": [
+    "1cf8a95 feat: service desk entry via 13002 PutOncallChat (API/UI/CLI), smoke 64",
+    "a5e2e91 release: v0.1.0-alpha.19 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52102813030",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "1cf8a95800061c2f49a2eb3f46e932523b79a373",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52102813030"
+  },
+  "secret_scan": {
+    "files": 200,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "service desk entry via 13002 PutOncallChat → chat 7295990999992696836 (石头百事通)",
+    "POST /api/oncall_enter; UI #oncallenterbtn 进入服务台; CLI oncall-enter",
+    "UI smoke 64/64; 14 offline tests; TRASH0 / INBOX testhits0"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "64/64",
+    "notes_file": ".tools/feishu-recon/release-alpha20-notes.md"
+  },
+  "published_at": "2026-12-27T11:38:54Z",
+  "readme_latest_link_updated": true
+}
