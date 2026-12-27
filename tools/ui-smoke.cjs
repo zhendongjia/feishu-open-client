@@ -114,7 +114,10 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('meeting dialog includes history section', (await evalVal("document.querySelector('#meetlist').textContent.includes('历史会议')")));
   await closeDialog('#meetdlg');
   await click('#taskbtn'); await waitFor("document.querySelector('#tododlg').open && document.querySelectorAll('#todolist > div').length > 0", 20000); await closeDialog('#tododlg');
-  await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000); await closeDialog('#docsdlg');
+  await click('#docbtn'); await waitFor("document.querySelector('#docsdlg').open && document.querySelectorAll('#docslist > div').length > 0", 20000);
+  await waitFor("document.querySelector('#docstreemeta').textContent.includes('节点') && document.querySelectorAll('#docstree a').length >= 10", 30000);
+  ok('cloud docs tree loaded', await evalVal("document.querySelectorAll('#docstree a').length >= 10"));
+  await closeDialog('#docsdlg');
   await click('#mailbtn'); await waitFor("document.querySelector('#maildlg').open && document.querySelector('#maillist').textContent.includes('收件人')", 30000);
   ok('mail dialog list loaded', (await evalVal("document.querySelector('#mailbadge').textContent.includes('未读线程')")));
   await click('#maillist > div');

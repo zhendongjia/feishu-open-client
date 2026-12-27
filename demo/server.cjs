@@ -528,6 +528,28 @@ const server = http.createServer(async (req, res) => {
       const out = await client.mailThreadCount({ labelId: label, folderId: folder, isUnread: unread });
       return json(res, 200, { label, folder, unread, count: Number(out.count || 0) });
     }
+    if (u.pathname === '/api/docs_tree') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const lib = await webGetJson('/space/api/wiki/v2/space/my_library/get/?init_if_none=false');
+      const sd = lib.data || {}, sid = String(sd.space_id || '');
+      if (!sid) return json(res, 404, { error: 'no my_library space' });
+      const tj = await webGetJson('/space/api/wiki/v2/tree/get_info/?space_id=' + encodeURIComponent(sid) +
+        '&with_space=false&with_perm=false&expand_shortcut=true&need_shared=true&exclude_fields=5');
+      const tr = (tj.data && tj.data.tree) || {}, nodes = tr.nodes || {}, cmap = tr.child_map || {};
+      const seen = new Set();
+      const normUrl = (u) => { u = u || ''; return u.startsWith('/') ? WEB_BASE + u : u; };
+      const mk = (id) => { const n = nodes[id] || {};
+        const o = { wiki_token: String(n.wiki_token || id), obj_token: String(n.obj_token || ''), title: n.title || '',
+          obj_type: n.obj_type || 0, url: normUrl(n.url || ''), has_child: !!n.has_child, parent: String(n.parent_wiki_token || '') };
+        if (seen.has(id)) return { ...o, children: [] };
+        seen.add(id);
+        o.children = (cmap[id] || []).map(mk);
+        return o; };
+      const tree = (tr.root_list || []).map(mk);
+      const flat = []; (function walk(a) { for (const n of a) { flat.push({ ...n, children: undefined }); if (n.children) walk(n.children); } })(tree);
+      return json(res, 200, { space_id: sid, space_name: sd.space_name || '', root_token: tr.root_token || sd.root_token || '',
+        node_count: Object.keys(nodes).length, root_count: tree.length, count: flat.length, tree, flat });
+    }
     if (u.pathname === '/api/docs_history') {
       if (!client) return json(res, 401, { error: 'no session' });
       const count = Math.max(1, Math.min(100, Number(u.searchParams.get('count') || 30)));

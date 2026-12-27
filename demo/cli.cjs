@@ -52,6 +52,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   todo-complete <guid>
   todo-delete <guid>
   docs-history [--count N]
+  docs-tree
   mail-overview
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
@@ -189,6 +190,14 @@ session's auth.allowSend=true. image/file write only when an output path is give
     if (JSON_MODE) return out(j);
     console.log(`docs-history: ${j.count} / total ${j.total} has_more=${j.has_more}`);
     for (const d of j.docs || []) console.log(`${d.doc_type || '?'}  ${d.title || d.doc_id}  ${d.url}`);
+    return;
+  }
+  if (cmd === 'docs-tree') {
+    const j = await api('GET', '/api/docs_tree');
+    if (JSON_MODE) return out(j);
+    console.log(`docs-tree: ${j.space_name || ''} · ${j.root_count} roots / ${j.count} nodes`);
+    const walk = (arr, d = 0) => { for (const n of arr || []) { console.log('  '.repeat(d) + (n.title || n.wiki_token) + '  ' + (n.url || '')); if (n.children) walk(n.children, d + 1); } };
+    walk(j.tree || []);
     return;
   }
   if (cmd === 'mail-overview') {

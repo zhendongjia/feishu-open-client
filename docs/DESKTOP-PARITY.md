@@ -15,7 +15,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 邮箱 | 🟡 | read-only overview (12 labels/5 folders, 822/913), paged list 3604+3791, plaintext body 3665 (1000 chars; HTML 29085 not rendered), 只读 dialog + detail; send pending |
 | 日历 | 🟡 | API/CLI + full sync 2414; UI 日历 dialog + clickable event detail (attendees/status/organizer; 17/17 meeting_url via vchats, 9-char meetingNo); month view/create pending |
 | 视频会议 | 🟡 | header 会议 view aggregates 3 calendars → 18 events / 17 unique meetings, all with https meeting_url + 9-digit meetingNo; event detail + 加入会议; create/instant meeting pending |
-| 云文档 | 🟡 | recent docs history 14009: 20 (WIKI17/SHEET2/DOCX1) + 14015 owner_name/owner_id/create_time 20/20; UI dialog + links, CLI docs-history; drive tree/editing pending |
+| 云文档 | 🟡 | recent docs 14009 20 + 14015 owner 20/20 + **webcontent wiki tree** 23 roots/23 leaf nodes (my_library), dialog auto loads tree, CLI docs-tree; explorer folder tree/editing pending |
 | 通讯录 | 🟡 | 84 org tree: 1 dept, 7 users + leader = 8; 5008 personal contacts 5; header 通讯录 dialog + 资料卡; CLI contacts; profile/member list as before |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
 | 工作台 | 🟡 | 1103804 widgets 17 (4/7/6) with appLink + 1060015 left nav 11 keys; 工作台 dialog + CLI; nav app names empty (keys only) |

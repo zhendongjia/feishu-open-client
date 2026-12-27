@@ -90,7 +90,9 @@ The IM core loop works end-to-end against the authorized test account:
   `todos|todo-create|todo-complete|todo-delete`.
 - **云文档 module (read-only recent)**: `PULL_DOCS_HISTORY(14009)` → 20 recent docs
   (WIKI17/SHEET2/DOCX1, https links) + `PULL_DOC_BY_URLS(14015)` owner_name/owner_id/create_time
-  (20/20); `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
+  (20/20); **webcontent wiki directory tree**: `/space/api/wiki/v2/space/my_library/get` +
+  `wiki/v2/tree/get_info` → 23 roots / 23 nodes, `/api/docs_tree`, dialog auto-loads clickable tree,
+  CLI `docs-tree`; plus `/api/docs_history`, header 云文档 dialog, CLI `docs-history`.
 - **邮箱 module (read-only)**: `3605` labels 12 / folders 5, unread INBOX 822 threads / 913 messages,
   `3604` paged thread metadata + `3791` message summaries, `3716` counts; `/api/mail_overview|mail_list|mail_count`,
   `3665` plaintext body on demand (`/api/mail_message`), header 邮箱 dialog (labels/只看未读/加载更多,
@@ -141,7 +143,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (17 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (18 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

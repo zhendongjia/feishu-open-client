@@ -213,3 +213,5 @@
 - 第75轮: 1060015 left nav 11 keys → /api/navigation_order + 工作台左侧导航 chips；evidence navigation-order-success.json。
 
 - 第76轮: webcontent transport→多维表格只读（15 bases/7 tables/97 fields/27 views/15212 records, 50 per page）；UI/CLI；UI smoke17；evidence webcontent-bitable-success.json。
+
+- 第77轮: webcontent wiki 目录树（my_library + tree/get_info；23 roots/23 leaf）→ /api/docs_tree、UI云文档dialog、CLI docs-tree；UI smoke18；evidence webcontent-docs-tree-success.json。

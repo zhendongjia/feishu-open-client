@@ -196,6 +196,10 @@
   <div style="margin-bottom:8px">最近云文档</div>
   <div id="docsmeta" style="color:#666;margin-bottom:6px"></div>
   <div id="docslist" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto"></div>
+  <div style="margin-top:8px;border-top:1px solid #e5e7eb;padding-top:6px">
+    <button id="docstreebtn">知识库目录</button> <span id="docstreemeta" style="color:#666"></span>
+    <div id="docstree" style="margin-top:6px;max-height:30vh;overflow:auto"></div>
+  </div>
   <button onclick="document.getElementById('docsdlg').close()" style="margin-top:8px">关闭</button>
 </dialog>
 <dialog id="doclinkdlg" style="max-width:620px;padding:12px">
@@ -559,6 +563,7 @@ $('#meetbtn').onclick = openMeetings;
 $('#taskbtn').onclick = openTodos;
 $('#todocreate').onclick = createTodo;
 $('#docbtn').onclick = openDocsHistory;
+$('#docstreebtn').onclick = loadDocsTree;
 $('#mailbtn').onclick = openMail;
 $('#contactsbtn').onclick = openContacts;
 $('#workbenchbtn').onclick = openWorkbench;
@@ -1449,6 +1454,7 @@ async function openMailDetail(t) {
 async function openDocsHistory() {
   const box = $('#docslist'); box.textContent = '加载中…'; $('#docsmeta').textContent = '';
   const d = $('#docsdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  loadDocsTree();
   try {
     const j = await api('/api/docs_history?count=30');
     $('#docsmeta').textContent = '共 ' + j.total + ' 个 · 当前 ' + j.count + (j.has_more ? ' · 还有更多' : '');
@@ -1468,6 +1474,27 @@ async function openDocsHistory() {
       box.appendChild(div);
     }
   } catch (e) { box.textContent = '云文档加载失败：' + e.message; }
+}
+function renderDocTreeNode(n, depth, container) {
+  const row = document.createElement('div');
+  row.style.cssText = 'padding:2px 4px;margin-left:' + (depth * 14) + 'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  row.title = n.wiki_token || '';
+  if (n.url) {
+    const a = document.createElement('a'); a.href = n.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = n.title || n.wiki_token; row.appendChild(a);
+  } else row.textContent = n.title || n.wiki_token || '(无标题)';
+  container.appendChild(row);
+  for (const c of n.children || []) renderDocTreeNode(c, depth + 1, container);
+}
+async function loadDocsTree() {
+  const box = $('#docstree'); box.textContent = '加载中…'; $('#docstreemeta').textContent = '';
+  try {
+    const j = await api('/api/docs_tree');
+    $('#docstreemeta').textContent = (j.space_name || '知识库') + ' · ' + j.root_count + ' 顶层 · ' + j.count + ' 节点';
+    box.innerHTML = '';
+    for (const n of j.tree || []) renderDocTreeNode(n, 0, box);
+    if (!(j.tree || []).length) box.textContent = '暂无目录';
+  } catch (e) { box.textContent = '知识库目录加载失败：' + e.message; }
 }
 async function showUserProfile(userId) {
   try {

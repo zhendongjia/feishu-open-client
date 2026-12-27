@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-27",
+  "feature": "云文档知识库目录树 via embedded webcontent transport",
+  "protocols": {
+    "my_library": "GET /space/api/wiki/v2/space/my_library/get/?init_if_none=false → {space_id,space_name,root_token,...}",
+    "tree": "GET /space/api/wiki/v2/tree/get_info/?space_id=<id>&with_space=false&with_perm=false&expand_shortcut=true&need_shared=true&exclude_fields=5 → data.tree {root_list,child_map,nodes,root_token}",
+    "discovery": "CDP network trace of https://roborock.feishu.cn/drive/home/ (web cookie) showed explorer/root (empty data), pin/list, wiki my_library, wiki tree etc.",
+    "other_probes": "explorer/my/object/list w/o token empty; explorer/folder/children w/o token empty; recent/types: sheet3/bitable8/file12/wiki16/docx22 (no folder nodes)"
+  },
+  "verified": {
+    "space_name_len": 19,
+    "root_token_len": 27,
+    "node_count": 25,
+    "root_count": 23,
+    "count": 23,
+    "tree": 23,
+    "first_children": 0,
+    "first_title_len": 27,
+    "first_url_https": true,
+    "all_leaves": true,
+    "cli_lines": 24,
+    "probe": "pin/list 200 with 2 pinned nodes; wiki star get empty; explorer/root data {}; my space would need a different context"
+  },
+  "api": "GET /api/docs_tree → {space_id,space_name,root_token,node_count,root_count,count,tree:[{wiki_token,obj_token,title,obj_type,url,has_child,parent,children[]}],flat}",
+  "ui": "云文档 dialog auto-loads 知识库目录: docstreemeta 'My Document Library · 23 顶层 · 23 节点' + 23 clickable title links (target=_blank); 仅当前个人文档库",
+  "cli": "docs-tree",
+  "limitations": "only personal wiki library (my_library) this session; star list empty; shared spaces not enumerated; current tree is 1-level (all leaf); Explorer folder/root token still unknown; full Drive folder tree/editing pending.",
+  "ui_smoke": "18/18 passed (cloud docs tree loaded)",
+  "tests": "14 offline tests passed; UI/server/cli syntax OK"
+}
