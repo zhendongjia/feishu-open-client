@@ -439,6 +439,12 @@ class MultipipeClient {
       notificationType: Number(notificationType) || 0,
     });
   }
+  async replyCalendarInvitation({ calendarId, uniqueKey, originalTime = 0, replyType = 'ACCEPT' } = {}) {
+    return await this.call(1020002, 'calendarevents.ReplyCalendarEventInvitationRequest', {
+      calendarEventKey: { uniqueKey: String(uniqueKey || ''), calendarId: String(calendarId || ''), originalTime: Number(originalTime) || 0 },
+      replyType: String(replyType || 'ACCEPT').toUpperCase(), scene: 'DEFAULT',
+    });
+  }
 
   /**
    * 1010048 full event sync. FIRST_SCREEN only gives the first screen and returns

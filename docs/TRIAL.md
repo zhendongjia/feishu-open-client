@@ -42,7 +42,7 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   - members 55 / announcement docUrl / reaction detail userIds / thread protocol
   - `/api/chat_mute` and `/api/favorite` returned **403** with read-only session (write guard OK)
 - Evidence: `evidence/alpha5-regression-success.json`. Session/cookies cleaned; VSS=0.
-- **UI runtime smoke** (same day): `npm run ui-smoke` → **34 passed, 0 failed** with headless
+- **UI runtime smoke** (same day): `npm run ui-smoke` → **38 passed, 0 failed** with headless
   Chrome via CDP: 9 dynamic filters / 9 tabs / 11 dialogs incl mail detail, contacts, workbench,
   bitable list→grid, cloud docs knowledge-base tree + cloud drive root, mail full HTML text, nav localized names, calendar month view + all-day/create/update/delete via UI, history meeting section / copy-as-image button /
   member filter / 0 page exceptions /
@@ -54,6 +54,10 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   then emptied 已删除 (已清空). UI smoke also clicks 标为已读/未读 on the first INBOX thread and clicks again to
   restore its original unread state; then UI delete→TRASH→恢复→INBOX (34/34).
   Evidence: `evidence/mail-write-success.json`, `mail-restore-success.json`, `ui-smoke-success.json`.
+- **Calendar RSVP** (same day): `1020002 ReplyCalendarEventInvitationRequest` ACCEPT/TENTATIVE/DECLINE works when the
+  event has attendees (self-attendee created with `add_self_attendee`; plain self event → 400). `/api/calendar_rsvp` +
+  detail 接受/暂定/拒绝 buttons + `self_attendee_status`; API E2E TENTATIVE→ACCEPT→DECLINE; UI smoke 38 includes RSVP
+  actions/tentative/accept/cleanup. Evidence: `evidence/calendar-rsvp-success.json`.
 - Day 3, SSE/reconnect re-check, and user confirmation remain pending before plugins.
 
 ## Issue template

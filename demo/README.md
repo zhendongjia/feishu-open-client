@@ -376,6 +376,12 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   prefills the form + 保存修改 / 取消编辑; CLI `calendar-update`; span=THIS_EVENT(1). Verified 17→18→17.
   All-day via `#calnewallday` → is_all_day; server normalizes start to local midnight / end next midnight;
   create match uses summary + (start or isAllDay). Verified create true→list true→update false→delete.
+  `POST /api/calendar_rsvp` {calendar_id,key,original_time,reply_type: ACCEPT|TENTATIVE|DECLINE} →
+  `ReplyCalendarEventInvitationRequest(1020002)`; `/api/calendar_events` now returns `self_attendee_status`
+  (from calendarEventRef.selfAttendeeStatus) and detail shows 我的状态 + #calrsvp 接受/暂定/拒绝 buttons.
+  RSVP needs attendees: create with `add_self_attendee:true` adds organizer+self attendee (selfAttendeeStatus
+  ACCEPT → TENTATIVE/ACCEPT/DECLINE; attendee_status_counts updates). A plain self-created event returns 400.
+  UI smoke 38 includes RSVP actions/tentative/accept/cleanup.
 - `GET /api/profile[?user_id=...]`: gateway `PULL_USER_PROFILE(5017)`; defaults to self.
   Returns name/en_name/email/employee_id/department_name/tenant_name/city/description/gender/
   avatar_key/avatar_fs_unit.

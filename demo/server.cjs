@@ -985,6 +985,7 @@ const server = http.createServer(async (req, res) => {
           summary: b.summary || '', start: b.start || '', end: b.end || '',
           is_all_day: !!b.isAllDay, status: b.status || '', type: ev.type || '',
           original_time: String(ev.originalTime || ''),
+          self_attendee_status: String((ev.calendarEventRef && ev.calendarEventRef.selfAttendeeStatus) || b.selfAttendeeStatus || ''),
           attendee_count: att.length, attendee_status_counts: stCounts,
           organizer_name: org ? (org.displayName || '') : '', organizer_email: org ? String(org.email || '') : '',
           meeting_id: ev.meetingId || '', vchat_unique_id: ev.vchatUniqueId || '', has_video: !!ev.videoConfig,
@@ -1024,6 +1025,14 @@ const server = http.createServer(async (req, res) => {
       const event = { calendarId, organizerCalendarId: calendarId, creatorCalendarId: calendarId,
         summary, startTime: start, endTime: end, startTimezone: tz, endTimezone: tz,
         isAllDay: !!body.is_all_day, isFree: !!body.is_free };
+      if (body.add_self_attendee) {
+        const p = await client.pullUserProfile(String((client.auth && client.auth.userId) || ''), { isSelf: true });
+        const me = { displayName: p.name || '', attendeeCalendarId: calendarId, isOrganizer: false, isOptional: false,
+          status: 'NEEDS_ACTION', category: 'USER',
+          user: { userId: String(p.targetUserId || (client.auth && client.auth.userId) || ''), tenantId: String(p.tenantId || '') } };
+        event.attendees = [me];
+        event.organizer = { ...me, isOrganizer: true };
+      }
       if (body.description) event.description = String(body.description).slice(0, 2000);
       await client.createWebCalendarEvent(event);
       const out = await client.listCalendarEvents(calendarId, { limit: 100 });
@@ -1035,6 +1044,21 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, calendar_id: calendarId, event: { calendar_id: match.calendarId || calendarId,
         unique_key: match.uniqueKey || b.uniqueKey || '', original_time: String(match.originalTime || 0),
         event_id: b.eventId || '', summary: b.summary || summary, start: String(b.start || start), end: String(b.end || end) } });
+    }
+    if (u.pathname === '/api/calendar_rsvp') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
+      if (!client) return json(res, 401, { error: 'no session' });
+      if (!client.auth || client.auth.allowSend !== true) return json(res, 403, { error: 'write disabled; requires auth.allowSend=true' });
+      const body = await readJson(req);
+      const calendarId = String(body.calendar_id || ''), key = String(body.key || body.unique_key || '');
+      const replyType = String(body.reply_type || '').toUpperCase();
+      if (!calendarId || !key) return json(res, 400, { error: 'calendar_id and key required' });
+      if (!['ACCEPT', 'TENTATIVE', 'DECLINE'].includes(replyType)) return json(res, 400, { error: 'reply_type must be ACCEPT/TENTATIVE/DECLINE' });
+      await client.replyCalendarInvitation({ calendarId, uniqueKey: key, originalTime: Number(body.original_time || 0), replyType });
+      const out = await client.listCalendarEvents(calendarId, { limit: 100 });
+      const e = (out.calendarEvents || []).find(x => String(x.uniqueKey || '') === key) || {};
+      return json(res, 200, { ok: true, calendar_id: calendarId, key, reply_type: replyType,
+        self_attendee_status: String((e.calendarEventRef && e.calendarEventRef.selfAttendeeStatus) || '') });
     }
     if (u.pathname === '/api/calendar_event_delete') {
       if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });

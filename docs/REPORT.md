@@ -863,3 +863,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第104轮：邮件恢复功能。TRASH 邮件行改为「恢复」按钮（不再显示删除），restoreMailThread → 3505 newStatus.isDeleted=false → loadMailList。API E2E：取 INBOX 一条 unread/labels IMPORTANT,INBOX,UNREAD → delete 入 TRASH(count1) → restore 回 INBOX，labelsSame=true/unreadSame=true/status 恢复。UI smoke 增加 real click 流程：删除→已移到已删除→TRASH 出现该 thread 且按钮「恢复」→点击→API INBOX 找到且 !isDeleted → 切回 INBOX。34/34 passed。TRASH count0、INBOX 12857 无残留。evidence mail-restore-success.json；ui-smoke-success/mail-write 更新34；docs。
 
+
+第105轮：日历 RSVP 打通。关键：普通自建事件 1020002 400；给 WebCalendarEvent 传 attendees:[self NEEDS_ACTION USER user{userId,tenantId}] + organizer isOrganizer:true 后 1020002 ReplyCalendarEventInvitationRequest (ACCEPT/TENTATIVE/DECLINE, scene DEFAULT) 成功，selfAttendeeStatus 会更新；/api/calendar_events 加 self_attendee_status；create 支持 add_self_attendee:true（profile→organizer+attendee）。API E2E：initial ACCEPT→TENTATIVE→ACCEPT→DECLINE 全通，attendee_status_counts 同步；event 删除。UI 详情加 我的状态 + #calrsvp 接受/暂定/拒绝，rsvpCalendarEvent→/api/calendar_rsvp；UI smoke 加4项 →38/38 passed（含 cleanup）。期间修了两次 flake：calnewmeta 旧文本竞态(创建前清空、wait 60s、all-day delete 等 API 消失)、mail restore 超时(先恢复 Ok5 再重跑通过)。最终 calendar17/testLeft0, TRASH0。evidence calendar-rsvp-success.json；docs/ui-smoke 38 updated。
+

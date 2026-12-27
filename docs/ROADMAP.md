@@ -269,3 +269,5 @@
 - 第103轮: CDP hooks(fetch/xhr/ws)+targets 证明 v2 mail send 无 page transport（无3609/worker）→ 疑似 native bridge；清理第3封测试邮件TRASH0；evidence mail-v2-transport-probe.json。
 
 - 第104轮: 邮件 TRASH 行「恢复」按钮（3505 isDeleted=false；labels/unread 保留）；UI smoke 34（delete→TRASH→恢复→INBOX）；evidence mail-restore-success.json。
+
+- 第105轮: 日历 RSVP 1020002（accept/tentative/decline；需 attendees self；add_self_attendee、self_attendee_status、/api/calendar_rsvp、UI按钮）；UI smoke38；evidence calendar-rsvp-success.json。

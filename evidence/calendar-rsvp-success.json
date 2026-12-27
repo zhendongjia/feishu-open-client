@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "feature": "calendar event RSVP (accept / tentative / decline) via 1020002",
+  "protocol": "calendarevents.ReplyCalendarEventInvitationRequest {calendarEventKey:{uniqueKey,calendarId,originalTime}, replyType: ACCEPT|TENTATIVE|DECLINE, scene: DEFAULT}",
+  "enabler": "plain self-created event without attendees → 1020002 returned 400 InvalidRequestParamErr. Creating WebCalendarEvent with attendees:[self status=NEEDS_ACTION category=USER user{userId,tenantId}] and organizer{isOrganizer:true} makes RSVP succeed; list returns self_attendee_status from calendarEventRef.selfAttendeeStatus and attendee_count=1 / attendee_status_counts.",
+  "api_e2e": {
+    "create": "POST /api/calendar_event_create {summary,start,end,add_self_attendee:true} → event",
+    "initial": "self_attendee_status=ATTENDEE_STATUS_ACCEPT, attendee_count=1, attendee_status_counts={NEEDS_ACTION:1}",
+    "tentative": "self=ATTENDEE_STATUS_TENTATIVE, counts={TENTATIVE:1}",
+    "accept": "self=ATTENDEE_STATUS_ACCEPT, counts={ACCEPT:1}",
+    "decline": "self=ATTENDEE_STATUS_DECLINE, counts={DECLINE:1}",
+    "readback": "/api/calendar_events now includes self_attendee_status"
+  },
+  "ui": {
+    "detail": "#calevinfo adds 我的状态 (中文 mapping); #calrsvp shows 接受/暂定/拒绝 buttons; rsvpCalendarEvent→POST /api/calendar_rsvp updates meta and 我的状态 line",
+    "inputs": "#calnewmeta cleared before each smoke create (race fix); calendar create waits increased to 60s; all-day delete waits for API absence",
+    "ui_smoke": "38 passed, 0 failed: RSVP actions present / tentative via UI / accept via UI / RSVP cleanup"
+  },
+  "cleanup": "all RSVP test events deleted; current primary events 17, no UI/RSVP test leftovers",
+  "tests": "14 offline tests; syntax OK"
+}

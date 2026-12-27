@@ -108,6 +108,12 @@
   <div style="margin-bottom:8px">日程详情</div>
   <pre id="calevinfo" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0;font-family:inherit"></pre>
   <div id="caljoin" style="margin-top:6px"></div>
+  <div id="calrsvp" style="margin-top:6px;display:none">
+    <button onclick="rsvpCalendarEvent('ACCEPT')">接受</button>
+    <button onclick="rsvpCalendarEvent('TENTATIVE')">暂定</button>
+    <button onclick="rsvpCalendarEvent('DECLINE')">拒绝</button>
+    <span id="calrsvpmeta" style="color:#666"></span>
+  </div>
   <button id="caldelbtn" style="margin-top:6px;display:none">删除事件</button> <span id="caldelmeta" style="color:#666"></span>
   <button id="caleditbtn" style="margin-top:6px;display:none">编辑事件</button>
   <button onclick="document.getElementById('calevdlg').close()" style="margin-top:8px">关闭</button>
@@ -1031,12 +1037,15 @@ async function openVchatDetail(hx) {
   } catch (e) { $('#vchatdetail').textContent = '会议历史详情加载失败：' + e.message; }
 }
 let calDetailEvent = null;
+const CAL_SELF_STATUS_LABELS = { ATTENDEE_STATUS_NEEDS_ACTION: '待回复', ATTENDEE_STATUS_ACCEPT: '已接受', ATTENDEE_STATUS_TENTATIVE: '暂定', ATTENDEE_STATUS_DECLINE: '已拒绝', ATTENDEE_STATUS_REMOVED: '已移除' };
+const CAL_REPLY_LABELS = { ACCEPT: '已接受', TENTATIVE: '暂定', DECLINE: '已拒绝' };
 function showCalendarEventDetail(ev) {
   calDetailEvent = ev;
   const lines = [];
   lines.push('摘要: ' + (ev.summary || '(无标题)'));
   lines.push('时间: ' + calendarEventTime(ev));
   lines.push('类型/状态: ' + (ev.type || '?') + ' · ' + (ev.status || '?'));
+  if (ev.self_attendee_status) lines.push('我的状态: ' + (CAL_SELF_STATUS_LABELS[ev.self_attendee_status] || ev.self_attendee_status));
   lines.push('事件 ID: ' + (ev.event_id || '') + ' · unique_key: ' + (ev.unique_key || ''));
   if (ev.organizer_name) lines.push('组织者: ' + ev.organizer_name + (ev.organizer_email ? ' <' + ev.organizer_email + '>' : ''));
   if (ev.attendee_count) {
@@ -1057,6 +1066,8 @@ function showCalendarEventDetail(ev) {
     const a = document.createElement('a'); a.href = ev.meeting_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.textContent = '加入会议'; join.appendChild(a);
   }
+  const rsvp = $('#calrsvp'); $('#calrsvpmeta').textContent = '';
+  rsvp.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
   const db = $('#caldelbtn'); $('#caldelmeta').textContent = '';
   db.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
   db.onclick = async () => {
@@ -1075,6 +1086,22 @@ function showCalendarEventDetail(ev) {
   eb.style.display = (ev.calendar_id && ev.unique_key) ? '' : 'none';
   eb.onclick = () => beginCalendarEdit(ev);
   const d = $('#calevdlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+async function rsvpCalendarEvent(reply) {
+  const ev = calDetailEvent;
+  if (!ev || !ev.unique_key) return;
+  const meta = $('#calrsvpmeta'); meta.textContent = '回复中…';
+  try {
+    const j = await post('/api/calendar_rsvp', { calendar_id: ev.calendar_id, key: ev.unique_key,
+      original_time: Number(ev.original_time || 0), reply_type: reply });
+    ev.self_attendee_status = j.self_attendee_status || ('ATTENDEE_STATUS_' + reply);
+    meta.textContent = '已回复：' + (CAL_REPLY_LABELS[reply] || reply);
+    const info = $('#calevinfo');
+    const line = '我的状态: ' + (CAL_SELF_STATUS_LABELS[ev.self_attendee_status] || ev.self_attendee_status);
+    if (/^我的状态:/m.test(info.textContent)) info.textContent = info.textContent.replace(/^我的状态:.*$/m, line);
+    else info.textContent += '\n' + line;
+    calMonthState.key = ''; calMonthState.all = null;
+  } catch (e) { meta.textContent = '回复失败：' + e.message; }
 }
 let calEditingEvent = null;
 function resetCalendarEdit() {

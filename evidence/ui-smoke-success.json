@@ -4,11 +4,11 @@
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
   "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 34, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "result": {"passed": 38, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
   "checks": [
     "status loaded session",
-    "filters = 9 (dynamic): 全部 161 | 未读 83 | @我 4 | 单聊 43 | 群组 118 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
-    "chat rows equals 全部 count (161); filter labels for 机器人/@我 present (not hard-coded)",
+    "filters = 9 (dynamic): 全部 160 | 未读 82 | @我 4 | 单聊 43 | 群组 117 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
+    "chat rows equals 全部 count (160); filter labels for 机器人/@我 present (not hard-coded)",
     "first chat messages load",
     "chatTabs 9 buttons incl 消息/文件/云文档",
     "mute button present",
@@ -20,6 +20,10 @@
     "calendar update via UI (#caleditbtn prefill → 保存修改 → 已更新 → list reflects new summary/time)",
     "calendar delete via UI (#caldelbtn with mocked confirm → 已删除)",
     "calendar delete cleanup (page re-check summary left = 0)",
+    "calendar RSVP actions present (接受/暂定/拒绝 in #calrsvp)",
+    "calendar RSVP tentative via UI (click 暂定 → self_attendee_status ATTENDEE_STATUS_TENTATIVE)",
+    "calendar RSVP accept via UI (click 接受 → ATTENDEE_STATUS_ACCEPT)",
+    "calendar RSVP cleanup (UI RSVP自测 events left = 0)",
     "mail dialog list loaded (未读线程 badge + 收件人 rows)",
     "mail row actions present (每封邮件 标为已读/标为未读 + 删除/恢复 buttons)",
     "mail read toggle label matches state (first INBOX thread)",
@@ -40,5 +44,5 @@
   ],
   "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
-  "note": "34-check suite passed with dynamic chat-count assertions (data changed 164→161 chats; unread 84→83, @我 5→4 on latest run, 单聊43, 群组118). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created events. Mail UI smoke flips the first INBOX thread read/unread via real button clicks and restores; then deletes that thread to TRASH, switches folder to TRASH, checks the 恢复 button, clicks it, and confirms thread is back in INBOX (labels/unread unchanged; TRASH count 0). One earlier message-load timeout occurred and was resolved by a retry. One earlier 20s timeout flake was message-load latency, not render error; diagnostic state logging retained in catch"
+  "note": "38-check suite passed with dynamic chat-count assertions (latest run 160 chats, unread 82, @我 4, 单聊43, 群组117). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created events; calendar create waits are 60s and #calnewmeta is cleared before each create (race fix after a stale 已创建 text caused timeout), and all-day delete waits for API absence. Calendar RSVP UI smoke creates a self-attendee event via add_self_attendee, shows detail, clicks 暂定 then 接受, verifies self_attendee_status via list, deletes it. Mail UI smoke flips the first INBOX thread read/unread via real button clicks and restores; then deletes that thread to TRASH, switches folder to TRASH, checks the 恢复 button, clicks it, and confirms thread is back in INBOX (labels/unread unchanged; TRASH count 0). One earlier message-load timeout occurred and was resolved by a retry."
 }
