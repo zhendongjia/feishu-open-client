@@ -984,3 +984,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第157轮：发布 v0.1.0-alpha.25（target 1055f64, pre-release, published 2026-12-27T12:38:29Z），含云文档评论读取 + UI smoke69；evidence release-alpha25-success.json；CI 52109683087 success。
 
 第158轮：探索电子表格 Sheets 读取（未打通）。docs_tree SHEET nodes 3; 发现 /space/api/v2/sheet/client_vars/first_block/sub_block；intellect_headers 200（sheetId6b2a44）；sub_block block_token0→code2 prefix check failed；client_vars/first_block token/spreadsheet_token/sheet_id/block_token+x schema_version → 400 code2；CDP sheet page 25-45s仍「加载中...」未捕获client_vars（只连connectors/intellect_headers）；下载sheet_app_spa(2.68MB)查getBlockParams需token,block_token,schema_version1。无写操作。evidence sheet-api-probe.json；README gap更新。
+
+第159轮：Sheets 继续——docs_history 两个较新 SHEET（Qdn2… BSC B1、M8a5… Crag）拿token；CDP开Qdn2 25s仍「加载中...」，仅见标题/Sheet1/只能阅读，未捕获 client_vars；无数据变化。evidence sheet-api-probe 更新 recent_sheet_cdp。
