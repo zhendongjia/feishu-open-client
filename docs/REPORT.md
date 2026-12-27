@@ -800,3 +800,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第83轮：搜索知识问答 gateway probe。search.asar 找到 knowledge_ai.v1 命令映射 50800/50801/50803/50805/50806/50807（50807=GetSearchDoubaoAnswer）；本地 server descriptors 没有该 type→no such type。手工 protobuf：cmd 50807 被 protobufjs enum 转成 ACK=1→400 command:1 not found；command 字段11=50807 仍命令1；raw cmd varint=50807→400 command:50807 not found。结论：/im/gateway/ 不服务 knowledge_ai，需其它 RPC/gateway 或新 descriptor。桌面搜索知识问答仍可读。evidence knowledge-ai-gateway-probe.json；README 加注；no content stored。
 
+
+第84轮：继续 knowledge_ai 50807。search.asar 8235.js 提取出自己 gateway wrapper：用 improto.improto.Packet（cmd int32，相同 field ids: 2 payload_type/3 cmd/5 payload/6 cid），URL /im/gateway/，headers X-Command/X-Request-Id/X-Source:web。试 X-Source:web（含 full headers 与 minimal headers）发送 raw cmd=50807 → 仍 HTTP400 command: 50807 not found。确认该 gateway 不服务 knowledge_ai（与旧 descriptor 无关）。更新 evidence knowledge-ai-gateway-probe.json；no content stored。
+

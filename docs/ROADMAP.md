@@ -227,3 +227,5 @@
 - 第82轮: CUA 打开豆包工作tab成功（UI访问）；文档副本设 L2-内部 via sec_label/update/v2；evidence cua-doubao-work-success.json + webcontent-doc-security-label-success.json。
 
 - 第83轮: knowledge_ai.v1 50807 搜索问答 probe：/im/gateway 不服务该命令；evidence knowledge-ai-gateway-probe.json。
+
+- 第84轮: search gateway wrapper(improto.improto)/X-Source:web 重试 50807仍 command not found；evidence 更新。
