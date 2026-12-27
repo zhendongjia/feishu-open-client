@@ -18,7 +18,7 @@ Legend: ✅ implemented + verified with desktop session · 🟡 partial/API-only
 | 云文档 | 🟡 | recent docs 20 + owner 20/20 + **7 知识库/92 roots/92 nodes** + 云盘根 21 folders/124 objects; `/api/docs_tree|drive_root`, dialog, CLI; **one copy set L2 内部 via sec_label/update/v2; desktop search QA reads content; body API still blocked (headless 账号异常/client_vars invalid param)**; editing pending |
 | 通讯录 | 🟡 | 84 org tree: 1 dept, 7 users + leader = 8; 5008 personal contacts 5; header 通讯录 dialog + 资料卡; CLI contacts; profile/member list as before |
 | 收藏 | ✅ | list PULL_FAVORITES(503), add PUT_FAVORITE(500), remove REMOVE_FAVORITE(502), merge PUT_MERGE_MESSAGE_FAVORITE(504); decoded summaries; UI dialog + message toggle + 收藏选中; CLI all |
-| 工作台 | 🟡 | 1103804 widgets 17 (4/7/6) with appLink + 1060015 left nav 11 keys; 工作台 dialog + CLI; nav app names empty (keys only) |
+| 工作台 | 🟡 | 1103804 widgets 17 (4/7/6) with appLink + 1060015 left nav **11 localized names** (17-locale map; 豆包工作/多维表格/...); 工作台 dialog + CLI `workbench|nav-order`; nav links not returned |
 | 任务 | 🟡 | list 1050006 + create 1050030 + complete 1050103 + delete 1050101 (disposable E2E); UI 新建/完成/删除, CLI todo-*; uncomplete all ops → 500; edit pending |
 | 多维表格 | 🟡 | **webcontent transport** (web cookie): recent 15 bases → 7 tables / schema fields / views / 50-row paged grid; `/api/bitable_*`, header 多维表格 dialog, CLI bitable-*; edits pending |
 | 日程会议 | 🟡 | agenda dialog + clickable event detail (attendees/organizer/17 vchat meeting links + meetingNo); create/edit/RSVP pending |

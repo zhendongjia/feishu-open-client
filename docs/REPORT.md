@@ -806,3 +806,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第85轮：邮箱完整正文。3665 bodyPlaintext 只给 1000 字（已验证），但 bodyHtml 29085 可本地转纯文本；server mailHtmlToText 剥离 script/style/head、br/块标签→换行、解码常用实体 → /api/mail_message 新字段 body_text_full=1938/html_text_length=1938/body_text_full_length；UI mail detail 加「显示 HTML 全文（1938 字）」按钮（#maildfull）+ meta；点击展开到 #maildbody。CLI mail-read [--full]（默认1133字符含header，full 2146）。UI smoke加 mail full HTML text loaded→20/20 PASS；14 tests/语法OK；evidence mail-fullbody-success.json；privacy 未写 message id/subject/body 到仓库。未渲染 HTML。
 
+
+第86轮：修复左侧导航本地化名（旧证据误记 name empty）。Raw 1060015 appInfoList.name 是 17-locale map（zh_cn: 豆包工作/多维表格/消息/邮箱/云文档/通讯录/日历/收藏/视频会议/任务/工作台），之前 mapper 未带。1) server /api/navigation_order 增 name/names/icon（11/11 named）；2) UI nav chips 用 a.name 优先（title name·key）；3) 新 CLI nav-order（11行, 12 lines incl header）；4) 新 smoke check nav app localized names loaded→21/21 PASS；5) 修正 evidence/navigation-order-success.json（name_fields_empty:false, names_zh_cn 11, correction），TRIAL/README/demo/parity 更新；14 tests/语法OK。evidence file lengths: name map 256-366 chars, 17 locales。
+

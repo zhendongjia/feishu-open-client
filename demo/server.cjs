@@ -397,6 +397,7 @@ const server = http.createServer(async (req, res) => {
       if (!client) return json(res, 401, { error: 'no session' });
       const out = await client.pullNavigationOrderV3();
       const apps = (out.appInfoList || []).map(a => ({ id: String(a.id || ''), key: a.key || '',
+        name: (a.name && (a.name.zh_cn || a.name.en_us)) || '', names: a.name || {}, icon: a.logo || '',
         app_type: a.appType || '', open_mode: a.openMode || '', primary_only: !!a.primaryOnly,
         unmovable: !!a.unmovable, erasable: !!a.erasable, source: a.source || '' }));
       return json(res, 200, { count: apps.length, version: out.version || '', apps });

@@ -60,6 +60,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-read <messageId> [--full]
   contacts
   workbench
+  nav-order
   bots [filter]
   oncalls
   bitables
@@ -276,6 +277,13 @@ session's auth.allowSend=true. image/file write only when an output path is give
       console.log('[' + g + '] ' + arr.length);
       for (const x of arr) console.log('  ' + x.name + '  ' + x.key + '  ' + (x.app_link || ''));
     }
+    return;
+  }
+  if (cmd === 'nav-order') {
+    const j = await api('GET', '/api/navigation_order');
+    if (JSON_MODE) return out(j);
+    console.log('nav-order: ' + j.count + ' apps  version_len=' + String(j.version || '').length);
+    for (const a of j.apps || []) console.log('  ' + (a.name || '?') + '  ' + a.key + '  id=' + a.id + '  ' + a.open_mode + '  ' + a.app_type);
     return;
   }
   if (cmd === 'bots') {

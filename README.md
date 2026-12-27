@@ -117,9 +117,9 @@ The IM core loop works end-to-end against the authorized test account:
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
 - **工作台 / 机器人 / 服务台**: `1103804` → 17 widget entries (4 nav + 7 workplace + 6 quick tools)
-  with app links + `1060015` left nav 11 keys; `38 PULL_BOTS` → 96 bots with local filter;
+  with app links + `1060015` left nav 11 localized names (17-locale map); `38 PULL_BOTS` → 96 bots with local filter;
   `13001 PULL_ONCALLS` → 6 + 2 pinned.
-  `/api/workbench|bots|oncalls`, header 工作台 dialog, CLI `workbench|bots|oncalls`.
+  `/api/workbench|bots|oncalls`, `/api/navigation_order` (localized names), header 工作台 dialog, CLI `workbench|nav-order|bots|oncalls`.
 - **会议历史 / 未接来电 (read-only)**: `89208` → 20 records (14 MEET + 6 CALL, has_more),
   `89209` → meetingNumber + detail, `89206` → missed 721 / confirmed 720; 会议 dialog appends history
   section + #vchatdlg; `/api/vchat_history|vchat_detail|vchat_missed`, CLI `vchat-*`.
@@ -159,7 +159,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (20 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (21 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

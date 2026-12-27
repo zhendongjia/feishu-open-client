@@ -138,6 +138,8 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await closeDialog('#contactsdlg');
   await click('#workbenchbtn'); await waitFor("document.querySelector('#workdlg').open && document.querySelector('#workmeta').textContent.includes('工作台入口 17') && document.querySelectorAll('#botlist > div').length > 50", 30000);
   ok('workbench widgets/bots/oncalls loaded', (await evalVal("document.querySelectorAll('#botlist > div').length > 50 && document.querySelector('#oncalllist').textContent.includes('置顶') && document.querySelectorAll('#navorder > span').length >= 5")));
+  await waitFor("document.querySelector('#navorder').textContent.includes('豆包工作') && document.querySelector('#navorder').textContent.includes('多维表格')", 10000);
+  ok('nav app localized names loaded', await evalVal("document.querySelector('#navorder').textContent.includes('豆包工作') && document.querySelector('#navorder').textContent.includes('多维表格')"));
   await closeDialog('#workdlg');
   await click('#bitablebtn'); await waitFor("document.querySelector('#bitabledlg').open && document.querySelectorAll('#btlist > div').length > 0", 60000);
   await click('#btlist > div');

@@ -231,3 +231,5 @@
 - 第84轮: search gateway wrapper(improto.improto)/X-Source:web 重试 50807仍 command not found；evidence 更新。
 
 - 第85轮: 邮箱完整正文 HTML→text 1938 字（body_text_full）、UI 展开全文、CLI mail-read --full、UI smoke20；evidence mail-fullbody-success.json。
+
+- 第86轮: 修复导航本地化名（17-locale map→name/names; UI chips, CLI nav-order, UI smoke21; evidence correction）。

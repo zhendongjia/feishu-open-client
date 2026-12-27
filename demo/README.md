@@ -193,9 +193,11 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   UI 通讯录 dialog; CLI contacts.
 - `GET /api/workbench`: 1103804 widgets 17 (navigations4/workplace7/quick_tools6, appLink/key);
   `GET /api/bots`: 38 PULL_BOTS 96 with filter; `GET /api/oncalls`: 13001 6 oncalls + 2 top.
-  Header 工作台 dialog; CLI workbench / bots / oncalls.
+  Header 工作台 dialog; CLI workbench / nav-order / bots / oncalls.
   `GET /api/navigation_order`: 1060015 → 11 app keys (conversation/appCenter/mail/videochat/doubao/
-  todo/calendar/space/contact/favorite/bitable), openMode SWITCH_MODE; 左侧导航 chips.
+  todo/calendar/space/contact/favorite/bitable), openMode SWITCH_MODE; appInfoList.name is a
+  17-locale map (豆包工作/多维表格/消息/…). API now returns name/names/icon; 左侧导航 chips show
+  localized names; CLI nav-order.
 - **多维表格 (webcontent transport)**: with web cookie against `https://roborock.feishu.cn`,
   `GET /api/bitable_list` = `/space/api/explorer/recent/list/?obj_type=8` paged via last_label → 15 bases.
   `GET /api/bitable_detail?token=` = `/base/<token>` baseFirstBlockInfo + `/space/api/bitable/<token>/ssr_data?table=...`
