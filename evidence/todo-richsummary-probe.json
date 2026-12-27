@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "feature": "task edit via 1050032 UpdateTaskByCommits TODO_RICH_SUMMARY",
+  "protocol": {
+    "request": "todo.UpdateTaskByCommitsRequest {taskGuid, commits:[{objType:TODO,objGuid,key:TODO_RICH_SUMMARY,dataType:BYTES,added:encoded(todo_entities.RichContent{OriginText:newTitle}),platform:WINDOWS,ownerType:USER,ownerId,source:TODO,clientMilliTime,operationGuid}]}",
+    "result": "appliedCommits length 1; 1050007 MGetTodoByGuid then shows richSummary.OriginText=new title (summary field stays empty)",
+    "previous_failures": "TODO_SUMMARY key → 500 not supported; 1050100 UpdateTodoRequest → 500 source TODO is not allowed; 1050103 ops → 500"
+  },
+  "why_not_shipped": "1050006 GetTodoItems DEFAULT returned 81 items both before and after create; the newly created TODO-source task never appeared in the list. All 81 visible items are source DOCX/MESSENGER with non-empty summary and empty richSummary.OriginText; UI list displays t.summary first. So a rich-summary-only edit would not be visible in the UI list for existing tasks, and created TODO-source tasks are not listed. Code for updateTodoSummary/API/CLI/UI was reverted.",
+  "next_avenue": "1050100 error specifically said source TODO not allowed → may be allowed for DOCX/MESSENGER list tasks; test on an existing task with immediate restore could enable visible task editing via summary field.",
+  "cleanup": "test todos deleted; 1050006 DEFAULT list 81 items, 0 test; no code change kept",
+  "window": "round 81 probe only"
+}

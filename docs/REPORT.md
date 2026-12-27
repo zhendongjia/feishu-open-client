@@ -836,3 +836,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第95轮：日历全天事件。发现 create is_all_day=true 后 server 把 start 规范化为本地 00:00、end 次日 00:00（1798675200→1798761600），原 summary+start 匹配返回 created:false（事件其实已建）。修 create 匹配（summary+start 或 is_all_day&&isAllDay）；UI 加 #calnewallday checkbox（create/update body is_all_day；编辑回填全天用 00:00–23:59；reset 清 checkbox）；验证 API create→list true→update false→delete；UI smoke 27/27（新增 calendar all-day create via UI）；未读83/@我4 动态。evidence calendar-allday-success.json；docs updated。0 leftover。
 
+
+第96轮：任务编辑新路径 1050032 UpdateTaskByCommits TODO_RICH_SUMMARY 成功（BYTES=encode RichContent.OriginText）applied=1, 1050007 的新 OriginText 可见。但 1050006 DEFAULT 列表 81条全是 DOCX/MESSENGER source、summary非空、OriginText空；新建 TODO-source 任务不进 DEFAULT列表；UI 看 t.summary → 该 richSummary-only 编辑对列表不生效，故不发布：revert updateTodoSummary API/CLI/UI代码。证据 todo-richsummary-probe.json。下一线索：1050100 说 source TODO 不允许 → 可能允许 DOCX/MESSENGER；可用已有任务+立即恢复来验证可见的 summary 编辑。cleanup 81/0test。
+
