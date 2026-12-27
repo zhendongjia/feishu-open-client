@@ -881,3 +881,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第110轮：发布 v0.1.0-alpha.10。target 0cffe05 (README latest link commit); CI 52074766832 success; compare alpha.9...alpha.10 = 23 commits; release notes .tools/release-alpha10-notes.md; evidence release-alpha10-success.json; secret-scan 172 files PASS; UI smoke44; highlights: calendar writes/RSVP/move/create-delete, mail status archive/restore/CLI, tombstone filter.
 
+
+第111轮：alpha.10 release automated re-check（同日，不算新 trial day）。read-only session: smoke-test 14/14, smoke-alpha5 25/25（首次 allowSend true 导致 guarded 2 项 500，设回 false 重跑通过）。SSE test: hello/frontier_connected，send id 7723882037597195487 pos302，push_messages confirmed。reconnect test: frontier_closed→frontier_connected(reconnect:true)→send id 7723882080626609361 pos303→push confirmed。两条消息 /api/recall 200 → status DELETED textLen0（无残留）。UI smoke44 same build。TRIAL 加 automated re-check 小节；evidence trial-recheck-alpha10.json。Day3/user confirmation pending。
+

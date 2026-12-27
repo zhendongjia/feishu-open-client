@@ -67,7 +67,11 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
   previously permission denied on read-only OTHER calendars). `/api/calendar_create|calendar_delete|calendar_event_move`
   + CLI `calendar-new|calendar-delete-calendar|calendar-move`. `/api/calendars` now filters isDeleted; `/api/calendar_events`
   filters tombstones (all=1: 2083 active / 2467 raw, complete). UI detail also has #calmovepick + 移动 (move via UI, smoke 44); evidence `calendar-create-move-success.json`, `calendar-move-ui-success.json`.
-- Day 3, SSE/reconnect re-check, and user confirmation remain pending before plugins.
+- **Alpha.10 automated re-check (2026-12-27, same day — Day 3 not claimed)**: read-only `smoke-test` **14/14** and
+  `smoke-alpha5` **25/25**; SSE push confirmed at position 302; Frontier test-hook close → frontier_closed →
+  frontier_connected(reconnect:true) → push after reconnect at position 303. Both test messages recalled (status DELETED,
+  text empty). UI smoke **44/44** same build. Evidence: `evidence/trial-recheck-alpha10.json`.
+- Day 3 multi-day trial and explicit user confirmation remain pending before plugins; SSE/reconnect re-check passed on alpha.10.
 
 ## Issue template
 

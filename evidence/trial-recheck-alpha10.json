@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "build": "v0.1.0-alpha.10 (release target 0cffe05; current main 3b34fd9)",
+  "scope": "same-day automated recheck after alpha.10; does NOT count as a new trial day (Day 3 still pending)",
+  "checks": {
+    "smoke_test": {"result": "14 passed, 0 failed", "session": "read-only (allowSend=false); guarded endpoints 403"},
+    "smoke_alpha5": {"result": "25 passed, 0 failed", "session": "read-only", "note": "chats 160 / favorites etc as current; write guards 403"},
+    "sse_push": {"status": 200, "content_type": "text/event-stream", "message_id": "7723882037597195487", "position": 302, "push_messages": true, "chat_id": "7219294446960836612"},
+    "sse_reconnect": {"frontier_connected": true, "test_hook_close": 200, "frontier_closed": true, "reconnect": true, "message_id": "7723882080626609361", "position": 303, "push_after_reconnect": true},
+    "ui_smoke": "44/44 (same build, documented separately)"
+  },
+  "cleanup": "both SSE test messages recalled via /api/recall → status DELETED textLen 0; no test messages left",
+  "note": "smoke-test/smoke-alpha5 require read-only session (allowSend=false); first run with allowSend=true caused guarded checks to hit gateway as expected. Rerun read-only passed.",
+  "trial_day3": "not claimed; user confirmation still pending"
+}
