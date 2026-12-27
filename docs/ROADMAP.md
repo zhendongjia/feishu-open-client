@@ -205,3 +205,5 @@
 - 第71轮: UI smoke 扩到14 checks（mail/contacts/workbench/history），连续2次14/14；evidence更新。
 
 - 第72轮: 复制为图片 canvas→PNG→clipboard/download；UI smoke 15 checks；evidence copy-as-image-ui.json。
+
+- 第73轮: 发布 v0.1.0-alpha.7（15 commits；CI 52038582042 success；smoke25/UI15/secret138）；evidence release-alpha7-success.json。

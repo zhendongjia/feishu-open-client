@@ -766,3 +766,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第72轮：消息「复制为图片」（纯前端 canvas）。copyMessageAsImage+wrapCanvasLines：2x canvas 白底换行文本→toBlob PNG→navigator.clipboard.write ClipboardItem；失败fallback下载 message-id.png；文本消息旁加「复制图」按钮。UI smoke 加 copy-as-image button 断言 → 15/15 PASS, chrome/temp0；14 tests+语法OK。evidence copy-as-image-ui.json + ui-smoke-success更新15；parity missing行去掉copy as image（mark unread仍无协议）；TRIAL/README 15。未在headless实测系统剪贴板图片写入（已注明）。
 
+
+第73轮：发布 v0.1.0-alpha.7。alpha.6后15提交（邮箱/通讯录/工作台/机器人/服务台/会议历史/任务写/删除仅我/存文档/复制图/owner enrich/UI smoke15等）。release target 3f0bdc37…，CI run 52038582042 success，README latest alpha.7。发布前 smoke-alpha5 25/25 只读回归、secret-scan 138 files 0 findings、UI smoke15/15。evidence release-alpha7-success.json。
+

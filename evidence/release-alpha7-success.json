@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "release": "v0.1.0-alpha.7",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.7",
+  "is_prerelease": true,
+  "target_commit": "3f0bdc3751aeb0d8dc69ae83a7415a3e2861286a",
+  "commits_since_alpha6": 15,
+  "headline": "mail, contacts, workbench, bots, service desk, meeting history, task writes, message-to-doc, delete-for-me, copy-as-image",
+  "ci": {"run": "52038582042", "status": "completed", "conclusion": "success", "headSha": "3f0bdc3751aeb0d8dc69ae83a7415a3e2861286a", "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52038582042"},
+  "readme_latest_link_updated": true,
+  "notes_file_kept_outside_repo": ".tools/feishu-recon/release-alpha7-notes.md",
+  "checks_at_release": {"offline_tests": "14 passed", "alpha5_readonly_smoke": "25/25", "ui_smoke": "15/15 (headless Chrome CDP)", "secret_scan": "138 files, 0 findings, 0 tracked/history sensitive"},
+  "new_modules_included": ["mail read-only", "contacts org + personal", "workbench widgets 17", "bots 96", "service desk 6+2", "video meeting history/detail/missed + calendar meeting view", "cloud docs owner enrich", "todo create/complete/delete", "delete message for me", "save message to doc", "copy message as image", "multi-select copy", "member filter"],
+  "trial_status": "Day 1-2 logged; Day 3 and user confirmation still pending; plugins not started"
+}
