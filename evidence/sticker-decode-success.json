@@ -10,5 +10,5 @@
   "state_changes": "none (read only)",
   "image_download": "downloadStickerMessage decodes StickerContent.key and fetches https://s1-imfile.feishucdn.com/static-resource/image/<key> (same BASES). Verified GET /api/image?chat_id=7714551248480931093&message_id=7717690858882993154 → 200 image/png 147234 bytes, PNG magic; missing msg → 404. /api/image now accepts IMAGE or STICKER.",
   "ui": "sticker messages with media.kind=sticker render an <img src=\"/api/image?...\"> maxWidth 200 in message body.",
-  "ui_smoke": "69/69 passed after adding sticker image UI; also patched UI smoke to skip stale docs_history WIKI candidates that fail doc_content (4000003 not found) and to accept any comments count (评论 N) instead of hard-coded 5."
+  "ui_smoke": "70/70 passed; UI smoke now includes sticker image endpoint check: fetch /api/image?chat_id=7714551248480931093&message_id=7717690858882993154 → status200, content-type image/png, byteLength147234."
 }

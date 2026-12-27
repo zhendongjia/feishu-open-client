@@ -391,3 +391,5 @@
 - 第164轮: STICKER图片 /api/image + UI预览；UI smoke docs容错，69/69 PASS；evidence更新。
 
 - 第165轮: 发布 v0.1.0-alpha.27（STICKER图片/UI预览；smoke容错69）；evidence release-alpha27-success.json。
+
+- 第166轮: UI smoke 70（sticker image endpoint check）；70/70 PASS。

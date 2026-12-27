@@ -98,6 +98,8 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('filter 机器人 present', filters.some(x => x.startsWith('机器人 ')), filters.filter(x => x.includes('机器人')).join(','));
   ok('filter @我 present', filters.some(x => x.startsWith('@我 ')), filters.filter(x => x.includes('@我')).join(','));
   ok('chat rows counted', chatRows === allTotal && chatRows > 0, 'rows=' + chatRows);
+  const stickerImageSmoke = JSON.parse(await evalVal("fetch('/api/image?chat_id=7714551248480931093&message_id=7717690858882993154').then(async r=>JSON.stringify({status:r.status,ct:r.headers.get('content-type'),len:(await r.arrayBuffer()).byteLength}))"));
+  ok('sticker image endpoint returns PNG', stickerImageSmoke.status === 200 && stickerImageSmoke.ct === 'image/png' && stickerImageSmoke.len === 147234, JSON.stringify(stickerImageSmoke));
 
   await evalVal("(()=>{const rows=[...document.querySelectorAll('#chatlist > div')].filter(d=>d.dataset.id);const total=d=>{const m=(d.textContent||'').match(/(\\d+)条/);return m?Number(m[1]):1e9;};const cands=rows.filter(d=>total(d)>=1&&total(d)<=200).sort((a,b)=>total(a)-total(b));const pick=cands[0]||rows[0];if(!pick)return false;pick.click();return total(pick);})()");
   await waitFor("document.querySelectorAll('#messages .msg').length > 0", 60000);
