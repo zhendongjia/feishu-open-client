@@ -120,8 +120,9 @@ The IM core loop works end-to-end against the authorized test account:
   Write: `3505 mails.UpdateMailStatusRequest` with **threadBizId only** (sending both messageBizId+threadBizId
   → entity_id multiple values) and old/new `MailStatus{isRead,isSpam,isArchived,isDeleted}` derived from labels
   (`UNREAD` / `SPAM` / `ARCHIVED` / `TRASH`). `POST /api/mail_status {thread_id,old_status,new_status}`;
-  `GET /api/mail_thread_meta?thread_id=` uses 3662 to resolve labels→status; CLI `mail-status <id> read|unread|delete|restore`; mail rows
-  get 标为已读/未读 + 删除 (TRASH rows show 恢复). Verified delete→TRASH, restore→INBOX (labels/unread preserved),
+`GET /api/mail_thread_meta?thread_id=` uses 3662 to resolve labels→status; CLI `mail-status <id> read|unread|delete|restore|archive|unarchive`; mail rows
+  get 标为已读/未读 + 归档/取消归档 + 删除 (TRASH rows show 恢复). Verified delete→TRASH, restore→INBOX (labels/unread preserved),
+  archive→ARCHIVED (UNREAD,ARCHIVED,IMPORTANT) and unarchive→INBOX (original labels identical),
   read/unread toggle, delete again, Empty Trash.
   CUA also sent a self-addressed test email through the official desktop 邮箱→写邮件 UI (toast 发送成功, found in
   INBOX+SENT), then deleted it. The demo client's own send is not implemented: gateway `3510` → command not found and
@@ -176,7 +177,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (38 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (41 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 

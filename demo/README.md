@@ -103,7 +103,7 @@ node demo/cli.cjs mail-overview
 node demo/cli.cjs mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
 node demo/cli.cjs mail-count [--label INBOX] [--folder ID] [--unread]
 node demo/cli.cjs mail-read <messageId> [--full]
-node demo/cli.cjs mail-status <thread_id> <read|unread|delete|restore>
+node demo/cli.cjs mail-status <thread_id> <read|unread|delete|restore|archive|unarchive>
 node demo/cli.cjs contacts
 node demo/cli.cjs workbench
 node demo/cli.cjs bots [filter]
@@ -194,7 +194,8 @@ bodyPlaintext (1000 chars); local `mailHtmlToText(bodyHtml 29085)` → `body_tex
   Send **threadBizId only** (both ids → entity_id multiple values); old/new `MailStatus` is derived from
   thread label_ids by `mailStatusFromLabels` (`isRead=!UNREAD`, `isSpam=SPAM`, `isArchived=ARCHIVED`, `isDeleted=TRASH`).
 `GET /api/mail_list` threads now include `status`. UI mail rows: 标为已读/未读 + 删除 (confirm → 移到已删除);
-  TRASH rows show 恢复 → newStatus.isDeleted=false → back to INBOX (labels/unread preserved).
+  TRASH rows show 恢复 → newStatus.isDeleted=false → back to INBOX (labels/unread preserved). 归档/取消归档 sets isArchived
+  (labels UNREAD,ARCHIVED,IMPORTANT ↔ UNREAD,INBOX,IMPORTANT); CLI mail-status archive|unarchive.
   E2E: delete→TRASH→restore INBOX→isRead true/false→isDeleted true; UI smoke 34 also does delete→TRASH→恢复→INBOX.
 - `GET /api/contacts_overview`: 84 `department.PullUnfoldDepartmentStructureRequest` → 1 dept with
   7 users + separate leader (8 unique) + 5008 `chats.PullContactsRequest` → 5 personal contacts.

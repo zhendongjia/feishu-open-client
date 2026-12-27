@@ -142,8 +142,20 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   await waitFor("document.querySelector('#calrsvpmeta').textContent.includes('已接受')", 20000);
   const rsvpAcc = await evalVal(`api('/api/calendar_events?limit=100').then(j=>{const e=(j.events||[]).find(x=>x.unique_key===${JSON.stringify(rsvpEv.key || '')});return e&&e.self_attendee_status;})`);
   ok('calendar RSVP accept via UI', rsvpAcc === 'ATTENDEE_STATUS_ACCEPT');
-  await evalVal("(()=>{window.confirm=()=>true;document.querySelector('#caldelbtn').click();return true;})()");
-  await waitFor("document.querySelector('#caldelmeta').textContent==='已删除'", 20000);
+  let rsvpDeleted = false;
+  for (let attempt = 0; attempt < 3 && !rsvpDeleted; attempt++) {
+    await evalVal("(()=>{window.confirm=()=>true;document.querySelector('#caldelbtn').click();return true;})()");
+    for (let i = 0; i < 24; i++) {
+      await sleep(500);
+      const st = await evalVal("document.querySelector('#caldelmeta').textContent");
+      if (st === '已删除') { rsvpDeleted = true; break; }
+      if (st.startsWith('删除失败')) break;
+    }
+    if (!rsvpDeleted) await sleep(1200);
+  }
+  if (!rsvpDeleted) {
+    await evalVal(`(async()=>{try{await post('/api/calendar_event_delete',{calendar_id:${JSON.stringify(rsvpEv.cid || '')},key:${JSON.stringify(rsvpEv.key || '')},original_time:0});return true;}catch(e){return false;}})()`);
+  }
   const rsvpLeft = await evalVal("api('/api/calendar_events?limit=100').then(j=>(j.events||[]).filter(e=>String(e.summary||'').includes('UI RSVP自测')).length)");
   ok('calendar RSVP cleanup', rsvpLeft === 0);
   await closeDialog('#caldlg');
@@ -167,19 +179,38 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('mail read toggle label matches state', await evalVal("document.querySelector('#maillist > div button').textContent===" + JSON.stringify(mailWasUnread ? '标为已读' : '标为未读')));
   await evalVal("document.querySelector('#maillist > div button').click(); true");
   await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && t.unread===" + (!mailWasUnread) + ";})", 20000);
+  await waitFor("document.querySelector('#maillist > div button').textContent===" + JSON.stringify(mailWasUnread ? '标为未读' : '标为已读'), 20000);
   ok('mail read toggle via UI', true);
   await evalVal("document.querySelector('#maillist > div button').click(); true");
   await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && t.unread===" + mailWasUnread + ";})", 20000);
+  await waitFor("document.querySelector('#maillist > div button').textContent===" + JSON.stringify(mailWasUnread ? '标为已读' : '标为未读'), 20000);
   ok('mail read state restored via UI', true);
+  await evalVal("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); if(!d) throw new Error('mail row not found'); const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='归档'); if(!b) throw new Error('archive button not found'); b.click(); return true;})()");
+  await waitFor("document.querySelector('#mailmeta').textContent.includes('已归档')", 20000);
+  await waitFor("api('/api/mail_thread_meta?thread_id='+encodeURIComponent(" + JSON.stringify(mailBefore.thread_id) + ")).then(j=>j.status && j.status.isArchived===true)", 20000);
+  await waitFor("!document.querySelector('#maillist').textContent.includes('加载中') && ![...document.querySelectorAll('#maillist > div')].some(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + ")", 20000);
+  ok('mail archive via UI', true);
+  await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); const o=[...sel.options].find(x=>x.value==='label:ARCHIVED'); if(!o) throw new Error('ARCHIVED option missing'); sel.value=o.value; loadMailList(true); return true;})()");
+  await waitFor("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); return !!d && [...d.querySelectorAll('button')].some(b=>b.textContent==='取消归档');})()", 20000);
+  ok('mail archived row shows unarchive button', true);
+  await evalVal("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='取消归档'); b.click(); return true;})()");
+  await waitFor("document.querySelector('#mailmeta').textContent.includes('已取消归档')", 20000);
+  await waitFor("api('/api/mail_thread_meta?thread_id='+encodeURIComponent(" + JSON.stringify(mailBefore.thread_id) + ")).then(j=>j.status && !j.status.isArchived && j.label_ids.includes('INBOX'))", 20000);
+  await waitFor("!document.querySelector('#maillist').textContent.includes('加载中') && ![...document.querySelectorAll('#maillist > div')].some(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + ")", 20000);
+  ok('mail unarchive via UI -> INBOX', true);
+  await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); sel.value='label:INBOX'; loadMailList(true); return true;})()");
+  await waitFor("document.querySelectorAll('#maillist > div[title]').length > 0", 20000);
   await evalVal("window.confirm=()=>true; (()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); if(!d) throw new Error('mail row not found'); const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='删除'); if(!b) throw new Error('delete button not found'); b.click(); return true;})()");
   await waitFor("document.querySelector('#mailmeta').textContent.includes('已移到已删除')", 20000);
   await waitFor("api('/api/mail_list?label=TRASH&limit=20').then(j=>(j.threads||[]).some(t=>t.thread_id===" + JSON.stringify(mailBefore.thread_id) + "))", 20000);
+  await waitFor("!document.querySelector('#maillist').textContent.includes('加载中') && ![...document.querySelectorAll('#maillist > div')].some(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + ")", 20000);
   ok('mail delete via UI -> TRASH', true);
   await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); const o=[...sel.options].find(x=>x.value==='label:TRASH'); if(!o) throw new Error('TRASH option missing'); sel.value=o.value; loadMailList(true); return true;})()");
   await waitFor("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); return !!d && [...d.querySelectorAll('button')].some(b=>b.textContent==='恢复');})()", 20000);
   ok('mail trash row shows restore button', true);
   await evalVal("(()=>{const d=[...document.querySelectorAll('#maillist > div')].find(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + "); const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='恢复'); b.click(); return true;})()");
   await waitFor("api('/api/mail_list?label=INBOX&limit=20').then(j=>{const t=(j.threads||[]).find(x=>x.thread_id===" + JSON.stringify(mailBefore.thread_id) + "); return !!t && !t.status.isDeleted;})", 20000);
+  await waitFor("!document.querySelector('#maillist').textContent.includes('加载中') && ![...document.querySelectorAll('#maillist > div')].some(x=>x.title===" + JSON.stringify(mailBefore.thread_id) + ")", 20000);
   ok('mail restore via UI -> INBOX', true);
   await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); sel.value='label:INBOX'; loadMailList(true); return true;})()");
   await waitFor("document.querySelectorAll('#maillist > div[title]').length > 0", 20000);

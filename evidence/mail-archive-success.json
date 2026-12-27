@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-27",
+  "feature": "mail archive / unarchive via 3505 isArchived + CLI + UI",
+  "protocol": "threadBizId only; oldStatus/newStatus MailStatus.isArchived true → labels become UNREAD,ARCHIVED,IMPORTANT (INBOX removed), thread leaves INBOX and appears in label ARCHIVED list; isArchived false → labels restored exactly to UNREAD,INBOX,IMPORTANT (same as original)",
+  "api_e2e": {
+    "original": "thread Ok5l... unread=true labels UNREAD,INBOX,IMPORTANT",
+    "after_archive": "labels UNREAD,ARCHIVED,IMPORTANT; inInbox=false; ARCHIVED list has thread (count 5)",
+    "after_unarchive": "labels UNREAD,INBOX,IMPORTANT; label set identical to original; inInbox=true"
+  },
+  "cli": "mail-status <thread_id> archive|unarchive added; CLI archive → labels ARCHIVED et al, unarchive → original labels identical true",
+  "ui": "mail rows get 归档 button (hidden on TRASH), archived rows show 取消归档; setMailThreadArchived → POST /api/mail_status isArchived → loadMailList(true)",
+  "ui_smoke": "41 passed, 0 failed: mail archive via UI, mail archived row shows unarchive button, mail unarchive via UI -> INBOX (plus all previous checks)",
+  "race_fixes": "wait for list reload (row absent & not 加载中) after archive/unarchive/delete/restore before switching folders; read toggle waits for button label update; RSVP cleanup retries 1002005 up to 3 times after a transient HTTP400",
+  "cleanup": "mail restored original state; calendar 17 total testLeft 0; TRASH count 0"
+}

@@ -273,3 +273,5 @@
 - 第105轮: 日历 RSVP 1020002（accept/tentative/decline；需 attendees self；add_self_attendee、self_attendee_status、/api/calendar_rsvp、UI按钮）；UI smoke38；evidence calendar-rsvp-success.json。
 
 - 第106轮: CLI mail-status / calendar-rsvp；新增 mail_thread_meta(3662) 解析旧状态；evidence cli-mail-calendar-actions.json。
+
+- 第107轮: 邮件归档/取消归档 3505 isArchived + UI按钮 + CLI mail-status archive|unarchive；ui-smoke41；evidence mail-archive-success.json。

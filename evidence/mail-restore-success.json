@@ -9,7 +9,7 @@
   },
   "ui": {
     "trash_row": "mail row shows 恢复 instead of 删除 when status.isDeleted; 恢复 calls recoverMailThread → POST /api/mail_status newStatus.isDeleted=false → loadMailList(true)",
-    "ui_smoke": "34/34 passed: mail delete via UI -> TRASH; mail trash row shows restore button; mail restore via UI -> INBOX (plus previous read-toggle checks)"
+    "ui_smoke": "41/41 passed (includes mail delete via UI -> TRASH; mail trash row shows restore button; mail restore via UI -> INBOX; plus read-toggle and archive checks)"
   },
   "cleanup": "TRASH count=0; INBOX count=12857; no test mail left",
   "tests": "14 offline tests remains; UI syntax OK"

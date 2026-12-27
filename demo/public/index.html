@@ -1616,9 +1616,11 @@ function renderMailList() {
     const ops = document.createElement('div'); ops.style.cssText = 'margin-top:4px;display:flex;gap:6px';
   const rb = document.createElement('button'); rb.textContent = t.unread ? '标为已读' : '标为未读';
   rb.onclick = ev => { ev.stopPropagation(); setMailThreadRead(t, t.unread ? true : false); };
+  const ab = document.createElement('button'); ab.textContent = (t.status && t.status.isArchived) ? '取消归档' : '归档';
+  ab.onclick = ev => { ev.stopPropagation(); setMailThreadArchived(t, !(t.status && t.status.isArchived)); };
   const db = document.createElement('button'); db.textContent = t.status && t.status.isDeleted ? '恢复' : '删除';
   db.onclick = ev => { ev.stopPropagation(); (t.status && t.status.isDeleted) ? restoreMailThread(t) : deleteMailThread(t); };
-    ops.appendChild(rb); ops.appendChild(db); div.appendChild(ops);
+  ops.appendChild(rb); if (!(t.status && t.status.isDeleted)) ops.appendChild(ab); ops.appendChild(db); div.appendChild(ops);
     div.appendChild(top); div.appendChild(from); div.appendChild(meta); div.appendChild(pv); box.appendChild(div);
   }
   $('#mailmore').style.display = mailState.has_more ? '' : 'none';
@@ -1651,6 +1653,14 @@ async function restoreMailThread(t) {
     $('#mailmeta').textContent = '已恢复';
     await loadMailList(true);
   } catch (e) { alert('恢复邮件失败：' + e.message); }
+}
+async function setMailThreadArchived(t, archive) {
+  const old = mailStatusOfThread(t);
+  try {
+    await post('/api/mail_status', { thread_id: t.thread_id, old_status: old, new_status: { ...old, isArchived: !!archive } });
+    $('#mailmeta').textContent = archive ? '已归档' : '已取消归档';
+    await loadMailList(true);
+  } catch (e) { alert(archive ? '归档邮件失败：' + e.message : '取消归档失败：' + e.message); }
 }
 async function openMailDetail(t) {
   const dlg = $('#maildetaildlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');

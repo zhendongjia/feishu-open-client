@@ -14,7 +14,7 @@
   "ui": {
     "detail": "#calevinfo adds 我的状态 (中文 mapping); #calrsvp shows 接受/暂定/拒绝 buttons; rsvpCalendarEvent→POST /api/calendar_rsvp updates meta and 我的状态 line",
     "inputs": "#calnewmeta cleared before each smoke create (race fix); calendar create waits increased to 60s; all-day delete waits for API absence",
-    "ui_smoke": "38 passed, 0 failed: RSVP actions present / tentative via UI / accept via UI / RSVP cleanup"
+    "ui_smoke": "41 passed, 0 failed (includes RSVP actions present / tentative via UI / accept via UI / RSVP cleanup)"
   },
   "cleanup": "all RSVP test events deleted; current primary events 17, no UI/RSVP test leftovers",
   "tests": "14 offline tests; syntax OK"

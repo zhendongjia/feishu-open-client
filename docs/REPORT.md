@@ -869,3 +869,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第106轮：CLI parity。新增 multipipe.mailThreadMetasByIds(3662 mails.GetThreadMetaByThreadIDsRequest) 与 GET /api/mail_thread_meta?thread_id= (labels→status)。CLI 新增 mail-status <thread_id> read|unread|delete|restore（自动解析 oldStatus→3505）与 calendar-rsvp <calendarId> <key> accept|tentative|decline [--original-time]。测试：INBOX thread unread=true→mail-status read→isRead=true→mail-status unread→isRead=false 恢复；add_self_attendee 事件→CLI calendar-rsvp tentative→list self=ATTENDEE_STATUS_TENTATIVE→delete leftover0。evidence cli-mail-calendar-actions.json；docs CLI/README 更新；未改 UI。clean。
 
+
+第107轮：邮件归档。3505 isArchived:true → labels UNREAD,ARCHIVED,IMPORTANT（离开 INBOX；ARCHIVED 列表含它 count5）→ isArchived:false → labels 原样 UNREAD,INBOX,IMPORTANT（same set true, inInbox true）。UI：非 TRASH 邮件加 归档 按钮，ARCHIVED 行显示 取消归档。CLI mail-status 新增 archive|unarchive。API/CLI E2E 通过；ui-smoke 加3项 →41/41（mail archive via UI / unarchive button / unarchive via UI→INBOX）。修多起 smoke flake：mail read toggle/归档/删除/恢复后等 list reload(非加载中且目标行消失) 再切文件夹；RSVP cleanup 1002005 偶发400 加 3 次重试+fallback；早期消息加载超时重试通过。最终 calendar17 testLeft0, TRASH0；evidence mail-archive-success.json；docs/ui-smoke 41 updated。
+

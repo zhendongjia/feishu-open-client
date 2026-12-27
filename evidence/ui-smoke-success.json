@@ -4,7 +4,7 @@
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
   "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 38, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
+  "result": {"passed": 41, "failed": 0, "pageExceptions": 0, "consoleErrors": 0},
   "checks": [
     "status loaded session",
     "filters = 9 (dynamic): 全部 160 | 未读 82 | @我 4 | 单聊 43 | 群组 117 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
@@ -25,10 +25,13 @@
     "calendar RSVP accept via UI (click 接受 → ATTENDEE_STATUS_ACCEPT)",
     "calendar RSVP cleanup (UI RSVP自测 events left = 0)",
     "mail dialog list loaded (未读线程 badge + 收件人 rows)",
-    "mail row actions present (每封邮件 标为已读/标为未读 + 删除/恢复 buttons)",
+    "mail row actions present (每封邮件 标为已读/标为未读 + 归档/取消归档 + 删除/恢复 buttons)",
     "mail read toggle label matches state (first INBOX thread)",
     "mail read toggle via UI (click → status unread flips in API list)",
     "mail read state restored via UI (click again → unread returns to original)",
+    "mail archive via UI (click 归档 → isArchived true; thread leaves INBOX)",
+    "mail archived row shows unarchive button (取消归档)",
+    "mail unarchive via UI -> INBOX (click 取消归档 → isArchived false, label INBOX restored)",
     "mail delete via UI -> TRASH (click 删除 with confirm → 已移到已删除; TRASH list contains thread)",
     "mail trash row shows restore button (恢复 instead of 删除)",
     "mail restore via UI -> INBOX (click 恢复 → thread back in INBOX, not deleted)",
@@ -44,5 +47,5 @@
   ],
   "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
-  "note": "38-check suite passed with dynamic chat-count assertions (latest run 160 chats, unread 82, @我 4, 单聊43, 群组117). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created events; calendar create waits are 60s and #calnewmeta is cleared before each create (race fix after a stale 已创建 text caused timeout), and all-day delete waits for API absence. Calendar RSVP UI smoke creates a self-attendee event via add_self_attendee, shows detail, clicks 暂定 then 接受, verifies self_attendee_status via list, deletes it. Mail UI smoke flips the first INBOX thread read/unread via real button clicks and restores; then deletes that thread to TRASH, switches folder to TRASH, checks the 恢复 button, clicks it, and confirms thread is back in INBOX (labels/unread unchanged; TRASH count 0). One earlier message-load timeout occurred and was resolved by a retry."
+  "note": "41-check suite passed with dynamic chat-count assertions (latest run 160 chats, unread 82, @我 4, 单聊43, 群组117). #messages wait is 60s because first chat can hold 1315 messages. Month view full sync can take ~28s, wait is 60s. Calendar write smoke uses allowSend=true and deletes its own created events; calendar create waits are 60s and #calnewmeta is cleared before each create (race fix after a stale 已创建 text caused timeout), and all-day delete waits for API absence. Calendar RSVP UI smoke creates a self-attendee event via add_self_attendee, shows detail, clicks 暂定 then 接受, verifies self_attendee_status via list, deletes it (cleanup retries 1002005 up to 3x after a transient HTTP400). Mail UI smoke flips the first INBOX thread read/unread via real button clicks and restores; then archives/unarchives via UI, deletes to TRASH, checks 恢复, restores to INBOX; each state change waits for its list reload (row absent + not 加载中) before switching folders (race fix). TRASH count 0 at end. One earlier message-load timeout occurred and was resolved by a retry."
 }

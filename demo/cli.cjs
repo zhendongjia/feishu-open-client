@@ -62,7 +62,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   mail-list [--label INBOX] [--folder ID] [--unread] [--limit N] [--before TS]
   mail-count [--label INBOX] [--folder ID] [--unread]
   mail-read <messageId> [--full]
-  mail-status <thread_id> <read|unread|delete|restore>
+  mail-status <thread_id> <read|unread|delete|restore|archive|unarchive>
   contacts
   workbench
   nav-order
@@ -298,7 +298,7 @@ session's auth.allowSend=true. image/file write only when an output path is give
   }
   if (cmd === 'mail-status') {
     const threadId = rest[0] || '', action = (rest[1] || '').toLowerCase();
-    if (!threadId || !action) throw new Error('thread_id and action (read|unread|delete|restore) required');
+    if (!threadId || !action) throw new Error('thread_id and action (read|unread|delete|restore|archive|unarchive) required');
     const meta = await api('GET', '/api/mail_thread_meta?thread_id=' + encodeURIComponent(threadId));
     const old = meta.status || {};
     const ns = { ...old };
@@ -306,10 +306,12 @@ session's auth.allowSend=true. image/file write only when an output path is give
     else if (action === 'unread') ns.isRead = false;
     else if (action === 'delete') ns.isDeleted = true;
     else if (action === 'restore') ns.isDeleted = false;
-    else throw new Error('action must be read|unread|delete|restore');
+    else if (action === 'archive') ns.isArchived = true;
+    else if (action === 'unarchive') ns.isArchived = false;
+    else throw new Error('action must be read|unread|delete|restore|archive|unarchive');
     const j = await api('POST', '/api/mail_status', { thread_id: threadId, old_status: old, new_status: ns });
     if (JSON_MODE) return out(j);
-    console.log(`mail-status: ${threadId} ${action} -> isRead=${j.status.isRead} isDeleted=${j.status.isDeleted}`);
+    console.log(`mail-status: ${threadId} ${action} -> isRead=${j.status.isRead} isDeleted=${j.status.isDeleted} isArchived=${j.status.isArchived}`);
     return;
   }
   if (cmd === 'mail-read') {
