@@ -4,7 +4,7 @@
   "tool": "tools/ui-smoke.cjs",
   "command": "npm run ui-smoke",
   "environment": "local server + headless Chrome (new headless), throwaway user-data-dir, CDP WebSocket",
-  "result": {"passed": 14, "failed": 0, "pageExceptions": 0, "consoleErrors": 0, "stable_consecutive_runs": 2},
+  "result": {"passed": 15, "failed": 0, "pageExceptions": 0, "consoleErrors": 0, "stable_consecutive_runs": 1},
   "checks": [
     "status loaded session",
     "filters = 9: 全部 164 | 未读 84 | @我 4 | 单聊 44 | 群组 120 | 话题群 1 | 会议 1 | 免打扰 3 | 机器人 4",
@@ -12,6 +12,7 @@
     "first chat messages load",
     "chatTabs 9 buttons incl 消息/文件/云文档",
     "mute button present",
+    "copy-as-image button present",
     "meeting dialog includes 历史会议 section",
     "mail dialog list loaded (未读线程 badge + 收件人 rows)",
     "contacts dialog org + personal loaded (负责人 + 个人联系人 5)",
@@ -22,5 +23,5 @@
   ],
   "cleanup": "profile-based PowerShell kill + profile rm retry verified chromeLeft=0 tempProfiles=0, server stopped, ports closed",
   "previous_blocker_resolved": "earlier Chrome --dump-dom returned empty output; CDP works and UI is now browser-verified",
-  "note": "one initial run timed out waiting for #messages .msg after the module additions; two subsequent consecutive full runs passed 14/14 with no exceptions (flake could not be reproduced; diagnostic state logging retained in catch)"
+  "note": "14-check suite passed 2 consecutive runs; after copy-as-image addition the 15-check suite passed once (all above). One earlier run timed out waiting for #messages .msg after module additions; could not be reproduced and diagnostic state logging is retained in catch"
 }

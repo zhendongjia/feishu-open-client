@@ -66,8 +66,9 @@ and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回
   UI 删除（仅自己）, CLI delete; messages expose is_removed/is_no_trace_removed.
 - Save message as doc: DERIVE_MESSAGE_TO_DOC(900045) → docUrl/documentToken; `/api/derive_doc`,
   UI 存文档 + link dialog, CLI derive-doc; one self-test doc created (no doc-delete command found).
+- Copy as image: client-side canvas → PNG → ClipboardItem (fallback downloads PNG); UI 复制图.
 - Edit via `messages.EditMessageRequest` (cmd 900010) wired; test tenant admin denies editing.
-- Missing: copy as image, mark unread, remaining message-info details; no-trace / group-admin delete pending.
+- Missing: mark unread (no gateway command), remaining message-info details; no-trace / group-admin delete pending.
 
 ## Media / files
 

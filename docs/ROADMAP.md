@@ -203,3 +203,5 @@
 - 第70轮: 14015 docs owner enrich 20/20；evidence docs-owner-enrich-success.json。
 
 - 第71轮: UI smoke 扩到14 checks（mail/contacts/workbench/history），连续2次14/14；evidence更新。
+
+- 第72轮: 复制为图片 canvas→PNG→clipboard/download；UI smoke 15 checks；evidence copy-as-image-ui.json。

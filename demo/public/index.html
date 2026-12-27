@@ -363,6 +363,8 @@ function renderMessages(list) {
     if (m.text) {
       const cpb = document.createElement('button'); cpb.textContent = '复制'; cpb.style.marginLeft = '4px';
       cpb.title = '复制消息文本'; cpb.onclick = () => copyMessageText(m); h.appendChild(cpb);
+      const migb = document.createElement('button'); migb.textContent = '复制图'; migb.title = '把消息文本渲染为 PNG 图片复制';
+      migb.style.marginLeft = '4px'; migb.onclick = () => copyMessageAsImage(m); h.appendChild(migb);
     }
     if (m.status === 'NORMAL') {
       const docb = document.createElement('button'); docb.textContent = '存文档'; docb.title = '保存为云文档'; docb.style.marginLeft = '4px';
@@ -1076,6 +1078,42 @@ async function copyMessageText(m) {
     }
     $('#meta').textContent = '已复制消息 ' + m.id + ' 的文本';
   } catch (e) { alert('复制失败：' + e.message); }
+}
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const lines = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const ch of para) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = ch; } else line = test;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+async function copyMessageAsImage(m) {
+  const text = String(m.text == null ? (m.content || '') : m.text);
+  if (!text) { alert('这条消息没有可绘制的文本'); return; }
+  try {
+    const scale = 2, fontPx = 14 * scale, lineH = 22 * scale, pad = 20 * scale, maxW = 620 * scale;
+    const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+    ctx.font = fontPx + 'px system-ui, "Microsoft YaHei", sans-serif';
+    const lines = wrapCanvasLines(ctx, text, maxW);
+    c.width = maxW + pad * 2; c.height = pad * 2 + lines.length * lineH;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#111111'; ctx.font = fontPx + 'px system-ui, "Microsoft YaHei", sans-serif'; ctx.textBaseline = 'top';
+    for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], pad, pad + i * lineH);
+    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('toBlob returned null')), 'image/png'));
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        $('#meta').textContent = '已复制消息图片 ' + m.id; return;
+      }
+    } catch {}
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'message-' + m.id + '.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('#meta').textContent = '剪贴板图片不可用，已下载 PNG';
+  } catch (e) { alert('复制为图片失败：' + e.message); }
 }
 async function removeMessageForMe(m) {
   if (!confirm('从我的消息列表删除这条消息？仅自己，不影响其他人。')) return;

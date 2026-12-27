@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-27",
+  "feature": "copy message text to image (client-side canvas)",
+  "implementation": "copyMessageAsImage(m) + wrapCanvasLines: draws wrapped text on 2x canvas (white bg, system-ui/Microsoft YaHei), canvas.toBlob image/png; tries navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); falls back to downloading message-<id>.png",
+  "ui": "复制图 button added next to 复制 for text messages (title 把消息文本渲染为 PNG 图片复制)",
+  "verification": "15-check UI smoke passed and includes 'copy-as-image button present'; 14 offline tests + syntax OK",
+  "limitations": "headless Chrome did not exercise the actual system clipboard image write; button/DOM only. Mark-unread remains impossible via gateway protocol (documented parity)."
+}

@@ -763,3 +763,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第71轮：扩展 UI smoke 覆盖本轮新模块。tools/ui-smoke.cjs 追加：会议 dialog 必须出现「历史会议」；邮箱弹窗未读badge+收件人行；通讯录 dialog 个人联系人5+负责人；工作台 dialog 工作台入口17+ bots>50+ 服务台置顶；共14个 ok。初次运行因 #messages .msg 超时（未复现），保留 catch 状态诊断；随后连续2次 14 passed 0 failed，0 page exceptions/console errors；chromeLeft/tempProfiles 0。更新 evidence ui-smoke-success.json、TRIAL、README 14 checks。
 
+
+第72轮：消息「复制为图片」（纯前端 canvas）。copyMessageAsImage+wrapCanvasLines：2x canvas 白底换行文本→toBlob PNG→navigator.clipboard.write ClipboardItem；失败fallback下载 message-id.png；文本消息旁加「复制图」按钮。UI smoke 加 copy-as-image button 断言 → 15/15 PASS, chrome/temp0；14 tests+语法OK。evidence copy-as-image-ui.json + ui-smoke-success更新15；parity missing行去掉copy as image（mark unread仍无协议）；TRIAL/README 15。未在headless实测系统剪贴板图片写入（已注明）。
+

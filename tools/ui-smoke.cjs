@@ -103,6 +103,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   const tabs = await evalVal("[...document.querySelectorAll('#chatTabs button')].map(b=>b.textContent.trim())");
   ok('tabs include 消息/文件/云文档', tabs.some(x => x.startsWith('消息')) && tabs.some(x => x.startsWith('文件 ')) && tabs.some(x => x.startsWith('云文档 ')), tabs.filter(Boolean).length + ' tabs');
   ok('mute button present', (await evalVal("document.querySelector('#mutebtn').textContent")).includes('免打扰'));
+  ok('copy-as-image button present', await evalVal("[...document.querySelectorAll('#messages button')].some(b=>b.textContent==='复制图')"));
 
   await click('#favbtn'); await waitFor("document.querySelector('#favdlg').open && document.querySelectorAll('#favlist > div').length > 0"); await closeDialog('#favdlg');
   await click('#calbtn'); await waitFor("document.querySelector('#caldlg').open && document.querySelectorAll('#callist > div').length > 0", 20000); await closeDialog('#caldlg');

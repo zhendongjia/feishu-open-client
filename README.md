@@ -61,8 +61,9 @@ The IM core loop works end-to-end against the authorized test account:
 - **Message detail + copy + member list**: per-message 详情 dialog (ids/type/sender/time/thread/
   reply/edit metadata + own read count), 复制 text button (clipboard+fallback), chatTabs 成员 N
   dialog from `/api/chatters` (verified group 55 members, self 1), and 资料 profile cards
-  (`/api/profile?user_id=` from messages or member rows: email/department/tenant/city/description).
-  Multi-select 复制选中 copies selected message text; member dialog has a name/id filter.
+   (`/api/profile?user_id=` from messages or member rows: email/department/tenant/city/description).
+   Multi-select 复制选中 copies selected message text; member dialog has a name/id filter; 复制图
+   renders message text via canvas PNG to clipboard (download fallback).
 - **Delete for me**: `REMOVE_MESSAGES_FROM_USER(1200)` marks message `isRemoved=true` (status
   stays NORMAL, content empty); `/api/remove_message`, UI 删除(仅我), CLI `delete`.
 - **Save message as cloud doc**: `DERIVE_MESSAGE_TO_DOC(900045)` → docUrl/documentToken;
@@ -134,7 +135,7 @@ node demo/cli.cjs help
 node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
-npm run ui-smoke                          # headless Chrome CDP UI smoke (14 checks; needs session)
+npm run ui-smoke                          # headless Chrome CDP UI smoke (15 checks; needs session)
 npm run secret-scan                       # tracked-file + git-history credential hygiene scan
 ```
 
