@@ -47,7 +47,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   is a client registry not `/im/gateway` (command not found, incl. web-style headers); partition `.doubao.com passport_access_token`
   v10 fails both Local State DPAPI keys; no Feishu CDP port. Evidence: `doubao-work-feed-probe.json`.
 - **Cloud doc block/body editing** pending; DOCX title rename + read + markdown tables work.
-- **Bitable record edits** pending; read-only grid works.
+- **Bitable record edits** pending; read-only grid works. CDP probe: official base page loads with cookies; 添加记录 DOM form reachable (not submitted) — see bitable-dom-add-form-probe.json.
 - **Service desk entry** returns chat_id/title and auto-switches main message view; if the chat is not in /api/chats (160), switchMainToChat synthesizes a temporary highlighted sidebar row from /api/chat_info (a later full reload may drop it).
 - **1050100** still blocked; task title edit via 1050032 works. 81 completed todos preserved.
 - Trial Day 3 + explicit confirmation pending; plugins not started.

@@ -304,7 +304,9 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - **Cloud doc block/body editing** not implemented yet (DOCX title rename works via
   `/space/api/doc.v2/update_title`; content read renders 46/46 tables as Markdown).
 - **Bitable record editing** not implemented (read-only grid via webcontent; internal write endpoint not
-  found; OpenAPI needs a user_access_token).
+  found; OpenAPI needs a user_access_token). A CDP probe proved the official page loads with session cookies and
+  the 添加记录 toolbar button + record form are real DOM (`button.bitable-add-record-toolbar-button__main`,
+  fields/提交); dialog was opened and never submitted — see `bitable-dom-add-form-probe.json`.
 - **1050100** task edit path remains 500; title editing works via 1050032.
 - **Service desk entry** opens/reuses the chat via 13002 and now auto-switches the main message view through
   `switchMainToChat` (UI smoke check `oncall entry switches main chat`). If the service-desk chat is not in

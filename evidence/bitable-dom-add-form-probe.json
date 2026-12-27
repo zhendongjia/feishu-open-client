@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-27",
+  "probe": "official bitable web page in headless Chrome with session cookies (CDP)",
+  "page": "https://roborock.feishu.cn/base/Bdvlb02SBaENU2sUmOScNQ4JnKs?table=tbl3UN2LchSQyKvJ",
+  "setup": "27 feishu.cn cookies from decrypted session injected with Network.setCookies; Chrome headless, throwaway profile (deleted); server localhost:3377 only to read /api/bitable_detail title/tables",
+  "findings": {
+    "load": "page loads (title Docs / 站外舆情小红书汇总; body 290 chars; 4 table tabs; 28 views; canvas=2)",
+    "add_record_button": "real DOM button.bitable-add-record-toolbar-button__main innerText 添加记录 present once loaded (polled; variable load 20-60s); buttons list included 添加快捷方式, 分享, 问问 AI, 新建",
+    "click_result": "clicked button; after ~3s body contains 扫码填写 / 获取填写链接 / 未命名记录 / 更多 / 提交 / 提交后继续添加记录; form has contenteditable zone-container editor-kit-container fields and inputs (搜索, 请输入内容, 查找选项...); API GET /space/api/bitable/<token>/add_record/token 200",
+    "write_attempt": "NONE — dialog was never submitted; no records created/changed; no field values entered",
+    "console_noise": "Not allowed to get config ccm_bitable_base_config etc. but page still loads"
+  },
+  "conclusion": "Bitable web grid is canvas, but 添加记录 button + record form are real DOM reachable via CDP. A future edit feature could automate this DOM form (or capture its submit request) instead of finding an internal JSON write API. NOT implemented in project yet.",
+  "limits": "Did not submit; no submit request captured; no automated add/update implemented; OpenAPI cookie test remains 99991668. This is a probe only, no repo code depends on it." ,
+  "cleanup": "throwaway Chrome profile removed; no server left; session cleaned after evidence write"
+}

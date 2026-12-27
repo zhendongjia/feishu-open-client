@@ -357,3 +357,5 @@
 - 第147轮: 发布 v0.1.0-alpha.22（service desk 合成侧栏row；smoke65）；evidence release-alpha22-success.json。
 
 - 第148轮: alpha.21/22 follow-up 归入 Final-build Day1；仍不记Day2。
+
+- 第149轮: CDP 打开官方 bitable 页，证实添加记录按钮/DOM表单可访问（未提交）；evidence bitable-dom-add-form-probe.json。

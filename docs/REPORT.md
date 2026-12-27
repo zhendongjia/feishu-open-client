@@ -964,3 +964,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第147轮：发布 v0.1.0-alpha.22（target 398ed35, pre-release, published 2026-12-27T12:00:29Z），含服务台自动切换时合成侧栏row；UI smoke65；evidence release-alpha22-success.json；CI 52105222237 success。
 
 第148轮：Final-build Day1 follow-up 归并（alpha.21 auto-switch + alpha.22 synthetic sidebar row + SSE auto-recall）；UI smoke65 on alpha.22 code；readonly14/25 unchanged；仍Day1，不记Day2；goal rev19 active。
+
+第149轮：多维表格 DOM 写路径探测实现。用 27 条 feishu cookies 注入 headless Chrome CDP 打开官方 /base/Bdv…?table=tbl…；加载成功(canvas2/body290)，轮询到真实 DOM `button.bitable-add-record-toolbar-button__main` 添加记录；点击后弹出 DOM 表单（扫码填写/未命名记录/提交/提交后继续添加记录，contenteditable字段 + inputs，GET add_record/token 200）。没有提交任何数据、未填字段。结论：grid canvas 但 add-record 按钮/表单是真实DOM，未来可走CDP DOM自动化或抓submit请求（尚未实现内部JSON写API）。evidence bitable-dom-add-form-probe.json；README/parity/handoff更新。
