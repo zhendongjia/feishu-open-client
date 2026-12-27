@@ -854,3 +854,6 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 
 第101轮：继续邮件发送路由。1) 全局26个asar扫描：CREATE_OUTGOING_MAIL仅Command枚举；CreateOutgoingMailRequest仅main-window 2次schema定义；mail.asar 16个3510全是枚举，无调用点 → 3510为死路径。2) mail.asar发现 callNodeHttpApi→https://${mailNodeApiDomain}/mail/api (6处)，mailNodeApiDomain 来自运行时config；descriptors(3.46MB)、AppData 12030文件3.7GB、sdk日志均无该值。3) 尝试CDP抓包：重启Feishu带 --remote-debugging-port=9222；进程命令行带flag但9222无监听/无DevToolsActivePort，日志无DevTools listening；65421随机端口非HTTP。重启后登录态正常。未找到真正发送传输；CUA官方UI发送仍是唯一已验证路径。evidence mail-send-route-probe.json；README/parity updated；无代码变更。
 
+
+第102轮：用 Chrome+cookie 加载 mail web 成功（title 飞书邮箱），CDP DOM 写邮件发送成功（2封自测，toast 发送成功）。Network 看到 send 后只有 3507 MAIL_ADD_CHANGE(DRAFT)+3664+3662，无 3609 → 新 mail send 不在 page fetch。发现 clientRoot(pb.desc) 有 email.client.v1 新协议 173 命令：MailSendDraft=3609/MailCreateDraft=3606/MailUpdateDraft=3607，Draft 30字段。尝试带 mail headers 直接 gateway：3609→400 nil params、3606→400 parse label failed、3613→200 ACK空，都对应 old 枚举（3609旧GET_STRANGER...，3606旧GET_MAIL_MESSAGE_META，3613旧MAIL_REPORT_USER_ACTION）→ headers未切换新namespace。2封测试邮件已3505→TRASH→UI清空→TRASH0；chrome temp清理。evidence mail-send-v2-probe.json；README补充；无代码变更。
+

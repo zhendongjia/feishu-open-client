@@ -263,3 +263,5 @@
 - 第100轮: 3510 无调用点（死schema）；UI smoke 加真实点击 mail read-toggle+restore →31/31。
 
 - 第101轮: mail 3510 死在 enum/schema 无调用；发现 /mail/api + mailNodeApiDomain 线索；CDP 9222 被客户端屏蔽 → 无监听；evidence mail-send-route-probe.json。
+
+- 第102轮: Chrome+cookie加载mail web成功；CDP网络看到3507/3664/3662无3609；发现email.client.v1 173命令 MailSendDraft=3609等；带mail headers直调仍按old枚举解析；evidence mail-send-v2-probe.json。

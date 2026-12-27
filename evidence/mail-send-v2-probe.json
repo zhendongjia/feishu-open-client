@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-27",
+  "scope": "mail send v2 discovery via cookie-authenticated mail web + Chrome CDP",
+  "web_mail_load": {
+    "method": "headless Chrome CDP, Network.setCookies from decrypted .feishu.cn cookies (27), navigate https://roborock.feishu.cn/mail",
+    "result": "title '飞书邮箱 (736)', 3069 innerText chars, full inbox and compose UI work",
+    "network": "page network uses internal-api-lark-api.feishu.cn/im/gateway with mail-web headers (x-appid 0, x-lsc-bizid 30, x-lsc-terminal web, x-lsc-version 1.0.0, x-command-version 3.41.1, x-source web, x-web-version 3.41.1)"
+  },
+  "web_send_via_dom": {
+    "method": "CDP Input.insertText recipient email + Enter to select recipient, fill subject, contenteditable body, click button '发送'",
+    "result": "toast 发送成功; two test mails sent to self (subjects 'Feishu Open Client webmail CDP 自测（可删）' and '...抓包自测2（可删）')",
+    "observed_after_send_requests": [
+      "POST x-command 3507 MAIL_ADD_CHANGE (DRAFT change, 774/688 bytes, twice)",
+      "POST x-command 3664 MAIL_GET_MAIL_MESSAGE_FULL_BY_MESSAGE_IDS (88 bytes)",
+      "POST x-command 3662 MAIL_GET_THREAD_META_BY_THREAD_IDS (88 bytes)"
+    ],
+    "not_observed": "no 3609 or new mail send request in the page Network events; slardar logs mark MAIL_SEND_DRAFT / MAIL_UPDATE_DRAFT as native-api events → send goes through a native/bridge or other hidden transport"
+  },
+  "new_mail_schema_found": {
+    "where": "clientRoot (protobuf Root from pb.desc) contains email.client.v1 types (173 command table entries in mail.asar)",
+    "commands": {"3609": "email.client.v1.MailSendDraftRequest (MAIL_SEND_DRAFT)", "3606": "email.client.v1.MailCreateDraftRequest", "3607": "email.client.v1.MailUpdateDraftRequest", "3672": "email.client.v1.SetMailsAllReadRequest"},
+    "draft_fields": "id, from, to[], cc[], bcc[], subject, bodyHtml, bodyPlaintext, bodySummary, timestamps, threadId, replyMessageId, attachments... (30 fields)",
+    "note": "these ids conflict with old improto.Command values (e.g. 3609 old=GET_STRANGER_THREAD_LIST_META, 3606 old=GET_MAIL_MESSAGE_META, 3613 old=MAIL_REPORT_USER_ACTION)"
+  },
+  "direct_attempts_with_mail_headers": [
+    "3609 MailSendDraftRequest with constructed Draft → HTTP400 ' nil params' (likely old 3609 GET_STRANGER_THREAD_LIST_META handler)",
+    "3606 MailCreateDraftRequest {action:'COMPOSE'} → HTTP400 'parse label failed, labelID: , folderID:' (old 3606 GET_MAIL_MESSAGE_META handler)",
+    "3613 MailGetLabelsRequest {} → HTTP200 but wrapper cmd=ACK, payload len 0 (not new MailGetLabelsResponse)",
+    "conclusion: adding x-appid=0/x-lsc-bizid=30/etc to gateway does NOT select the email.client.v1 namespace; the new mail commands need another transport/route"
+  ],
+  "cleanup": "both CDP test mails moved to TRASH via 3505 then UI 已删除→清空全部→已清空; API TRASH count 0; temp Chrome profiles removed; chromeLeft 0",
+  "no_code_change": true
+}

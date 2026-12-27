@@ -122,6 +122,9 @@ The IM core loop works end-to-end against the authorized test account:
   CUA also sent a self-addressed test email through the official desktop 邮箱→写邮件 UI (toast 发送成功, found in
   INBOX+SENT), then deleted it. The demo client's own send is not implemented: gateway `3510` → command not found and
   a global asar scan shows the 3510 enum/schema has no call site (dead path; mail app has a `https://${mailNodeApiDomain}/mail/api` helper).
+  Cookie-authenticated mail web loads via Chrome CDP; its 173-command `email.client.v1` table includes `MailSendDraft=3609`,
+  `MailCreateDraft=3606`, `MailUpdateDraft=3607` (clientRoot Draft 30 fields), but adding mail gateway headers still resolves
+  old numeric commands (3609 → nil params; 3606 → label parse error) → v2 mail send transport still unknown.
 - **通讯录 (read-only)**: `84` unfold department structure → 1 dept, 7 users + 1 leader = 8;
   `5008 chats.PullContactsRequest` → 5 personal contacts; `/api/contacts_overview`, header 通讯录 dialog
   (org + personal, click → profile card), CLI `contacts`.
