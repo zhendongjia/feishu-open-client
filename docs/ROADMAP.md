@@ -419,3 +419,5 @@
 - 第178轮: docx编辑官方OpenAPI对照（PATCH blocks；需token）；无新实现。
 
 - 第179轮: Sheet写入探测(user_changes body结构找到；CDP点击未进编辑)；evidence sheet-write-probe.json。
+
+- 第180轮: 用户允许自建base再试→drive首页加载不稳定，未创建；其余高级缺口按用户意见搁置。

@@ -273,6 +273,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 
 ## Known gaps (open work)
 
+> 2026-12-28: 其余高级缺口（云文档 block 正文编辑、bitable 记录写入、Mindnote 读取、Sheet 写入、豆包 API transport）按用户意见搁置——受自有权属资源/非空样本/RCE payload/OpenAPI token 限制；Sheets cell grid 已完成（alpha.29）。
+
 - Server-side search uses a time-range cursor for pagination (`commonFilter.timeRange.endTime` =
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
   (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
