@@ -405,3 +405,5 @@
 - 第171轮: sheet block子结构(20 text strings /20列 /4宽度) 探测；仍无row mapping。
 
 - 第172轮: Sheets grid 解码（sheet-commands.desc.json + sheet-grid.cjs；/api/sheet_grid+CLI；12×8/40 nonempty/8 images）；evidence sheet-grid-decode-success.json。
+
+- 第173轮: 发布 v0.1.0-alpha.29（Sheets grid decode）；evidence release-alpha29-success.json。

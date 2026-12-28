@@ -1,11 +1,11 @@
-# Trial handoff — latest build v0.1.0-alpha.28
+# Trial handoff — latest build v0.1.0-alpha.29
 
 Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 + explicit confirmation pending.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.28>
-- Target commit: `ce249ca399f498f25733936baa21a518d80b6ee4` (see `evidence/release-alpha28-success.json`; alpha.28: Sheets V3 snapshot metadata)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.29>
+- Target commit: `9e7c3f016cda62cc1fbbf7b98fd2801256e59994` (see `evidence/release-alpha29-success.json`; alpha.29: Sheets cell grid decoding)
 - Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377

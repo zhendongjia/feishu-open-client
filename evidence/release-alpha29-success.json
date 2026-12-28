@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-28",
+  "release": "v0.1.0-alpha.29",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.29",
+  "is_prerelease": true,
+  "target_commit": "9e7c3f016cda62cc1fbbf7b98fd2801256e59994",
+  "commits_since_alpha28": 4,
+  "commits": [
+    "9e7c3f0 feat: decode Sheets V3 snapshot blocks into cell grid via embedded Commands descriptor",
+    "59b8b97 docs: sheet block substructure findings (20 columns, text items)",
+    "a906457 docs: sheet block protobuf wire-tree findings",
+    "6b89c97 release: v0.1.0-alpha.28 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52221197355",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "9e7c3f016cda62cc1fbbf7b98fd2801256e59994",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52221197355"
+  },
+  "secret_scan": {
+    "files": 221,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "Sheets V3 snapshot blocks decoded to 12×8 grid via embedded Commands JSONDescriptor",
+    "/api/sheet_grid + CLI sheet-grid; 40 nonempty cells, 8 images, RichString, numbers 800/750/700/650",
+    "sheet-commands.desc.json (165151B) + prototype/sheet-grid.cjs added"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "70/70 (unchanged; no UI code change)",
+    "notes_file": ".tools/feishu-recon/release-alpha29-notes.md"
+  },
+  "published_at": "2026-12-28T04:03:31Z",
+  "readme_latest_link_updated": true
+}

@@ -1012,3 +1012,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第171轮：sheet block 子结构更细：1.2.12.2 field1=32B(4 doubles 800,750,700,650 像宽度), field2=20 text strings, field3=28B; 1.2.12.6 field1=96B byte table, field2=41 entries {1:type2/3/7,2:index0..19,6:small0..9}=>20 cols. Row映射仍未证实；未改代码/未解码cell grid。evidence更新。
 
 第172轮：Sheets cell grid 真正解码。从 index_merged.js 找到 Commands 的嵌入式 JSONDescriptor（145KB/495 types），存 prototype/sheet-commands.desc.json；prototype/sheet-grid.cjs decodeSheetSnapshot：blocks gzip→Commands decode→SetRangeValues（range exclusive；cellIds rows*cols；CellValueType 2 Number,3 String,6 RichString(textId→strings),7 EmbedImage）→12x8 grid 40 nonempty 8 images,value_types{0:56,2:8,3:23,6:1,7:8}。新 GET /api/sheet_grid + CLI sheet-grid TSV。例 r4=长绒毛/800/fail；r0=B3机器信息+RichString 产品信息。evidence sheet-grid-decode-success.json；README gap solved；tests/commit。
+
+第173轮：发布 v0.1.0-alpha.29（target 9e7c3f0, pre-release, published 2026-12-28T04:03:31Z），含 Sheets cell grid 解码；evidence release-alpha29-success.json；CI 52221197355 success。
