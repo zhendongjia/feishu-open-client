@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-28",
+  "release": "v0.1.0-alpha.30",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.30",
+  "is_prerelease": true,
+  "target_commit": "d5c8c267babaae70be964d157e96a30f1cb1b077",
+  "commits_since_alpha29": 9,
+  "commits": [
+    "d5c8c26 feat: Windows installer (self-contained Setup.exe + portable zip), installer source and docs",
+    "ce05165 docs: defer remaining advanced gaps per user (Sheets grid done)",
+    "e828d64 docs: sheet write probe (user_changes body known; CDP click did not edit)",
+    "ebf5f1c docs: docx edit official OpenAPI comparison note",
+    "8610ca1 docs: docx body edit UI probe (insertText+undo clean)",
+    "5958e39 docs: mindnote empty-sample probe findings",
+    "8713d8f docs: round 139 bitable create-tab probe result",
+    "c474d59 docs: bitable write probe 2 (no owned base; CDP create-menu attempt)",
+    "581ab84 release: v0.1.0-alpha.29 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52276969831",
+    "conclusion": "success",
+    "headSha": "d5c8c267babaae70be964d157e96a30f1cb1b077"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.30-win-x64.exe",
+      "bytes": 38008832,
+      "sha256": "266ffe10809ced17b60eaab3030b5285f8207dccee8a91c0f01e0b4da4b306d7"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.30-win-x64-portable.zip",
+      "bytes": 37985262,
+      "sha256": "ca769ec6ff2bdb057ab4b42128e47c696a144a47f0bd33e3cb58b2ac8448ecfe"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 236
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 1121
+    }
+  ],
+  "verification": {
+    "download_hash_match": true,
+    "silent_install_to_custom_dir": true,
+    "installed_server_status_200": true,
+    "installed_ui_200_bytes": 144542,
+    "uninstall_removed_dir": true,
+    "uninstall_leftover_copies": 0,
+    "default_path_and_shortcuts_registry": "blocked by build sandbox; not exercised here"
+  },
+  "notes_file": ".tools/feishu-recon/release-alpha30-notes.md"
+}

@@ -1030,3 +1030,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第180轮：按用户“可以自己创建吧，没有权限就先搁置”再试自建bitable：drive首页加载变慢/不稳定（一次30s只有页面壳；此前4s），CDP新建菜单偶现但点击不创建；未获自有base。依用户意见其余高级缺口先搁置，README加搁置说明。无新功能。
 
 第181轮：Windows安装包。新增 tools/build-installer.cjs + tools/installer/Setup.cs；生成 dist：FeishuOpenClient-Setup-0.1.0-alpha.30-win-x64.exe (38,008,832B, 内嵌38MB payload.zip + console uninstaller)、portable zip 37,985,262B；README加安装说明；.gitignore加dist/。实测：workspace /dir 静默安装成功；内置 node 启动 /api/status 200（loggedIn:false），/ UI 200 144542B；uninstall.exe /uninstall /silent 自重启副本清理目录成功无残留。沙箱禁止未知exe写系统目录/Desktop/StartMenu/HKCU，所以默认路径/快捷方式/卸载注册表项在本环境无法实测（代码已 best-effort）。
+
+第182轮：发布 v0.1.0-alpha.30（Windows installer + portable bundle；target d5c8c26；published 2026-12-28T10:35:23Z）：assets Setup.exe 38008832B/sha266ffe…、portable.zip 37985262B/sha ca769e…、SHA256SUMS.txt、installer-manifest.json。下载回验 hash 一致。evidence release-alpha30-success.json；README 顶链/HANDOFF 更新。

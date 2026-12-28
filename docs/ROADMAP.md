@@ -423,3 +423,5 @@
 - 第180轮: 用户允许自建base再试→drive首页加载不稳定，未创建；其余高级缺口按用户意见搁置。
 
 - 第181轮: Windows安装包 alpha.30 (Setup.exe+便携zip)、README installer section、uninstall self-relaunch 修复。
+
+- 第182轮: 发布 v0.1.0-alpha.30（安装包）；下载hash验证；evidence release-alpha30-success.json。
