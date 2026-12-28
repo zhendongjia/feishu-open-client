@@ -25,7 +25,7 @@
     {
       "name": "FeishuOpenClient-Setup-0.1.0-alpha.30-win-x64.exe",
       "bytes": 38008832,
-      "sha256": "266ffe10809ced17b60eaab3030b5285f8207dccee8a91c0f01e0b4da4b306d7"
+      "sha256": "76bd58c28335ff8b93183df197023804c807a0bba25815667fb6ce2161abf520"
     },
     {
       "name": "FeishuOpenClient-0.1.0-alpha.30-win-x64-portable.zip",
@@ -48,7 +48,9 @@
     "installed_ui_200_bytes": 144542,
     "uninstall_removed_dir": true,
     "uninstall_leftover_copies": 0,
-    "default_path_and_shortcuts_registry": "blocked by build sandbox; not exercised here"
+    "default_path_and_shortcuts_registry": "blocked by build sandbox; not exercised here",
+    "access_denied_fallback_tested": true
   },
-  "notes_file": ".tools/feishu-recon/release-alpha30-notes.md"
+  "notes_file": ".tools/feishu-recon/release-alpha30-notes.md",
+  "revision": "2 (access-denied fallback; same tag assets replaced)"
 }

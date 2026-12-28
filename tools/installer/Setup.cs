@@ -25,6 +25,7 @@ internal static class SetupProgram
 
         string dir = GetArg(args, "/dir=");
         if (dir == null) dir = GetArg(args, "--dir=");
+        bool explicitDir = dir != null;
         if (dir == null)
         {
             // An uninstall.exe lives inside the install directory; use that location when
@@ -50,6 +51,25 @@ internal static class SetupProgram
         }
         catch (Exception ex)
         {
+            if (!uninstall && !explicitDir && ex is UnauthorizedAccessException)
+            {
+                // DSH/agent sandboxes and some locked-down machines deny child exes writing to
+                // LOCALAPPDATA. Fall back to a folder next to Setup.exe when no /dir was given.
+                try
+                {
+                    string setupDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                    string fallback = Path.GetFullPath(Path.Combine(setupDir ?? ".", AppId));
+                    if (!string.Equals(fallback, dir, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Install(fallback, silent, noShortcuts, noLaunch || silent);
+                        return 0;
+                    }
+                }
+                catch (Exception ex2)
+                {
+                    ex = ex2;
+                }
+            }
             if (!silent)
             {
                 MessageBox.Show("Feishu Open Client setup failed:\n\n" + ex.Message, AppName,
