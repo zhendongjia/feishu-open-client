@@ -415,3 +415,5 @@
 - 第176轮: Mindnote探测→唯一样本标题111很可能为空；DATA/iframe/network无内容；evidence mindnote-empty-probe.json。
 
 - 第177轮: docx body edit通过UI insertText+undo验证；user_change协议找到但走WS没捕获payload；API编辑仍pending。
+
+- 第178轮: docx编辑官方OpenAPI对照（PATCH blocks；需token）；无新实现。

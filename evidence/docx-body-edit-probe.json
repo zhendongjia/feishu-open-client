@@ -12,5 +12,6 @@
   ],
   "network": "After insertion, 9s network capture did not show /docx/blocks/user_change/ or another HTTP change submit; only rce/member_list, commentid/all, room/update_cursor, room/watch, msg_box etc. Edits likely travel over RCE WebSocket (WS frames) -> no reusable HTTP payload learned.",
   "status": "UI body editing verified manually (insert+undo), but API-level doc block editing remains not implemented (no captured request body). No content left changed.",
-  "next": "capture RCE WS frames / docx collab ops (or locate a simpler block mutation API) to make an API/CLI block edit; otherwise leave as pending."
+  "next": "capture RCE WS frames / docx collab ops (or locate a simpler block mutation API) to make an API/CLI block edit; otherwise leave as pending.",
+  "public_api_note": "Official Feishu OpenAPI equivalent: PATCH https://open.feishu.cn/open-apis/docx/v1/documents/:document_id/blocks/:block_id (update block text elements); requires app/user_access_token, not available for our cookie-based local client."
 }
