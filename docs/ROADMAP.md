@@ -411,3 +411,5 @@
 - 第174轮: bitable写入探测(无自有base; copy/clone试错; CDP新建菜单)；evidence bitable-write-probe-2.json。
 
 - 第175轮: bitable创建轮询新tab仍无；未获自有base。
+
+- 第176轮: Mindnote探测→唯一样本标题111很可能为空；DATA/iframe/network无内容；evidence mindnote-empty-probe.json。

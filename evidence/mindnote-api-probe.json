@@ -12,5 +12,7 @@
   "not_known": "correct query params (maybe block_id/initial block token, like sheet); no data obtained",
   "state_changes": "none (read-only probes)",
   "next": "inspect pandora_ws / rce COLLABROOM websocket protocol if mindnote read is needed",
-  "cdp": "opened https://roborock.feishu.cn/wiki/VPsZwnqKDikcYHkkNWTcXHIYn0c (title 111). Page body 186 shows title/breadcrumb only; no mindnote/client_vars or content HTTP request captured. All /space/api requests: wiki tree/get_info/get_node, wiki favorite, space/get_info, translation, msg_box/get_version, pandora_ws/ws_ticket, rce/messages (COLLABROOM UNWATCH), room/watch, rce/heartbeat, commentid/all(obj_type=11), survey, thumbnails. Suggests mindnote content loads through collaborative room/WebSocket rather than straightforward client_vars HTTP."
+  "cdp": "opened https://roborock.feishu.cn/wiki/VPsZwnqKDikcYHkkNWTcXHIYn0c (title 111). Page body 186 shows title/breadcrumb only; no mindnote/client_vars or content HTTP request captured. All /space/api requests: wiki tree/get_info/get_node, wiki favorite, space/get_info, translation, msg_box/get_version, pandora_ws/ws_ticket, rce/messages (COLLABROOM UNWATCH), room/watch, rce/heartbeat, commentid/all(obj_type=11), survey, thumbnails. Suggests mindnote content loads through collaborative room/WebSocket rather than straightforward client_vars HTTP.",
+  "empty_sample_probe": "mindnote-empty-probe.json",
+  "resolved_by": "mindnote-empty-probe.json (likely empty sample; content read unvalidated)"
 }

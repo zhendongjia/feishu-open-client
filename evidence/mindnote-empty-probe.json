@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-28",
+  "probe": "Mindnote read attempt on the only mindnote in docs_tree (wiki VPsZwnqKDikcYHkkNWTcXHIYn0c / obj BPjKbGeGTmRqccn1kP7c0drPnne, title '111', obj_type 11)",
+  "findings": [
+    "CDP loaded wiki page: body.innerText length 85 only (page chrome/title/breadcrumb); html 1.24MB; iframe src empty and contentDocument body text 0",
+    "window.DATA only {meta:{...title:'111',token:'BPj...',isPermitted:true}} (237B)",
+    "window.SERVER_DATA 5168B is settings/meta, no content fields; SERVER_RUNTIME_DATA 316B support info",
+    "No client_vars/mindnote content HTTP request observed across ~20s network capture; rce/member_list, rce/heartbeat, room/watch, rce/messages COLLABROOM/UNWATCH and 3 file/get_thumbnail_url?obj_type=11 happen",
+    "page resources include wiki_mindnote_injector.e26ec494c0.js, mindnote_index.79db8b1c73.js, ccm_mindnote_entry_config; neither has client_vars strings; more dynamically loaded chunks exist",
+    "/space/api/meta/?token=...&type=11: version 2, create_time 1681470052, edit_time 1681470060 (8s later, 2023), owner 孙夏, no word_count/size fields in meta",
+    "Conclusion: this wiki mindnote is very likely empty (only title) and cannot validate a content-read implementation; there is no other mindnote in docs_tree"
+  ],
+  "status": "Mindnote content read still unknown/unvalidated (no non-empty sample found; possible collab/xhr path not yet found)",
+  "next": "find/create a non-empty mindnote; inspect dynamically loaded chunk(s) and rce/room response bodies"
+}
