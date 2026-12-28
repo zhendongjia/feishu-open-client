@@ -13,5 +13,7 @@
   "api": "GET /api/sheet_snapshot?token=&sheet_id= → POST V3; returns token,sheet_id,revision,schema_version,status,authorized,permissions,block_count,blocks[{id,gzip_base64_length}],block_meta,gzip_top_snapshot,gzip_resource,gzip_dependency,snapshot_blocks_base64; note cell grid not decoded.",
   "cli": "sheet-snapshot <token> [--sheet-id ID] → sheetId=6b2a44 rev=1 schema=9 blocks=1 perms=9",
   "limits": "Cell-level grid read not implemented (block payload is gzip protobuf; no proto schema decoded). Snapshot metadata + raw gzip bases only. No sheet write.",
-  "state_changes": "none (read-only)"
+  "state_changes": "none (read-only)",
+  "block_wire_tree": "gunzip block (4285B) parsed as protobuf wire: 1.2.12.1 sheetId string; 1.2.12.2 repeated text entries (Chinese cell strings, e.g. header/labels, 1381B); 1.2.12.3 image items with token/url (8 cover URLs); 1.2.12.4 style/color data; 1.2.12.6 binary cell structure (388B, many len2/len6 items); 1.2.12.1.5 sheetid; 1.2.1=12; top 1.1=3",
+  "block_wire_tree_note": "Field meanings inferred from printable strings; not a validated schema. Cell grid decoder still pending."
 }

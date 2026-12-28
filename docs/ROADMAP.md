@@ -399,3 +399,5 @@
 - 第168轮: Sheets V3 client_vars POST成功 + /api/sheet_snapshot + CLI；cell grid仍需 protebuf解码；evidence sheet-snapshot-v3-success.json。
 
 - 第169轮: 发布 v0.1.0-alpha.28（Sheets V3 snapshot metadata/CLI）；evidence release-alpha28-success.json。
+
+- 第170轮: sheet block wire-tree探索 (texts/images/styles/cell 区域)；cell grid 仍待解；evidence更新。
