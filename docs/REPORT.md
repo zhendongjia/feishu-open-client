@@ -1008,3 +1008,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第169轮：发布 v0.1.0-alpha.28（target ce249ca, pre-release, published 2026-12-28T03:02:29Z），含 Sheets V3 client_vars snapshot metadata + /api/sheet_snapshot + CLI；evidence release-alpha28-success.json；CI 52213783407 success。
 
 第170轮：Sheets block wire-tree 探索（未落地cell解码）。解压block 4285B解析protobuf wire：1.2.12.1=sheetId "6b2a44"；1.2.12.2 repeated text entries（含中文header/字段/值，1381B）；1.2.12.3 image items (8个cover URL)；1.2.12.4 styles/colors；1.2.12.6 binary cell structure 388B；1.2.12.1.5；1.2.1=12。尚未找到 sheet block schema，grid解码仍需后续。evidence sheet-snapshot-v3-success 加block_wire_tree。无代码变动。
+
+第171轮：sheet block 子结构更细：1.2.12.2 field1=32B(4 doubles 800,750,700,650 像宽度), field2=20 text strings, field3=28B; 1.2.12.6 field1=96B byte table, field2=41 entries {1:type2/3/7,2:index0..19,6:small0..9}=>20 cols. Row映射仍未证实；未改代码/未解码cell grid。evidence更新。

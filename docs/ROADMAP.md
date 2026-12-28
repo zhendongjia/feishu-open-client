@@ -401,3 +401,5 @@
 - 第169轮: 发布 v0.1.0-alpha.28（Sheets V3 snapshot metadata/CLI）；evidence release-alpha28-success.json。
 
 - 第170轮: sheet block wire-tree探索 (texts/images/styles/cell 区域)；cell grid 仍待解；evidence更新。
+
+- 第171轮: sheet block子结构(20 text strings /20列 /4宽度) 探测；仍无row mapping。
