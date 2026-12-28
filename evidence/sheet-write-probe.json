@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-28",
+  "feature": "Sheet write probe (user_changes)",
+  "sheet": "PZxdsbWhLhEqdCtkGaFcopavn0b (wiki HcCR…, sheetId 6b2a44, 12x8 from sheet_grid)",
+  "protocol_found": "sheet_io.js requestUserChanges: POST {POST_USER_CHANGES}?token=<token>&member_id=<memberId>, JSON body {base_rev, block_infos, ext_resources, command_type, content, mode:0, msg_timestamp, msg_id, [property]}; POST_USER_CHANGES likely /space/api/v2/sheet/user_changes (eU8=/api/v2/sheet; td=e8/user_changes). Response ACCEPT_COMMIT/REJECT_COMMIT with new_rev/block_tokens or edit_time.",
+  "cdp": [
+    "CDP /sheets/PZx… loads successfully in ~4s now (redirect to wiki HcCR…) and shows 12x8 data; grid is SVG <text> (not DOM cells, no input).",
+    "Tried single-click empty I5 (x1600,y600), double-click same, and after widening viewport to 1900x1200 clicking measured rect of '800' (x868,y497): activeElement stayed BODY, no input/textarea/contenteditable created, no text changed, no user_changes HTTP",
+    "Input.insertText('OpenClientSheetProbe') after clicks did not alter any cell (has=false); Ctrl+Z left 800 intact",
+    "Earlier default headless viewport (800px) made x1600 out of viewport; widening changed layout to 800 at x868 — still click did not select"
+  ],
+  "status": "Sheet write not implemented. Need a way to select/edit cell via CDP (maybe keyboard/accessibility path) or construct user_changes body/content from code. No data changed; 800 intact.",
+  "next": "probe keyboard selection (click then arrow/F2; check screenshot), or build Command/serialize content from descriptor + client_vars base_rev"
+}

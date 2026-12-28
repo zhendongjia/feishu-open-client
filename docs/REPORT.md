@@ -1024,3 +1024,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第177轮：云文档block正文编辑探测。目标知识问答(wiki FChE…, obj UEvxd…)。CDP打开docx→点编辑→空paragraph focus+Range+document.execCommand insertText 临时文字成功→等3s→execCommand undo成功；/api/doc_content读回无probe、text=""、title知识问答。文档协议找到 /api/docx/blocks/user_change/ body{member_id,uuid,page_id,change_map{blockId:{id,version,payload{ops}}}}（docx-bundle）；但插入后9s网络未见HTTP user_change（可能RCE WS），未拿到可复用payload，API级block编辑仍pending。evidence docx-body-edit-probe.json。
 
 第178轮：docx编辑补充：web检索确认官方OpenAPI有PATCH /open-apis/docx/v1/documents/:doc/blocks/:block_id，但需app/user_access_token；本地cookie侧user_change/RCE未捕获payload。无新实现。
+
+第179轮：Sheet写入探测。找到sheet_io requestUserChanges: POST /space/api/v2/sheet/user_changes?token&member_id, JSON{base_rev,block_infos,ext_resources,command_type,content,mode:0,msg_timestamp,msg_id}。CDP sheet页这次4s加载成功(12×8 SVG text,无input)；单点I5/双击/视口1900后按800实时rect点(868,497)均activeElement=BODY无编辑、insertText不变、无user_changes；Ctrl+Z后800仍在。未改数据，写入仍pending。evidence sheet-write-probe.json。
