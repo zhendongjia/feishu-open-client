@@ -1014,3 +1014,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第172轮：Sheets cell grid 真正解码。从 index_merged.js 找到 Commands 的嵌入式 JSONDescriptor（145KB/495 types），存 prototype/sheet-commands.desc.json；prototype/sheet-grid.cjs decodeSheetSnapshot：blocks gzip→Commands decode→SetRangeValues（range exclusive；cellIds rows*cols；CellValueType 2 Number,3 String,6 RichString(textId→strings),7 EmbedImage）→12x8 grid 40 nonempty 8 images,value_types{0:56,2:8,3:23,6:1,7:8}。新 GET /api/sheet_grid + CLI sheet-grid TSV。例 r4=长绒毛/800/fail；r0=B3机器信息+RichString 产品信息。evidence sheet-grid-decode-success.json；README gap solved；tests/commit。
 
 第173轮：发布 v0.1.0-alpha.29（target 9e7c3f0, pre-release, published 2026-12-28T04:03:31Z），含 Sheets cell grid 解码；evidence release-alpha29-success.json；CI 52221197355 success。
+
+第174轮：继续 bitable 写入缺口：需自有权属 base。copy_by_obj_token 各种前缀404；/space/api/explorer/clone/ 存在但8种payload均400；CDP drive首页真实鼠标点新建弹菜单（多维表格 rect y163.5）再点多维表格未跳转，bitable_list仍15无新表；本轮未取得自有base，未写共享表。清理73个残留Chrome（占9230-9236导致Page.enable超时）。evidence bitable-write-probe-2.json。
