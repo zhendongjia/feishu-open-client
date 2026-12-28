@@ -1020,3 +1020,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第175轮：bitable创建再试：点击多维表格后15s轮询 /json/list无新page target、URL无/base/、页面仍drive/home；重复运行菜单未再弹出（候选rect y16）. 仍未获自有base，未写共享表。清理Chrome/session。evidence更新。
 
 第176轮：Mindnote 内容读取再探。CDP加载唯一mindnote wiki VPsZ…(obj BPjK…,标题111)：body.innerText 85仅页面壳，html1.24MB，iframe空；DATA仅meta237B，SERVER_DATA5168B设置/SERVER_RUNTIME_DATA316B；20s网络无client_vars，只有rce/member_list、room/watch、3×file/get_thumbnail_url；/space/api/meta显示version2 create_time1681470052 edit_time1681470060(2023) 无字数→很可能空示例。mindnote_index/injector chunk无client_vars串；缺有内容样本。evidence mindnote-empty-probe.json。
+
+第177轮：云文档block正文编辑探测。目标知识问答(wiki FChE…, obj UEvxd…)。CDP打开docx→点编辑→空paragraph focus+Range+document.execCommand insertText 临时文字成功→等3s→execCommand undo成功；/api/doc_content读回无probe、text=""、title知识问答。文档协议找到 /api/docx/blocks/user_change/ body{member_id,uuid,page_id,change_map{blockId:{id,version,payload{ops}}}}（docx-bundle）；但插入后9s网络未见HTTP user_change（可能RCE WS），未拿到可复用payload，API级block编辑仍pending。evidence docx-body-edit-probe.json。

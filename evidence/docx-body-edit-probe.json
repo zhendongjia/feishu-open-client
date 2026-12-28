@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-28",
+  "feature": "cloud DOCX block/body editing probe (advanced gap)",
+  "target": "知识问答 wiki FChEwWS5ki1XDEkJl7Sc3uDfnXc / obj UEvxdYE12oT6UNxXXI0c27uNnhh (obj_type 22, my_library)",
+  "protocol_found": "docx-bundle.js: sendUserChange posts USER_CHANGE = /api/docx/blocks/user_change/ with data {member_id, uuid, page_id, change_map:{blockId:{id,version,payload:{ops}}}} (block ops sync).",
+  "ui_probe": [
+    "CDP opened /docx/UEvxd… (redirect to wiki/FChE…). page DOM: .page-block contenteditable=true, 2 .zone-container.text-editor (title block 知识问答 and one empty paragraph), 编辑 button",
+    "clicked 编辑 button",
+    "focus + Range(collapse at end) on empty .zone-container and document.execCommand('insertText', false, 'OpenClient edit probe (temporary)') -> body.innerText included the probe text (success); activeElement was docx-selection-hidden-textarea",
+    "waited 3s, then document.execCommand('undo') -> probe text disappeared from body.innerText",
+    "readback GET /api/doc_content?token=UEvxd… -> ok, title 知识问答, text length 0, contains probe=false (clean); no content persisted"
+  ],
+  "network": "After insertion, 9s network capture did not show /docx/blocks/user_change/ or another HTTP change submit; only rce/member_list, commentid/all, room/update_cursor, room/watch, msg_box etc. Edits likely travel over RCE WebSocket (WS frames) -> no reusable HTTP payload learned.",
+  "status": "UI body editing verified manually (insert+undo), but API-level doc block editing remains not implemented (no captured request body). No content left changed.",
+  "next": "capture RCE WS frames / docx collab ops (or locate a simpler block mutation API) to make an API/CLI block edit; otherwise leave as pending."
+}
