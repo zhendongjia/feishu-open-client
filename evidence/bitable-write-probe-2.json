@@ -8,7 +8,8 @@
     "GET /api/explorer/copy_by_obj_token/ (no /space) → marketing HTML; /space/api/explorer/recent/list/ is the working explorer base, so copy path prefix/schema unresolved",
     "CDP drive home: real Input mouse click on 新建 opens menu with 多维表格/文档/表格/幻灯片/问卷/思维笔记/更多类型/文件夹..., menu appears (rect y163.5); real click 多维表格 closes menu but page stays drive/home after 8s",
     "After click, /api/bitable_list still n=15 with no new 无标题多维表格; new-tab targets were not enumerated before Chrome shutdown",
-    "Killed 73 leftover task Chrome processes before retry (they occupied ports 9230-9236 and caused Page.enable timeout)"
+    "Killed 73 leftover task Chrome processes before retry (they occupied ports 9230-9236 and caused Page.enable timeout)",
+    "Round139: click 多维表格 (rect y163.5) then polled /json/list 15s → no new page target and no /base/ URL; body remained drive/home; no base created found. A repeat run could not reopen the menu (candidate rect at y16 top nav) — UI state unstable in headless."
   ],
   "status": "blocked/no-owned-base; bitable record write still unverified. No shared base mutated. No new base confirmed.",
   "next": "enumerate new tab target after clicking 多维表格 (or capture explorer/create request payload) to get owned base; then test add-record via DOM and cleanup"

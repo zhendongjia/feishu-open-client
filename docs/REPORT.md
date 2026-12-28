@@ -1016,3 +1016,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第173轮：发布 v0.1.0-alpha.29（target 9e7c3f0, pre-release, published 2026-12-28T04:03:31Z），含 Sheets cell grid 解码；evidence release-alpha29-success.json；CI 52221197355 success。
 
 第174轮：继续 bitable 写入缺口：需自有权属 base。copy_by_obj_token 各种前缀404；/space/api/explorer/clone/ 存在但8种payload均400；CDP drive首页真实鼠标点新建弹菜单（多维表格 rect y163.5）再点多维表格未跳转，bitable_list仍15无新表；本轮未取得自有base，未写共享表。清理73个残留Chrome（占9230-9236导致Page.enable超时）。evidence bitable-write-probe-2.json。
+
+第175轮：bitable创建再试：点击多维表格后15s轮询 /json/list无新page target、URL无/base/、页面仍drive/home；重复运行菜单未再弹出（候选rect y16）. 仍未获自有base，未写共享表。清理Chrome/session。evidence更新。

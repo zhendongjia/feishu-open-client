@@ -409,3 +409,5 @@
 - 第173轮: 发布 v0.1.0-alpha.29（Sheets grid decode）；evidence release-alpha29-success.json。
 
 - 第174轮: bitable写入探测(无自有base; copy/clone试错; CDP新建菜单)；evidence bitable-write-probe-2.json。
+
+- 第175轮: bitable创建轮询新tab仍无；未获自有base。
