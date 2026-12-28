@@ -393,3 +393,5 @@
 - 第165轮: 发布 v0.1.0-alpha.27（STICKER图片/UI预览；smoke容错69）；evidence release-alpha27-success.json。
 
 - 第166轮: UI smoke 70（sticker image endpoint check）；70/70 PASS。
+
+- 第167轮: Final-build Trial Day2 (2026-12-28 alpha.27)；14/25 readonly、UI70、SSE308/309；evidence trial-final-build-day2-alpha27.json。

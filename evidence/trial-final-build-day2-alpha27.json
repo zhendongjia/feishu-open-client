@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-28",
+  "trial": "final-build trial — v0.1.0-alpha.27",
+  "day": 2,
+  "build": "v0.1.0-alpha.27",
+  "code_commit": "cbdd756c5a27c0f936b1cb56c224a0752fff04d6",
+  "main_before": "27946aaa324679eaaf179e9d0550c62e9a780edf",
+  "results": {
+    "readonly_smoke_test": "14/14 passed (allowSend unset/read-only session)",
+    "readonly_smoke_alpha5": "25/25 passed",
+    "ui_smoke": "70/70 passed after fix: choose longest INBOX row instead of first (day roll made first mail 学习提醒通知 short, full-html >1000 check timed out)",
+    "sse_push": "passed pos 308; recall cleanup 200 → DELETED",
+    "sse_reconnect": "passed pos 309; recall cleanup 200 → DELETED; last3 307:DELETED,308:DELETED,309:DELETED; chats160 muted3",
+    "offline_tests": 14,
+    "secret_scan": "PASS 215 files, 0 findings",
+    "trash": 0,
+    "inbox_self_test_hits": 0
+  },
+  "notes": "Second consecutive final-build day (Day1 was 2026-12-27; Day2 2026-12-28). One UI smoke flake from changed INBOX order: first email is short 学习提醒通知 with full text <1000; fixed by clicking longest mail row for full HTML check. No blocker/major unresolved issue found. Day3 (2026-12-29) and explicit user confirmation still pending; plugins not started.",
+  "next": "continue final-build trial Day3 on next calendar day; then ask user confirmation"
+}

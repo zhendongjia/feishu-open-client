@@ -270,7 +270,7 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('mail restore via UI -> INBOX', true);
   await evalVal("(()=>{const sel=document.querySelector('#mailfolder'); sel.value='label:INBOX'; loadMailList(true); return true;})()");
   await waitFor("document.querySelectorAll('#maillist > div[title]').length > 0", 20000);
-  await click('#maillist > div');
+  await evalVal("(()=>{const rows=[...document.querySelectorAll('#maillist > div[title]')];if(!rows.length)throw new Error('no mail rows');const b=rows.reduce((x,y)=>((y.textContent||'').length>(x.textContent||'').length?y:x),rows[0]);b.click();return true;})()");
   await waitFor("document.querySelector('#maildetaildlg').open && document.querySelector('#maildbody').textContent.length > 0 && !document.querySelector('#maildbody').textContent.includes('加载正文中')", 30000);
   const mailBodyState = await evalVal("document.querySelector('#maildbody').textContent");
   ok('mail detail body loaded', mailBodyState.length > 0 && !mailBodyState.startsWith('正文加载失败'), mailBodyState.startsWith('正文加载失败') ? String(mailBodyState).slice(0, 80) : '');

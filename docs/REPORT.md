@@ -1000,3 +1000,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第165轮：发布 v0.1.0-alpha.27（target cbdd756, pre-release, published 2026-12-27T13:04:54Z），含 STICKER 图片下载+UI预览+smoke容错；evidence release-alpha27-success.json；CI 52112751949 success。
 
 第166轮：UI smoke 加 sticker image endpoint check（fetch样本 /api/image→200 image/png 147234），→70项。首跑flaky失败无详情；重跑70/70 PASS。清理TRASH0/INBOX0。docs67?→70, evidence更新。
+
+第167轮：Final-build Trial Day2（2026-12-28，alpha.27 target cbdd756/main 27946aa）。readonly smoke14/14、alpha5 25/25；UI smoke首跑因day roll后INBOX首封变为短「学习提醒通知」(&lt;1000)失败→改选最长INBOX邮件，重跑70/70；SSE pos308/reconnect pos309 auto-recall200→DELETED；last3 307-309 DELETED,chats160 muted3；evidence trial-final-build-day2-alpha27.json；TRIAL Day2 已记、HANDOFF更新；无blocker。
