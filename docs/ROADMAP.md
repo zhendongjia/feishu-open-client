@@ -395,3 +395,5 @@
 - 第166轮: UI smoke 70（sticker image endpoint check）；70/70 PASS。
 
 - 第167轮: Final-build Trial Day2 (2026-12-28 alpha.27)；14/25 readonly、UI70、SSE308/309；evidence trial-final-build-day2-alpha27.json。
+
+- 第168轮: Sheets V3 client_vars POST成功 + /api/sheet_snapshot + CLI；cell grid仍需 protebuf解码；evidence sheet-snapshot-v3-success.json。

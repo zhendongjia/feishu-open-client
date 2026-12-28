@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-28",
+  "feature": "Sheets V3 client_vars snapshot metadata via POST /space/api/v3/sheet/client_vars",
+  "discovery": "sheet_app_spa.js getFetchSheetClientVarsV3: URL GET_SHEET_CLIENT_VARS_V3 -> `${i.FA}/sheet/client_vars` with i.FA=/api/v3; method POST JSON; headers x-command: api.sheet.rce.message; body {sheetRange:{sheetId}, openType, memberId, token, schemaVersion:9, clientVersion:'v0.0.1', containerId, containerType, wikiSpaceId}.",
+  "verified": {
+    "sheet_token": "PZxdsbWhLhEqdCtkGaFcopavn0b (Vivian-HF1.0...副本)",
+    "successful_body": "{sheetRange:{sheetId:'6b2a44'}, token, schemaVersion:9, clientVersion:'v0.0.1', memberId:'55886005028432'|'0'|userId, openType:1} → 200 code0, 3875 bytes",
+    "sheetRange_optional": "omitting sheetRange (or sheetRange:{} / sheetId:'' / sheetId:'0') also 200 and returns default sheetId 6b2a44",
+    "response": "data keys: authorized, permStatusCode, status, showTemplate, snapshot, sheetId, token, changesets, schemaVersion, permissions, isHistorySnapshot, linkISV, revision, serverTimestamp, isDoubaoAIEdited. sample: sheetId 6b2a44, revision1, schemaVersion9, permissions 9",
+    "snapshot": "gzipTopSnapshot 220b, gzipResource 264b, gzipBlockMeta 300b -> JSON {6b2a44:{cellBlockMetas:[{revision:0,range:{rowStart:0,rowEnd:204,colStart:0,colEnd:21},blockId:'block_7397362294990389249_1460062695_1',size:4285,gzipSize:1885}],formulaBlockMeta:{...}}}, gzipDependency 92b, blocks{block_...:'H4s...2516 chars'}",
+    "block_decoded": "gunzip block -> 4285 bytes protobuf; UTF-8 strings include sheet title/data text; cell grid decoding not implemented yet"
+  },
+  "api": "GET /api/sheet_snapshot?token=&sheet_id= → POST V3; returns token,sheet_id,revision,schema_version,status,authorized,permissions,block_count,blocks[{id,gzip_base64_length}],block_meta,gzip_top_snapshot,gzip_resource,gzip_dependency,snapshot_blocks_base64; note cell grid not decoded.",
+  "cli": "sheet-snapshot <token> [--sheet-id ID] → sheetId=6b2a44 rev=1 schema=9 blocks=1 perms=9",
+  "limits": "Cell-level grid read not implemented (block payload is gzip protobuf; no proto schema decoded). Snapshot metadata + raw gzip bases only. No sheet write.",
+  "state_changes": "none (read-only)"
+}

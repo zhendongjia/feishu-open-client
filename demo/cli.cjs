@@ -64,6 +64,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   doc-content <token> [--max-pages N]
   doc-rename <token> <new title...>
   doc-comments <token>
+  sheet-snapshot <token> [--sheet-id ID]
   docs-tree
   drive-root
   mail-overview
@@ -326,6 +327,15 @@ session's auth.allowSend=true. image/file write only when an output path is give
       console.log(`${c.comment_id} finished=${c.finish} type=${c.comment_type} msgs=${(c.messages || []).length}`);
       for (const m of c.messages || []) console.log(`  ${m.user_name || m.user_id}: ${String(m.content || '').replace(/\s+/g, ' ').slice(0, 500)}`);
     }
+    return;
+  }
+
+  if (cmd === 'sheet-snapshot') {
+    const token = rest[0] || ''; if (!token) throw new Error('token required');
+    const si = takeFlag('--sheet-id', '');
+    const j = await api('GET', '/api/sheet_snapshot?token=' + encodeURIComponent(token) + (si ? '&sheet_id=' + encodeURIComponent(si) : ''));
+    if (JSON_MODE) return out(j);
+    console.log(`sheet-snapshot: sheetId=${j.sheet_id} rev=${j.revision} schema=${j.schema_version} blocks=${j.block_count} perms=${(j.permissions || []).length}`);
     return;
   }
 
