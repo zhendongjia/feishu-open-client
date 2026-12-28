@@ -1,5 +1,6 @@
 # dependencies
 node_modules/
+dist/
 
 # credentials and ephemeral login state (never commit)
 .local/

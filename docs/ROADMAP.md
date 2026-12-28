@@ -421,3 +421,5 @@
 - 第179轮: Sheet写入探测(user_changes body结构找到；CDP点击未进编辑)；evidence sheet-write-probe.json。
 
 - 第180轮: 用户允许自建base再试→drive首页加载不稳定，未创建；其余高级缺口按用户意见搁置。
+
+- 第181轮: Windows安装包 alpha.30 (Setup.exe+便携zip)、README installer section、uninstall self-relaunch 修复。

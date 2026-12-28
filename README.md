@@ -5,7 +5,23 @@ black-box protocol research. **Unofficial / pre-alpha** — for personal experim
 study only.
 
 > GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
-> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.29>
+> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.30>
+
+## Windows installer (preview)
+
+Self-contained Windows x64 builds are attached to the
+[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.30):
+
+- `FeishuOpenClient-Setup-0.1.0-alpha.30-win-x64.exe` — per-user setup
+  (`%LOCALAPPDATA%\Programs\FeishuOpenClient`), desktop/Start Menu shortcuts and an
+  Apps & Features uninstall entry. Node 24 is bundled; no Node.js install needed.
+- `FeishuOpenClient-0.1.0-alpha.30-win-x64-portable.zip` — unzip anywhere and run
+  `Feishu Open Client.cmd` (also includes the bundled `node.exe`).
+- `SHA256SUMS.txt` — checksums for both files.
+
+The installer is an unsigned preview (Windows SmartScreen may warn). It needs Chrome, Edge,
+Chromium or Brave for the native app window and falls back to the default browser.
+Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.30`.
 
 ## Current status
 
@@ -295,8 +311,9 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   types with official images (all 182 CDN URLs HTTP 200); chips show official images too.
 - Emacs client has no media rendering.
 - Desktop shell: `npm run desktop` / `desktop.cmd` opens a dedicated Chrome/Edge app window and
-  stops the local server when the window closes. A formal installer and a longer multi-day trial
-  are next.
+  stops the local server when the window closes. Self-contained Windows installer + portable zip
+  are now attached to the pre-release (see "Windows installer (preview)" above); a longer
+  multi-day trial is still pending.
 
 ### After alpha.20 (remaining advanced gaps)
 

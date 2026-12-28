@@ -1028,3 +1028,5 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第179轮：Sheet写入探测。找到sheet_io requestUserChanges: POST /space/api/v2/sheet/user_changes?token&member_id, JSON{base_rev,block_infos,ext_resources,command_type,content,mode:0,msg_timestamp,msg_id}。CDP sheet页这次4s加载成功(12×8 SVG text,无input)；单点I5/双击/视口1900后按800实时rect点(868,497)均activeElement=BODY无编辑、insertText不变、无user_changes；Ctrl+Z后800仍在。未改数据，写入仍pending。evidence sheet-write-probe.json。
 
 第180轮：按用户“可以自己创建吧，没有权限就先搁置”再试自建bitable：drive首页加载变慢/不稳定（一次30s只有页面壳；此前4s），CDP新建菜单偶现但点击不创建；未获自有base。依用户意见其余高级缺口先搁置，README加搁置说明。无新功能。
+
+第181轮：Windows安装包。新增 tools/build-installer.cjs + tools/installer/Setup.cs；生成 dist：FeishuOpenClient-Setup-0.1.0-alpha.30-win-x64.exe (38,008,832B, 内嵌38MB payload.zip + console uninstaller)、portable zip 37,985,262B；README加安装说明；.gitignore加dist/。实测：workspace /dir 静默安装成功；内置 node 启动 /api/status 200（loggedIn:false），/ UI 200 144542B；uninstall.exe /uninstall /silent 自重启副本清理目录成功无残留。沙箱禁止未知exe写系统目录/Desktop/StartMenu/HKCU，所以默认路径/快捷方式/卸载注册表项在本环境无法实测（代码已 best-effort）。
