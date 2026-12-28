@@ -14,6 +14,6 @@
   "next": "find valid block_token (initial client vars) or infer exact params for client_vars/first_block; CDP capture from a fully loading sheet page (maybe recent history sheet tokens instead of this old copy) could expose it.",
   "state_changes": "none — all probes read-only",
   "cleanup": "chrome-sheet-profile removed; session cleaned",
-  "resolved_by": "sheet-snapshot-v3-success.json",
-  "resolution": "V3 client_vars is POST /space/api/v3/sheet/client_vars with JSON body x-command api.sheet.rce.message; 200 metadata + gzip snapshot; cell grid decode still pending."
+  "resolved_by": "sheet-snapshot-v3-success.json, sheet-grid-decode-success.json",
+  "resolution": "V3 POST + sheet-commands descriptor decodes grid via /api/sheet_grid; Sheets read solved."
 }

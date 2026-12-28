@@ -13,6 +13,7 @@ const { decode, serverRoot } = require('../prototype/codec.cjs');
 const { downloadImageMessage, downloadStickerMessage, downloadFileMessage } = require('../prototype/media.cjs');
 const { FrontierClient } = require('../prototype/frontier.cjs');
 const { uploadImage, uploadFile } = require('../prototype/upload.cjs');
+const { decodeSheetSnapshot } = require('../prototype/sheet-grid.cjs');
 const QRLOGIN = require('./qrlogin-core.cjs');
 
 const PORT = Number(process.env.PORT || 3377);
@@ -739,6 +740,22 @@ const server = http.createServer(async (req, res) => {
       const blocks = Object.keys(sn.blocks || {}).map(id => ({ id, gzip_base64_length: String(sn.blocks[id] || '').length }));
       return json(res, 200, { ok: true, token, requested_sheet_id: sheetIdReq || null, sheet_id: d.sheetId || '', revision: d.revision || 0, schema_version: d.schemaVersion || 0, status: d.status || 0, authorized: d.authorized || 0, perm_status_code: d.permStatusCode || 0, permissions: d.permissions || [], is_history_snapshot: !!d.isHistorySnapshot, block_count: blocks.length, blocks, block_meta: blockMeta, gzip_top_snapshot: sn.gzipTopSnapshot || '', gzip_resource: sn.gzipResource || '', gzip_dependency: sn.gzipDependency || '', snapshot_blocks_base64: sn.blocks || {}, note: 'Sheets V3 client_vars snapshot metadata; block payloads are gzip protobuf (cell grid decoding not implemented yet).' });
     }
+    if (u.pathname === '/api/sheet_grid') {
+      if (!client) return json(res, 401, { error: 'no session' });
+      const token = String(u.searchParams.get('token') || '').trim();
+      if (!token) return json(res, 400, { error: 'token required' });
+      const sheetIdReq = String(u.searchParams.get('sheet_id') || '').trim();
+      const body = { token, schemaVersion: 9, clientVersion: 'v0.0.1', memberId: String((client.auth && client.auth.userId) || ''), openType: 1 };
+      if (sheetIdReq) body.sheetRange = { sheetId: sheetIdReq };
+      const sr = await fetch(WEB_BASE + '/space/api/v3/sheet/client_vars', { method: 'POST', headers: { cookie: client.cookie, accept: 'application/json', 'content-type': 'application/json', referer: WEB_BASE + '/', 'x-command': 'api.sheet.rce.message' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) });
+      let sj; try { sj = await sr.json(); } catch { throw new Error('sheet client_vars non-json HTTP ' + sr.status); }
+      if (sj.code !== 0) throw new Error('sheet client_vars code ' + sj.code + ': ' + (sj.msg || ''));
+      const d = sj.data || {};
+      const g = decodeSheetSnapshot(d.snapshot || {});
+      const maxRows = Math.max(1, Math.min(2000, Number(u.searchParams.get('max_rows') || g.row_count || 200)));
+      return json(res, 200, { ok: true, token, requested_sheet_id: sheetIdReq || null, sheet_id: d.sheetId || d.snapshot && d.snapshot.sheetId || '', revision: d.revision || 0, schema_version: d.schemaVersion || 0, row_count: g.row_count, col_count: g.col_count, nonempty_cells: g.nonempty_cells, block_count: g.block_count, mutation_count: g.mutation_count, value_types: g.value_types, mutation_types: g.mutation_types, images: g.images, errors: g.errors, rows: g.rows.slice(0, maxRows) });
+    }
+
 
     if (u.pathname === '/api/docs_tree') {
       if (!client) return json(res, 401, { error: 'no session' });

@@ -403,3 +403,5 @@
 - 第170轮: sheet block wire-tree探索 (texts/images/styles/cell 区域)；cell grid 仍待解；evidence更新。
 
 - 第171轮: sheet block子结构(20 text strings /20列 /4宽度) 探测；仍无row mapping。
+
+- 第172轮: Sheets grid 解码（sheet-commands.desc.json + sheet-grid.cjs；/api/sheet_grid+CLI；12×8/40 nonempty/8 images）；evidence sheet-grid-decode-success.json。

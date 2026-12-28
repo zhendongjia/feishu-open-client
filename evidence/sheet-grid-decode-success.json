@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-28",
+  "feature": "Feishu Sheets cell-grid decoding from V3 client_vars snapshot blocks",
+  "protocol": "POST /space/api/v3/sheet/client_vars (body token,schemaVersion9,clientVersion v0.0.1,memberId,openType1[,sheetRange]) → data.snapshot.blocks[blockId] gzip base64 → Commands protobuf (JSONDescriptor extracted from sheet JS index_merged.js) → CommandType_TABLE_SNAPSHOT → MutationType_SetRangeValues.",
+  "decoder": "prototype/sheet-commands.desc.json (165151B, 495 nested types) + prototype/sheet-grid.cjs decodeSheetSnapshot(snapshot). For each SetRangeValues: range startRow/startCol/endRow/endCol (end exclusive); cells.cellIds length = rows*cols row-major; cellId -> cells[cellId] {valueType enum,valueId,styleId}. CellValueType: 2 Number→valueRefDelta.numbers, 3 String→strings, 6 RichString→richStrings[id].textId→strings[textId], 7 EmbedImage→resourceRefDelta.embedImages[id] (token,url), 4/5 formula strings, 8 errors. Range/cells also contains formatDelta etc (ignored).",
+  "verified": {
+    "sheet": "PZxdsbWhLhEqdCtkGaFcopavn0b (sheetId 6b2a44)",
+    "dimensions": "12 rows × 8 cols; cellIds 96; nonempty 40; cell_refs 96",
+    "value_types": "{0:56,2:8,3:23,6:1,7:8}",
+    "sample": "row0: B3机器信息 + RichString product info; row3 headers; row4: 长绒毛/800/fail; 8 embedded image cells",
+    "images": "8 images with token/url (row/col map)"
+  },
+  "api": "GET /api/sheet_grid?token=&sheet_id=&max_rows= → {ok,sheet_id,revision,schema_version,row_count,col_count,nonempty_cells,block_count,mutation_count,value_types,mutation_types,images,errors,rows}",
+  "cli": "sheet-grid <token> [--sheet-id ID] [--max-rows N] → counts line + TSV rows",
+  "limits": "Only SetRangeValues mutations are turned into the grid; other mutations (merge/formats/validation) ignored in text grid. Images are placeholders '[图片]' in rows plus images[] token/url. RichString returns text string via textId, hyperlink runs not rendered. Sheet write not implemented.",
+  "state_changes": "none (read-only)",
+  "evidence_leak_note": "Only dimensions/counts/value types recorded; no full sheet cell text copied into this evidence file."
+}

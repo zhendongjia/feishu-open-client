@@ -65,6 +65,7 @@ function takeFlag(name, def) { const i = rest.indexOf(name); if (i < 0) return d
   doc-rename <token> <new title...>
   doc-comments <token>
   sheet-snapshot <token> [--sheet-id ID]
+  sheet-grid <token> [--sheet-id ID] [--max-rows N]
   docs-tree
   drive-root
   mail-overview
@@ -336,6 +337,17 @@ session's auth.allowSend=true. image/file write only when an output path is give
     const j = await api('GET', '/api/sheet_snapshot?token=' + encodeURIComponent(token) + (si ? '&sheet_id=' + encodeURIComponent(si) : ''));
     if (JSON_MODE) return out(j);
     console.log(`sheet-snapshot: sheetId=${j.sheet_id} rev=${j.revision} schema=${j.schema_version} blocks=${j.block_count} perms=${(j.permissions || []).length}`);
+    return;
+  }
+
+  if (cmd === 'sheet-grid') {
+    const token = rest[0] || ''; if (!token) throw new Error('token required');
+    const si = takeFlag('--sheet-id', '');
+    const mr = takeFlag('--max-rows', '50');
+    const j = await api('GET', '/api/sheet_grid?token=' + encodeURIComponent(token) + (si ? '&sheet_id=' + encodeURIComponent(si) : '') + '&max_rows=' + encodeURIComponent(mr));
+    if (JSON_MODE) return out(j);
+    console.log(`sheet-grid: sheetId=${j.sheet_id} rows=${j.row_count} cols=${j.col_count} nonempty=${j.nonempty_cells} images=${(j.images || []).length}`);
+    for (const row of j.rows || []) console.log(row.map(x => String(x).replace(/\t/g, ' ').replace(/\n/g, ' ⏎ ')).join('\t'));
     return;
   }
 

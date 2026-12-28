@@ -17,5 +17,6 @@
   "block_wire_tree": "gunzip block (4285B) parsed as protobuf wire: 1.2.12.1 sheetId string; 1.2.12.2 repeated text entries (Chinese cell strings, e.g. header/labels, 1381B); 1.2.12.3 image items with token/url (8 cover URLs); 1.2.12.4 style/color data; 1.2.12.6 binary cell structure (388B, many len2/len6 items); 1.2.12.1.5 sheetid; 1.2.1=12; top 1.1=3",
   "block_wire_tree_note": "Field meanings inferred from printable strings; not a validated schema. Cell grid decoder still pending.",
   "block_substructure": "1.2.12.2: field1=32B (4 doubles 800,750,700,650; likely widths), field2=20 text strings, field3=28B; 1.2.12.6: field1=96B byte table, field2=41 entries with fields {1:int type-ish (2/3/7), 2:index 0..19, 6:small int 0..9}, implying 20 columns. Exact row mapping/schema still unvalidated.",
-  "block_decode_status": "partial structural inference only; no grid decoder"
+  "block_decode_status": "solved: sheet-commands.desc.json descriptor + sheet-grid.cjs decode SetRangeValues into 12x8 grid",
+  "resolved_by": "sheet-grid-decode-success.json"
 }

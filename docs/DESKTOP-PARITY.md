@@ -95,3 +95,5 @@ and read receipts (`PULL_MESSAGE_READ_STATE 12`; `/api/read_state`, UI 已读回
   parity" refers to matching the official desktop app's capabilities, not its web build.
 - Each new module should get: protocol/API surface, read-only verification, integration, tests,
   and a parity-table status update.
+
+- Sheets: V3 client_vars snapshot grid decode via `/api/sheet_grid` + CLI `sheet-grid` (12×8 sample 40 nonempty, 8 images, RichString); evidence sheet-grid-decode-success.json.
