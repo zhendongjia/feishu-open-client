@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-28",
+  "release": "v0.1.0-alpha.28",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.28",
+  "is_prerelease": true,
+  "target_commit": "ce249ca399f498f25733936baa21a518d80b6ee4",
+  "commits_since_alpha27": 4,
+  "commits": [
+    "ce249ca feat: Sheets V3 client_vars POST + /api/sheet_snapshot metadata/CLI",
+    "c8dc0f4 test: UI smoke picks longest inbox mail; record Final-build Trial Day 2",
+    "27946aa test: UI smoke 70 adds sticker image endpoint check",
+    "c60a431 release: v0.1.0-alpha.27 notes/evidence + handoff"
+  ],
+  "ci": {
+    "run": "52213783407",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "ce249ca399f498f25733936baa21a518d80b6ee4",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52213783407"
+  },
+  "secret_scan": {
+    "files": 217,
+    "binarySkipped": 2,
+    "trackedSensitive": 0,
+    "historySensitive": 0,
+    "findings": 0,
+    "result": "PASS"
+  },
+  "highlights": [
+    "POST /space/api/v3/sheet/client_vars works: sheetId 6b2a44, rev1, schema9, block meta 0..204×0..21",
+    "/api/sheet_snapshot + CLI sheet-snapshot expose metadata + raw gzip snapshot",
+    "cell grid protobuf decode still pending"
+  ],
+  "verification": {
+    "offline_tests": 14,
+    "ui_smoke": "70/70 (unrelated; earlier)",
+    "notes_file": ".tools/feishu-recon/release-alpha28-notes.md"
+  },
+  "published_at": "2026-12-28T03:02:29Z",
+  "readme_latest_link_updated": true
+}
