@@ -338,8 +338,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - Desktop shell: `npm run desktop` / `desktop.cmd` opens a dedicated Chrome/Edge app window and
   stops the local server when the window closes. Self-contained Windows installer + portable zip
   are now attached to the pre-release (see "Windows installer (preview)" above). Final-build
-  trial Day 1–3 were recorded 2026-12-27..29 (alpha.20 → alpha.33); explicit user confirmation
-  is pending before the plugin phase.
+  trial Day 1–3 were recorded 2026-12-27..29 (alpha.20 → alpha.33); the user elected to continue
+  trialing alpha.33 for a few more days, so the plugin phase is deferred until confirmation.
 
 ### After alpha.20 (remaining advanced gaps)
 

@@ -1,6 +1,6 @@
 # Trial handoff — latest build v0.1.0-alpha.33
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29. Explicit user confirmation is pending.**
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29. On 2026-12-29 the user chose to continue trialing alpha.33 for a few more days, so the plugin phase is deferred.**
 
 ## Latest build
 
@@ -40,7 +40,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only).
 2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`).
-3. Explicit user confirmation after trial → only then start the plugin phase.
+3. **User decision (2026-12-29): continue trialing alpha.33 for a few more days.** Record further alpha.33 trial days on subsequent calendar days; ask for explicit confirmation again afterwards. Only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
 
@@ -58,7 +58,9 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   see README Known gaps.
 - **Local install state (2026-12-29)**: `dist\FeishuOpenClient` is the alpha.33 portable build with the
   current desktop session (verified 178 chats; SSE `frontier_connected`, `push_connected=true`). The
-  per-user Setup install behind the desktop shortcut is still alpha.30: the unsigned setup was blocked by
-  Windows SmartScreen during the automated attempt, which was cancelled. Confirm SmartScreen manually if
-  you want that install upgraded.
-- Explicit user confirmation pending; plugins not started.
+  desktop and Start Menu shortcuts were repointed to this alpha.33 portable launcher for the continued
+  trial. The per-user Setup install (`%LOCALAPPDATA%\Programs\FeishuOpenClient`) is still alpha.30: the
+  unsigned setup was blocked by Windows SmartScreen during the automated attempt, which was cancelled.
+  Confirm SmartScreen manually if you want that install upgraded.
+- **Explicit user confirmation for the plugin phase**: pending. The user elected continued alpha.33 trial
+  on 2026-12-29; plugins are not started.

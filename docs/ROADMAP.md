@@ -445,3 +445,5 @@
 - 第191轮: 复测桌面导入并恢复持久登录（勾选“记住我的登录状态”，重启自动登录）；发现并修复 alpha.32 桌面会话 Frontier 推送 401（改用票据返回 device_id）；SSE push pos311、reconnect pos312、只读14/14、25/25、UI70/70、secret PASS；测试消息均 DELETED、TRASH 0；alpha33 待发。
 
 - 第192轮: v0.1.0-alpha.33发布（desktop import Frontier推送修复）；GH Actions run52533025782 success；Setup 38,015,488B、zip 37,991,805B 校验一致；dist便携版更新至alpha.33并复制当前会话（178 chats、push_connected true）；LOCALAPPDATA快捷方式安装仍alpha.30（SmartScreen拦截，未绕过）；Day3记录、HANDOFF/TRIAL/README/evidence更新。
+
+- 第193轮: 用户选择继续试用 alpha.33 几天（插件阶段暂缓）；桌面/开始菜单快捷方式指向 dist alpha.33 便携版；HANDOFF/TRIAL/README/evidence 更新。

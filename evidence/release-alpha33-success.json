@@ -56,7 +56,8 @@
   },
   "install_state": {
     "per_user_setup": "still alpha.30; automated silent upgrade was blocked by Windows SmartScreen and cancelled; user confirmation required to run the unsigned installer",
-    "portable_dist": "alpha.33 with current session; verified as above"
+    "portable_dist": "alpha.33 with current session; verified as above; desktop and Start Menu shortcuts repointed to this portable launcher for the continued trial"
   },
+  "user_decision": "2026-12-29: continue trialing alpha.33 for a few more days; plugin phase deferred",
   "notes_file": ".tools/feishu-recon/release-alpha33-notes.md"
 }
