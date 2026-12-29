@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-29",
+  "release": "v0.1.0-alpha.33",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.33",
+  "is_prerelease": true,
+  "target_commit": "a3a48edb71aabcd0a62ee114a71d7ce2087d6c47",
+  "highlight": "Frontier push for desktop-imported sessions (ticket device_id)",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52533025782",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52533025782"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.33-win-x64.exe",
+      "bytes": 38015488,
+      "sha256": "032b972e16fa8a7a6cf4e46ec2c1e2f4a06a84d5f2fd60455dbd39c05fdc363d"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.33-win-x64-portable.zip",
+      "bytes": 37991805,
+      "sha256": "2314b687c5a20fac2bad7ef0b51f4d9a69c7a973507c04b38953cd59fce8b906"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582
+    }
+  ],
+  "verified": {
+    "sha256_match": true,
+    "workflow_success": true,
+    "dist_portable_updated_to_alpha33": true,
+    "dist_verification": {
+      "version": "Feishu Open Client 0.1.0-alpha.33",
+      "session": "current desktop-imported session copied",
+      "chats": 178,
+      "sse": "frontier_connected",
+      "push_connected": true
+    },
+    "sse_push": "pos 311 DELETED after recall",
+    "sse_reconnect": "pos 312 DELETED after recall",
+    "readonly_smoke_test": "14/14",
+    "readonly_smoke_alpha5": "25/25",
+    "ui_smoke": "70/70",
+    "offline_tests": 14,
+    "secret_scan": "PASS 239 files, 0 findings",
+    "trash": 0,
+    "inbox_ui_selftest_hits": 0,
+    "desktop_login": "restored; remember-login verified across quit + relaunch",
+    "trial_day3": "recorded"
+  },
+  "install_state": {
+    "per_user_setup": "still alpha.30; automated silent upgrade was blocked by Windows SmartScreen and cancelled; user confirmation required to run the unsigned installer",
+    "portable_dist": "alpha.33 with current session; verified as above"
+  },
+  "notes_file": ".tools/feishu-recon/release-alpha33-notes.md"
+}

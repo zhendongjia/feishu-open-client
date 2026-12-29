@@ -443,3 +443,5 @@
 - 第190轮: 动态/原生路线评估：Frida attach 超时；系统代理不覆盖 native；登录页 HTTP 代理可路由但客户端内置根证书拒绝 MITM；liblark 65 导出（lark_sdk_init/invoke_v2/passport FFI）需完整宿主环境，不适合开源客户端。独立 QR 会话下载 403 需桌面登录激活，保留 desktop_import/download_cookie。
 
 - 第191轮: 复测桌面导入并恢复持久登录（勾选“记住我的登录状态”，重启自动登录）；发现并修复 alpha.32 桌面会话 Frontier 推送 401（改用票据返回 device_id）；SSE push pos311、reconnect pos312、只读14/14、25/25、UI70/70、secret PASS；测试消息均 DELETED、TRASH 0；alpha33 待发。
+
+- 第192轮: v0.1.0-alpha.33发布（desktop import Frontier推送修复）；GH Actions run52533025782 success；Setup 38,015,488B、zip 37,991,805B 校验一致；dist便携版更新至alpha.33并复制当前会话（178 chats、push_connected true）；LOCALAPPDATA快捷方式安装仍alpha.30（SmartScreen拦截，未绕过）；Day3记录、HANDOFF/TRIAL/README/evidence更新。

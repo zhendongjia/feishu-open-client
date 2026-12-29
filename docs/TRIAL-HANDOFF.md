@@ -1,29 +1,30 @@
-# Trial handoff — latest build v0.1.0-alpha.32
+# Trial handoff — latest build v0.1.0-alpha.33
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 + explicit confirmation pending.**
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29. Explicit user confirmation is pending.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.32>
-- Final commit: `34a1cf91e3d0ed1df71dda91710ef4612d554289` (see `evidence/release-alpha32-success.json`; alpha.32: Windows desktop login import / file-download fix)
-- Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.33>
+- Final commit: `a3a48edb71aabcd0a62ee114a71d7ce2087d6c47` (see `evidence/release-alpha33-success.json`; alpha.33: Frontier push fix for desktop-imported sessions)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
-  - headless UI regression: `npm run ui-smoke` (64 checks, needs allowSend=true session)
+  - headless UI regression: `npm run ui-smoke` (70 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both preflight-refuse if `auth.allowSend===true`; use a read-only session
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs` (both auto-recall the test message)
 
-## Last automated results (2026-12-28; Final-build Trial Day 2 recorded on alpha.27; Day 3 pending)
+## Last automated results (2026-12-29; Final-build Trial Day 3 recorded on alpha.32 + Frontier fix)
 
-- UI smoke **70/70** (`evidence/ui-smoke-success.json`)
-- smoke-test **14/14**, smoke-alpha5 **25/25** (read-only session, preflight guard active)
-- 14 offline tests; secret-scan PASS (200 files, 0 findings)
-- SSE push **pos 304**, Frontier reconnect **pos 305** (alpha.20); after auto-recall fix rerun 306/307 both DELETED; test scripts now auto-recall after push
+- UI smoke **70/70** (temporary allowSend session copy, removed afterwards)
+- smoke-test **14/14**, smoke-alpha5 **25/25** (read-only desktop session; preflight guard active)
+- 14 offline tests; secret-scan PASS (239 files, 0 findings)
+- SSE push **pos 311**, Frontier reconnect **pos 312** — both pushed to SSE and auto-recalled (positions 307–312 DELETED)
 - TRASH 0; INBOX self-test hits 0
-- Fresh audit evidence: `final-build-audit-alpha20.json`
+- Frontier fix evidence: `evidence/frontier-desktop-push-fix.json`; release evidence: `evidence/release-alpha33-success.json`
 
-## Feature snapshot (alpha.20)
+## Feature snapshot (alpha.33)
 
+- Desktop login import (`使用本机飞书登录态`): desktop-cohort cookie session for full file-download permission;
+  Frontier push now uses the ticket-returned device id (alpha.33 fix; previously HTTP 401 for imported sessions).
 - Mail: overview/list/body/full HTML, send via 3507 draftSend, status writes (read/unread/archive/delete/restore),
   permanent empty TRASH via 3507 multiThreadsPermanentlyDelete + isFromRpc:true; UI 清空已删除; CLI.
 - Tasks: list/create/complete/uncomplete/delete + title edit (1050032 TODO_RICH_SUMMARY).
@@ -38,7 +39,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only).
-2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); continue Day 3 (`docs/TRIAL.md`; old Day 1/Day 2 were pre-feature builds; old Day 3 blank).
+2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`).
 3. Explicit user confirmation after trial → only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
@@ -52,4 +53,12 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 - **Bitable record edits** pending; read-only grid works. CDP probe: official base page loads with cookies; 添加记录 DOM form reachable (not submitted) — see bitable-dom-add-form-probe.json.
 - **Service desk entry** returns chat_id/title and auto-switches main message view; if the chat is not in /api/chats (160), switchMainToChat synthesizes a temporary highlighted sidebar row from /api/chat_info (a later full reload may drop it).
 - **1050100** still blocked; task title edit via 1050032 works. 81 completed todos preserved.
-- Trial Day 3 + explicit confirmation pending; plugins not started.
+- **Independent QR web session file downloads** remain HTTP 403/321001 (tenant policy; native
+  `MakeUserOnline(2010)` activation is not reachable via public HTTP/WS). Use the desktop login import;
+  see README Known gaps.
+- **Local install state (2026-12-29)**: `dist\FeishuOpenClient` is the alpha.33 portable build with the
+  current desktop session (verified 178 chats; SSE `frontier_connected`, `push_connected=true`). The
+  per-user Setup install behind the desktop shortcut is still alpha.30: the unsigned setup was blocked by
+  Windows SmartScreen during the automated attempt, which was cancelled. Confirm SmartScreen manually if
+  you want that install upgraded.
+- Explicit user confirmation pending; plugins not started.
