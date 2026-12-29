@@ -7,6 +7,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const crypto = require('node:crypto');
 const { MultipipeClient } = require('../prototype/multipipe.cjs');
 const { decodeMessageContent } = require('../prototype/content.cjs');
 const { decode, serverRoot } = require('../prototype/codec.cjs');
@@ -45,12 +46,41 @@ function sseBroadcast(obj) { for (const r of sseClients) sseSend(r, obj); }
 function publicPushMessages(map) {
   return Object.values(map || {}).map(m => ({ id: m.id, chat_id: m.chatId, position: m.position, type: m.type, from_id: m.fromId }));
 }
-function authForQrLogin() {
+let qrAutoAuth = null;
+function qrCookieValue(cookies, name) {
+  for (const c of cookies || []) {
+    const kv = String(c).split(';')[0];
+    const i = kv.indexOf('=');
+    if (i > 0 && kv.slice(0, i).trim() === name) return kv.slice(i + 1).trim();
+  }
+  return '';
+}
+function random19() {
+  let s = '7';
+  while (s.length < 19) s += String(crypto.randomInt(0, 10));
+  return s;
+}
+// Fresh installs have no session/auth.json. QR login still needs the non-secret auth
+// template fields (device/user headers). Derive them from the QR flow: passport_web_did
+// becomes deviceId when present, userId is filled from enter_app's front_user_id.
+function defaultQrAuthTemplate(cookies) {
+  const did = qrCookieValue(cookies, 'passport_web_did');
+  if (!qrAutoAuth) {
+    qrAutoAuth = {
+      userId: '', deviceId: did || random19(), installId: random19(),
+      deviceType: '20KN000VCD', appId: '1161', appVersion: '8.12.7', terminalType: '1',
+    };
+  } else if (did) {
+    qrAutoAuth.deviceId = did;
+  }
+  return qrAutoAuth;
+}
+function authForQrLogin(cookies) {
   if (client && client.auth) return client.auth;
   try {
     const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'auth.json'), 'utf8'));
     return j.auth || j;
-  } catch { return null; }
+  } catch { return defaultQrAuthTemplate(cookies); }
 }
 function scheduleFrontierReconnect(delay = 3000) {
   if (frontierReconnectTimer) return;
@@ -193,7 +223,7 @@ const server = http.createServer(async (req, res) => {
       loginFlow = await QRLOGIN.initQrLogin();
       const qr_data_url = await QRLOGIN.qrDataUrl(loginFlow.token);
       return json(res, 200, { status: loginFlow.status || 0, next_step: loginFlow.next_step || 'qr_login_polling',
-        qr_data_url, has_auth_template: !!authForQrLogin() });
+        qr_data_url, has_auth_template: !!authForQrLogin(loginFlow.cookies) });
     }
     if (u.pathname === '/api/login/qr/poll' && req.method === 'POST') {
       if (!loginFlow) return json(res, 400, { error: 'no QR login in progress' });
@@ -202,7 +232,7 @@ const server = http.createServer(async (req, res) => {
       const out = { http_status: r.httpStatus, code: r.body && r.body.code, message: r.body && r.body.message,
         next_step: d.next_step || '', status: s.status };
       if (d.next_step === 'enter_app') {
-        const template = authForQrLogin();
+        const template = authForQrLogin(loginFlow.cookies);
         if (!template) { out.need_auth = true; out.error = 'QR login succeeded but no auth template; use qrlogin CLI --auth or demo/auth.json'; return json(res, 200, out); }
         const auth = { ...template, userId: String(s.front_user_id || template.userId || '') };
         delete auth.allowSend;

@@ -212,8 +212,7 @@ npm install
 node demo/qrlogin.cjs init                 # writes .local/qrlogin.local.json + png
 # scan the printed PNG with mobile Feishu and confirm
 node demo/qrlogin.cjs wait 300             # polls until next_step=enter_app
-node demo/qrlogin.cjs session --auth auth.json
-# auth.json = {"auth":{"userId":"...","deviceId":"...","installId":"...","deviceType":"...","appId":"1161","appVersion":"8.12.7"}}
+node demo/qrlogin.cjs session              # auto-generates default auth template; --auth auth.json optional
 node demo/qrlogin.cjs clean                # remove QR tokens/png
 # Option B — copy an existing session format from demo/session.example.json to demo/session.local.json
 
@@ -232,8 +231,9 @@ npm run secret-scan                       # tracked-file + git-history credentia
 ```
 
 Login state, cookies and QR state are local-only and git-ignored. Never commit `*.local.json`.
-The UI QR flow needs an auth template: it reuses an existing session's auth, or `demo/auth.json`
-(copy `auth` from `demo/session.example.json`, git-ignored). Successful QR login writes the temp
+The UI QR flow works on a fresh install: it reuses an existing session's auth, or auto-generates
+the non-secret auth template (deviceId from the QR cookie `passport_web_did`, random installId,
+appId 1161 / appVersion 8.12.7). `demo/auth.json` is optional. Successful QR login writes the temp
 session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`.
 
 `npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`

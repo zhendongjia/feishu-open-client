@@ -98,6 +98,12 @@ function clean() {
   for (const f of [stateFile, stateFile.replace(/\.json$/, '.png')]) { try { fs.unlinkSync(f); console.log('removed', f); } catch {} }
 }
 
+function random19() {
+  let s = '7';
+  while (s.length < 19) s += String(Math.floor(Math.random() * 10));
+  return s;
+}
+
 function writeSession() {
   const st = loadState();
   const d = (st.last && st.last.data && st.last.data.data) || {};
@@ -111,6 +117,18 @@ function writeSession() {
   }
   if (!auth.userId && frontId) auth.userId = frontId;
   if (!auth.userId) throw new Error('no auth.userId (pass --auth file or create session.local.json auth first)');
+  if (!auth.deviceId) {
+    let did = '';
+    for (const c of st.cookies || []) {
+      const kv = String(c).split(';')[0];
+      if (kv.startsWith('passport_web_did=')) did = kv.slice('passport_web_did='.length);
+    }
+    auth.deviceId = did || random19();
+  }
+  if (!auth.installId) auth.installId = random19();
+  if (!auth.deviceType) auth.deviceType = '20KN000VCD';
+  if (!auth.appId) auth.appId = '1161';
+  if (!auth.appVersion) auth.appVersion = '8.12.7';
   const cookie = (st.cookies || []).map(x => x.split(';')[0]).join('; ');
   const out = { cookie, auth };
   fs.writeFileSync(sessionOut, JSON.stringify(out));

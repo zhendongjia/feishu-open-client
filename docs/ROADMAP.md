@@ -429,3 +429,5 @@
 - 第183轮: Setup access-denied fallback→dist\FeishuOpenClient；用户安装+快捷方式已补；windows-installer workflow；待push/重传资产。
 
 - 第184轮: GitHub Actions windows-installer成功（run52440791771，658e925）；release资产更新为CI build；PAT auth恢复。
+
+- 第185轮: 修全新安装QR登录auto auth template(has_auth_template true)+qrlogin CLI；alpha31待发布。
