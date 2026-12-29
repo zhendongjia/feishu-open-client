@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-29",
+  "release": "v0.1.0-alpha.32",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.32",
+  "is_prerelease": true,
+  "target_commit": "34a1cf91e3d0ed1df71dda91710ef4612d554289",
+  "highlight": "Windows desktop login import for full file-download permission",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52445466382",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52445466382"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.32-win-x64.exe",
+      "bytes": 38014976,
+      "sha256": "3cb7d608a246fc75e7e43eb54b58fa89c18dfda15aaea07346a65989f7a0da7f"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.32-win-x64-portable.zip",
+      "bytes": 37991175,
+      "sha256": "637d53223b073e9690e388137eba17af4c8584f571c6d73f5b1912098050e916"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582
+    }
+  ],
+  "verified": {
+    "desktop_import": true,
+    "chats": 167,
+    "unread": 83,
+    "file_download": {
+      "status": 200,
+      "content_type": "application/zip",
+      "bytes": 27631588
+    },
+    "installed_alpha32_with_session": true
+  },
+  "notes_file": ".tools/feishu-recon/release-alpha32-notes.md"
+}

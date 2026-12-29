@@ -1,11 +1,11 @@
-# Trial handoff — latest build v0.1.0-alpha.31
+# Trial handoff — latest build v0.1.0-alpha.32
 
 Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 + explicit confirmation pending.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.31>
-- Final commit: `706427797963d8c24e3ac5f25e6456bed0b65822` (see `evidence/release-alpha31-success.json`; alpha.31: fresh-install QR login fix)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.32>
+- Final commit: `34a1cf91e3d0ed1df71dda91710ef4612d554289` (see `evidence/release-alpha32-success.json`; alpha.32: Windows desktop login import / file-download fix)
 - Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
