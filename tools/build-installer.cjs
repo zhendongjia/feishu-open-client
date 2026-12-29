@@ -7,7 +7,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const cp = require('node:child_process');
-const os = require('node:os');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -79,7 +78,7 @@ const setupPath = path.join(DIST, `FeishuOpenClient-Setup-${version}-win-x64.exe
 // temp directory and copy the finished exe back into dist/.
 // Node (under the workspace sandbox) cannot write to the system Temp directory, so
 // use a short directory in the workspace for csc (which also dislikes long paths).
-const buildTmp = path.join(ROOT, '..', '.focbuild');
+const buildTmp = path.join(ROOT, '.focbuild');
 fs.rmSync(buildTmp, { recursive: true, force: true });
 fs.mkdirSync(buildTmp, { recursive: true });
 try {
@@ -108,7 +107,7 @@ try {
 log('setup exe', fs.statSync(setupPath).size, 'bytes');
 
 const git = path.join(ROOT, '..', '.tools', 'mingit', 'cmd', 'git.exe');
-let mainSha = '';
+let mainSha = process.env.GITHUB_SHA || '';
 try { mainSha = cp.execFileSync(git, ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
 const files = [setupPath, zipPath].map(function (p) { return { name: path.basename(p), bytes: fs.statSync(p).size, sha256: sha256(p) }; });
 const sums = files.map(function (f) { return f.sha256 + '  ' + f.name; }).join('\n') + '\n';

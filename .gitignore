@@ -1,6 +1,7 @@
 # dependencies
 node_modules/
 dist/
+.focbuild/
 
 # credentials and ephemeral login state (never commit)
 .local/

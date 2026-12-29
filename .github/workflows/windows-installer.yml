@@ -1,0 +1,85 @@
+name: windows-installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version label, e.g. 0.1.0-alpha.31 (blank uses tag or default)"
+        required: false
+        default: ""
+      release_tag:
+        description: "Optional: create/update this pre-release with the built assets"
+        required: false
+        default: ""
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Offline tests
+        run: npm test
+
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          $v = "${{ inputs.version }}"
+          if (-not $v) { $v = "${{ github.ref_name }}" }
+          if ($v -like 'v*') { $v = $v.Substring(1) }
+          if (-not $v -or $v -eq 'main' -or $v -eq 'workflow_dispatch') { $v = '0.1.0-alpha.31' }
+          "VERSION=$v" >> $env:GITHUB_ENV
+          Write-Host "installer version: $v"
+
+      - name: Build Windows installer and portable zip
+        shell: pwsh
+        run: node tools/build-installer.cjs $env:VERSION
+
+      - name: Show artifacts and checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -File | Select-Object Name,Length
+          Get-Content dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FeishuOpenClient-${{ env.VERSION }}-win-x64
+          path: |
+            dist/FeishuOpenClient-Setup-*.exe
+            dist/FeishuOpenClient-*-win-x64-portable.zip
+            dist/SHA256SUMS.txt
+            dist/installer-manifest.json
+          if-no-files-found: error
+
+      - name: Create or update pre-release with built installer
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ inputs.release_tag }}"
+          if (-not $tag) { $tag = "${{ github.ref_name }}" }
+          $notes = "Automated Windows installer build from ${{ github.sha }} via the windows-installer workflow. Includes Setup.exe and portable zip built by GitHub Actions."
+          $assets = @("dist/FeishuOpenClient-Setup-$env:VERSION-win-x64.exe", "dist/FeishuOpenClient-$env:VERSION-win-x64-portable.zip", "dist/SHA256SUMS.txt", "dist/installer-manifest.json")
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            gh release create $tag @assets --title "Windows installer $tag" --notes $notes --prerelease
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

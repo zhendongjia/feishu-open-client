@@ -22,6 +22,9 @@ Self-contained Windows x64 builds are attached to the
 The installer is an unsigned preview (Windows SmartScreen may warn). It needs Chrome, Edge,
 Chromium or Brave for the native app window and falls back to the default browser.
 Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.30`.
+GitHub Actions can build it too: `.github/workflows/windows-installer.yml` runs on
+`workflow_dispatch` (optional `release_tag`) or `v*` tag pushes, uploads the installer as an
+artifact, and creates/updates the pre-release with `GITHUB_TOKEN`.
 
 ## Current status
 
