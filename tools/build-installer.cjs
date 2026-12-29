@@ -87,15 +87,15 @@ try {
   // Invoke csc through PowerShell: invoking csc directly from Node hits CS0016 in this
   // sandbox (whereas PowerShell -> csc in the same directory works).
   const commonCsc = ['/nologo', '/optimize+',
-    '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll', '/reference:System.IO.Compression.FileSystem.dll',
-    'Setup.cs'];
+    '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll', '/reference:System.IO.Compression.FileSystem.dll'];
   const q = (s) => "'" + s.replace(/'/g, "''") + "'";
   const ps1 = ["$ErrorActionPreference='Stop'", 'Set-Location ' + q(buildTmp),
     // console uninstaller first (no payload resource -> tiny), then setup embeds it
-    '& ' + q(cscPath) + ' ' + commonCsc.concat(['/target:exe', '/out:uninstaller.exe']).map(q).join(' '),
+    '& ' + q(cscPath) + ' ' + commonCsc.concat(['/target:exe', '/out:uninstaller.exe', 'Setup.cs']).map(q).join(' '),
     'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
     '& ' + q(cscPath) + ' ' + commonCsc.concat(['/target:winexe', '/out:setup.exe',
-      '/resource:payload.zip,payload.zip', '/resource:uninstaller.exe,uninstall.exe']).map(q).join(' '),
+      '/resource:payload.zip,payload.zip', '/resource:uninstaller.exe,uninstall.exe',
+      'Setup.cs']).map(q).join(' '),
     'exit $LASTEXITCODE', ''].join('\r\n');
   fs.writeFileSync(path.join(buildTmp, 'compile.ps1'), ps1);
   cp.execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
