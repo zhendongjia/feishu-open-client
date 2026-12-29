@@ -5,7 +5,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 ## Latest build
 
 - Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.30>
-- Target commit: `d5c8c267babaae70be964d157e96a30f1cb1b077` (see `evidence/release-alpha30-success.json`; alpha.30: Windows installer + portable zip)
+- Final commit: `658e925a1d56aa32cfa3cce7988e4748bb5162e0` (see `evidence/release-alpha30-success.json`; alpha.30: Windows installer + portable zip)
 - Main docs commit: `aabb6208303749623a80c20f05273a6dd97fc4dc`
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377

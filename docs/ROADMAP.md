@@ -427,3 +427,5 @@
 - 第182轮: 发布 v0.1.0-alpha.30（安装包）；下载hash验证；evidence release-alpha30-success.json。
 
 - 第183轮: Setup access-denied fallback→dist\FeishuOpenClient；用户安装+快捷方式已补；windows-installer workflow；待push/重传资产。
+
+- 第184轮: GitHub Actions windows-installer成功（run52440791771，658e925）；release资产更新为CI build；PAT auth恢复。

@@ -24,21 +24,21 @@
   "assets": [
     {
       "name": "FeishuOpenClient-Setup-0.1.0-alpha.30-win-x64.exe",
-      "bytes": 38008832,
-      "sha256": "76bd58c28335ff8b93183df197023804c807a0bba25815667fb6ce2161abf520"
+      "bytes": 38009856,
+      "sha256": "e6386da9f2b3615941fcce7ef1caefd5264f296058c3e78e1f0dc6dfc1326c74"
     },
     {
       "name": "FeishuOpenClient-0.1.0-alpha.30-win-x64-portable.zip",
-      "bytes": 37985262,
-      "sha256": "ca769ec6ff2bdb057ab4b42128e47c696a144a47f0bd33e3cb58b2ac8448ecfe"
+      "bytes": 37986213,
+      "sha256": "b15f4b1d52c8c6d9421b45a014a3dde3dca83b0336444934f80458aa4cbca7f3"
     },
     {
       "name": "SHA256SUMS.txt",
-      "bytes": 236
+      "bytes": 235
     },
     {
       "name": "installer-manifest.json",
-      "bytes": 1121
+      "bytes": 582
     }
   ],
   "verification": {
@@ -52,5 +52,15 @@
     "access_denied_fallback_tested": true
   },
   "notes_file": ".tools/feishu-recon/release-alpha30-notes.md",
-  "revision": "2 (access-denied fallback; same tag assets replaced)"
+  "revision": "2 (access-denied fallback; same tag assets replaced)",
+  "final_main": "658e925a1d56aa32cfa3cce7988e4748bb5162e0",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "success_run": "52440791771",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52440791771",
+    "failed_first_run": "52440550133",
+    "fix_commit": "658e925a1d56aa32cfa3cce7988e4748bb5162e0",
+    "ci_run": "52440782287"
+  },
+  "notes": "GitHub-built assets from 658e925 via windows-installer workflow; manual fallback install and uninstall verified; shortcuts/registry restored via PowerShell for user because sandbox denied exe writes."
 }
