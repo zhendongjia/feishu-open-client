@@ -236,6 +236,15 @@ the non-secret auth template (deviceId from the QR cookie `passport_web_did`, ra
 appId 1161 / appVersion 8.12.7). `demo/auth.json` is optional. Successful QR login writes the temp
 session and clears `allowSend`; endpoints: `POST /api/login/qr/init|poll|cancel`.
 
+**Windows desktop login (recommended; full file-download permission).** If the Windows Feishu
+desktop app is signed in, fully quit it (tray icon → Exit), then click **使用本机飞书登录态** on
+the login panel. This calls `POST /api/login/desktop_import`, reads the desktop cookie DB
+(APPDATA LarkShell, DPAPI-encrypted, VSS shadow fallback when available), saves
+`demo/session.local.json` and gives a desktop-cohort session. Verified: 167 chats, unread 83,
+`/api/file` 200 application/zip 27,631,588 B. While Feishu is still running the DB is locked
+and the endpoint returns a hint to quit it first. After QR web login the server also tries to
+attach the same desktop cookie as `download_cookie` (same-user check) as a 403 fallback.
+
 `npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`
 (Ubuntu + Node 24: `npm ci` then `npm test`); `docs/ci-example.yml` remains a reference copy.
 Latest alpha.5 live regression: 14/14 old smoke + 25/25 new parity smoke (read-only); see

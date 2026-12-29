@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-29",
+  "feature": "Windows desktop login import (desktop cookie session, full file-download permission)",
+  "why": "QR login gives a Feishu web session; on this tenant /api/file returns 403/321001 for web sessions. Desktop-cohort cookies give full desktop file permission.",
+  "implementation": "demo/desktop-login.cjs + POST /api/login/desktop_import + login-panel button '使用本机飞书登录态'. Reads %APPDATA%\\LarkShell\\aha\\users\\*\\profile_explorer\\Network\\Cookies (direct copy; VSS shadow fallback when available), decrypts Local State key via DPAPI (PowerShell), node:sqlite reads session/session_list/sl_session, GET /space/api/user/ gives userId, random auth template (appId 1161/appVersion 8.12.7/deviceType 20KN000VCD).",
+  "verified": {
+    "feishu_desktop": "fully quit first (cookie DB is locked while running); direct copy then works, VSS not required",
+    "import_endpoint": "POST /api/login/desktop_import -> 200 {ok,logged_in:true,via:'desktop',user_id, cookie_names:[session,session_list,sl_session]}",
+    "status": "loggedIn=true, download_fallback_configured=false (primary desktop cookie)",
+    "chats": 167,
+    "unread_chats": 83,
+    "file_download": "GET /api/file?chat_id=7219294446960836612&message_id=7231883539615105027 -> 200 application/zip, content-length 27,631,588, first chunk 14,266; x-feishu-download-fallback header absent",
+    "session_written": "demo/session.local.json (local gitignored; no credentials copied to evidence)"
+  },
+  "limits": "Needs Windows Feishu desktop signed in and fully quit during import; if it is running the endpoint returns 400 with hint. VSS fallback added but VSS service was stopped in this test session. QR web login stays an option; on successful QR the server tries to attach same-user desktop cookie as download_cookie.",
+  "no_credentials": true
+}

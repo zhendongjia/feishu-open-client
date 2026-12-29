@@ -433,3 +433,5 @@
 - 第185轮: 修全新安装QR登录auto auth template(has_auth_template true)+qrlogin CLI；alpha31待发布。
 
 - 第186轮: v0.1.0-alpha.31发布（新装QR登录auto模板）；GH Actions build；已装到dist\FeishuOpenClient并验证qr init。
+
+- 第187轮: 桌面登录态导入 (desktop_import) 修复文件下载403；chats167 unread83 file200 27.6MB；alpha32待发。

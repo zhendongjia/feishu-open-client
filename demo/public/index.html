@@ -64,6 +64,7 @@
   <h3>登录飞书</h3>
   <p id="loginmsg">当前没有可用登录态。</p>
   <button id="loginbtn">扫码登录</button>
+  <button id="desktopimportbtn" title="使用本机飞书桌面端登录态（包含完整文件下载权限）">使用本机飞书登录态</button>
   <div id="qrarea"></div>
 </div>
 <main>
@@ -2333,8 +2334,31 @@ function showLogin() {
   $('#login').style.display = 'block';
   $('main').style.display = 'none';
   $('#loginbtn').disabled = false;
+  $('#desktopimportbtn').disabled = false;
   $('#loginbtn').onclick = startQrLogin;
-  $('#loginmsg').textContent = '当前没有可用登录态。点击下方按钮生成二维码，然后用手机飞书扫码并确认。';
+  $('#desktopimportbtn').onclick = importDesktopLogin;
+  $('#loginmsg').textContent = '当前没有可用登录态。推荐点「使用本机飞书登录态」（需要飞书桌面端已登录，且先完全退出它）；也可以扫码登录（web 会话，部分租户文件下载会 403）。';
+}
+async function importDesktopLogin() {
+  stopQrPolling();
+  $('#qrarea').innerHTML = '';
+  $('#loginmsg').textContent = '正在读取本机飞书桌面登录态…（若飞书正在运行，请先完全退出后再试）';
+  $('#desktopimportbtn').disabled = true;
+  $('#loginbtn').disabled = true;
+  try {
+    const j = await post('/api/login/desktop_import', {});
+    if (j.logged_in) {
+      $('#loginmsg').textContent = '已导入本机飞书桌面登录态，正在加载…';
+      await finishLogin();
+    } else {
+      $('#loginmsg').textContent = j.error || '导入失败';
+    }
+  } catch (e) {
+    $('#loginmsg').textContent = '导入失败：' + e.message + '\n若飞书桌面端正在运行，请先完全退出它（包括托盘图标）后重试。';
+  } finally {
+    $('#desktopimportbtn').disabled = false;
+    $('#loginbtn').disabled = false;
+  }
 }
 async function startQrLogin() {
   stopQrPolling();

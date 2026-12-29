@@ -16,6 +16,7 @@ const { FrontierClient } = require('../prototype/frontier.cjs');
 const { uploadImage, uploadFile } = require('../prototype/upload.cjs');
 const { decodeSheetSnapshot } = require('../prototype/sheet-grid.cjs');
 const QRLOGIN = require('./qrlogin-core.cjs');
+const DESKTOP_LOGIN = require('./desktop-login.cjs');
 
 const PORT = Number(process.env.PORT || 3377);
 const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
@@ -240,6 +241,15 @@ const server = http.createServer(async (req, res) => {
         client = new MultipipeClient({ cookie, auth });
         try {
           const sess = { cookie, auth };
+          // Web QR sessions can be denied file downloads by tenant policy. If the local
+          // Windows Feishu desktop session belongs to the same user, reuse its cookie only
+          // as the download fallback.
+          if (!downloadCookie) {
+            try {
+              const desk = await DESKTOP_LOGIN.importDesktopSession({ base: WEB_BASE });
+              if (desk && desk.auth && String(desk.auth.userId) === String(auth.userId)) downloadCookie = desk.cookie;
+            } catch {}
+          }
           if (downloadCookie) sess.download_cookie = downloadCookie;
           fs.writeFileSync(sessionFile, JSON.stringify(sess));
         } catch {}
@@ -253,6 +263,23 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/login/qr/cancel' && req.method === 'POST') {
       loginFlow = null;
       return json(res, 200, { ok: true });
+    }
+    if (u.pathname === '/api/login/desktop_import' && req.method === 'POST') {
+      try {
+        const desk = await DESKTOP_LOGIN.importDesktopSession({ base: WEB_BASE });
+        loginFlow = null;
+        client = new MultipipeClient({ cookie: desk.cookie, auth: desk.auth });
+        try {
+          const sess = { cookie: desk.cookie, auth: desk.auth };
+          if (downloadCookie) sess.download_cookie = downloadCookie;
+          fs.writeFileSync(sessionFile, JSON.stringify(sess));
+        } catch {}
+        if (frontier) { try { frontier.close(); } catch {} }
+        sseBroadcast({ type: 'logged_in', at: Date.now(), user_id: desk.auth.userId, via: 'desktop' });
+        return json(res, 200, { ok: true, logged_in: true, user_id: desk.auth.userId, via: 'desktop', cookie_names: desk.cookieNames });
+      } catch (e) {
+        return json(res, 400, { error: e.message, hint: '请先完全退出飞书桌面端（包括系统托盘退出）后再点“使用本机飞书登录态”。' });
+      }
     }
     if (process.env.FEISHU_TEST_HOOKS === '1' && u.pathname === '/api/_test/frontier/close' && req.method === 'POST') {
       if (!frontier || !frontier.ws) return json(res, 200, { closed: false });
