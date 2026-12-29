@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-29",
+  "release": "v0.1.0-alpha.31",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.31",
+  "is_prerelease": true,
+  "target_commit": "706427797963d8c24e3ac5f25e6456bed0b65822",
+  "highlight": "fresh-install QR login: auto auth template (no session/auth.json needed)",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52442794687",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52442794687"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.31-win-x64.exe",
+      "bytes": 38010368,
+      "sha256": "bc56caa85218b24b555227a4949c6c7a1ff74058441865386e2fa610e003924e"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.31-win-x64-portable.zip",
+      "bytes": 37986884,
+      "sha256": "0f20673dd2bbffcc1e1cd73b0f1369098e0a5db37f9d343ba1f885df15871389"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582
+    }
+  ],
+  "verification": {
+    "qr_init_no_session_has_auth_template": true,
+    "qr_data_url_chars": 4150,
+    "alpha31_installed_to_dist_FeishuOpenClient": true,
+    "superceded_alpha30": true,
+    "note": "QR success path previously verified with auth template (164 chats); full scan after this fix still needs user phone scan."
+  },
+  "notes_file": ".tools/feishu-recon/release-alpha31-notes.md"
+}

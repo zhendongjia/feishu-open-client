@@ -431,3 +431,5 @@
 - 第184轮: GitHub Actions windows-installer成功（run52440791771，658e925）；release资产更新为CI build；PAT auth恢复。
 
 - 第185轮: 修全新安装QR登录auto auth template(has_auth_template true)+qrlogin CLI；alpha31待发布。
+
+- 第186轮: v0.1.0-alpha.31发布（新装QR登录auto模板）；GH Actions build；已装到dist\FeishuOpenClient并验证qr init。
