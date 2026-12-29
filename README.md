@@ -244,6 +244,9 @@ the login panel. This calls `POST /api/login/desktop_import`, reads the desktop 
 `/api/file` 200 application/zip 27,631,588 B. While Feishu is still running the DB is locked
 and the endpoint returns a hint to quit it first. After QR web login the server also tries to
 attach the same desktop cookie as `download_cookie` (same-user check) as a 403 fallback.
+Desktop-imported sessions also receive Frontier push: alpha.33+ signs/connects with the
+device id returned by the frontier ticket instead of the random imported `auth.deviceId`
+(which handshakes with HTTP 401); verified with SSE push and reconnect.
 
 `npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`
 (Ubuntu + Node 24: `npm ci` then `npm test`); `docs/ci-example.yml` remains a reference copy.
@@ -311,6 +314,16 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   but original FILE download returns HTTP 403 / 321001 `NO_AUTHORITY_FROM_POLICY` while the
   desktop-cookie session works. Tested full/minimal cookie variants, `/accounts/csrf`, adding
   `sl_session`, and messenger redirect URI — all still 403; likely tenant admin policy.
+  **Root-cause follow-up (2026-12-29):** the desktop-grade session is activated natively by
+  `MakeUserOnline(2010)`; `basic.v1` commands are dispatched only through the app's native bridge.
+  The old `/im/gateway/` and Frontier WS accept only old `improto.Packet.cmd` values (`2010` →
+  `command: not found`; `Packet.command` field 11 is ignored). Frida injection, the system proxy,
+  and the login-page HTTP proxy (which does route traffic) were all blocked — the client rejects
+  the temporary MITM certificate and verifies its own roots. `liblark.dll` exports
+  `lark_sdk_init*`, `lark_sdk_invoke_v2` and passport FFI, but they require the full app host
+  context, so driving them from an independent open-source client is not practical.
+  Desktop-cookie import remains the supported path for file downloads; independent web QR
+  sessions work for all non-download APIs.
   **Workaround implemented:** add optional top-level `download_cookie` (desktop cookie) to
   `session.local.json` (or `FEISHU_DOWNLOAD_COOKIE`); `/api/file` retries with it on 403.
   Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.

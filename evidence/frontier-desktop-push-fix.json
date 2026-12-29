@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-29",
+  "feature": "Frontier WS push for desktop-imported sessions",
+  "bug": "FrontierClient signed the ws/v2 access_key with auth.deviceId. desktop_import sets a random auth.deviceId, while the frontier ticket endpoint issues a different device_id; the handshake then fails with HTTP 401 and push_connected stays false. QR web sessions were unaffected because their cookie carries passport_web_did matching the ticket device_id.",
+  "fix": "prototype/frontier.cjs now uses the ticket-returned device_id for both access_key and the ws/v2 device_id query parameter (falls back to auth.deviceId when absent).",
+  "probe": {
+    "ticket_http": 200,
+    "ticket_has_device_id": true,
+    "ticket_device_id_equals_auth_device_id": false,
+    "ws_with_auth_device_id": "HTTP 401",
+    "ws_with_ticket_device_id": "OPEN"
+  },
+  "verified": {
+    "desktop_import": {
+      "via": "desktop",
+      "cookie_names": ["session", "session_list", "sl_session"],
+      "chats": 178
+    },
+    "sse_push": "frontier_connected -> send pos 311 -> push_messages -> recall cleanup 200; position 311 DELETED",
+    "sse_reconnect": "frontier_closed -> frontier_connected reconnect -> send pos 312 -> push_messages -> recall cleanup 200; position 312 DELETED",
+    "readonly_smoke_test": "14/14 passed (desktop session; chats 178; file download 41,039,875 bytes; send/recall guarded 403)",
+    "readonly_smoke_alpha5": "25/25 passed",
+    "ui_smoke": "70/70 passed (temporary allowSend copy, removed afterwards)",
+    "offline_tests": 14,
+    "trash": 0,
+    "inbox_ui_selftest_hits": 0,
+    "phone_qr_images": "deleted from /sdcard/Pictures"
+  },
+  "notes": "Trial Day 3 checks. The desktop app was re-logged in with 'remember my login state' ticked; a full quit + relaunch then auto-logged in successfully. The verified test messages 307-312 are all DELETED; the single UI smoke self-test mail was permanently removed from TRASH (remaining 0).",
+  "no_credentials": true
+}

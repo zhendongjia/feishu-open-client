@@ -437,3 +437,9 @@
 - 第187轮: 桌面登录态导入 (desktop_import) 修复文件下载403；chats167 unread83 file200 27.6MB；alpha32待发。
 
 - 第188轮: v0.1.0-alpha.32发布（desktop import + full file download）；已安装带登录态；GH Actions run52445466382。
+
+- 第189轮: 传输层封口探测：Frontier WS 只识别旧 improto.Packet.cmd（2010→command not found，field 11 被忽略）；官方 JS `x-command-version` 仍走旧 `/im/gateway/`；basic.v1 新命令 native-only。
+
+- 第190轮: 动态/原生路线评估：Frida attach 超时；系统代理不覆盖 native；登录页 HTTP 代理可路由但客户端内置根证书拒绝 MITM；liblark 65 导出（lark_sdk_init/invoke_v2/passport FFI）需完整宿主环境，不适合开源客户端。独立 QR 会话下载 403 需桌面登录激活，保留 desktop_import/download_cookie。
+
+- 第191轮: 复测桌面导入并恢复持久登录（勾选“记住我的登录状态”，重启自动登录）；发现并修复 alpha.32 桌面会话 Frontier 推送 401（改用票据返回 device_id）；SSE push pos311、reconnect pos312、只读14/14、25/25、UI70/70、secret PASS；测试消息均 DELETED、TRASH 0；alpha33 待发。

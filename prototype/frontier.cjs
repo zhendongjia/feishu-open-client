@@ -46,9 +46,13 @@ class FrontierClient extends EventEmitter {
     const tj = await tr.json();
     const ticket = tj.ticket || '';
     if (!ticket) throw new Error('frontier ticket missing HTTP ' + tr.status);
-    const accessKey = crypto.createHash('md5').update('2' + WEB_APP_KEY + this.deviceId + ACCESS_KEY_SALT, 'utf8').digest('hex');
+    // The ticket endpoint issues its own device id. Web sessions already have it in
+    // `passport_web_did`, but desktop-imported sessions have a random auth.deviceId;
+    // signing with that random id makes the WS handshake fail with HTTP 401.
+    const frontierDeviceId = tj.device_id ? String(tj.device_id) : this.deviceId;
+    const accessKey = crypto.createHash('md5').update('2' + WEB_APP_KEY + frontierDeviceId + ACCESS_KEY_SALT, 'utf8').digest('hex');
     const query = {
-      access_key: accessKey, aid: '1', ticket, device_id: this.deviceId, fpid: '2', accept_encoding: 'gzip',
+      access_key: accessKey, aid: '1', ticket, device_id: frontierDeviceId, fpid: '2', accept_encoding: 'gzip',
       request_id: crypto.randomUUID().toUpperCase(),
       sdk_version: '8.12.15', version_code: '8.12.15', type: 'sdk_main',
       platform: 'windows', device_platform: 'windows', terminal_type: '1', device_model: '20KN000VCD',
