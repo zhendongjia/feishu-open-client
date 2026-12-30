@@ -32,6 +32,7 @@ setting was changed and no credentials or chat bodies are recorded in this docum
 | 13 | Add native passport headers (`suite-session-key`, `x-passport-session-keys`, `x-front-uuid`, `x-passport-uni-did`, `x-passport-device-ids`) to account calls | `config/gray`, `status/check_status`, `device/update`, `status/heartbeat` accept the session; no upgrade cookie; download still **403 / 321001** |
 | 14 | Send the exact native `/accounts/device/update` body recovered from binary (`device_model`, `device_name`, `device_os`, `lark_version`, `sdk_version`) with native headers | HTTP 200 `{next_step:"ok"}` but **no Set-Cookie**, download still **403 / 321001** |
 | 15 | Inspect official passport web bundle's `enter_app` handling | It calls the app-provided `onLoginSuccess({enterAppInfo, activeUserId, stayIn15Days, ...})`; the native shell then performs `ShellAPI.app.passport.setAuthInfo` / native login activation. This native handoff has no pure-HTTP equivalent |
+| 16 | Exercise the previously missed `POST /accounts/app` (`enterApp`) with an independent web QR session, `X-Device-Info` and `X-Flow-Key` | Endpoint exists (GET 404; missing `X-Device-Info` → 400; missing `X-Flow-Key` → 400) but returns code 4401 “无效的请求参数” for this QR session; no cookie issued and download stays **403 / 321001** |
 
 In every 403 response the server's `user_err_message` is: “由于管理员设定的权限限制，你无法下载，如有疑问，请联系企业管理员”
 (“You cannot download due to the permission restriction set by the administrator; contact your
@@ -72,6 +73,10 @@ official session afterward.
   `enterAppInfo` (the polling `step_info`, including `user_list` / `suite_session_key`). Inside the
   official desktop shell this goes through `ShellAPI.app.passport.setAuthInfo` and the native
   passport/login pipeline; the standalone QR polling flow does not replicate that native handoff.
+- Official passport JS also maps `enterApp` to `POST /accounts/app`, taking `{user_id, flow_type}`.
+  That call belongs to the `LOGIN_APP` step preprocess; our QR polling finishes with `enter_app`
+  directly (`flow_type` is undefined), so calling `/accounts/app` afterward with the current step
+  data is rejected as invalid parameters. It is not the native `onLoginSuccess` activation.
 - `x-command-version: 2.7.0` is still present in the web client's legacy gateway headers; it does
   not make the gateway accept `basic.v1` requests from a standalone HTTP client.
 
