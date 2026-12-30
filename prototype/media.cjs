@@ -89,12 +89,37 @@ async function downloadFileMessage(message, { cookie = '', fetchImpl = fetch, ma
   const res = await fetchImpl(url, { headers });
   const ct = (res.headers.get('content-type') || '').split(';')[0].trim();
   if (!res.ok || ct === 'application/json') {
-    const t = Buffer.from(await res.arrayBuffer()).toString('utf8').slice(0, 200);
-    throw new Error('file download failed HTTP ' + res.status + ': ' + t);
+    const t = Buffer.from(await res.arrayBuffer()).toString('utf8').slice(0, 2000);
+    throw parseFileDownloadError(res.status, t);
   }
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length > maxBytes) throw new Error('file too large');
   return { buffer: buf, mime: f.mime || ct || 'application/octet-stream', contentType: ct, size: buf.length, name: f.name || '', fsUnit: f.fsUnit || '' };
+}
+
+// Turn a file-download response into a structured error. Independent QR sessions in this
+// tenant receive HTTP 403 with err.code 321001 ("NO_AUTHORITY_FROM_POLICY") and an admin-policy
+// message; surface that as a policy block rather than an opaque HTTP error.
+function parseFileDownloadError(status, text) {
+  let code = null, userMessage = '', message = '';
+  try {
+    const j = JSON.parse(text);
+    const e = j && j.err && typeof j.err === 'object' ? j.err : {};
+    code = e.code !== undefined ? e.code : (j && j.code !== undefined ? j.code : null);
+    userMessage = String(e.user_err_message || '');
+    message = String(j && (j.message || j.msg) || '');
+  } catch {}
+  const detail = message || userMessage;
+  const policyBlocked = status === 403 && (Number(code) === 321001 || /权限限制/.test(userMessage || detail));
+  const err = new Error(policyBlocked
+    ? '管理员限制了当前登录方式的文件下载（HTTP 403 / 321001）。请改用官方飞书桌面登录态导入（desktop_import）或 download_cookie 回退；独立二维码会话无法下载原始文件。'
+    : ('file download failed HTTP ' + status + (detail ? ': ' + detail : '')));
+  err.status = status;
+  if (code !== null) err.code = code;
+  err.policyBlocked = policyBlocked;
+  err.userMessage = userMessage || detail;
+  err.rawBody = text;
+  return err;
 }
 
 function buildFileDownloadRequest(message, cookie = '') {
@@ -113,4 +138,4 @@ function buildFileDownloadRequest(message, cookie = '') {
   return { url, headers };
 }
 
-module.exports = { downloadImageMessage, downloadStickerMessage, downloadFileMessage, buildFileDownloadRequest, sniffImage, decryptImageBytes };
+module.exports = { downloadImageMessage, downloadStickerMessage, downloadFileMessage, buildFileDownloadRequest, sniffImage, decryptImageBytes, parseFileDownloadError };

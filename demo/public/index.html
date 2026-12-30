@@ -576,6 +576,23 @@ function renderMessages(list) {
       a.href = '/api/file?chat_id=' + encodeURIComponent(currentChat || '') + '&message_id=' + encodeURIComponent(m.id || '');
       a.textContent = '下载文件'; a.style.display = 'inline-block'; a.style.marginTop = '4px';
       if (m.media.name) a.download = m.media.name;
+      a.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        try {
+          const r = await fetch(a.href);
+          if (!r.ok) {
+            const j = await r.json().catch(() => ({}));
+            alert((j.error || ('下载失败 HTTP ' + r.status)) + (j.hint ? '\n\n' + j.hint : ''));
+            return;
+          }
+          const blob = await r.blob();
+          const url = URL.createObjectURL(blob);
+          const t = document.createElement('a');
+          t.href = url; t.download = a.download || 'file';
+          document.body.appendChild(t); t.click(); t.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (e) { alert('下载失败：' + e.message); }
+      });
       body.appendChild(a);
       if (m.media.key) {
         const sb = document.createElement('button'); sb.textContent = '再次发送文件'; sb.style.marginLeft = '8px';

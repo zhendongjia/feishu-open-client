@@ -6,6 +6,7 @@ const { encode, decode, serverRoot, clientRoot } = require('../prototype/codec.c
 const { decodeMessageContent, htmlToText } = require('../prototype/content.cjs');
 const { FILE_TYPE, guessMime } = require('../prototype/upload.cjs');
 const { buildPlainRichText } = require('../prototype/multipipe.cjs');
+const { parseFileDownloadError } = require('../prototype/media.cjs');
 
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok - ' + name); }
@@ -122,6 +123,27 @@ test('edit plain richText builds a decodable TEXT element', () => {
   assert.equal(el.tag, 'TEXT');
   const prop = decode('entities.RichTextElement.TextProperty', Buffer.from(el.property), serverRoot);
   assert.equal(prop.content, 'edited text');
+});
+
+test('file download policy 403 becomes a structured policy error', () => {
+  const e = parseFileDownloadError(403, JSON.stringify({
+    code: 900, err: { code: 321001, type: 3, user_err_message: '由于管理员设定的权限限制，你无法下载，如有疑问，请联系企业管理员' },
+  }));
+  assert.equal(e.status, 403);
+  assert.equal(e.code, 321001);
+  assert.equal(e.policyBlocked, true);
+  assert.match(e.message, /管理员限制了当前登录方式的文件下载/);
+  assert.match(e.message, /desktop_import|download_cookie/);
+});
+
+test('non-policy download errors keep their HTTP status and detail', () => {
+  const generic = parseFileDownloadError(500, JSON.stringify({ message: 'gateway unavailable' }));
+  assert.equal(generic.policyBlocked, false);
+  assert.match(generic.message, /HTTP 500/);
+  assert.match(generic.message, /gateway unavailable/);
+  const plain = parseFileDownloadError(403, 'forbidden');
+  assert.equal(plain.policyBlocked, false);
+  assert.match(plain.message, /HTTP 403/);
 });
 
 console.log(`\n${passed} offline tests passed`);

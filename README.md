@@ -223,7 +223,7 @@ node demo/server.cjs                       # http://127.0.0.1:3377
 npm run desktop                            # desktop shell: local server + Chrome/Edge app window
 # Windows: double-click desktop.cmd (same as npm run desktop)
 node demo/cli.cjs help
-node tests/offline.test.cjs                 # 14 credential-free tests (or: npm test)
+node tests/offline.test.cjs                 # 16 credential-free tests (or: npm test)
 node demo/smoke-test.cjs                   # 14 live read-only checks (needs session.local.json)
 node demo/smoke-alpha5.cjs                # 25 live read-only parity checks (same session)
 # NOTE: both read-only suites refuse to run when session.auth.allowSend===true (preflight), because their
@@ -322,8 +322,11 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   Desktop-cookie import remains the supported path for full file downloads, and the optional
   `download_cookie` fallback retries `/api/file` with a desktop cookie on 403 (verified 200 ZIP,
   27,631,588 bytes, `x-feishu-download-fallback: download_cookie`). Independent QR sessions work
-  for reads, search, images/avatars and other non-file-download APIs. Full test matrix and protocol
-  evidence: [docs/QR-DOWNLOAD-RESEARCH.md](docs/QR-DOWNLOAD-RESEARCH.md).
+  for reads, search, images/avatars and other non-file-download APIs. On `main` (post-alpha.33),
+  `/api/file` returns a structured HTTP 403 JSON error (`policy_blocked: true`, code 321001, `hint`)
+  and the UI shows that explanation instead of raw JSON; `desktop_import` / `download_cookie`
+  fallback is still attempted first. Full test matrix and protocol evidence:
+  [docs/QR-DOWNLOAD-RESEARCH.md](docs/QR-DOWNLOAD-RESEARCH.md).
 - Complex content is partially decoded (above); reply counts/thread ids/edit metadata and thread
   drill-down are available. Message editing is implemented but this tenant's admin disables it;
   no edit-history/version-list protocol was found (only edit metadata). STICKER now decodes to `[表情 W×H]` + sticker media metadata, and sticker images are served by `/api/image` (200 PNG) and rendered in the message list; other rare message types

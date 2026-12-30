@@ -94,6 +94,11 @@ Supported ways to download files remain:
 2. **`download_cookie` fallback** — attach a desktop cookie for `/api/file` retries while keeping
    the independent QR session for the rest of the API.
 
+Client behavior on `main` after alpha.33: `downloadFileMessage` parses the policy response into a
+structured error (`status=403`, `code=321001`, `policyBlocked=true`), `/api/file` returns HTTP 403
+JSON with `policy_blocked: true` and a hint, and the UI displays that explanation instead of raw
+JSON. The desktop-import / `download_cookie` fallbacks are still tried before the error is surfaced.
+
 Independent QR login is still suitable for chat/message reads, search, images, avatars, calendars
 and other non-file-download APIs.
 

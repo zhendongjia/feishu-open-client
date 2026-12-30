@@ -1348,12 +1348,24 @@ const server = http.createServer(async (req, res) => {
       if (!m || m.type !== 'FILE') return json(res, 404, { error: 'file message not found' });
       let f; let usedFallback = false;
       try {
-        f = await downloadFileMessage(m, { cookie: client.cookie });
+        try {
+          f = await downloadFileMessage(m, { cookie: client.cookie });
+        } catch (e) {
+          if (downloadCookie && downloadCookie !== client.cookie && (e.status === 403 || /HTTP 403/.test(e.message))) {
+            f = await downloadFileMessage(m, { cookie: downloadCookie });
+            usedFallback = true;
+          } else throw e;
+        }
       } catch (e) {
-        if (downloadCookie && downloadCookie !== client.cookie && /HTTP 403/.test(e.message)) {
-          f = await downloadFileMessage(m, { cookie: downloadCookie });
-          usedFallback = true;
-        } else throw e;
+        if (e.policyBlocked) {
+          return json(res, 403, {
+            error: e.message,
+            code: e.code,
+            policy_blocked: true,
+            hint: '独立二维码会话被企业管理员策略禁止下载原始文件。请使用“使用本机飞书登录态”导入桌面会话，或在会话中配置 download_cookie 回退；如必须使用独立二维码下载，请联系企业管理员调整租户策略。',
+          });
+        }
+        throw e;
       }
       res.writeHead(200, {
         'content-type': f.mime, 'content-length': f.buffer.length, 'cache-control': 'no-store',

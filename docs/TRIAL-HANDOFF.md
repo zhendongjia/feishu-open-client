@@ -20,6 +20,9 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 - SSE push **pos 311**, Frontier reconnect **pos 312** — both pushed to SSE and auto-recalled (positions 307–312 DELETED)
 - TRASH 0; INBOX self-test hits 0
 - Frontier fix evidence: `evidence/frontier-desktop-push-fix.json`; release evidence: `evidence/release-alpha33-success.json`
+- 2026-12-30 post-alpha.33 code on `main`: structured file-download policy errors (HTTP 403 JSON +
+  UI alert/hint); offline tests **16/16**; secret-scan PASS (240 files). Not included in alpha.33
+  binaries; awaiting next release decision.
 
 ## Feature snapshot (alpha.33)
 
