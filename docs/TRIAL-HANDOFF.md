@@ -53,14 +53,24 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 - **Bitable record edits** pending; read-only grid works. CDP probe: official base page loads with cookies; 添加记录 DOM form reachable (not submitted) — see bitable-dom-add-form-probe.json.
 - **Service desk entry** returns chat_id/title and auto-switches main message view; if the chat is not in /api/chats (160), switchMainToChat synthesizes a temporary highlighted sidebar row from /api/chat_info (a later full reload may drop it).
 - **1050100** still blocked; task title edit via 1050032 works. 81 completed todos preserved.
-- **Independent QR web session file downloads** remain HTTP 403/321001 (tenant policy; native
-  `MakeUserOnline(2010)` activation is not reachable via public HTTP/WS). Use the desktop login import;
-  see README Known gaps.
+- **Independent QR file downloads (web and desktop-mode) remain HTTP 403/321001** (tenant policy).
+  Deep follow-up on 2026-12-30: DPoP `sl_session`, official device_id, post-login device/session
+  replay, native-shaped Frontier WS, and cookie injection into the official app all failed to make
+  the independent session downloadable. Feishu 8.12.15 native login uses `MAKE_USER_ONLINE_V2(26)`
+  over the Frontier/pbase gateway-v2 stack, which the legacy gateway protocol cannot reproduce.
+  Use desktop login import (`desktop_import`) or the `download_cookie` fallback; see
+  `docs/QR-DOWNLOAD-RESEARCH.md` and README Known gaps.
 - **Local install state (2026-12-29)**: `dist\FeishuOpenClient` is the alpha.33 portable build with the
   current desktop session (verified 178 chats; SSE `frontier_connected`, `push_connected=true`). The
   desktop and Start Menu shortcuts were repointed to this alpha.33 portable launcher for the continued
   trial. The per-user Setup install (`%LOCALAPPDATA%\Programs\FeishuOpenClient`) is still alpha.30: the
   unsigned setup was blocked by Windows SmartScreen during the automated attempt, which was cancelled.
   Confirm SmartScreen manually if you want that install upgraded.
+- **Desktop session refreshed (2026-12-30)**: a same-device QR research test invalidated the previous
+  official desktop session and its imported copy. The official app was re-logged in through its own QR
+  flow (user-authorized phone scan), fully quit, the fresh cookie DB was re-imported into
+  `demo/session.local.json` and the `dist\FeishuOpenClient` copy, and the official app was relaunched.
+  Verified: official chat list loads; known file download HTTP 200 / 27,631,588 bytes; read-only
+  smoke-test 14/14 and smoke-alpha5 25/25. The alpha.33 binaries themselves were not rebuilt.
 - **Explicit user confirmation for the plugin phase**: pending. The user elected continued alpha.33 trial
   on 2026-12-29; plugins are not started.

@@ -447,3 +447,5 @@
 - 第192轮: v0.1.0-alpha.33发布（desktop import Frontier推送修复）；GH Actions run52533025782 success；Setup 38,015,488B、zip 37,991,805B 校验一致；dist便携版更新至alpha.33并复制当前会话（178 chats、push_connected true）；LOCALAPPDATA快捷方式安装仍alpha.30（SmartScreen拦截，未绕过）；Day3记录、HANDOFF/TRIAL/README/evidence更新。
 
 - 第193轮: 用户选择继续试用 alpha.33 几天（插件阶段暂缓）；桌面/开始菜单快捷方式指向 dist alpha.33 便携版；HANDOFF/TRIAL/README/evidence 更新。
+
+- 第194轮: 独立二维码文件下载深挖（2026-12-30）：web QR、桌面模式 QR、官方 device_id 的桌面 QR、DPoP sl_session、登录后 device/session 接口重放、原生参数 Frontier WS 全部仍 403/321001；8.12.15 原生走 MAKE_USER_ONLINE_V2(26)+Frontier/pbase gateway-v2，旧网关不接受新命令；cookie 注入官方客户端后外部独立会话仍 403。注意：官方 device_id 的桌面 QR 登录会使官方当前会话失效；已由用户扫码重新登录官方飞书、重新导入桌面会话并重启确认（聊天正常、下载 200/27,631,588B、只读 14/14 与 25/25）。临时会话/二维码/解码日志已清理。测试矩阵与协议记录见 docs/QR-DOWNLOAD-RESEARCH.md；独立 QR 下载仍未解决，desktop_import/download_cookie 保留为可用路径。

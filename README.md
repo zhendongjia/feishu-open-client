@@ -30,7 +30,8 @@ artifact, and creates/updates the pre-release with `GITHUB_TOKEN`.
 
 The IM core loop works end-to-end against the authorized test account:
 
-- QR login (independent of the desktop cookie) and desktop-cookie session files
+- QR login (independent of the desktop cookie; reads/search/images) and desktop-cookie session files
+  for full original-file downloads
 - Chat list, group/P2P names, unread counts
 - Desktop-style chat filters: 全部/未读/@我/单聊/群组/话题群/会议/免打扰/机器人
   (164/85/4/44/120/1/1/3/4; @我 = 100 unread mentions in 4 chats; 机器人 = 4 P2P chats with
@@ -208,7 +209,8 @@ Requires Node.js >= 22.5 (developed on Node 24).
 ```powershell
 npm install
 
-# Option A — QR login (recommended for new machines)
+# Option A — independent QR login (reads/search/images work; original FILE download is blocked
+# by tenant policy 403/321001 — use Option B desktop import or the download_cookie fallback below)
 node demo/qrlogin.cjs init                 # writes .local/qrlogin.local.json + png
 # scan the printed PNG with mobile Feishu and confirm
 node demo/qrlogin.cjs wait 300             # polls until next_step=enter_app
@@ -310,23 +312,18 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
   (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
   (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
-- QR **web** login succeeded end-to-end (UI/ADB scan → enter_app → 164 chats → Frontier connected),
-  but original FILE download returns HTTP 403 / 321001 `NO_AUTHORITY_FROM_POLICY` while the
-  desktop-cookie session works. Tested full/minimal cookie variants, `/accounts/csrf`, adding
-  `sl_session`, and messenger redirect URI — all still 403; likely tenant admin policy.
-  **Root-cause follow-up (2026-12-29):** the desktop-grade session is activated natively by
-  `MakeUserOnline(2010)`; `basic.v1` commands are dispatched only through the app's native bridge.
-  The old `/im/gateway/` and Frontier WS accept only old `improto.Packet.cmd` values (`2010` →
-  `command: not found`; `Packet.command` field 11 is ignored). Frida injection, the system proxy,
-  and the login-page HTTP proxy (which does route traffic) were all blocked — the client rejects
-  the temporary MITM certificate and verifies its own roots. `liblark.dll` exports
-  `lark_sdk_init*`, `lark_sdk_invoke_v2` and passport FFI, but they require the full app host
-  context, so driving them from an independent open-source client is not practical.
-  Desktop-cookie import remains the supported path for file downloads; independent web QR
-  sessions work for all non-download APIs.
-  **Workaround implemented:** add optional top-level `download_cookie` (desktop cookie) to
-  `session.local.json` (or `FEISHU_DOWNLOAD_COOKIE`); `/api/file` retries with it on 403.
-  Verified 200 application/zip, 27,631,588 bytes, `x-feishu-download-fallback: download_cookie`.
+- **Independent QR file downloads remain blocked by tenant policy (updated 2026-12-30).**
+  Web QR, desktop-mode QR, desktop-mode QR using the official device ID, DPoP-issued `sl_session`,
+  replayed post-login device/session calls, and a native-shaped Frontier WebSocket all connect and
+  read data, but original FILE download still returns HTTP 403 / 321001
+  `NO_AUTHORITY_FROM_POLICY`. Feishu 8.12.15 uses the native `MAKE_USER_ONLINE_V2(26)` flow and
+  Frontier/pbase gateway-v2 stack; the legacy `/im/gateway/` path used by this client does not
+  accept those new commands. Only a session created by the official desktop login can download.
+  Desktop-cookie import remains the supported path for full file downloads, and the optional
+  `download_cookie` fallback retries `/api/file` with a desktop cookie on 403 (verified 200 ZIP,
+  27,631,588 bytes, `x-feishu-download-fallback: download_cookie`). Independent QR sessions work
+  for reads, search, images/avatars and other non-file-download APIs. Full test matrix and protocol
+  evidence: [docs/QR-DOWNLOAD-RESEARCH.md](docs/QR-DOWNLOAD-RESEARCH.md).
 - Complex content is partially decoded (above); reply counts/thread ids/edit metadata and thread
   drill-down are available. Message editing is implemented but this tenant's admin disables it;
   no edit-history/version-list protocol was found (only edit metadata). STICKER now decodes to `[表情 W×H]` + sticker media metadata, and sticker images are served by `/api/image` (200 PNG) and rendered in the message list; other rare message types

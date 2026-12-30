@@ -58,6 +58,11 @@ Known gaps to close before calling the client complete:
       - [x] QR web-session FILE download 403/321001 investigated: full/minimal cookie variants,
             csrf, added sl_session, messenger redirect all still 403; likely tenant admin policy.
             Workaround: optional `download_cookie` retry in /api/file; verified 200 ZIP 27,631,588B.
+      - [x] 2026-12-30 deep follow-up: independent desktop-mode QR (random and official device ID),
+            DPoP `sl_session`, post-login device/session replay, and native-shaped Frontier WS all
+            still get 403/321001. 8.12.15 native login uses `MAKE_USER_ONLINE_V2(26)` over the
+            Frontier/pbase gateway-v2 stack; legacy gateway commands cannot reproduce it.
+            Test matrix: `docs/QR-DOWNLOAD-RESEARCH.md`. Independent QR file download is unsolved.
 - [ ] Chat list / unread / search / filters
 - [ ] Message timeline with full type rendering, images, files, links
 - [ ] Compose: text, @ picker, reply, mention, recall, reactions, attachments
