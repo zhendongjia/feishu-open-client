@@ -28,16 +28,22 @@ setting was changed and no credentials or chat bodies are recorded in this docum
 | 9 | Replay `TRIGGER_SAME_DEVICE_ACCOUNT_RECALC(12008)` after another independent login | Gateway returns 400 `same-device recalc incomplete`; download stays **403** |
 | 10 | Inject independent desktop-mode QR cookies into the official app's cookie DB and launch the app | Official app shows chats; independent session's external download still **403 / 321001** |
 | 11 | Compare cookie/session shape of working desktop import vs independent QR | `session`/`session_list` = 50 chars, `sl_session` ≈ 1 KB in both; structure alone does not distinguish them |
+| 12 | Desktop-mode QR polling cookie inspection (no overwrite) | Polling only sets `passport_trace_id`; it does **not** issue `session`/`session_list`. Native-like `GET /accounts/qrlogin/polling` returned 404. The client must set `session` from `suite_session_key` |
+| 13 | Add native passport headers (`suite-session-key`, `x-passport-session-keys`, `x-front-uuid`, `x-passport-uni-did`, `x-passport-device-ids`) to account calls | `config/gray`, `status/check_status`, `device/update`, `status/heartbeat` accept the session; no upgrade cookie; download still **403 / 321001** |
+| 14 | Send the exact native `/accounts/device/update` body recovered from binary (`device_model`, `device_name`, `device_os`, `lark_version`, `sdk_version`) with native headers | HTTP 200 `{next_step:"ok"}` but **no Set-Cookie**, download still **403 / 321001** |
+| 15 | Inspect official passport web bundle's `enter_app` handling | It calls the app-provided `onLoginSuccess({enterAppInfo, activeUserId, stayIn15Days, ...})`; the native shell then performs `ShellAPI.app.passport.setAuthInfo` / native login activation. This native handoff has no pure-HTTP equivalent |
 
 In every 403 response the server's `user_err_message` is: “由于管理员设定的权限限制，你无法下载，如有疑问，请联系企业管理员”
 (“You cannot download due to the permission restriction set by the administrator; contact your
 enterprise administrator if you have questions”).
 
-**Operational caution:** do not reuse the official app's `device_id` / install ID for an independent
-QR experiment. After test 5 the live official desktop app displayed “该账号验证信息已失效” and fell
-back to the passport login page; the previously imported desktop cookie copy also became invalid
-(`401` / `session key not found`). Use a random device ID for experiments, and never run a
-same-device login test while the official app's live session must remain untouched.
+**Operational caution:** desktop-mode QR login was observed to invalidate the live official desktop
+session — twice: first with the official `device_id` (test 5), and again with a random device ID
+when polling was inspected without overwriting cookies (test 12). Both times the official app showed
+“该账号验证信息已失效” and the previously imported desktop cookie copy became invalid
+(`401` / `session key not found`). Do **not** run desktop-mode QR login tests while the official
+desktop app must stay logged in. Keep independent QR experiments on the web QR path and restore the
+official session afterward.
 
 ## Protocol facts observed in Feishu 8.12.15 (not inferred from older versions)
 
@@ -57,7 +63,15 @@ same-device login test while the official app's live session must remain untouch
   path.
 - `/accounts/device/update` is called by the native passport layer after login. An empty-body
   call with an independent session returns HTTP 200 but does not issue a cookie or change the
-  download decision. Its full native request body was not recovered.
+  download decision. Static xref/decompilation analysis of `backend.dll` recovered its five JSON
+  fields: `device_model`, `device_name`, `device_os`, `lark_version`, `sdk_version`; the full body
+  with these fields and native headers still returned `{next_step:"ok"}` with **no Set-Cookie** and
+  did not change the download decision.
+- Official passport JavaScript (`passport/...` bundles and `main-window.asar` / `messenger.asar`)
+  handles the `enter_app` step by calling the application's `onLoginSuccess` handler with
+  `enterAppInfo` (the polling `step_info`, including `user_list` / `suite_session_key`). Inside the
+  official desktop shell this goes through `ShellAPI.app.passport.setAuthInfo` and the native
+  passport/login pipeline; the standalone QR polling flow does not replicate that native handoff.
 - `x-command-version: 2.7.0` is still present in the web client's legacy gateway headers; it does
   not make the gateway accept `basic.v1` requests from a standalone HTTP client.
 
@@ -90,10 +104,11 @@ and other non-file-download APIs.
 ## Restore and hygiene
 
 The earlier cookie-DB swap was restored byte-for-byte (SHA-256 prefix matched the pre-experiment
-backup). Later, test 5 invalidated that original desktop session. The official app was re-logged in
-through its own QR flow (with the user's authorization), fully quit, its fresh cookie DB was
-re-imported, and the app was relaunched. Final state verified on 2026-12-30: official Feishu shows
-the normal chat list; the refreshed desktop session downloads the known file with HTTP 200
-(27,631,588-byte ZIP); read-only smoke tests pass **14/14** and **25/25**. Temporary independent
-sessions, injected cookie databases, QR images, raw decoded logs and phone QR/UI dumps were removed.
-No secrets are included in this document.
+backup). Two desktop-mode QR tests then invalidated the live official desktop session. Each time
+the official app was re-logged in through its own QR flow (with the user's authorization), fully
+quit, its fresh cookie DB was re-imported into the repo and `dist` copies, and the app was
+relaunched. Final state verified on 2026-12-30 after the second recovery: official Feishu shows the
+normal chat list (no verification prompt); the refreshed desktop session downloads the known file
+with HTTP 200 (27,631,588-byte ZIP); read-only smoke tests pass **14/14** and **25/25**. Temporary
+independent sessions, injected cookie databases, QR images, raw decoded logs, disassembly dumps and
+phone QR/UI dumps were removed. No secrets are included in this document.
