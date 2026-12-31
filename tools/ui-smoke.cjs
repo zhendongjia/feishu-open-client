@@ -331,6 +331,13 @@ async function closeDialog(sel) { await evalVal(`(()=>{ const d=document.querySe
   ok('server search scope wiki via UI', srWiki.includes('[wiki]') && srWiki.length > 20);
   const srApp = await serverSearchUi('app', '多维表格', '应用');
   ok('server search scope app via UI', srApp.includes('[app]') && srApp.length > 20);
+  const srMsg = await serverSearchUi('message', '的', '消息');
+  await waitFor("document.querySelector('#searchmore').style.display !== 'none' && !document.querySelector('#searchmore').disabled && document.querySelectorAll('#messages .msg').length > 0", 20000);
+  const msgBeforeMore = await evalVal("document.querySelectorAll('#messages .msg').length");
+  await evalVal("document.querySelector('#searchmore').click(); true");
+  await waitFor(`document.querySelectorAll('#messages .msg').length > ${msgBeforeMore} && !document.querySelector('#searchmore').disabled`, 30000);
+  const msgAfterMore = await evalVal("document.querySelectorAll('#messages .msg').length");
+  ok('server search message load-more via UI', srMsg.includes('[message]') && msgAfterMore > msgBeforeMore, `before=${msgBeforeMore} after=${msgAfterMore}`);
   await click('#chatinfobtn'); await waitFor("document.querySelector('#chatdlg').open && document.querySelector('#chatinfo').textContent.length > 20", 20000); await closeDialog('#chatdlg');
 
   ok('no uncaught exceptions', exceptions.length === 0, exceptions.slice(0, 3).join(' | '));

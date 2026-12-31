@@ -635,7 +635,7 @@ class MultipipeClient {
    * commonFilter.timeRange.endTime to that value to get older messages; the
    * boundary message repeats, so de-dupe by message_id. fetchAll loops until
    * has_more=false / no new results / maxPages. next_end_time lets callers
-   * fetch the next manually.
+   * fetch the next manually (returned for both single-page and fetchAll modes).
    */
   async searchMessages(query, { chatId = null, pageSize = 20, fetchAll = false, maxPages = 12, endTime = null, entityTypes = [5] } = {}) {
     if (!query || !String(query).trim()) throw new Error('query is required');
@@ -700,7 +700,7 @@ class MultipipeClient {
       await new Promise(r => setTimeout(r, 120));
     }
     return { results, total, has_more: hasMore, offset, size, pages,
-      next_end_time: fetchAll ? null : nextEndTime, fetched: results.length, raw_size: rawBytes };
+      next_end_time: nextEndTime, fetched: results.length, raw_size: rawBytes };
   }
 
   /** 25 PUT_REACTION; returns { count }. */

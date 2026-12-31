@@ -5,23 +5,23 @@ black-box protocol research. **Unofficial / pre-alpha** — for personal experim
 study only.
 
 > GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
-> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.35>
+> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.36>
 
 ## Windows installer (preview)
 
 Self-contained Windows x64 builds are attached to the
-[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.35):
+[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.36):
 
-- `FeishuOpenClient-Setup-0.1.0-alpha.35-win-x64.exe` — per-user setup
+- `FeishuOpenClient-Setup-0.1.0-alpha.36-win-x64.exe` — per-user setup
   (`%LOCALAPPDATA%\Programs\FeishuOpenClient`), desktop/Start Menu shortcuts and an
   Apps & Features uninstall entry. Node 24 is bundled; no Node.js install needed.
-- `FeishuOpenClient-0.1.0-alpha.35-win-x64-portable.zip` — unzip anywhere and run
+- `FeishuOpenClient-0.1.0-alpha.36-win-x64-portable.zip` — unzip anywhere and run
   `Feishu Open Client.cmd` (also includes the bundled `node.exe`).
 - `SHA256SUMS.txt` — checksums for both files.
 
 The installer is an unsigned preview (Windows SmartScreen may warn). It needs Chrome, Edge,
 Chromium or Brave for the native app window and falls back to the default browser.
-Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.35`.
+Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.36`.
 GitHub Actions can build it too: `.github/workflows/windows-installer.yml` runs on
 `workflow_dispatch` (optional `release_tag`) or `v*` tag pushes, uploads the installer as an
 artifact, and creates/updates the pre-release with `GITHUB_TOKEN`.
@@ -51,7 +51,9 @@ The IM core loop works end-to-end against the authorized test account:
   (`demo/download-helper.cjs`; verified 200, same SHA-256, `x-feishu-download-fallback: remote-helper`)
 - Local full-history search + server-side search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
-  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 70)
+  → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 70);
+  message searches in the UI expose **加载更多** after the first 12 pages, continuing from the returned
+  `end_time` cursor and de-duplicating across pages (UI smoke 71)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
@@ -352,8 +354,11 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 
 - Server-side search uses a time-range cursor for pagination (`commonFilter.timeRange.endTime` =
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
-  (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
-  (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
+  (SSE 7/7); common queries keep going past the capped `total=100`. `fetchAll` stops at `maxPages`
+  (default 12 → 169 unique results for 的) and now also returns `next_end_time`; for message search
+  the UI shows **加载更多**, which requests the next 12-page chunk from that cursor and dedupes
+  across chunks (verified 169 → 336 unique results in UI smoke). For one-shot deep fetches, CLI/API
+  `--max_pages` tuning (server cap 30 per call) remains available.
 - **Independent QR file downloads remain blocked by tenant policy (updated 2026-12-31).**
   Web QR, desktop-mode QR, desktop-mode QR using the official device ID, DPoP-issued `sl_session`,
   replayed post-login device/session calls, and a native-shaped Frontier WebSocket all connect and

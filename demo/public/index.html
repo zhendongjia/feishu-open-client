@@ -38,6 +38,7 @@
   <input id="q" placeholder="搜索当前会话">
   <button id="search">搜索</button>
   <button id="searchserver">服务端搜索</button>
+  <button id="searchmore" style="display:none" title="继续加载下一页服务端消息搜索结果">加载更多</button>
   <select id="searchscope" title="服务端搜索范围">
     <option value="message">消息</option>
     <option value="user">联系人</option>
@@ -319,6 +320,7 @@ let reactionsByMessage = {};
 let pinnedByMessage = {};
 let selectedMessageIds = new Set();
 let forwardMessageIds = [];
+let serverSearchState = null;
 let translationsByMessage = {};
 let favoriteByMessage = {};
 let chatterNames = {};
@@ -2196,30 +2198,88 @@ $('#search').onclick = async () => {
     loadReactions(currentChat).catch(() => {});
   } catch (e) { $('#messages').textContent = e.message; }
 };
-$('#searchserver').onclick = async () => {
+function renderServerSearch() {
+  const st = serverSearchState;
+  if (!st) return;
+  const more = $('#searchmore');
+  $('#meta').textContent = '服务端搜索[' + st.scopeLabel + ']「' + st.q + '」：' + st.results.length + ' 条' +
+    (st.total ? '（total ' + st.total + '，has_more=' + st.hasMore + '，pages=' + st.pages + '）' : '') +
+    (st.scope === 'message' && st.hasMore && st.nextEndTime ? ' — 可加载更多' : '');
+  const box = $('#messages'); box.innerHTML = '';
+  if (!st.results.length) { box.textContent = '没有结果'; if (more) more.style.display = 'none'; return; }
+  for (const r of st.results) {
+    const div = document.createElement('div'); div.className = 'msg';
+    const h = document.createElement('div'); h.className = 'h'; h.textContent = (r.title || '') + ' · ' + (r.message_id || '');
+    const b = document.createElement('div'); b.textContent = (r.category ? '[' + r.category + '] ' : '') + String(r.summary || '').replace(/<[^>]*>/g, '');
+    div.appendChild(h); div.appendChild(b);
+    if (r.chat_id) {
+      const ob = document.createElement('button'); ob.textContent = '打开会话';
+      ob.onclick = () => { currentChat = r.chat_id; loadMessages(r.chat_id); };
+      div.appendChild(ob);
+    }
+    box.appendChild(div);
+  }
+  if (more) {
+    more.style.display = (st.scope === 'message' && st.hasMore && st.nextEndTime) ? '' : 'none';
+    more.disabled = !!st.loading;
+  }
+}
+async function runServerSearch(append) {
   const q = $('#q').value.trim();
   if (!q) { $('#meta').textContent = '请输入搜索词'; return; }
-  $('#messages').textContent = '正在服务端搜索…';
+  const scope = $('#searchscope').value;
+  const scopeLabel = $('#searchscope').selectedOptions[0] ? $('#searchscope').selectedOptions[0].textContent : scope;
+  if (!append || !serverSearchState || serverSearchState.q !== q || serverSearchState.scope !== scope) {
+    serverSearchState = { q, scope, scopeLabel, results: [], seen: new Set(), nextEndTime: null, hasMore: false, total: 0, pages: 0, loading: true };
+  } else {
+    if (!serverSearchState.nextEndTime) return;
+    serverSearchState.loading = true;
+  }
+  const st = serverSearchState;
+  const more = $('#searchmore');
+  if (append) { if (more) { more.disabled = true; more.textContent = '加载中…'; } }
+  else {
+    $('#messages').textContent = '正在服务端搜索…';
+    if (more) more.style.display = 'none';
+  }
   try {
-    const scope = $('#searchscope').value;
-    const scopeLabel = $('#searchscope').selectedOptions[0] ? $('#searchscope').selectedOptions[0].textContent : scope;
-    const j = await api('/api/search_server?q=' + encodeURIComponent(q) + '&types=' + encodeURIComponent(scope) + (scope === 'message' ? '&all=1' : ''));
-    $('#meta').textContent = '服务端搜索[' + scopeLabel + ']「' + q + '」：' + j.results.length + ' 条' + (j.total ? '（total ' + j.total + '，has_more=' + j.has_more + '，pages=' + (j.pages || 1) + '）' : '');
-    $('#messages').innerHTML = '';
-    if (!j.results.length) { $('#messages').textContent = '没有结果'; return; }
-    for (const r of j.results) {
-      const div = document.createElement('div'); div.className = 'msg';
-      const h = document.createElement('div'); h.className = 'h'; h.textContent = (r.title || '') + ' · ' + (r.message_id || '');
-      const b = document.createElement('div'); b.textContent = (r.category ? '[' + r.category + '] ' : '') + String(r.summary || '').replace(/<[^>]*>/g, '');
-      div.appendChild(h); div.appendChild(b);
-      if (r.chat_id) {
-        const ob = document.createElement('button'); ob.textContent = '打开会话';
-        ob.onclick = () => { currentChat = r.chat_id; loadMessages(r.chat_id); };
-        div.appendChild(ob);
-      }
-      $('#messages').appendChild(div);
+    let qs = '/api/search_server?q=' + encodeURIComponent(st.q) + '&types=' + encodeURIComponent(st.scope);
+    if (st.scope === 'message') qs += '&all=1';
+    if (append && st.scope === 'message' && st.nextEndTime) qs += '&end_time=' + encodeURIComponent(st.nextEndTime);
+    const j = await api(qs);
+    for (const r of j.results || []) {
+      const key = String(r.message_id || r.id || JSON.stringify(r));
+      if (!st.seen.has(key)) { st.seen.add(key); st.results.push(r); }
     }
-  } catch (e) { $('#messages').textContent = '服务端搜索失败：' + e.message; }
+    st.total = Number(j.total || 0);
+    st.pages += Number(j.pages || 1);
+    st.hasMore = !!j.has_more;
+    st.nextEndTime = j.next_end_time || null;
+    st.loading = false;
+    renderServerSearch();
+  } catch (e) {
+    st.loading = false;
+    if (append) {
+      $('#meta').textContent += ' · 加载更多失败：' + e.message;
+      if (more) { more.disabled = false; more.style.display = (st.hasMore && st.nextEndTime) ? '' : 'none'; }
+    } else {
+      $('#messages').textContent = '服务端搜索失败：' + e.message;
+      if (more) more.style.display = 'none';
+    }
+  } finally {
+    if (more) { more.textContent = '加载更多'; if (!st.loading) more.disabled = false; }
+  }
+}
+$('#searchserver').onclick = () => runServerSearch(false);
+$('#searchmore').onclick = () => {
+  const st = serverSearchState;
+  if (!st || st.loading || st.scope !== 'message') return;
+  if ($('#q').value.trim() !== st.q || $('#searchscope').value !== st.scope) {
+    const more = $('#searchmore'); if (more) more.style.display = 'none';
+    $('#meta').textContent += ' · 查询或范围已改变，请重新点击服务端搜索';
+    return;
+  }
+  runServerSearch(true);
 };
 $('#send').onclick = async () => {
   let text = $('#draft').value.trim();
