@@ -16,7 +16,7 @@
     "smoke:alpha5": "node demo/smoke-alpha5.cjs",
     "ui-smoke": "node tools/ui-smoke.cjs",
     "secret-scan": "node tools/secret-scan.cjs",
-    "test": "node tests/offline.test.cjs",
+    "test": "node tests/offline.test.cjs && node tests/download-helper.test.cjs",
     "qrlogin": "node demo/qrlogin.cjs"
   },
   "dependencies": {

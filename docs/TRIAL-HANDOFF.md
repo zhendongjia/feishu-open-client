@@ -19,6 +19,11 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 - Source/main at same commit: read-only smoke-test **14/14**, smoke-alpha5 **25/25**; UI smoke **70/70**
   (temporary allowSend session copy, removed afterwards).
 - Offline tests **16/16**; secret-scan PASS, 0 findings (241 files scanned).
+- Post-alpha.34 `main` (`447e727` onward): extracted the helper client into
+  `demo/download-helper-client.cjs` and fixed JSON attachments being misread as errors (success is
+  now identified by the helper marker, not by Content-Type); added
+  `tests/download-helper.test.cjs` (helper auth/startup refusal + proxy mapping, **7/7**). Combined
+  offline tests now **23/23**; source read-only smoke re-verified 14/14 + 25/25 on 2026-12-31.
 - Remote helper simulation (two local processes, official desktop session on helper, independent web
   session on main): direct 403/321001 → helper fallback **200**, `application/zip` 27,631,588 B,
   SHA-256 `27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759`,
@@ -35,7 +40,8 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 - Remote official-client download helper (`demo/download-helper.cjs`): keep the signed-in official
   desktop client on another Windows machine; main server proxies a policy-blocked `/api/file`
-  request through a bearer-token-protected helper, with no cookies crossing the network.
+  request through a bearer-token-protected helper, with no cookies crossing the network. Helper
+  file responses are recognized by their marker header, so JSON attachments work too.
 - Structured tenant file-download policy errors: HTTP 403 JSON (`policy_blocked`, code 321001,
   hint) and UI explanation instead of raw JSON; desktop_import / download_cookie / remote-helper
   fallbacks are attempted first.

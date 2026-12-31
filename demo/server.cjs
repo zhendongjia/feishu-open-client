@@ -17,6 +17,7 @@ const { uploadImage, uploadFile } = require('../prototype/upload.cjs');
 const { decodeSheetSnapshot } = require('../prototype/sheet-grid.cjs');
 const QRLOGIN = require('./qrlogin-core.cjs');
 const DESKTOP_LOGIN = require('./desktop-login.cjs');
+const { downloadFileFromHelper } = require('./download-helper-client.cjs');
 
 const PORT = Number(process.env.PORT || 3377);
 const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
@@ -29,49 +30,6 @@ if (fs.existsSync(sessionFile)) {
   const s = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
   client = new MultipipeClient({ cookie: s.cookie, auth: s.auth || {} });
   downloadCookie = s.download_cookie || s.downloadCookie || downloadCookie;
-}
-
-// Optional cross-machine fallback: fetch a file through the official desktop client
-// running on another machine (demo/download-helper.cjs). The helper holds the official
-// cookie locally; only a scoped, token-authenticated file request crosses the network.
-async function downloadFileFromHelper(chatId, messageId) {
-  if (!downloadHelperUrl) throw new Error('remote download helper is not configured');
-  const url = new URL(downloadHelperUrl + '/api/file');
-  url.searchParams.set('chat_id', chatId);
-  url.searchParams.set('message_id', messageId);
-  const headers = { accept: '*/*' };
-  if (downloadHelperToken) headers.authorization = 'Bearer ' + downloadHelperToken;
-  let r;
-  try {
-    r = await fetch(url, { headers, signal: AbortSignal.timeout(downloadHelperTimeoutMs) });
-  } catch (e) {
-    const err = new Error('remote download helper unreachable: ' + e.message);
-    err.status = 502; err.code = 'HELPER_UNREACHABLE';
-    throw err;
-  }
-  const ct = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-  if (!r.ok || ct === 'application/json') {
-    const text = Buffer.from(await r.arrayBuffer()).toString('utf8').slice(0, 4000);
-    let j = null; try { j = JSON.parse(text); } catch {}
-    const detail = j ? String(j.user_err_message || j.error || j.message || '').slice(0, 300) : '';
-    const err = new Error('remote official-client download failed HTTP ' + r.status + (detail ? ': ' + detail : ''));
-    err.status = r.status;
-    if (j) {
-      if (j.code !== undefined && j.code !== null) err.code = j.code;
-      if (j.status !== undefined && j.status !== null) err.status = j.status;
-      err.userMessage = String(j.user_err_message || '');
-      err.policyBlocked = r.status === 403 && (Number(j.code) === 321001 || !!j.policy_blocked);
-    }
-    err.rawBody = text;
-    throw err;
-  }
-  const buf = Buffer.from(await r.arrayBuffer());
-  let name = '';
-  try { name = decodeURIComponent(r.headers.get('x-feishu-file-name') || ''); } catch {}
-  return {
-    buffer: buf, mime: r.headers.get('x-feishu-file-mime') || r.headers.get('content-type') || 'application/octet-stream',
-    contentType: ct, size: buf.length, name: name || (messageId + '.bin'), fsUnit: '',
-  };
 }
 
 let frontier = null;
@@ -1406,7 +1364,9 @@ const server = http.createServer(async (req, res) => {
         let err = e;
         if (err.policyBlocked && downloadHelperUrl) {
           try {
-            f = await downloadFileFromHelper(chatId, messageId);
+            f = await downloadFileFromHelper(chatId, messageId, {
+              helperUrl: downloadHelperUrl, token: downloadHelperToken, timeoutMs: downloadHelperTimeoutMs,
+            });
             usedHelper = true;
             err = null;
           } catch (he) {

@@ -286,9 +286,13 @@ then returned HTTP 200 `application/zip`, 27,631,588 bytes, SHA-256
 `download_helper_configured`. The helper requires the official app's desktop session and was not
 tested across two physical machines in this lab. If automatic import cannot read the cookie DB
 while Feishu is running, quit/relaunch the official app as for `desktop_import`, or prepare a
-session file there and set `FEISHU_HELPER_SESSION_JSON`.
+session file there and set `FEISHU_HELPER_SESSION_JSON`. The main server treats a helper response
+as a file only when it is HTTP 2xx and carries the helper marker `x-feishu-download-helper:
+official-desktop`, so chat attachments whose MIME type is `application/json` download correctly
+(covered by `tests/download-helper.test.cjs`).
 
-`npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`
+`npm test` runs the offline test suites (16 codec/media tests + 7 download-helper tests, 23 total).
+CI is enabled in `.github/workflows/ci.yml`
 (Ubuntu + Node 24: `npm ci` then `npm test`); `docs/ci-example.yml` remains a reference copy.
 Latest alpha.5 live regression: 14/14 old smoke + 25/25 new parity smoke (read-only); see
 `evidence/alpha5-regression-success.json` and TRIAL.md.
