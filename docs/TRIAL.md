@@ -100,17 +100,25 @@ enough for plugins. Do **not** commit cookies, tokens, chat text, or screenshots
 
 ## Exit criteria before plugins
 
-- [ ] 3 consecutive daily trial logs with no blocker/major unresolved issue
-- [x] smoke + SSE + SSE reconnect tests pass on the trial build (alpha.20: UI64, read-only14/25, SSE304/reconnect305 + rerun306/307 recalled)
-- [x] known gaps documented in README (server search pagination, upload, avatars, Doubao transport, block/bitable edits)
-- [x] no credentials / chat text in tracked files — `npm run secret-scan` PASS (205 files,
-  0 findings, 0 sensitive tracked/history paths; cookie names are field names/examples only);
-  evidence `credential-hygiene-audit.json`. No private chat excerpts in tracked files (manual).
-- [ ] user explicitly confirms the trial looks good
+- [x] 3 consecutive daily trial logs with no blocker/major unresolved issue (Days 1–3: 2026-12-27..29;
+  Day 4 added 2026-12-31 on alpha.34; minor issues found during the trial were fixed and released
+  as alpha.35–alpha.37 on 2026-12-31, with no blocker/major regression)
+- [x] smoke + SSE + SSE reconnect tests pass on the trial build (alpha.37 packaged smoke 14/14 +
+  25/25 and runtime `loggedIn=true` + `frontier_connected`; SSE push/reconnect last exercised on
+  Day 4 alpha.34: pos 314/315, auto-recalled and DELETED; UI smoke 72/72 on alpha.37)
+- [x] known gaps documented in README (server search now has UI load-more; Emacs media rendering and
+  the deferred advanced gaps remain documented)
+- [x] no credentials / chat text in tracked files — `npm run secret-scan` PASS (current 251 files,
+  0 findings, trackedSensitive=0 historySensitive=0; cookie names are field names/examples only);
+  earlier hygiene evidence `credential-hygiene-audit.json`; no private chat excerpts in tracked
+  files (manual)
+- [ ] user explicitly confirms the trial looks good (the user chose to continue trialing alpha.37 on
+  2026-12-31; explicit plugin-phase confirmation remains pending)
 
-## Final-build trial log (v0.1.0-alpha.20)
+## Final-build trial log (alpha.20 → alpha.37)
 
 Started 2026-12-27 on the feature-complete build. Old Day 1/Day 2 rows above were pre-feature builds; original Day 3 remains blank.
+Current build for subsequent trial days: **alpha.37** (2026-12-31); next step is Day 5 on the next calendar day.
 
 - **Final-build Day 1 — 2026-12-27 — commit da86c6a (alpha.20 target 1cf8a95)**: UI smoke **70/70**; read-only smoke-test **14/14**; smoke-alpha5 **25/25**; 14 offline tests; secret-scan PASS (202 files at Day1; current 205); **SSE pos304 + reconnect pos305 pass** (manual recall); after auto-recall fix rerun pos306/307 recall 200→DELETED; TRASH 0 / INBOX self-test hits 0; CI 52103033583 success. Checked: mail send/empty trash, task edit, calendar description, cloud doc mode7 content + 46/46 markdown tables + DOCX rename, service desk detail/entry, instant meeting create/leave/join URL. Evidence: `trial-final-build-day1-alpha20.json`.
 - **Final-build Day 2 — 2026-12-28 — build alpha.27 (target cbdd756, main 27946aa)**: read-only smoke-test **14/14**, smoke-alpha5 **25/25**; UI smoke **70/70** (after fixing mail-full check to pick longest INBOX row — day roll changed first mail to short 学习提醒通知); SSE **pos308** + reconnect **pos309**, auto-recall 200 → both DELETED; last3 307/308/309 DELETED; chats160 muted3; TRASH0/INBOX0. Evidence: `trial-final-build-day2-alpha27.json`. No blocker/major issue.
