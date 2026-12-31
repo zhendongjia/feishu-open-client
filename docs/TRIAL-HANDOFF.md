@@ -1,34 +1,38 @@
-# Trial handoff — latest build v0.1.0-alpha.34
+# Trial handoff — latest build v0.1.0-alpha.35
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. The user chose to continue trialing for a few more days; the plugin phase remains deferred pending explicit confirmation.**
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. alpha.35 was released later on 2026-12-31 with the helper JSON-attachment fix and offline helper tests; no new trial day is claimed for the same date. The user chose to continue trialing for a few more days; the plugin phase remains deferred pending explicit confirmation.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.34>
-- Final commit: `dc38a0beec6e8c15f2541b16a09afaa9c0c2bb07` (see `evidence/release-alpha34-success.json`; alpha.34: structured file-download policy errors, native-device-registration research and this tenant's policy conclusion, and cross-machine official-client download helper; workflow run `52924524391`)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.35>
+- Final commit: `8947498cf87cbe07296750bfb4ba59d753f226c2` (see `evidence/release-alpha35-success.json`; alpha.35 ships the alpha.34 features plus the helper JSON-attachment fix from `ee46e7c` and 7 offline helper tests; workflow run `52927996208`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
   - headless UI regression: `npm run ui-smoke` (70 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both preflight-refuse if `auth.allowSend===true`; use a read-only session
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs` (both auto-recall the test message)
 
-## Last automated results (2026-12-31; Final-build Trial Day 4 recorded on alpha.34)
+## Last automated results (2026-12-31; alpha.35 released; Trial Day 4 recorded on alpha.34)
 
-- Packaged alpha.34 dist: bundled Node + app read-only smoke **14/14** (197 chats; known-file download
-  41,039,875 B) and smoke-alpha5 **25/25**; VERSION.txt = `0.1.0-alpha.34`.
-- Source/main at same commit: read-only smoke-test **14/14**, smoke-alpha5 **25/25**; UI smoke **70/70**
+- Packaged alpha.35 dist: bundled Node + app read-only smoke **14/14** (199 chats at run time; its
+  picked chat had no file) and smoke-alpha5 **25/25**; VERSION.txt = `0.1.0-alpha.35`. Separate
+  read-only known-file check: **HTTP 200 / 41,039,875 bytes** matching metadata (desktop session,
+  no fallback). Packaged runtime check: `/api/status` `loggedIn=true`; `/api/events` received
+  `hello` + `frontier_connected` (temp port 38230, stopped and released).
+- Source at `ee46e7c`: read-only smoke-test **14/14**, smoke-alpha5 **25/25**; UI smoke **70/70**
   (temporary allowSend session copy, removed afterwards).
-- Offline tests **16/16**; secret-scan PASS, 0 findings (241 files scanned).
-- Post-alpha.34 `main` (`447e727` onward): extracted the helper client into
+- Offline tests **23/23** (16 codec/media + 7 helper); secret-scan PASS, 0 findings.
+- Post-alpha.34 `main` (`ee46e7c`, shipped in alpha.35): extracted the helper client into
   `demo/download-helper-client.cjs` and fixed JSON attachments being misread as errors (success is
   now identified by the helper marker, not by Content-Type); added
-  `tests/download-helper.test.cjs` (helper auth/startup refusal + proxy mapping, **7/7**). Combined
-  offline tests now **23/23**; source read-only smoke re-verified 14/14 + 25/25 on 2026-12-31.
+  `tests/download-helper.test.cjs` (helper auth/startup refusal + proxy mapping, **7/7**). CI run
+  `52927636814` (Ubuntu + Node 24) passed.
 - Remote helper simulation (two local processes, official desktop session on helper, independent web
   session on main): direct 403/321001 → helper fallback **200**, `application/zip` 27,631,588 B,
   SHA-256 `27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759`,
   `x-feishu-download-fallback: remote-helper`; missing/wrong bearer token rejected 401.
-- Release evidence: `evidence/release-alpha34-success.json`; trial evidence:
+- Release evidence: `evidence/release-alpha35-success.json` (previous:
+  `evidence/release-alpha34-success.json`); trial evidence:
   `evidence/trial-final-build-day4-alpha34.json`.
 - Native activation research (2026-12-31): independent web session `begin` returned
   `challengeType=7` (`NEED_CLIENT_REGISTERED_DEVICE`); a controlled client-side registration test
@@ -36,7 +40,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   still returned 403/321001 because the tenant policy restricts the web/QR login method. Details
   are intentionally withheld from public docs; see `docs/QR-DOWNLOAD-RESEARCH.md`.
 
-## Feature snapshot (alpha.34)
+## Feature snapshot (alpha.35)
 
 - Remote official-client download helper (`demo/download-helper.cjs`): keep the signed-in official
   desktop client on another Windows machine; main server proxies a policy-blocked `/api/file`
@@ -61,8 +65,8 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only).
-2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`); Day 4 recorded 2026-12-31 on alpha.34 (`trial-final-build-day4-alpha34.json`).
-3. **User decision (2026-12-29): continue trialing for a few more days.** Day 4 is recorded on alpha.34; record further alpha.34 trial days on subsequent calendar days and ask for explicit confirmation again afterwards. Only then start the plugin phase.
+2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`); Day 4 recorded 2026-12-31 on alpha.34 (`trial-final-build-day4-alpha34.json`). alpha.35 was released later on 2026-12-31.
+3. **User decision (2026-12-29): continue trialing for a few more days.** Day 4 is recorded on alpha.34; record further trial days on **alpha.35** on subsequent calendar days and ask for explicit confirmation again afterwards. Only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
 
@@ -93,9 +97,10 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   **Caution:** desktop-mode QR logins (even with a random device ID) invalidated the live official
   desktop session in both tests; do not repeat them while the official app must stay signed in.
   Web-mode QR tests did not invalidate the desktop session.
-- **Local install state (2026-12-31)**: `dist\FeishuOpenClient` is now the alpha.34 portable build with
+- **Local install state (2026-12-31)**: `dist\FeishuOpenClient` is now the alpha.35 portable build with
   the current desktop session. Desktop shortcut points to `dist\FeishuOpenClient\Feishu Open Client.cmd`;
-  packaged read-only smokes pass 14/14 and 25/25, including a 41,039,875 B file download. The
+  packaged read-only smokes pass 14/14 and 25/25, plus a separate known-file download of
+  41,039,875 B. The
   per-user Setup install (`%LOCALAPPDATA%\Programs\FeishuOpenClient`) is still alpha.30: the
   unsigned setup was blocked by Windows SmartScreen during the automated attempt, which was cancelled.
   Confirm SmartScreen manually if you want that install upgraded.
@@ -104,8 +109,8 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   through its own QR flow (user-authorized phone scan), fully quit, the fresh cookie DB was
   re-imported into `demo/session.local.json` and the `dist\FeishuOpenClient` copy, and the official
   app was relaunched. Final verified state on 2026-12-31 after brief research restarts: official
-  Feishu main window is present and signed in; packaged alpha.34 smoke-test 14/14 (file 41,039,875 B)
-  and smoke-alpha5 25/25. The alpha.33 binaries were not rebuilt; alpha.34 is a fresh build from
-  commit `dc38a0b`.
+  Feishu main window is still present and signed in; packaged alpha.35 smoke-test 14/14, known-file
+  download 41,039,875 B, and smoke-alpha5 25/25. alpha.35 is a fresh build from commit `8947498`.
 - **Explicit user confirmation for the plugin phase**: pending. The user elected continued trial on
-  2026-12-29; Day 4 on alpha.34 is recorded 2026-12-31; plugins are not started.
+  2026-12-29; Day 4 on alpha.34 is recorded 2026-12-31 and alpha.35 is released for subsequent trial
+  days; plugins are not started.

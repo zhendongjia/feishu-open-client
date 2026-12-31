@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-31",
+  "release": "v0.1.0-alpha.35",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.35",
+  "is_prerelease": true,
+  "target_commit": "8947498cf87cbe07296750bfb4ba59d753f226c2",
+  "highlight": "JSON attachments via the cross-machine download helper fixed (marker-based success detection), helper client extracted and covered by 7 offline tests",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52927996208",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52927996208"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.35-win-x64.exe",
+      "bytes": 38022656,
+      "sha256": "f4fcf062376652badc2a701a57182028b657bce9a0d0c7f05393df676a7b8a4e"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.35-win-x64-portable.zip",
+      "bytes": 37999214,
+      "sha256": "6772990912f8a3db4f763b106f1470037861579541caa4768bfa3e38259fc56e"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235,
+      "sha256": "a707385b7da8d93cc1cef180098644918f1a73c8f9c06d12129b0860ec1358bf"
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582,
+      "sha256": "f70af19c71a5762464cafb5faef081af0de6357ae9bac43a84050c4d07e0240b"
+    }
+  ],
+  "verified": {
+    "sha256_match": true,
+    "workflow_success": true,
+    "dist_portable_updated_to_alpha35": true,
+    "dist_verification": {
+      "version": "Feishu Open Client 0.1.0-alpha.35",
+      "session": "current desktop-imported session copied",
+      "packaged_smoke_test": "14/14 (199 chats at run time; file download skipped in smoke's picked chat)",
+      "packaged_smoke_alpha5": "25/25",
+      "packaged_known_file_download": "HTTP 200; 41,039,875 bytes matching metadata; desktop session; fallback none",
+      "packaged_runtime_check": "/api/status loggedIn=true; /api/events hello + frontier_connected on temp port 38230; temporary server stopped and listener released"
+    },
+    "source_readonly_smoke": "14/14 and smoke-alpha5 25/25 at ee46e7c (2026-12-31)",
+    "offline_tests": "23/23 (16 codec/media + 7 download-helper)",
+    "helper_fix_ci": "GitHub Actions ci run 52927636814 success (Ubuntu + Node 24, commit ee46e7c)",
+    "secret_scan": "PASS 246 files, 0 findings",
+    "trial_day4": "recorded on alpha.34; alpha.35 released later on 2026-12-31; no Day 5 claimed"
+  },
+  "install_state": {
+    "per_user_setup": "still alpha.30; automated silent upgrade blocked by Windows SmartScreen and cancelled; user confirmation required to run the unsigned installer",
+    "portable_dist": "alpha.35 with current desktop session; desktop shortcut target unchanged; packaged read-only smokes and known-file download passed as above"
+  },
+  "previous_release": "v0.1.0-alpha.34 (evidence/release-alpha34-success.json)",
+  "user_decision": "continued trial requested 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34; alpha.35 available for subsequent trial days; plugin phase deferred pending explicit user confirmation",
+  "notes_file": ".tools/feishu-recon/release-alpha35-notes.md"
+}
