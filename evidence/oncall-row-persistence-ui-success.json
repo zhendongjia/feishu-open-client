@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-31",
+  "feature": "service-desk synthetic chat row persists across in-page chat list reloads",
+  "implementation_commit": "1aa2e9f35e2fc260df422df3901115496fc31951",
+  "changes": {
+    "demo/public/index.html": "switchMainToChat caches synthetic chat rows in memory; loadChats merges cached rows back when they are absent from /api/chats and drops the cache entry when the server list includes the chat; the row remains selected",
+    "tools/ui-smoke.cjs": "new check 'oncall synthetic row survives chat reload' (suite now 72 checks)"
+  },
+  "verification": {
+    "ui_smoke": "72/72 passed on source (temporary allowSend session copy removed afterwards)",
+    "oncall_checks": "oncall detail loads, enter button present, entry switches main chat, synthetic row survives chat reload after clicking refresh",
+    "server_search_load_more": "169 -> 337 unique results in the same UI smoke run",
+    "no_page_errors": "no uncaught exceptions or console errors",
+    "mail_cleanup": "UI-smoke test mail in TRASH verified as 'UI mail_send 自测正文。' and permanently emptied; final TRASH 0",
+    "official_desktop": "official Feishu remained signed in (14 processes; main window 飞书); no test listeners or Chrome profiles left running"
+  },
+  "notes": "The synthetic row cache is page-session only: a full browser refresh still needs another service-desk entry click. A server chat that later appears in /api/chats replaces the synthetic row."
+}

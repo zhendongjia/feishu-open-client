@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-31",
+  "release": "v0.1.0-alpha.37",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.37",
+  "is_prerelease": true,
+  "target_commit": "1aa2e9f35e2fc260df422df3901115496fc31951",
+  "highlight": "Service-desk synthetic sidebar row is cached and merged across in-page chat reloads; UI smoke extended to 72 checks; includes alpha.36 search load-more and alpha.35 helper JSON fix",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52931440767",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52931440767"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.37-win-x64.exe",
+      "bytes": 38023680,
+      "sha256": "5bf0c1e8cecf054543065211d573f3823ec9b6a2bce2af2e34ba5add524cc250"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.37-win-x64-portable.zip",
+      "bytes": 38000320,
+      "sha256": "110f8190b1c4a3ee29d80cd362f3eb67422054006a128502c2da5d81fa93fc86"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235,
+      "sha256": "dc3bd76896d99e3f2de8b75a34ae2d0d714aea1ed61d26f28feb3c22be02ed6a"
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582,
+      "sha256": "38227836b911daaf8a1917e7b6fc2eda6d8e93a29f5a175499d863fb4ee36742"
+    }
+  ],
+  "verified": {
+    "sha256_match": true,
+    "workflow_success": true,
+    "dist_portable_updated_to_alpha37": true,
+    "dist_verification": {
+      "version": "Feishu Open Client 0.1.0-alpha.37",
+      "session": "current desktop-imported session copied",
+      "packaged_smoke_test": "14/14 (196 chats; known-file download 41,039,875 B matched metadata)",
+      "packaged_smoke_alpha5": "25/25",
+      "packaged_runtime_check": "/api/status loggedIn=true; /api/events hello + frontier_connected on temp port 38230; stopped and listener released",
+      "packaged_ui_assets": "index.html contains #searchmore and syntheticChatRows cache"
+    },
+    "ui_smoke_source": "72/72 on 2026-12-31; new check 'oncall synthetic row survives chat reload' passed; message search load-more 169 -> 337 unique; temporary allowSend copy removed",
+    "oncall_feature_evidence": "evidence/oncall-row-persistence-ui-success.json",
+    "offline_tests": "23/23 (16 codec/media + 7 download-helper)",
+    "secret_scan": "PASS 250 files, 0 findings",
+    "mail_cleanup": "UI-smoke test mail in TRASH verified as 'UI mail_send 自测正文。' and permanently emptied; final TRASH 0",
+    "trial_day4": "recorded on alpha.34; alpha.35, alpha.36 and alpha.37 released later on 2026-12-31; no Day 5 claimed"
+  },
+  "install_state": {
+    "per_user_setup": "still alpha.30; automated silent upgrade blocked by Windows SmartScreen and cancelled; user confirmation required to run the unsigned installer",
+    "portable_dist": "alpha.37 with current desktop session; desktop shortcut target unchanged; packaged read-only smokes and runtime check passed as above"
+  },
+  "previous_release": "v0.1.0-alpha.36 (evidence/release-alpha36-success.json)",
+  "user_decision": "continued trial requested 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34; alpha.35/alpha.36/alpha.37 available for subsequent trial days; plugin phase deferred pending explicit user confirmation",
+  "notes_file": ".tools/feishu-recon/release-alpha37-notes.md"
+}

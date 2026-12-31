@@ -1,53 +1,58 @@
-# Trial handoff — latest build v0.1.0-alpha.36
+# Trial handoff — latest build v0.1.0-alpha.37
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. alpha.35 (helper JSON-attachment fix) and alpha.36 (UI server-search load-more) were released later on 2026-12-31; no new trial day is claimed for the same date. The user chose to continue trialing for a few more days; the plugin phase remains deferred pending explicit confirmation.**
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. alpha.35 (helper JSON-attachment fix), alpha.36 (UI server-search load-more) and alpha.37 (service-desk row persistence) were released later on 2026-12-31; no new trial day is claimed for the same date. The user chose to continue trialing for a few more days; the plugin phase remains deferred pending explicit confirmation.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.36>
-- Final commit: `95bb5d8bad8a22bea3bb2249182af84aaa3d19bf` (see `evidence/release-alpha36-success.json`; alpha.36 adds UI load-more for server message search on top of alpha.35's helper JSON-attachment fix and the alpha.34 features; workflow run `52929843186`)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.37>
+- Final commit: `1aa2e9f35e2fc260df422df3901115496fc31951` (see `evidence/release-alpha37-success.json`; alpha.37 keeps service-desk synthetic chat rows across in-page reloads, on top of alpha.36 search load-more, alpha.35's helper JSON fix and alpha.34 features; workflow run `52931440767`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
-  - headless UI regression: `npm run ui-smoke` (71 checks, needs allowSend=true session)
+  - headless UI regression: `npm run ui-smoke` (72 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both preflight-refuse if `auth.allowSend===true`; use a read-only session
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs` (both auto-recall the test message)
 
-## Last automated results (2026-12-31; alpha.36 released; Trial Day 4 recorded on alpha.34)
+## Last automated results (2026-12-31; alpha.37 released; Trial Day 4 recorded on alpha.34)
 
-- Packaged alpha.36 dist: bundled Node + app read-only smoke **14/14** (195 chats at run time; its
-  picked chat had no file) and smoke-alpha5 **25/25**; VERSION.txt = `0.1.0-alpha.36`. Separate
-  read-only known-file check: **HTTP 200 / 41,039,875 bytes** matching metadata (desktop session,
-  no fallback). Packaged runtime check: `/api/status` `loggedIn=true`; `/api/events` received
-  `hello` + `frontier_connected` (temp port 38230, stopped and released). Packaged search cursor
-  check (`q=的`, message scope, `all=1`): first chunk 169 unique, second chunk +168 new unique
-  (337 total), `has_more=true`.
-- Source UI smoke **71/71** at `95bb5d8`: message search load-more 169 → 336 unique; temporary
-  allowSend session copy removed; UI test mail verified and TRASH emptied to 0. Read-only smoke
-  re-verified **14/14** and **25/25** at `ee46e7c`.
+- Packaged alpha.37 dist: bundled Node + app read-only smoke **14/14** (196 chats; known-file
+  download **41,039,875 bytes** matching metadata) and smoke-alpha5 **25/25**; VERSION.txt =
+  `0.1.0-alpha.37`. Packaged runtime check: `/api/status` `loggedIn=true`; `/api/events` received
+  `hello` + `frontier_connected` (temp port 38230, stopped and released). Packaged UI assets
+  contain `#searchmore` and the `syntheticChatRows` cache.
+- Source UI smoke **72/72** at `1aa2e9f`: new check `oncall synthetic row survives chat reload`
+  passed; message search load-more 169 → 337 unique; temporary allowSend session copy removed; UI
+  test mail verified and TRASH emptied to 0. Read-only smoke re-verified **14/14** and **25/25** at
+  `ee46e7c`.
 - Offline tests **23/23** (16 codec/media + 7 helper); secret-scan PASS, 0 findings.
 - Post-alpha.34 `main` (`ee46e7c`, shipped in alpha.35): extracted the helper client into
   `demo/download-helper-client.cjs` and fixed JSON attachments being misread as errors (success is
   now identified by the helper marker, not by Content-Type); added
   `tests/download-helper.test.cjs` (helper auth/startup refusal + proxy mapping, **7/7**). CI run
   `52927636814` (Ubuntu + Node 24) passed. `95bb5d8` (alpha.36): `searchMessages` returns
-  `next_end_time` for `fetchAll` too; UI adds **加载更多** with cross-page dedupe; UI smoke extended
-  to 71 checks.
+  `next_end_time` for `fetchAll` too; UI adds **加载更多** with cross-page dedupe. `1aa2e9f`
+  (alpha.37): synthetic service-desk rows are cached and merged across in-page `loadChats()`
+  reloads; UI smoke extended to 72 checks.
 - Remote helper simulation (two local processes, official desktop session on helper, independent web
   session on main): direct 403/321001 → helper fallback **200**, `application/zip` 27,631,588 B,
   SHA-256 `27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759`,
   `x-feishu-download-fallback: remote-helper`; missing/wrong bearer token rejected 401.
-- Release evidence: `evidence/release-alpha36-success.json` (previous:
-  `evidence/release-alpha35-success.json`, `evidence/release-alpha34-success.json`); feature
-  evidence: `evidence/search-load-more-ui-success.json`; trial evidence:
-  `evidence/trial-final-build-day4-alpha34.json`.
+- Release evidence: `evidence/release-alpha37-success.json` (previous:
+  `evidence/release-alpha36-success.json`, `evidence/release-alpha35-success.json`,
+  `evidence/release-alpha34-success.json`); feature evidence:
+  `evidence/search-load-more-ui-success.json`, `evidence/oncall-row-persistence-ui-success.json`;
+  trial evidence: `evidence/trial-final-build-day4-alpha34.json`.
 - Native activation research (2026-12-31): independent web session `begin` returned
   `challengeType=7` (`NEED_CLIENT_REGISTERED_DEVICE`); a controlled client-side registration test
   reached `finish` code 0 and `apply_info.isExist=true/certificationLevel=1`, but `/api/file`
   still returned 403/321001 because the tenant policy restricts the web/QR login method. Details
   are intentionally withheld from public docs; see `docs/QR-DOWNLOAD-RESEARCH.md`.
 
-## Feature snapshot (alpha.36)
+## Feature snapshot (alpha.37)
 
+- Service-desk entry: when the chat is absent from `/api/chats`, a synthetic sidebar row from
+  `/api/chat_info` is cached and merged across in-page chat reloads, staying selected (UI smoke
+  `oncall synthetic row survives chat reload`). The cache is page-session only; a full browser
+  refresh needs another entry click.
 - Server-side message search load-more: first chunk up to 12 pages (169 unique for `的`); UI
   **加载更多** continues from `next_end_time` and dedupes across chunks (336/337 unique after one
   more chunk in UI/packaged checks). CLI/API `max_pages` remains available for one-shot deep fetches.
@@ -74,8 +79,8 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only).
-2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`); Day 4 recorded 2026-12-31 on alpha.34 (`trial-final-build-day4-alpha34.json`). alpha.35 and alpha.36 were released later on 2026-12-31.
-3. **User decision (2026-12-29): continue trialing for a few more days.** Day 4 is recorded on alpha.34; record further trial days on **alpha.36** on subsequent calendar days and ask for explicit confirmation again afterwards. Only then start the plugin phase.
+2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`); Day 4 recorded 2026-12-31 on alpha.34 (`trial-final-build-day4-alpha34.json`). alpha.35, alpha.36 and alpha.37 were released later on 2026-12-31.
+3. **User decision (2026-12-29): continue trialing for a few more days.** Day 4 is recorded on alpha.34; record further trial days on **alpha.37** on subsequent calendar days and ask for explicit confirmation again afterwards. Only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
 
@@ -106,10 +111,10 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   **Caution:** desktop-mode QR logins (even with a random device ID) invalidated the live official
   desktop session in both tests; do not repeat them while the official app must stay signed in.
   Web-mode QR tests did not invalidate the desktop session.
-- **Local install state (2026-12-31)**: `dist\FeishuOpenClient` is now the alpha.36 portable build with
+- **Local install state (2026-12-31)**: `dist\FeishuOpenClient` is now the alpha.37 portable build with
   the current desktop session. Desktop shortcut points to `dist\FeishuOpenClient\Feishu Open Client.cmd`;
-  packaged read-only smokes pass 14/14 and 25/25, plus a separate known-file download of
-  41,039,875 B and a packaged search-cursor continuation check (169 → 337 unique). The
+  packaged read-only smokes pass 14/14 (including a known-file download of 41,039,875 B) and 25/25;
+  packaged runtime check passed. The
   per-user Setup install (`%LOCALAPPDATA%\Programs\FeishuOpenClient`) is still alpha.30: the
   unsigned setup was blocked by Windows SmartScreen during the automated attempt, which was cancelled.
   Confirm SmartScreen manually if you want that install upgraded.
@@ -118,8 +123,8 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   through its own QR flow (user-authorized phone scan), fully quit, the fresh cookie DB was
   re-imported into `demo/session.local.json` and the `dist\FeishuOpenClient` copy, and the official
   app was relaunched. Final verified state on 2026-12-31 after brief research restarts: official
-  Feishu main window is still present and signed in; packaged alpha.36 smoke-test 14/14, known-file
-  download 41,039,875 B, and smoke-alpha5 25/25. alpha.36 is a fresh build from commit `95bb5d8`.
+  Feishu main window is still present and signed in; packaged alpha.37 smoke-test 14/14 (known-file
+  download 41,039,875 B) and smoke-alpha5 25/25. alpha.37 is a fresh build from commit `1aa2e9f`.
 - **Explicit user confirmation for the plugin phase**: pending. The user elected continued trial on
-  2026-12-29; Day 4 on alpha.34 is recorded 2026-12-31 and alpha.35/alpha.36 are released for
-  subsequent trial days; plugins are not started.
+  2026-12-29; Day 4 on alpha.34 is recorded 2026-12-31 and alpha.35/alpha.36/alpha.37 are released
+  for subsequent trial days; plugins are not started.
