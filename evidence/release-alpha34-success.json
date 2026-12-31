@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-31",
+  "release": "v0.1.0-alpha.34",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.34",
+  "is_prerelease": true,
+  "target_commit": "dc38a0beec6e8c15f2541b16a09afaa9c0c2bb07",
+  "highlight": "Structured tenant file-download policy errors + cross-machine official-client download helper (with native activation research conclusions)",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52924524391",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52924524391"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.34-win-x64.exe",
+      "bytes": 38021632,
+      "sha256": "bdf5082ab091c9856e36d760b39c67fda6c21212dbf75014a48abc3417ff8d8f"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.34-win-x64-portable.zip",
+      "bytes": 37998195,
+      "sha256": "c077a45c2caff2829469b6889b845659c0028d2115b6b913a6a168b1ca5ada82"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235,
+      "sha256": "1e2eb5f78802173a6bf051f1895a4e35e4eaf510225dc0417ca1bc16670c1992"
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582,
+      "sha256": "6e9ccd3cfb38726654266d560857787d913245d1d13edafddacf4ecff908a657"
+    }
+  ],
+  "verified": {
+    "sha256_match": true,
+    "workflow_success": true,
+    "dist_portable_updated_to_alpha34": true,
+    "dist_verification": {
+      "version": "Feishu Open Client 0.1.0-alpha.34",
+      "session": "current desktop-imported session copied",
+      "packaged_smoke_test": "14/14 (197 chats; known-file download 41,039,875 B)",
+      "packaged_smoke_alpha5": "25/25",
+      "sse_push": "pos 314 push confirmed; auto-recall 200; final status DELETED",
+      "sse_reconnect": "pos 315 push after reconnect; auto-recall 200; final status DELETED",
+      "history_verification": "pos 314 and 315 both status DELETED"
+    },
+    "ui_smoke_source": "70/70 (temporary allowSend copy; removed)",
+    "readonly_smoke_source": "14/14 (198 chats at run time)",
+    "readonly_smoke_alpha5_source": "25/25",
+    "offline_tests": 16,
+    "secret_scan": "PASS 241 files, 0 findings",
+    "trash": 0,
+    "remote_helper_simulation": {
+      "route": "independent web session direct /api/file 403/321001 -> helper fallback",
+      "http": 200,
+      "content_type": "application/zip",
+      "bytes": 27631588,
+      "sha256": "27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759",
+      "header": "x-feishu-download-fallback: remote-helper",
+      "bad_or_missing_token": "401"
+    },
+    "native_activation_research": "independent web session challengeType=7 NEED_CLIENT_REGISTERED_DEVICE; controlled finish reached registered state but /api/file still 403/321001 by tenant login-method policy (details withheld; see docs/QR-DOWNLOAD-RESEARCH.md)",
+    "desktop_login": "official Feishu window remains signed in after brief research restarts; desktop-session begin still challengeType=3",
+    "trial_day4": "recorded"
+  },
+  "install_state": {
+    "per_user_setup": "still alpha.30; automated silent upgrade blocked by Windows SmartScreen and cancelled; user confirmation required to run the unsigned installer",
+    "portable_dist": "alpha.34 with current desktop session; desktop shortcut target unchanged; packaged read-only smokes passed as above"
+  },
+  "user_decision": "continued trial requested 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34; plugin phase deferred pending explicit user confirmation",
+  "notes_file": ".tools/feishu-recon/release-alpha34-notes.md"
+}

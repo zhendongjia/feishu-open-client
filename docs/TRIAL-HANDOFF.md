@@ -1,31 +1,44 @@
-# Trial handoff — latest build v0.1.0-alpha.33
+# Trial handoff — latest build v0.1.0-alpha.34
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29. On 2026-12-29 the user chose to continue trialing alpha.33 for a few more days, so the plugin phase is deferred.**
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. The user chose to continue trialing for a few more days; the plugin phase remains deferred pending explicit confirmation.**
 
 ## Latest build
 
-- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.33>
-- Final commit: `a3a48edb71aabcd0a62ee114a71d7ce2087d6c47` (see `evidence/release-alpha33-success.json`; alpha.33: Frontier push fix for desktop-imported sessions)
+- Release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.34>
+- Final commit: `dc38a0beec6e8c15f2541b16a09afaa9c0c2bb07` (see `evidence/release-alpha34-success.json`; alpha.34: structured file-download policy errors, native-device-registration research and this tenant's policy conclusion, and cross-machine official-client download helper; workflow run `52924524391`)
 - Run from the repo (needs a valid local session; session files are ignored and never committed):
   - `npm start` → http://127.0.0.1:3377
   - headless UI regression: `npm run ui-smoke` (70 checks, needs allowSend=true session)
   - read-only regressions: `node demo/smoke-test.cjs` (14), `node demo/smoke-alpha5.cjs` (25) — both preflight-refuse if `auth.allowSend===true`; use a read-only session
   - push: `node demo/test-sse.cjs`, `node demo/test-sse-reconnect.cjs` (both auto-recall the test message)
 
-## Last automated results (2026-12-29; Final-build Trial Day 3 recorded on alpha.32 + Frontier fix)
+## Last automated results (2026-12-31; Final-build Trial Day 4 recorded on alpha.34)
 
-- UI smoke **70/70** (temporary allowSend session copy, removed afterwards)
-- smoke-test **14/14**, smoke-alpha5 **25/25** (read-only desktop session; preflight guard active)
-- 14 offline tests; secret-scan PASS (239 files, 0 findings)
-- SSE push **pos 311**, Frontier reconnect **pos 312** — both pushed to SSE and auto-recalled (positions 307–312 DELETED)
-- TRASH 0; INBOX self-test hits 0
-- Frontier fix evidence: `evidence/frontier-desktop-push-fix.json`; release evidence: `evidence/release-alpha33-success.json`
-- 2026-12-30 post-alpha.33 code on `main`: structured file-download policy errors (HTTP 403 JSON +
-  UI alert/hint); offline tests **16/16**; secret-scan PASS (240 files). Not included in alpha.33
-  binaries; awaiting next release decision.
+- Packaged alpha.34 dist: bundled Node + app read-only smoke **14/14** (197 chats; known-file download
+  41,039,875 B) and smoke-alpha5 **25/25**; VERSION.txt = `0.1.0-alpha.34`.
+- Source/main at same commit: read-only smoke-test **14/14**, smoke-alpha5 **25/25**; UI smoke **70/70**
+  (temporary allowSend session copy, removed afterwards).
+- Offline tests **16/16**; secret-scan PASS, 0 findings (241 files scanned).
+- Remote helper simulation (two local processes, official desktop session on helper, independent web
+  session on main): direct 403/321001 → helper fallback **200**, `application/zip` 27,631,588 B,
+  SHA-256 `27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759`,
+  `x-feishu-download-fallback: remote-helper`; missing/wrong bearer token rejected 401.
+- Release evidence: `evidence/release-alpha34-success.json`; trial evidence:
+  `evidence/trial-final-build-day4-alpha34.json`.
+- Native activation research (2026-12-31): independent web session `begin` returned
+  `challengeType=7` (`NEED_CLIENT_REGISTERED_DEVICE`); a controlled client-side registration test
+  reached `finish` code 0 and `apply_info.isExist=true/certificationLevel=1`, but `/api/file`
+  still returned 403/321001 because the tenant policy restricts the web/QR login method. Details
+  are intentionally withheld from public docs; see `docs/QR-DOWNLOAD-RESEARCH.md`.
 
-## Feature snapshot (alpha.33)
+## Feature snapshot (alpha.34)
 
+- Remote official-client download helper (`demo/download-helper.cjs`): keep the signed-in official
+  desktop client on another Windows machine; main server proxies a policy-blocked `/api/file`
+  request through a bearer-token-protected helper, with no cookies crossing the network.
+- Structured tenant file-download policy errors: HTTP 403 JSON (`policy_blocked`, code 321001,
+  hint) and UI explanation instead of raw JSON; desktop_import / download_cookie / remote-helper
+  fallbacks are attempted first.
 - Desktop login import (`使用本机飞书登录态`): desktop-cohort cookie session for full file-download permission;
   Frontier push now uses the ticket-returned device id (alpha.33 fix; previously HTTP 401 for imported sessions).
 - Mail: overview/list/body/full HTML, send via 3507 draftSend, status writes (read/unread/archive/delete/restore),
@@ -42,8 +55,8 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only).
-2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`).
-3. **User decision (2026-12-29): continue trialing alpha.33 for a few more days.** Record further alpha.33 trial days on subsequent calendar days; ask for explicit confirmation again afterwards. Only then start the plugin phase.
+2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`); Day 4 recorded 2026-12-31 on alpha.34 (`trial-final-build-day4-alpha34.json`).
+3. **User decision (2026-12-29): continue trialing for a few more days.** Day 4 is recorded on alpha.34; record further alpha.34 trial days on subsequent calendar days and ask for explicit confirmation again afterwards. Only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
 
@@ -65,23 +78,28 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   403/321001. Official passport JS hands `enter_app` to the native `onLoginSuccess` /
   `ShellAPI.app.passport.setAuthInfo` pipeline, and Feishu 8.12.15 native login uses
   `MAKE_USER_ONLINE_V2(26)` over the Frontier/pbase gateway-v2 stack, which the legacy gateway
-  protocol cannot reproduce. Use desktop login import (`desktop_import`) or the `download_cookie`
-  fallback; see `docs/QR-DOWNLOAD-RESEARCH.md` and README Known gaps.
+  protocol cannot reproduce. 2026-12-31 native-activation follow-up: the independent web session's
+  `device/registration/begin` returns `challengeType=7` (`NEED_CLIENT_REGISTERED_DEVICE`; desktop is 3);
+  a controlled registration test reached registered state but the tenant still rejected `/api/file`
+  by login method. Supported download paths: desktop login import (`desktop_import`), the
+  `download_cookie` fallback, or the new cross-machine remote helper for an official client on
+  another machine. See `docs/QR-DOWNLOAD-RESEARCH.md` and README Known gaps.
   **Caution:** desktop-mode QR logins (even with a random device ID) invalidated the live official
   desktop session in both tests; do not repeat them while the official app must stay signed in.
   Web-mode QR tests did not invalidate the desktop session.
-- **Local install state (2026-12-29)**: `dist\FeishuOpenClient` is the alpha.33 portable build with the
-  current desktop session (verified 178 chats; SSE `frontier_connected`, `push_connected=true`). The
-  desktop and Start Menu shortcuts were repointed to this alpha.33 portable launcher for the continued
-  trial. The per-user Setup install (`%LOCALAPPDATA%\Programs\FeishuOpenClient`) is still alpha.30: the
+- **Local install state (2026-12-31)**: `dist\FeishuOpenClient` is now the alpha.34 portable build with
+  the current desktop session. Desktop shortcut points to `dist\FeishuOpenClient\Feishu Open Client.cmd`;
+  packaged read-only smokes pass 14/14 and 25/25, including a 41,039,875 B file download. The
+  per-user Setup install (`%LOCALAPPDATA%\Programs\FeishuOpenClient`) is still alpha.30: the
   unsigned setup was blocked by Windows SmartScreen during the automated attempt, which was cancelled.
   Confirm SmartScreen manually if you want that install upgraded.
 - **Desktop session refreshed (2026-12-30)**: desktop-mode QR research tests invalidated the live
   official desktop session and its imported copy twice. Each time the official app was re-logged in
   through its own QR flow (user-authorized phone scan), fully quit, the fresh cookie DB was
   re-imported into `demo/session.local.json` and the `dist\FeishuOpenClient` copy, and the official
-  app was relaunched. Final verified state: official chat list loads; known file download HTTP 200 /
-  27,631,588 bytes; read-only smoke-test 14/14 and smoke-alpha5 25/25. The alpha.33 binaries
-  themselves were not rebuilt.
-- **Explicit user confirmation for the plugin phase**: pending. The user elected continued alpha.33 trial
-  on 2026-12-29; plugins are not started.
+  app was relaunched. Final verified state on 2026-12-31 after brief research restarts: official
+  Feishu main window is present and signed in; packaged alpha.34 smoke-test 14/14 (file 41,039,875 B)
+  and smoke-alpha5 25/25. The alpha.33 binaries were not rebuilt; alpha.34 is a fresh build from
+  commit `dc38a0b`.
+- **Explicit user confirmation for the plugin phase**: pending. The user elected continued trial on
+  2026-12-29; Day 4 on alpha.34 is recorded 2026-12-31; plugins are not started.

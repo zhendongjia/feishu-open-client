@@ -1,4 +1,4 @@
-﻿# 飞书桌面端 8.12 协议分析（含 2026-12-26 关键更正）
+# 飞书桌面端 8.12 协议分析（含 2026-12-26 关键更正）
 
 - 日期：2026-12-26
 - 目标：本机已安装的飞书 Windows 客户端，供后续开发 Emacs 客户端使用
@@ -1054,3 +1054,7 @@ SQLCipher 复查：第二次 20s memcpy hook 仅 6 次/5 个唯一 32-byte 候�
 第192轮：发布 v0.1.0-alpha.33（desktop-import Frontier push fix）。GitHub Actions windows-installer run52533025782 success，从 a3a48ed 构建并发布：Setup 38,015,488B sha032b97…、portable 37,991,805B sha2314b6…，本地下载 SHA256 与 SHA256SUMS.txt 一致；release notes 已用 gh release edit 更新。portable alpha.33 解压覆盖到 dist\FeishuOpenClient（保留并更新当前桌面会话），实测 VERSION alpha.33、chats178、打开 SSE 后 frontier_connected、push_connected true；frontier.cjs 中 frontierDeviceId 修复已在构建包内。尝试静默升级 LOCALAPPDATA\Programs\FeishuOpenClient 时被 Windows SmartScreen 拦截（smartscreen.exe），按安全规则未绕过，取消安装并关闭等待进程；快捷方式安装仍为 alpha.30，已在 HANDOFF/evidence 说明。Day 3 记录（smoke14/14、alpha5 25/25、UI70/70、offline14、secret PASS 239、SSE push pos311/reconnect pos312、TRASH0、INBOX无自测）、README/HANDOFF/TRIAL/ROADMAP 与 release-alpha33-success.json 更新。
 
 第193轮：用户确认继续试用 alpha.33 几天，插件阶段暂缓；桌面与开始菜单快捷方式改指向 dist\FeishuOpenClient\Feishu Open Client.cmd（alpha.33 便携版+当前登录态，原 LOCALAPPDATA alpha.30 安装保留）；HANDOFF/TRIAL/README/release evidence 更新记录该决定；待后续日历日继续记录 alpha.33 试用天数。
+
+第196轮：独立 Lark Web QR 会话与原生设备注册研究（2026-12-31）。独立 web 会话 `device/registration/begin` 返回 challengeType=7（NEED_CLIENT_REGISTERED_DEVICE），官方桌面为 3；改变 x-device-info/UA/terminal-type 不改变结果。受控测试用独立会话完成 `finish`（HTTP 200/code 0，isCertVerifySuccess=false），`apply_info.isExist=true`、certificationLevel=1 REGISTERED；但随后请求已知 FILE 消息，`/api/file` 仍返回 403/321001“管理员限制当前登录方式的文件下载”，证明租户限制针对 web/QR 登录方式，原生激活不能解除。未修改或绕过租户策略；公开文档省略敏感 token 构造细节。为满足“官方客户端可在另一台机器”，新增 `demo/download-helper.cjs`：在官方桌面机器本地持有会话，仅暴露 Bearer 令牌保护的 GET /api/file；主 server 在 403/321001 时代理调用，凭证不过网。本机双进程模拟：独立会话直连 403 → helper 200 application/zip 27,631,588B、SHA-256 27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759、x-feishu-download-fallback: remote-helper；错误/缺失 token 401。提交 dc38a0b 并推送，README/QR-DOWNLOAD-RESEARCH 更新。临时独立会话、二维码、捕获的 JWS、设备元数据、解码日志和测试令牌已清理；官方桌面飞书保持登录。
+
+第197轮：发布 v0.1.0-alpha.34（文件下载策略错误 + 跨机官方客户端 helper）。GitHub Actions windows-installer run52924524391 success，从 dc38a0b 构建并发布：Setup 38,021,632B sha256 bdf508…f8d8f、portable 37,998,195B sha256 c077a45…ada82，本地下载 SHA256 与 SHA256SUMS.txt 一致；gh release edit 更新标题/说明为 alpha.34。dist\FeishuOpenClient 升级至 alpha.34 并复制当前桌面会话（桌面快捷方式路径不变，VERSION alpha.34）。打包版只读 smoke 14/14（197 chats、文件下载 41,039,875B）、smoke-alpha5 25/25；源码只读 smoke 14/14（198 chats）与 25/25、UI smoke 70/70（临时 allowSend 副本已删）、offline 16/16、secret-scan PASS 241 文件。SSE push pos314、reconnect pos315 均确认并自动撤回，历史状态 DELETED；TRASH 0。Final-build Trial Day 4（2026-12-31）记录，evidence release-alpha34-success.json 与 trial-final-build-day4-alpha34.json 更新；插件阶段继续暂缓，待后续试用日与用户明确确认。

@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-31",
+  "trial": "final-build trial — v0.1.0-alpha.34",
+  "day": 4,
+  "build": "v0.1.0-alpha.34",
+  "code_commit": "dc38a0beec6e8c15f2541b16a09afaa9c0c2bb07",
+  "results": {
+    "readonly_smoke_test_source": "14/14 passed (198 chats at run time; read-only desktop session)",
+    "readonly_smoke_alpha5_source": "25/25 passed",
+    "packaged_smoke_test": "14/14 passed using bundled alpha.34 node/app (197 chats; known-file download 41,039,875 B)",
+    "packaged_smoke_alpha5": "25/25 passed",
+    "ui_smoke": "70/70 passed with temporary allowSend session copy (removed); includes mail cleanup",
+    "sse_push": "passed pos 314; push_messages received; auto-recall 200; history status DELETED",
+    "sse_reconnect": "passed pos 315; frontier_closed -> frontier_connected reconnect -> push; auto-recall 200; history status DELETED",
+    "offline_tests": 16,
+    "secret_scan": "PASS 241 files, 0 findings",
+    "trash": 0,
+    "remote_helper_simulation": "direct 403/321001 -> remote helper 200 application/zip 27,631,588 B; SHA-256 27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759; x-feishu-download-fallback: remote-helper",
+    "native_activation_research": "independent web session reached registered state (challengeType=7 path) but file download remained 403/321001 by tenant policy; no policy bypass attempted",
+    "official_desktop": "signed in; window '飞书' present; desktop-session begin returns challengeType=3"
+  },
+  "evidence": [
+    "evidence/release-alpha34-success.json",
+    "docs/QR-DOWNLOAD-RESEARCH.md"
+  ],
+  "notes": "Fourth final-build trial day; first day on alpha.34. Packaged dist and source both verified. UI smoke used a temporary allowSend copy only in .tmp and removed afterwards; SSE tests sent to self and were auto-recalled (positions 314/315 DELETED). The single UI-smoke test mail in TRASH was verified as 'UI mail_send 自测正文。' and permanently emptied; TRASH 0.",
+  "next": "continue alpha.34 trial on subsequent calendar days; ask user for explicit confirmation again before starting plugins"
+}

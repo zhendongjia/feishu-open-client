@@ -5,23 +5,23 @@ black-box protocol research. **Unofficial / pre-alpha** — for personal experim
 study only.
 
 > GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
-> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.33>
+> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.34>
 
 ## Windows installer (preview)
 
 Self-contained Windows x64 builds are attached to the
-[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.33):
+[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.34):
 
-- `FeishuOpenClient-Setup-0.1.0-alpha.33-win-x64.exe` — per-user setup
+- `FeishuOpenClient-Setup-0.1.0-alpha.34-win-x64.exe` — per-user setup
   (`%LOCALAPPDATA%\Programs\FeishuOpenClient`), desktop/Start Menu shortcuts and an
   Apps & Features uninstall entry. Node 24 is bundled; no Node.js install needed.
-- `FeishuOpenClient-0.1.0-alpha.33-win-x64-portable.zip` — unzip anywhere and run
+- `FeishuOpenClient-0.1.0-alpha.34-win-x64-portable.zip` — unzip anywhere and run
   `Feishu Open Client.cmd` (also includes the bundled `node.exe`).
 - `SHA256SUMS.txt` — checksums for both files.
 
 The installer is an unsigned preview (Windows SmartScreen may warn). It needs Chrome, Edge,
 Chromium or Brave for the native app window and falls back to the default browser.
-Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.33`.
+Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.34`.
 GitHub Actions can build it too: `.github/workflows/windows-installer.yml` runs on
 `workflow_dispatch` (optional `release_tag`) or `v*` tag pushes, uploads the installer as an
 artifact, and creates/updates the pre-release with `GITHUB_TOKEN`.
