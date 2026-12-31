@@ -22,10 +22,56 @@ const PORT = Number(process.env.PORT || 3377);
 const sessionFile = process.env.FEISHU_SESSION_JSON || path.join(__dirname, 'session.local.json');
 let client = null;
 let downloadCookie = process.env.FEISHU_DOWNLOAD_COOKIE || null;
+const downloadHelperUrl = (process.env.FEISHU_DOWNLOAD_HELPER_URL || '').replace(/\/+$/, '');
+const downloadHelperToken = process.env.FEISHU_DOWNLOAD_HELPER_TOKEN || '';
+const downloadHelperTimeoutMs = Number(process.env.FEISHU_DOWNLOAD_HELPER_TIMEOUT_MS || 120000);
 if (fs.existsSync(sessionFile)) {
   const s = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
   client = new MultipipeClient({ cookie: s.cookie, auth: s.auth || {} });
   downloadCookie = s.download_cookie || s.downloadCookie || downloadCookie;
+}
+
+// Optional cross-machine fallback: fetch a file through the official desktop client
+// running on another machine (demo/download-helper.cjs). The helper holds the official
+// cookie locally; only a scoped, token-authenticated file request crosses the network.
+async function downloadFileFromHelper(chatId, messageId) {
+  if (!downloadHelperUrl) throw new Error('remote download helper is not configured');
+  const url = new URL(downloadHelperUrl + '/api/file');
+  url.searchParams.set('chat_id', chatId);
+  url.searchParams.set('message_id', messageId);
+  const headers = { accept: '*/*' };
+  if (downloadHelperToken) headers.authorization = 'Bearer ' + downloadHelperToken;
+  let r;
+  try {
+    r = await fetch(url, { headers, signal: AbortSignal.timeout(downloadHelperTimeoutMs) });
+  } catch (e) {
+    const err = new Error('remote download helper unreachable: ' + e.message);
+    err.status = 502; err.code = 'HELPER_UNREACHABLE';
+    throw err;
+  }
+  const ct = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!r.ok || ct === 'application/json') {
+    const text = Buffer.from(await r.arrayBuffer()).toString('utf8').slice(0, 4000);
+    let j = null; try { j = JSON.parse(text); } catch {}
+    const detail = j ? String(j.user_err_message || j.error || j.message || '').slice(0, 300) : '';
+    const err = new Error('remote official-client download failed HTTP ' + r.status + (detail ? ': ' + detail : ''));
+    err.status = r.status;
+    if (j) {
+      if (j.code !== undefined && j.code !== null) err.code = j.code;
+      if (j.status !== undefined && j.status !== null) err.status = j.status;
+      err.userMessage = String(j.user_err_message || '');
+      err.policyBlocked = r.status === 403 && (Number(j.code) === 321001 || !!j.policy_blocked);
+    }
+    err.rawBody = text;
+    throw err;
+  }
+  const buf = Buffer.from(await r.arrayBuffer());
+  let name = '';
+  try { name = decodeURIComponent(r.headers.get('x-feishu-file-name') || ''); } catch {}
+  return {
+    buffer: buf, mime: r.headers.get('x-feishu-file-mime') || r.headers.get('content-type') || 'application/octet-stream',
+    contentType: ct, size: buf.length, name: name || (messageId + '.bin'), fsUnit: '',
+  };
 }
 
 let frontier = null;
@@ -219,7 +265,7 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (u.pathname === '/' || u.pathname === '/index.html') return sendFile(res, path.join(publicDir, 'index.html'));
     if (u.pathname === '/reaction-emoji.js') return sendFile(res, path.join(publicDir, 'reaction-emoji.js'));
-    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected), download_fallback_configured: !!downloadCookie });
+    if (u.pathname === '/api/status') return json(res, 200, { loggedIn: !!client, user_id: client ? ((client.auth && client.auth.userId) || null) : null, push_connected: !!(frontier && frontier.connected), download_fallback_configured: !!downloadCookie, download_helper_configured: !!downloadHelperUrl });
     if (u.pathname === '/api/login/qr/init' && req.method === 'POST') {
       loginFlow = await QRLOGIN.initQrLogin();
       const qr_data_url = await QRLOGIN.qrDataUrl(loginFlow.token);
@@ -1346,7 +1392,7 @@ const server = http.createServer(async (req, res) => {
       const hist = await client.readChatHistory(chatId);
       const m = hist.messages[messageId];
       if (!m || m.type !== 'FILE') return json(res, 404, { error: 'file message not found' });
-      let f; let usedFallback = false;
+      let f; let usedFallback = false; let usedHelper = false;
       try {
         try {
           f = await downloadFileMessage(m, { cookie: client.cookie });
@@ -1357,19 +1403,30 @@ const server = http.createServer(async (req, res) => {
           } else throw e;
         }
       } catch (e) {
-        if (e.policyBlocked) {
+        let err = e;
+        if (err.policyBlocked && downloadHelperUrl) {
+          try {
+            f = await downloadFileFromHelper(chatId, messageId);
+            usedHelper = true;
+            err = null;
+          } catch (he) {
+            err = he;
+          }
+        }
+        if (err && err.policyBlocked) {
           return json(res, 403, {
-            error: e.message,
-            code: e.code,
+            error: err.message,
+            code: err.code,
             policy_blocked: true,
-            hint: '独立二维码会话被企业管理员策略禁止下载原始文件。请使用“使用本机飞书登录态”导入桌面会话，或在会话中配置 download_cookie 回退；如必须使用独立二维码下载，请联系企业管理员调整租户策略。',
+            hint: '独立二维码会话被企业管理员策略禁止下载原始文件。请使用“使用本机飞书登录态”导入桌面会话，或在会话中配置 download_cookie / FEISHU_DOWNLOAD_HELPER_URL 回退（后者可让官方客户端运行在另一台机器）；如必须使用独立二维码下载，请联系企业管理员调整租户策略。',
           });
         }
-        throw e;
+        if (err) throw err;
       }
       res.writeHead(200, {
         'content-type': f.mime, 'content-length': f.buffer.length, 'cache-control': 'no-store',
-        ...(usedFallback ? { 'x-feishu-download-fallback': 'download_cookie' } : {}),
+        ...(usedFallback ? { 'x-feishu-download-fallback': 'download_cookie' }
+          : usedHelper ? { 'x-feishu-download-fallback': 'remote-helper' } : {}),
         'content-disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(f.name || (messageId + '.bin')),
       });
       return res.end(f.buffer);

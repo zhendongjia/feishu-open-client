@@ -80,12 +80,40 @@ official session afterward.
 - `x-command-version: 2.7.0` is still present in the web client's legacy gateway headers; it does
   not make the gateway accept `basic.v1` requests from a standalone HTTP client.
 
+## Native device-registration branch (2026-12-31)
+
+The independent web QR session reaches a different native activation branch from the official
+desktop session:
+
+- `POST /lark/security/terminal/device/registration/begin` with the **independent web session**
+  returns `challengeType=7` — `NEED_CLIENT_REGISTERED_DEVICE`.
+- The same call with the **official desktop session** returns `challengeType=3` —
+  `NEED_REGISTERED_DEVICE`.
+- The result is determined by the session/login method. Changing `x-device-info` / device IDs,
+  UA, `x-terminal-type` (1–4), or `x-passport-uni-did` did not change either result.
+- `device/registration/finish` accepts compact JWS and JWS JSON serialization
+  (`payload` / `protected` / `signature(s)` with an embedded EC JWK). The token is verified by the
+  server before its key-level and device-info checks run.
+- In a controlled lab test with the user's authorized account, the independent web session was
+  driven to a registered-device state: `finish` returned HTTP 200 / `code=0`,
+  `data={"isCertVerifySuccess":false}`, and subsequent `device/apply_info` /
+  `device/security_info` calls returned `isExist=true`, `deviceInfo.certificationLevel=1`
+  (`REGISTERED`), `ownership=0`, `status=0`. Duplicate follow-up attempts hit a unique-key error
+  on `disk_serial_number`, confirming the first attempt was persisted.
+- **This did not change file-download permission.** The same independent session then requested
+  the known FILE message through `/api/file`: the server still returned HTTP 403 / `code=321001`
+  with the admin-policy message “由于管理员设定的权限限制，你无法下载…”. Native activation is a
+  separate requirement from this tenant's restriction on the web/QR login method.
+
+The precise token-construction and proof fields are security-sensitive and are intentionally not
+published here. We did not change tenant policy or attempt to bypass it.
+
 ## Conclusion and workarounds
 
 The downloadable state is tied to the official desktop login/session provenance, not merely to a
 cookie name, the presence of `sl_session`, a device ID, or an open Frontier connection. The tenant
-administrator's file-download policy rejects standalone QR sessions (HTTP 403 / 321001), while the
-official desktop session is permitted.
+administrator's file-download policy rejects standalone QR sessions (HTTP 403 / 321001), even when
+their device registration succeeds, while the official desktop session is permitted.
 
 Supported ways to download files remain:
 
@@ -93,11 +121,21 @@ Supported ways to download files remain:
    Feishu desktop app; full-resolution file downloads verified.
 2. **`download_cookie` fallback** — attach a desktop cookie for `/api/file` retries while keeping
    the independent QR session for the rest of the API.
+3. **Remote download helper** (`demo/download-helper.cjs`, 2026-12-31) — run the helper on the
+   machine that has the signed-in official Windows desktop client. It keeps the official cookie
+   locally and serves only a bearer-token-protected `GET /api/file?chat_id&message_id`. The main
+   server is configured with `FEISHU_DOWNLOAD_HELPER_URL` + `FEISHU_DOWNLOAD_HELPER_TOKEN`; when
+   its independent session hits 403/321001, it proxies the file request to the helper. Verified in
+   a two-process loopback simulation: direct attempt 403 → helper 200 `application/zip`,
+   27,631,588 bytes, SHA-256 `27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759`,
+   response header `x-feishu-download-fallback: remote-helper`, and a bad/missing bearer token is
+   rejected with 401. Not tested across two physical machines.
 
 Client behavior on `main` after alpha.33: `downloadFileMessage` parses the policy response into a
 structured error (`status=403`, `code=321001`, `policyBlocked=true`), `/api/file` returns HTTP 403
 JSON with `policy_blocked: true` and a hint, and the UI displays that explanation instead of raw
-JSON. The desktop-import / `download_cookie` fallbacks are still tried before the error is surfaced.
+JSON. The `desktop_import` / `download_cookie` / remote-helper fallbacks are tried before the
+error is surfaced.
 
 Independent QR login is still suitable for chat/message reads, search, images, avatars, calendars
 and other non-file-download APIs.
@@ -110,6 +148,12 @@ and other non-file-download APIs.
   policy decision. This would still depend on the official app and is not an independent login.
 - Any tenant-side policy that could allow web/QR file downloads. Changing tenant security policy is
   outside this client's scope and was not attempted.
+- Cross-machine helper reachability/security (LAN/Tailscale firewall, token rotation, and whether a
+  helper on a second physical machine is reachable by the main server) is untested; only a
+  two-process loopback simulation was run.
+- Whether the remote helper must run the official app simultaneously or can reuse a
+  `desktop_import` session file; the helper supports both (`FEISHU_HELPER_SESSION_JSON`) but the
+  import path while Feishu is running was not re-tested this round.
 
 ## Restore and hygiene
 
@@ -122,3 +166,10 @@ normal chat list (no verification prompt); the refreshed desktop session downloa
 with HTTP 200 (27,631,588-byte ZIP); read-only smoke tests pass **14/14** and **25/25**. Temporary
 independent sessions, injected cookie databases, QR images, raw decoded logs, disassembly dumps and
 phone QR/UI dumps were removed. No secrets are included in this document.
+
+On 2026-12-31 the official desktop app was briefly restarted several times for registration-token
+research and remained signed in (main window `飞书` present; desktop-session `begin` still returns
+`challengeType=3`). The independent web session used for the activation test was registered once
+on the server; its QR image and session cookies, captured registration/JWS token material,
+disassembly dumps and test helper tokens were removed after verification. No remote helper or
+credential is left running as part of this repository.

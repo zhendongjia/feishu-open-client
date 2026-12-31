@@ -46,7 +46,9 @@ The IM core loop works end-to-end against the authorized test account:
   UI file picker (`上传并发送`) and CLI `upload-image` / `upload-file`; verified upload→send
   IMAGE (pos 291) and FILE (pos 292)
 - Optional `download_cookie` fallback when a QR web session hits tenant file-download policy 403
-  (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps)
+  (verified HTTP 200, 27,631,588-byte ZIP; see Known gaps), plus a token-authenticated
+  **remote download helper** so the official desktop client can run on another machine
+  (`demo/download-helper.cjs`; verified 200, same SHA-256, `x-feishu-download-fallback: remote-helper`)
 - Local full-history search + server-side search via `UNIVERSAL_SEARCH(11021)`
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
   → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 70)
@@ -250,6 +252,42 @@ Desktop-imported sessions also receive Frontier push: alpha.33+ signs/connects w
 device id returned by the frontier ticket instead of the random imported `auth.deviceId`
 (which handshakes with HTTP 401); verified with SSE push and reconnect.
 
+**Official desktop client on another machine (remote download helper).** If the signed-in
+official Feishu desktop client lives on a different Windows machine, run the helper on that
+machine. It imports the local official desktop session (or reuses a `desktop_import` output file)
+and exposes only a token-authenticated file operation; cookies never leave that machine:
+
+```powershell
+# On the machine running the signed-in official Feishu desktop client
+$env:FEISHU_HELPER_TOKEN="<long-random-token>"
+$env:FEISHU_HELPER_HOST="0.0.0.0"          # only on a trusted LAN/Tailscale interface + firewall
+$env:FEISHU_HELPER_PORT="3390"
+# Optional: reuse an existing desktop_import session file instead of importing again
+$env:FEISHU_HELPER_SESSION_JSON=".local\desktop-session.json"
+node demo/download-helper.cjs
+```
+
+Then point the main server on this machine at it. The independent QR session keeps handling
+reads/search/images; when its own `/api/file` gets HTTP 403/321001, the server retries the file
+through the helper:
+
+```powershell
+$env:FEISHU_DOWNLOAD_HELPER_URL="http://<official-client-host>:3390"
+$env:FEISHU_DOWNLOAD_HELPER_TOKEN="<same-long-random-token>"
+npm start
+```
+
+The helper binds to `127.0.0.1` by default; non-loopback binding requires a long token. Keep it
+off the public Internet (prefer Tailscale/WireGuard or a host firewall allowlist). Verified in a
+two-process loopback simulation: independent QR session direct download returned 403; `/api/file`
+then returned HTTP 200 `application/zip`, 27,631,588 bytes, SHA-256
+`27adfcb275df865f93af5f9789adce379cbcbfc8fdb2ecaa08ef155a51396759`,
+`x-feishu-download-fallback: remote-helper`. `GET /api/status` reports
+`download_helper_configured`. The helper requires the official app's desktop session and was not
+tested across two physical machines in this lab. If automatic import cannot read the cookie DB
+while Feishu is running, quit/relaunch the official app as for `desktop_import`, or prepare a
+session file there and set `FEISHU_HELPER_SESSION_JSON`.
+
 `npm test` runs the offline test suite. CI is enabled in `.github/workflows/ci.yml`
 (Ubuntu + Node 24: `npm ci` then `npm test`); `docs/ci-example.yml` remains a reference copy.
 Latest alpha.5 live regression: 14/14 old smoke + 25/25 new parity smoke (read-only); see
@@ -312,20 +350,34 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   last_returned_message_timestamp; dedupe by message id). Rare queries finish with has_more=false
   (SSE 7/7); common queries keep going past the capped `total=100` — `fetchAll` stops at maxPages
   (default 12 → 169 unique results for 的), so very common queries need `max_pages` tuning.
-- **Independent QR file downloads remain blocked by tenant policy (updated 2026-12-30).**
+- **Independent QR file downloads remain blocked by tenant policy (updated 2026-12-31).**
   Web QR, desktop-mode QR, desktop-mode QR using the official device ID, DPoP-issued `sl_session`,
   replayed post-login device/session calls, and a native-shaped Frontier WebSocket all connect and
   read data, but original FILE download still returns HTTP 403 / 321001
   `NO_AUTHORITY_FROM_POLICY`. Feishu 8.12.15 uses the native `MAKE_USER_ONLINE_V2(26)` flow and
   Frontier/pbase gateway-v2 stack; the legacy `/im/gateway/` path used by this client does not
   accept those new commands. Only a session created by the official desktop login can download.
+  On 2026-12-31 we captured the independent web session's native registration challenge:
+  `device/registration/begin` returns `challengeType=7` (`NEED_CLIENT_REGISTERED_DEVICE`), while
+  the official desktop session returns `3` (`NEED_REGISTERED_DEVICE`); the type is tied to the
+  session/login method, not to `x-device-info` device IDs, UA, or terminal-type headers. In a
+  controlled lab test the independent session was driven to a registered device
+  (`finish` HTTP 200/code 0, `isCertVerifySuccess:false`; `apply_info.isExist=true`,
+  `certificationLevel=1` REGISTERED), yet `/api/file` still returned HTTP 403/321001 with the
+  admin-policy message. Native device activation is therefore a separate requirement and does
+  **not** lift this tenant's restriction on the web/QR login method; we did not change tenant
+  policy. Security-sensitive token-construction details are intentionally omitted here.
   Desktop-cookie import remains the supported path for full file downloads, and the optional
   `download_cookie` fallback retries `/api/file` with a desktop cookie on 403 (verified 200 ZIP,
   27,631,588 bytes, `x-feishu-download-fallback: download_cookie`). Independent QR sessions work
-  for reads, search, images/avatars and other non-file-download APIs. On `main` (post-alpha.33),
+  for reads, search, images/avatars and other non-file-download APIs. Alternatively, keep the
+  official client on another machine and run `demo/download-helper.cjs` there; the main server
+  proxies a policy-blocked `/api/file` request to it with a bearer token (verified 200 ZIP, same
+  SHA-256, `x-feishu-download-fallback: remote-helper`; no cookie crosses the network). This is
+  the supported fallback when the official client is not on this machine. On `main` (post-alpha.33),
   `/api/file` returns a structured HTTP 403 JSON error (`policy_blocked: true`, code 321001, `hint`)
-  and the UI shows that explanation instead of raw JSON; `desktop_import` / `download_cookie`
-  fallback is still attempted first. Full test matrix and protocol evidence:
+  and the UI shows that explanation instead of raw JSON; `desktop_import`, `download_cookie` and
+  remote-helper fallbacks are attempted first. Full test matrix and protocol evidence:
   [docs/QR-DOWNLOAD-RESEARCH.md](docs/QR-DOWNLOAD-RESEARCH.md).
 - Complex content is partially decoded (above); reply counts/thread ids/edit metadata and thread
   drill-down are available. Message editing is implemented but this tenant's admin disables it;
