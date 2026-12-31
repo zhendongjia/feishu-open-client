@@ -1,6 +1,6 @@
 # Trial handoff — latest build v0.1.0-alpha.37
 
-Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. alpha.35 (helper JSON-attachment fix), alpha.36 (UI server-search load-more) and alpha.37 (service-desk row persistence) were released later on 2026-12-31; no new trial day is claimed for the same date. The user chose to continue trialing for a few more days; the plugin phase remains deferred pending explicit confirmation.**
+Status: latest public pre-release; automated checks green. Core feature set is now broad; residual advanced gaps are documented below. Per user's instruction: finish features before trial; plugins not started. **Final-build trial Day 1 recorded 2026-12-27; Day 2 recorded 2026-12-28; Day 3 recorded 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34. alpha.35 (helper JSON-attachment fix), alpha.36 (UI server-search load-more) and alpha.37 (service-desk row persistence) were released later on 2026-12-31; no new trial day is claimed for the same date. On 2026-12-31 the user chose to continue trialing alpha.37; the plugin phase remains deferred pending explicit confirmation.**
 
 ## Latest build
 
@@ -80,7 +80,7 @@ Status: latest public pre-release; automated checks green. Core feature set is n
 1. Remaining advanced gaps (documented, not blocking core use): Doubao Work API transport (only desktop CUA access),
    cloud doc block/body editing (title rename works), bitable record edits (read-only).
 2. Final-build trial Day 1 recorded 2026-12-27 on alpha.20 (`trial-final-build-day1-alpha20.json`); Day 2 recorded 2026-12-28 on alpha.27 (`trial-final-build-day2-alpha27.json`); Day 3 recorded 2026-12-29 on alpha.32 + Frontier fix (`frontier-desktop-push-fix.json`); Day 4 recorded 2026-12-31 on alpha.34 (`trial-final-build-day4-alpha34.json`). alpha.35, alpha.36 and alpha.37 were released later on 2026-12-31.
-3. **User decision (2026-12-29): continue trialing for a few more days.** Day 4 is recorded on alpha.34; record further trial days on **alpha.37** on subsequent calendar days and ask for explicit confirmation again afterwards. Only then start the plugin phase.
+3. **User decisions:** on 2026-12-29 the user asked to continue trialing for a few more days; on 2026-12-31 20:17 local the user again chose **继续试用 alpha.37** at the trial/next-step prompt. Day 4 is recorded on alpha.34; record **Day 5 on alpha.37 on the next calendar day** and ask for explicit confirmation again afterwards. Only then start the plugin phase.
 
 ## Known blockers / pending (documented, not claimed)
 
@@ -126,5 +126,6 @@ Status: latest public pre-release; automated checks green. Core feature set is n
   Feishu main window is still present and signed in; packaged alpha.37 smoke-test 14/14 (known-file
   download 41,039,875 B) and smoke-alpha5 25/25. alpha.37 is a fresh build from commit `1aa2e9f`.
 - **Explicit user confirmation for the plugin phase**: pending. The user elected continued trial on
-  2026-12-29; Day 4 on alpha.34 is recorded 2026-12-31 and alpha.35/alpha.36/alpha.37 are released
-  for subsequent trial days; plugins are not started.
+  2026-12-29 and again chose to continue trialing **alpha.37** on 2026-12-31; Day 4 on alpha.34 is
+  recorded 2026-12-31, and alpha.35/alpha.36/alpha.37 are released for subsequent trial days;
+  plugins are not started.

@@ -402,8 +402,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   trial Day 1–4 were recorded 2026-12-27..31 (alpha.20 → alpha.34); alpha.35 (2026-12-31) adds the
   helper JSON-attachment fix and offline helper tests, alpha.36 adds UI cursor load-more for server
   message search, and alpha.37 keeps service-desk synthetic chat rows across in-page chat reloads.
-  The user elected to continue trialing for a few more days, so the plugin phase is deferred until
-  explicit confirmation.
+  On 2026-12-31 the user chose to continue trialing alpha.37, so the plugin phase remains deferred
+  until explicit confirmation.
 
 ### After alpha.20 (remaining advanced gaps)
 
@@ -428,4 +428,5 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   cache is page-session only; a browser refresh needs another service-desk entry click.
 - **Final-build multi-day trial** started 2026-12-27 (alpha.20 Day 1); Day 4 recorded 2026-12-31 on
   alpha.34, and alpha.35/alpha.36/alpha.37 were released later that day for subsequent trial days.
-  Continued trial and explicit user confirmation for plugins remain pending; plugins not started.
+  On 2026-12-31 the user chose to continue trialing alpha.37 (Day 5 to be recorded on the next
+  calendar day); explicit user confirmation for plugins remains pending; plugins not started.

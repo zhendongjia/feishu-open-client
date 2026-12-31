@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-31",
+  "time_local": "2026-12-31T20:17:54+08:00",
+  "build": "v0.1.0-alpha.37",
+  "release_url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.37",
+  "decision": "At the trial/next-step prompt the user chose: 继续试用 alpha.37 (continue trialing alpha.37). The plugin phase remains deferred until the user explicitly confirms the trial looks good.",
+  "trial_record": {
+    "day1": "2026-12-27 alpha.20",
+    "day2": "2026-12-28 alpha.27",
+    "day3": "2026-12-29 alpha.32 (released as alpha.33 with Frontier fix)",
+    "day4": "2026-12-31 alpha.34",
+    "day5": "not claimed yet; record on the next calendar day using alpha.37",
+    "alpha35_alpha36_alpha37": "all released later on 2026-12-31; same-day rebuilds, not additional trial days"
+  },
+  "evening_readiness_check": {
+    "dist_version": "Feishu Open Client 0.1.0-alpha.37",
+    "packaged_smoke_test": "14/14 passed (195 chats at run time; picked chat had no file; guarded send/recall 403)",
+    "packaged_smoke_alpha5": "25/25 passed",
+    "official_desktop": "14 processes; main window 飞书 present and responding",
+    "temp_sessions_or_servers": "none; smoke outputs cleaned after verification"
+  },
+  "next": "Continue trialing alpha.37; on the next calendar day record Day 5 and ask the user again for explicit confirmation before starting plugins."
+}
