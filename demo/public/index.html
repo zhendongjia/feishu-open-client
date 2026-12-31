@@ -325,6 +325,7 @@ let translationsByMessage = {};
 let favoriteByMessage = {};
 let chatterNames = {};
 let allChatRows = [];
+let syntheticChatRows = new Map();
 let chatFilter = 'all';
 let currentMessages = [];
 let chatTab = 'messages';
@@ -393,6 +394,11 @@ async function loadChats() {
         has_announcement: !!c.has_announcement, description: c.description || '' };
     });
     rows.sort((a,b) => (Number(b.last && b.last.create_time) || 0) - (Number(a.last && a.last.create_time) || 0));
+    const serverIds = new Set(rows.map(r => String(r.chat_id)));
+    for (const [id, rowObj] of [...syntheticChatRows]) {
+      if (serverIds.has(id)) syntheticChatRows.delete(id);
+      else rows.unshift(rowObj);
+    }
     allChatRows = rows;
     updateChatMuteButton();
     if (!rows.length) { $('#chatfilters').innerHTML = ''; $('#chatlist').innerHTML = '<div>没有可显示的会话</div>'; return; }
@@ -650,11 +656,14 @@ async function switchMainToChat(chatId, title) {
   if (!row) {
     let info = {};
     try { info = await api('/api/chat_info?chat_id=' + encodeURIComponent(chatId)); } catch {}
-    allChatRows.unshift({ chat_id: String(chatId), title: title || info.title || ('chat ' + chatId),
+    const synthetic = { chat_id: String(chatId), title: title || info.title || ('chat ' + chatId),
       unread_count: 0, total: Number(info.last_message_position || 0) + 1, count: 0, last: null,
       avatar_url: '', type: info.type || 'GROUP', chat_mode: info.chat_mode || '', is_muted: false,
       is_meeting: false, is_customer_service: false,
-      has_announcement: !!(info.announcement && info.announcement.content), description: info.description || '' });
+      has_announcement: !!(info.announcement && info.announcement.content), description: info.description || '',
+      is_synthetic: true };
+    syntheticChatRows.set(String(chatId), synthetic);
+    allChatRows.unshift(synthetic);
     renderChatFilters();
     renderChatList();
     row = [...document.querySelectorAll('#chatlist > div')].find(e => String(e.dataset.id || '') === String(chatId));

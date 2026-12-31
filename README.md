@@ -5,23 +5,23 @@ black-box protocol research. **Unofficial / pre-alpha** — for personal experim
 study only.
 
 > GitHub: <https://github.com/zhendongjia/feishu-open-client> — public, MIT, pre-alpha.
-> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.36>
+> Latest pre-release: <https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.37>
 
 ## Windows installer (preview)
 
 Self-contained Windows x64 builds are attached to the
-[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.36):
+[latest pre-release](https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.37):
 
-- `FeishuOpenClient-Setup-0.1.0-alpha.36-win-x64.exe` — per-user setup
+- `FeishuOpenClient-Setup-0.1.0-alpha.37-win-x64.exe` — per-user setup
   (`%LOCALAPPDATA%\Programs\FeishuOpenClient`), desktop/Start Menu shortcuts and an
   Apps & Features uninstall entry. Node 24 is bundled; no Node.js install needed.
-- `FeishuOpenClient-0.1.0-alpha.36-win-x64-portable.zip` — unzip anywhere and run
+- `FeishuOpenClient-0.1.0-alpha.37-win-x64-portable.zip` — unzip anywhere and run
   `Feishu Open Client.cmd` (also includes the bundled `node.exe`).
 - `SHA256SUMS.txt` — checksums for both files.
 
 The installer is an unsigned preview (Windows SmartScreen may warn). It needs Chrome, Edge,
 Chromium or Brave for the native app window and falls back to the default browser.
-Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.36`.
+Source: `tools/installer/Setup.cs`; build: `node tools/build-installer.cjs 0.1.0-alpha.37`.
 GitHub Actions can build it too: `.github/workflows/windows-installer.yml` runs on
 `workflow_dispatch` (optional `release_tag`) or `v*` tag pushes, uploads the installer as an
 artifact, and creates/updates the pre-release with `GITHUB_TOKEN`.
@@ -53,7 +53,7 @@ The IM core loop works end-to-end against the authorized test account:
   (`SEARCH_IN_CHAT_SCENE`; message entity type 5, global/chat-scoped; universal categories via `/api/search_server?types=user|group_chat|wiki|app|all`
   → entity types 1/3/7/8, plus CLI `search-server --types` and UI `#searchscope`; WIKI 7 is the working docs category, DOC 6 returned 0; smoke 70);
   message searches in the UI expose **加载更多** after the first 12 pages, continuing from the returned
-  `end_time` cursor and de-duplicating across pages (UI smoke 71)
+  `end_time` cursor and de-duplicating across pages (UI smoke 72)
 - **Real-time push** via msg-frontier WebSocket → SSE `/api/events` → UI EventSource
   (cmd=1 ACK prevents retransmission: 4 duplicates before ACK → 1 after)
   and auto-reconnect after close (3s backoff; verified push after reconnect)
@@ -400,9 +400,10 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   stops the local server when the window closes. Self-contained Windows installer + portable zip
   are now attached to the pre-release (see "Windows installer (preview)" above). Final-build
   trial Day 1–4 were recorded 2026-12-27..31 (alpha.20 → alpha.34); alpha.35 (2026-12-31) adds the
-  helper JSON-attachment fix and offline helper tests, and alpha.36 adds UI cursor load-more for
-  server message search. The user elected to continue trialing for a few more days, so the plugin
-  phase is deferred until explicit confirmation.
+  helper JSON-attachment fix and offline helper tests, alpha.36 adds UI cursor load-more for server
+  message search, and alpha.37 keeps service-desk synthetic chat rows across in-page chat reloads.
+  The user elected to continue trialing for a few more days, so the plugin phase is deferred until
+  explicit confirmation.
 
 ### After alpha.20 (remaining advanced gaps)
 
@@ -421,8 +422,10 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - **1050100** task edit path remains 500; title editing works via 1050032.
 - **Service desk entry** opens/reuses the chat via 13002 and now auto-switches the main message view through
   `switchMainToChat` (UI smoke check `oncall entry switches main chat`). If the service-desk chat is not in
-  `/api/chats` (160 entries), switchMainToChat synthesizes a temporary sidebar row from `/api/chat_info` and
-  highlights it; a later full loadChats reload may drop that synthetic row because the chat is not in the API list.
+  `/api/chats`, switchMainToChat synthesizes a temporary sidebar row from `/api/chat_info` and caches it
+  in memory; full `loadChats()` reloads merge that row back (unless the server list later includes the
+  chat), and the row stays selected (UI smoke check `oncall synthetic row survives chat reload`). The
+  cache is page-session only; a browser refresh needs another service-desk entry click.
 - **Final-build multi-day trial** started 2026-12-27 (alpha.20 Day 1); Day 4 recorded 2026-12-31 on
-  alpha.34, and alpha.35/alpha.36 were released later that day for subsequent trial days. Continued
-  trial and explicit user confirmation for plugins remain pending; plugins not started.
+  alpha.34, and alpha.35/alpha.36/alpha.37 were released later that day for subsequent trial days.
+  Continued trial and explicit user confirmation for plugins remain pending; plugins not started.
