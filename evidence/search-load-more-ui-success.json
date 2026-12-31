@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-31",
+  "feature": "incremental load-more for server-side message search in the web UI",
+  "implementation_commit": "95bb5d8bad8a22bea3bb2249182af84aaa3d19bf",
+  "changes": {
+    "prototype/multipipe.cjs": "searchMessages returns next_end_time for both single-page and fetchAll modes",
+    "demo/public/index.html": "#searchmore button; continuation requests pass end_time; results are accumulated and de-duplicated by message_id across chunks; the button is shown only for message scope when has_more and next_end_time are present; query/scope changes require a fresh search",
+    "tools/ui-smoke.cjs": "new check 'server search message load-more via UI' (suite now 71 checks)"
+  },
+  "verification": {
+    "ui_smoke": "71/71 passed on source (temporary allowSend session copy removed afterwards)",
+    "server_search_load_more": "query 的: first chunk 169 unique results; after clicking 加载更多, 336 unique results (167 added); no uncaught exceptions or console errors",
+    "offline_tests": "23/23 passed (16 codec/media + 7 download-helper)",
+    "mail_cleanup": "UI-smoke test mail in TRASH verified as 'UI mail_send 自测正文。' and permanently emptied; final TRASH 0",
+    "official_desktop": "official Feishu remained signed in (14 processes; main window 飞书); no test listeners or Chrome profiles left running"
+  },
+  "notes": "Existing first-page behaviour for user/wiki/app search scopes is unchanged. Message search still fetches up to 12 pages in the first request, then continues from next_end_time on demand. CLI/API max_pages tuning remains available."
+}

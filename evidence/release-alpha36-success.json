@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-31",
+  "release": "v0.1.0-alpha.36",
+  "url": "https://github.com/zhendongjia/feishu-open-client/releases/tag/v0.1.0-alpha.36",
+  "is_prerelease": true,
+  "target_commit": "95bb5d8bad8a22bea3bb2249182af84aaa3d19bf",
+  "highlight": "UI load-more for server-side message search (end_time cursor, cross-chunk dedupe) plus next_end_time for fetchAll; includes alpha.35 helper JSON fix and helper tests",
+  "github_actions": {
+    "workflow": "windows-installer",
+    "run": "52929843186",
+    "conclusion": "success",
+    "url": "https://github.com/zhendongjia/feishu-open-client/actions/runs/52929843186"
+  },
+  "assets": [
+    {
+      "name": "FeishuOpenClient-Setup-0.1.0-alpha.36-win-x64.exe",
+      "bytes": 38023680,
+      "sha256": "c52115f3e7c416428ee4956ca2064f21d76549a29fbcb712ace2675cc2ac8404"
+    },
+    {
+      "name": "FeishuOpenClient-0.1.0-alpha.36-win-x64-portable.zip",
+      "bytes": 38000080,
+      "sha256": "f836087c3ecb71c56ca6ecb6058b9f222229d3223f4a67ee9765938adb0c988f"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 235,
+      "sha256": "acfba3725be18639b4de68c5eefb8c530fe0957871a802d33cf7413cb6f7e976"
+    },
+    {
+      "name": "installer-manifest.json",
+      "bytes": 582,
+      "sha256": "4452cabfe43b15ac4c5d3cbdf67286f6e03055f9dda31b44749cb45bbb3ffe44"
+    }
+  ],
+  "verified": {
+    "sha256_match": true,
+    "workflow_success": true,
+    "dist_portable_updated_to_alpha36": true,
+    "dist_verification": {
+      "version": "Feishu Open Client 0.1.0-alpha.36",
+      "session": "current desktop-imported session copied",
+      "packaged_smoke_test": "14/14 (195 chats at run time; picked chat had no file)",
+      "packaged_smoke_alpha5": "25/25",
+      "packaged_known_file_download": "HTTP 200; 41,039,875 bytes matching metadata; desktop session; fallback none",
+      "packaged_runtime_check": "/api/status loggedIn=true; /api/events hello + frontier_connected on temp port 38230; stopped and listener released",
+      "packaged_search_cursor": "q=的 types=message all=1: first chunk 169 unique (pages=12, has_more=true, next_end_time present); second chunk added 168 new unique results (337 total)"
+    },
+    "ui_smoke_source": "71/71 on 2026-12-31; message search load-more 169 -> 336 unique results; temporary allowSend copy removed",
+    "search_feature_evidence": "evidence/search-load-more-ui-success.json",
+    "offline_tests": "23/23 (16 codec/media + 7 download-helper)",
+    "secret_scan": "PASS 248 files, 0 findings",
+    "mail_cleanup": "UI-smoke test mail in TRASH verified as 'UI mail_send 自测正文。' and permanently emptied; final TRASH 0",
+    "trial_day4": "recorded on alpha.34; alpha.35 and alpha.36 released later on 2026-12-31; no Day 5 claimed"
+  },
+  "install_state": {
+    "per_user_setup": "still alpha.30; automated silent upgrade blocked by Windows SmartScreen and cancelled; user confirmation required to run the unsigned installer",
+    "portable_dist": "alpha.36 with current desktop session; desktop shortcut target unchanged; packaged read-only smokes, search cursor check and known-file download passed as above"
+  },
+  "previous_release": "v0.1.0-alpha.35 (evidence/release-alpha35-success.json)",
+  "user_decision": "continued trial requested 2026-12-29; Day 4 recorded 2026-12-31 on alpha.34; alpha.35 and alpha.36 available for subsequent trial days; plugin phase deferred pending explicit user confirmation",
+  "notes_file": ".tools/feishu-recon/release-alpha36-notes.md"
+}
