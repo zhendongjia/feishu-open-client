@@ -390,8 +390,8 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
 - Desktop shell: `npm run desktop` / `desktop.cmd` opens a dedicated Chrome/Edge app window and
   stops the local server when the window closes. Self-contained Windows installer + portable zip
   are now attached to the pre-release (see "Windows installer (preview)" above). Final-build
-  trial Day 1–3 were recorded 2026-12-27..29 (alpha.20 → alpha.33); the user elected to continue
-  trialing alpha.33 for a few more days, so the plugin phase is deferred until confirmation.
+  trial Day 1–4 were recorded 2026-12-27..31 (alpha.20 → alpha.34); the user elected to continue
+  trialing for a few more days, so the plugin phase is deferred until explicit confirmation.
 
 ### After alpha.20 (remaining advanced gaps)
 
@@ -412,5 +412,6 @@ Read `docs/REPORT.md` for the protocol findings and corrections. `demo/README.md
   `switchMainToChat` (UI smoke check `oncall entry switches main chat`). If the service-desk chat is not in
   `/api/chats` (160 entries), switchMainToChat synthesizes a temporary sidebar row from `/api/chat_info` and
   highlights it; a later full loadChats reload may drop that synthetic row because the chat is not in the API list.
-- **Final-build multi-day trial** started 2026-12-27 (alpha.20 Day 1); Day 2/3 and explicit user
-  confirmation remain pending, plugins not started.
+- **Final-build multi-day trial** started 2026-12-27 (alpha.20 Day 1); Day 4 recorded 2026-12-31 on
+  alpha.34. Continued trial and explicit user confirmation for plugins remain pending; plugins not
+  started.

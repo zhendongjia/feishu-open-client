@@ -9,6 +9,7 @@
     "readonly_smoke_alpha5_source": "25/25 passed",
     "packaged_smoke_test": "14/14 passed using bundled alpha.34 node/app (197 chats; known-file download 41,039,875 B)",
     "packaged_smoke_alpha5": "25/25 passed",
+    "packaged_dist_runtime_check": "bundled alpha.34 node/app on temp port 38230: /api/status loggedIn=true; /api/events received hello + frontier_connected; temporary server stopped and listener released",
     "ui_smoke": "70/70 passed with temporary allowSend session copy (removed); includes mail cleanup",
     "sse_push": "passed pos 314; push_messages received; auto-recall 200; history status DELETED",
     "sse_reconnect": "passed pos 315; frontier_closed -> frontier_connected reconnect -> push; auto-recall 200; history status DELETED",
